@@ -1,0 +1,154 @@
+﻿@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    int namnay = DateTime.Now.Year;
+}
+
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header" style="background-image: url('/Assets/theme3/dist/img/CRM-system.jpg'); background-size: cover;height:200px">
+
+            </div>
+            <!-- /.panel-heading -->
+            <div class="card-body">
+
+
+                <div class="row">
+                    <div class="col-md-2 col-6">
+                        <a href="~/CRMCustomer">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/company.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">Customer</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/CRMContact">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/Mcontact.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">Contact</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/CRMRestaurant">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/restauran.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">Review restaurant and hotel</p>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-md-2 col-6">
+                        <a href="~/CRMHisExchange">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/Mhistoryex.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">Activity History </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/CRMScheduleM">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/Mmeeting.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">Schedule Meeting </p>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-md-2 col-6">
+                        <a href="~/CRMQuotation/index1?type=1">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/icon-quotation1.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">Request for Quotation </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/ContractSign/Index">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/icon-contractsign.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">Trình ký hợp đồng</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/CRMQuotationFile/Index">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/crm11.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">Quotation File</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/CRMRevenue">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/Mrevenue.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">Revenue<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/CRMRevenue/RTeamSale?date1=1/1/@namnay&date2=12/31/@namnay">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/Rsaleteam.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">Revenue Report</p>
+                                <p style="font-size: 14px;padding-left: 10px; margin-bottom: 0px;">By SALER<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/CRMRevenue/RCustomer?date1=1/1/@namnay&date2=12/31/@namnay">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/Rcustomer.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">Revenue Report</p>
+                                <p style="font-size: 14px;padding-left: 10px; margin-bottom: 0px;">By CUSTOMER<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/Project/">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/crm10.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">Project</p>
+                                <p style="font-size: 14px;padding-left: 10px; margin-bottom: 0px;">Task, Progress ....<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/ProjectFile/Index">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/crm11.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">Project File</p>
+                                <p style="font-size: 14px;padding-left: 10px; margin-bottom: 0px;">Quotation, PO, Contract ....<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/CRMVisitCus/Index">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/crm11.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">PTE VISIT CUSTOMER</p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/Project/IndexProKD">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/crm11.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">PTE VISIT CUSTOMER</p>
+
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+
+            </div>
+
+        </div>
+    </div>
+</div>

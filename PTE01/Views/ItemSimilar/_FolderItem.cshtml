@@ -1,0 +1,38 @@
+﻿@model List<Model.EF.DocumentCoreGroup>
+@{ 
+    List<string> folder = ViewBag.folder ?? null;
+}
+
+<div style="margin-bottom:10px;">
+    <input type="checkbox" id="checkAll" style="transform:scale(1.5); margin-right:5px;" />
+    <label for="checkAll" style="font-size:16px; font-weight:bold;">Chọn tất cả</label>
+</div>
+
+<div class="row">
+    @foreach (var item in Model)
+    {
+        <div class="col-md-2">
+            <div style="background: #ffffff; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000; height: 120px;">
+                <input type="checkbox" class="doc-checkbox" data-id="@item.ID"
+                       @(folder != null && folder.Contains(item.ID.ToString()) ? "checked" : "")
+                       style="float: right; margin: 6%; transform: scale(2);" />
+
+                <img src="/Assets/theme3/dist/img/icon-folder.png"
+                     style="padding: 10px 10px 0 10px; width: 80px;" />
+
+                <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 15px;">
+                    @item.Type3
+                </p>
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+
+
+    $("#checkAll").change(function () {
+        $(".doc-checkbox").prop("checked", $(this).prop("checked"));
+        updateSelectedFolders();
+    });
+</script>

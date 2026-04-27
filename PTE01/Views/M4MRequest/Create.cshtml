@@ -1,0 +1,445 @@
+﻿@model Model.EF.M4MRequestCreate
+@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+
+    List<SelectListItem> items = new List<SelectListItem>();
+    items.Add(new SelectListItem
+    {
+        Text = "Ép",
+        Value = "Ép",
+    });
+    items.Add(new SelectListItem
+    {
+        Text = "Khuôn",
+        Value = "Khuôn",
+    });
+    items.Add(new SelectListItem
+    {
+        Text = "Xi",
+        Value = "Xi",
+    });
+    items.Add(new SelectListItem
+    {
+        Text = "Sơn",
+        Value = "Sơn",
+    });
+    items.Add(new SelectListItem
+    {
+        Text = "Đóng gói",
+        Value = "Đóng gói",
+    }); 
+    items.Add(new SelectListItem
+    {
+        Text = "Lắp ráp",
+        Value = "Lắp ráp",
+    });
+    items.Add(new SelectListItem
+    {
+        Text = "Tất cả",
+        Value = "Tất cả",
+    });
+
+}
+@section jsFooter{
+    <script>
+        $(document).ready(function () {
+            $('.select2').select2();
+            $("#divhidetype").hide();
+            $('#divhidedate').hide();
+            initMethodSelect();
+            $('input[name="ChangeType"][value="1"]').prop('checked', true);
+            $('input[name="WantApply"][value="1"]').prop('checked', true);
+            $('input[name="FromChange"][value="1"]').prop('checked', true);
+        });
+    </script>
+    <script>
+        function initMethodSelect() {
+            const method = $('#Stage');
+
+            method.select2({
+                tags: true,
+                tokenSeparators: [','],
+                width: 'resolve',
+                closeOnSelect: false
+            });
+
+            method.on('change', function () {
+                let selected = method.select2('data');
+                let text = selected.map(item => item.text).join(', ');
+                $('#StageString').val(text);
+
+            });
+        }
+    </script>
+    <script>
+
+        $('input[type="radio"][name="ChangeType"]').on('change', function () {
+            if ($(this).val() === '4') {
+                $('#divhidetype').show();
+            } else {
+                $('#divhidetype').hide();
+            }
+        });
+        $('input[type="radio"][name="WantApply"]').on('change', function () {
+            if ($(this).val() === '2') {
+                $('#divhidedate').show();
+                $("#TemporaryTime").removeClass("is-invalid");
+                $("#errorDate").hide();
+            } else {
+                $('#divhidedate').hide();
+                $("#TemporaryTime").val("");
+                $("#btnSave").show();
+            }
+        });
+    </script>
+    <script>
+        var item = {
+            init: function () {
+                item.registerEvents();
+            },
+            registerEvents: function () {
+                $('.btnFindVT').off('click').on('click', function (e) {
+                    e.preventDefault();
+                    var btn = $(this);
+                    var name = $('#tenvt').val();
+                    $.ajax({
+                        url: "/M4MRequest/FindFullNameVT",
+                        data: { name: name },
+                        dataType: "json",
+                        type: "POST",
+                        success: function (response) {
+                            console.log(response);
+                            var lankanListArray = JSON.parse(response.status);
+                            $("#ItemID").find("option").remove();
+                            $.each(lankanListArray, function (index, value) {
+                                $("#ItemID").append($("<option></option>").val(this.ID).html(this.Name));
+                            });
+
+
+                        }
+                    });
+                });
+            }
+        }
+        item.init();
+    </script>
+}
+<style>
+    p.myradio {
+        padding-top: 10px;
+        font-size: 18px;
+        color: #0b2de7;
+        font-style: italic;
+        font-weight: bold;
+    }
+
+    span.myradio {
+        padding-right: 16px;
+    }
+
+    input[type="radio"] {
+        width: 20px;
+        height: 20px;
+    }
+</style>
+@using (Html.BeginForm("Create", "M4MRequest", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card card-primary card-outline">
+                <div class="card-header">
+                    <h3 class="card-title">Tạo yêu cầu thay đổi</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label class="control-label">Thay đổi từ<span style="font-weight:bold;color:red">*</span></label>
+                            <p class="myradio" style=" margin-left: 10px;">
+                                <span class="myradio"> @Html.RadioButtonFor(m => m.FromChange, "1") Nội bộ </span>
+                                <span class="myradio"> @Html.RadioButtonFor(m => m.FromChange, "2") Bên ngoài</span>
+                            </p>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="control-label">Loại thay đổi<span style="font-weight:bold;color:red">*</span></label>
+                            <p class="myradio" style=" margin-left: 10px;">
+                                <span class="myradio"> @Html.RadioButtonFor(m => m.ChangeType, "1") Máy móc </span>
+                                <span class="myradio"> @Html.RadioButtonFor(m => m.ChangeType, "2") Nguyên vật liệu</span>
+                                <span class="myradio"> @Html.RadioButtonFor(m => m.ChangeType, "3") Phương pháp</span>
+                                <span class="myradio"> @Html.RadioButtonFor(m => m.ChangeType, "4") Khác</span>
+                            </p>
+                        </div>
+                        <div class="col-md-4" id="divhidetype">
+                            <label class="control-label">Chi tiết loại "Khác"</label>
+                            @Html.TextBoxFor(model => model.OtherType, new { @class = "form-control" })
+                        </div>
+                        <div class="col-md-3">
+                            <label class="control-label">Mong muốn áp dụng<span style="font-weight:bold;color:red">*</span></label>
+                            <p class="myradio" style=" margin-left: 10px;">
+                                <span class="myradio"> @Html.RadioButtonFor(m => m.WantApply, "1") Lâu dài </span>
+                                <span class="myradio"> @Html.RadioButtonFor(m => m.WantApply, "2") Tạm thời</span>
+
+                            </p>
+                        </div>
+
+
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label>Ngày dự kiến áp dụng<span style="font-weight:bold;color:red">*</span></label>
+                                <div class="input-group mb-3">
+                                    @Html.TextBoxFor(model => model.ExpectedDate, "", new
+                               {
+                                   @class = "date form-control",
+                                   @autocomplete = "off",
+                                   @style = "background: #fffde7",
+                                   @required = "required",
+
+                               })
+                                    <div class="input-group-append">
+                                        <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <script>
+                                $(function () {
+                                    $(".date").datepicker({
+                                        onSelect: function () {
+                                            validateDateFields();
+                                        }
+                                    });
+
+                                    $("#TemporaryTime, #ExpectedDate").on("change", function () {
+                                        validateDateFields();
+
+
+                                    });
+
+                                    function validateDateFields() {
+                                        var tempDateStr = $("#TemporaryTime").val();
+                                        var expectedDateStr = $("#ExpectedDate").val();
+
+                                        if (tempDateStr && expectedDateStr) {
+                                            var tempDate = parseDate(tempDateStr);
+                                            var expectedDate = parseDate(expectedDateStr);
+
+                                            if (tempDate < expectedDate) {
+                                                // Lỗi: ẩn nút, báo đỏ
+                                                $("#TemporaryTime").addClass("is-invalid");
+                                                $("#errorDate").show();
+                                                $("#btnSave").hide(); // Ẩn nút lưu
+                                            } else {
+                                                // Hết lỗi: hiển thị lại
+                                                $("#TemporaryTime").removeClass("is-invalid");
+                                                $("#errorDate").hide();
+                                                $("#btnSave").show(); // Hiện nút lưu lại
+                                            }
+                                        } else {
+                                            // Chưa nhập đủ → không báo lỗi nhưng vẫn hiện nút
+                                            $("#TemporaryTime").removeClass("is-invalid");
+                                            $("#errorDate").hide();
+                                            $("#btnSave").show();
+                                        }
+                                    }
+
+                                    function parseDate(str) {
+                                        // Tách ngày và giờ nếu có
+                                        var [datePart, timePart] = str.trim().split(" ");
+                                        var [month, day, year] = datePart.split("/"); // đang dùng MM/dd/yyyy
+
+                                        var hours = 0, minutes = 0, seconds = 0;
+
+                                        if (timePart) {
+                                            // Xử lý định dạng 12h (có AM/PM)
+                                            var isPM = timePart.toUpperCase().includes("PM");
+                                            var timeParts = timePart.replace(/AM|PM/i, "").trim().split(":");
+
+                                            hours = parseInt(timeParts[0], 10);
+                                            minutes = parseInt(timeParts[1], 10);
+                                            seconds = timeParts[2] ? parseInt(timeParts[2], 10) : 0;
+
+                                            if (isPM && hours < 12) hours += 12;
+                                            if (!isPM && hours === 12) hours = 0;
+                                        }
+
+                                        return new Date(parseInt(year), parseInt(month) - 1, parseInt(day), hours, minutes, seconds);
+                                    }
+
+                                });
+                            </script>
+
+                        </div>
+                        <div class="col-md-2" id="divhidedate">
+                            <label class="control-label">Ngày kết thúc áp dụng<span style="font-weight:bold;color:red">*</span></label>
+                            <div class="input-group mb-3">
+                                @Html.TextBoxFor(model => model.TemporaryTime, new
+                           {
+                               @class = "date form-control",
+                               @autocomplete = "off",
+                               @style = "background: #fffde7",
+
+                           })
+                                <div class="input-group-append">
+                                    <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                </div>
+                            </div>
+                            <span id="errorDate" style="color:red; display:none">❌ Ngày kết thúc phải lớn hơn ngày áp dụng</span>
+                        </div>
+                        <div class="col-md-4">
+                            <label>Khách hàng</label>
+                            @Html.DropDownListFor(model => model.CustomerID, (IEnumerable<SelectListItem>)ViewBag.Cus, "--- Chọn khách hàng( Không cần thiết ) ---", new { @class = "form-control select2", @style = "width: 100%;background: #b9ffbb" })
+                        </div>
+                        <div class="col-md-4">
+                            <label>Công đoạn thay đổi<span style="font-weight:bold;color:red">*</span></label>
+                            <select class="form-control select2" id="Stage" required multiple="multiple" style="width: 100%; background: #b9ffbb">
+
+                                @foreach (var item in items)
+                                {
+                                    <option value="@item.Value">@item.Text</option>
+                                }
+                            </select>
+                            <input type="hidden" name="ChangeStage" id="StageString" />
+                        </div>
+                        <div class='col-md-4'>
+                            <label>Tìm sản phẩm</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control tenvt" id="tenvt" placeholder="tìm theo mã ERP, mã khách, tên..." style=" background: #d6ffa7;">
+                                <div class="input-group-append btnFindVT" id="btnFindVT">
+                                    <span class="btn btn-default"><i class="fa fa-search"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                        @{
+                            List<SelectListItem> lproducts = new List<SelectListItem>();
+                        }
+                        <div class='col-md-8'>
+                            <label>Chọn Sản Phẩm</label>
+                            @Html.DropDownListFor(model => model.ItemID, lproducts, new { @class = "form-control", @style = "background: #f9d7d4;" })
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="card card-primary card-outline">
+                                        <div class="card-header" style="text-align:center">
+                                            <h3 class="card-title">Chi tiết thay đổi</h3>
+                                        </div>
+                                        <div class="card-body" style="padding:0">
+
+                                            <div class="table-responsive" style="height: 165px;">
+                                                <table class="table">
+                                                    <thead style="text-align:center">
+                                                        <tr>
+                                                            <th style="padding:0">Trước thay đổi<span style="font-weight:bold;color:red">*</span></th>
+                                                            <th style="padding:0">Sau thay đổi<span style="font-weight:bold;color:red">*</span></th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td>
+                                                                <textarea name="ChangeBefore" required class="form-control"></textarea>
+                                                            </td>
+                                                            <td>
+
+                                                                @Html.TextAreaFor(model => model.ChangeAfter, new { @class = "form-control", @required = "required" })
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <div class='input-group'>
+                                                                    <input class="form-control" id="a1" readonly type="text" value="" style="background: #f9d7d4;" />
+                                                                    <div class=" input-group-append">
+                                                                        <div class="input-group-text" style="padding:0">
+                                                                            <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                                                                <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
+                                                                                <input type='file' id="files1" accept="application/pdf" name="FileBefore">
+                                                                            </div>
+
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+
+                                                                <script>
+                                                                    $(document).ready(function () {
+
+                                                                        $("#files1").change(function () {
+
+                                                                            var data = new FormData();
+                                                                            var files = $("#files1").get(0).files;
+                                                                            for (i = 0; i < files.length; i++) {
+                                                                                data.append("files" + i, files[i]);
+                                                                            }
+
+                                                                            var namefile = files[0].name;
+                                                                            var typefile = namefile.split('.').pop();
+
+                                                                            document.getElementById("a1").value = namefile;
+
+
+
+                                                                        });
+
+                                                                    });
+                                                                </script>
+                                                            </td>
+                                                            <td>
+                                                                <div class='input-group'>
+                                                                    <input class="form-control" id="a2" readonly type="text" value="" style="background: #f9d7d4;" />
+                                                                    <div class=" input-group-append">
+                                                                        <div class="input-group-text" style="padding:0">
+                                                                            <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                                                                <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
+                                                                                <input type='file' id="files2" accept="application/pdf" name="FileAfter">
+                                                                            </div>
+
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <script>
+                                                                    $(document).ready(function () {
+
+                                                                        $("#files2").change(function () {
+
+                                                                            var data = new FormData();
+                                                                            var files = $("#files2").get(0).files;
+                                                                            for (i = 0; i < files.length; i++) {
+                                                                                data.append("files" + i, files[i]);
+                                                                            }
+
+                                                                            var namefile = files[0].name;
+                                                                            var typefile = namefile.split('.').pop();
+
+                                                                            document.getElementById("a2").value = namefile;
+
+
+
+                                                                        });
+
+                                                                    });
+                                                                </script>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <label>Lý do thay đổi<span style="font-weight:bold;color:red">*</span></label>
+                            @Html.TextAreaFor(model => model.ChangeReason, new { @class = "form-control", @required = "required", @rows = "5" })
+                        </div>
+                        <div class="col-md-12" style="margin-top:10px">
+                            <button class="btn btn-success form-control" id="btnSave" style="font-size:24px;"  type="submit"> Lưu Thông Tin </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+}
+

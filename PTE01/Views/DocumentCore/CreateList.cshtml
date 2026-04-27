@@ -1,0 +1,244 @@
+﻿@model Model.EF.Document
+
+@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    List<string> mTag = new List<string>() { "Ép nhựa", "Xi mạ", "Sơn In", "Ôtô", "Xe máy" };
+
+}
+@section jsFooter
+{
+    <script src="/Assets/plugin/ckfinder/ckfinder.js"></script>
+    <script src="/Assets/theme3/plugins/timepicker/bootstrap-timepicker.min.js"></script>
+    <script>
+        $(function () {
+
+            $('.select2').select2()
+            $(".date1").datepicker(
+                {
+                    dateFormat: 'mm/dd/yy',
+                    changeMonth: true,
+                    changeYear: true,
+                    numberOfYears: 1,
+                    numberOfMonths: 1,
+                    yearRange: "-90:+10",
+                    onSelect: function (selectedDate) {
+                        // we can write code here
+                    }
+                });
+
+            $('input[type="checkbox"].flat-green, input[type="radio"].flat-green').iCheck({
+                checkboxClass: 'icheckbox_flat-green',
+                radioClass: 'iradio_flat-green'
+            })
+            $('input[type="checkbox"].flat-red, input[type="radio"].flat-red').iCheck({
+                checkboxClass: 'icheckbox_flat-red',
+                radioClass: 'iradio_flat-red'
+            })
+
+        })
+    </script>
+
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+
+<div class="card card-primary">
+    <div class="card-header">
+        <h3 class="card-title">Thông tin tài liệu</h3>
+    </div>
+    @using (Html.BeginForm("Create", "Document", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+        <div class="card-body">
+            <div class="row" style="background: #f6fcfd; padding-bottom: 15px;">
+                <div class='col-md-2'>
+                    <label>Nguồn gốc</label>
+                    <select class="form-control" id="CateID" name="CateID" style="">
+                        <option selected="selected" value="1">KHÁCH HÀNG</option>
+                        <option value="2">NHÀ CUNG CẤP</option>
+                        <option value="3">NỘI BỘ</option>
+                        <option value="4">KHÁC</option>
+                    </select>
+                </div>
+                <div class='col-md-2'>
+                    <label>Mã KH- Mã NCC- N/A</label>
+                    <input class="form-control" id="Name" name="Name" style="" type="text" value="">
+                </div>
+                <div class='col-md-2'>
+                    <label>Mã SP- Mã báo giá- N/A</label>
+                    <input class="form-control" id="Name" name="Name" style="" type="text" value="">
+                </div>
+                <div class='col-md-6'>
+                    <label>Gắn Tag - key word</label>
+                    <select id="selectTag" class="form-control select2" multiple="multiple" data-placeholder="Empty" style="width: 100%; ">
+                        @foreach (var item in mTag)
+                        {
+                            <option value="@item">@item</option>
+                        }
+                    </select>
+                    <input type="hidden" id="ListUser" name="ListUser" value="" />
+                </div>
+                <div class='col-md-12' style="margin-top: 30px; background: #bdffcc;">
+                    <div class="row" style=" background: #bde78c; padding: 8px 12px;">
+                        <h4 style="margin: 0px;">DANH SÁCH FILE TÀI LIỆU</h4>
+                    </div>
+                        <div class="row">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:40px">STT</th>
+                                            <th style="width:180px">File</th>
+                                            <th style="width:180px">Phân loại 1</th>
+                                            <th style="width:180px">Phân loại 2</th>
+                                            <th style="min-width:150px">Tên/Diễn giải</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td style="text-align: center; font-size: 24px;">1</td>
+                                            <td>
+                                                <div class='input-group'>
+                                                    @Html.TextBoxFor(model => model.Link, new { @class = "form-control", @style = "background: #f9d7d4;", @placeholder = "*pdf,docx,xlxs,pttx.." })
+                                                    <div class=" input-group-append">
+                                                        <span class="input-group-text">
+                                                            <a id="btnViewFile" href="#"><span class="fa fa-paperclip"></span></a>
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <script>
+                                                    $('#btnViewFile').on('click', function (e) {
+                                                        e.preventDefault();
+                                                        var finder = new CKFinder();
+                                                        finder.selectActionFunction = function (url) {
+                                                            $('#Link').val(url);
+                                                            $('#btnViewFile').attr("href", $('#Link').val());
+                                                        };
+                                                        finder.popup();
+                                                    })
+                                                </script>
+                                            </td>
+                                            <td>
+                                                <select class="form-control" id="CateID" name="CateID" style="">
+                                                    <option selected="selected" value="1">Bản vẽ 2D</option>
+                                                    <option value="2">Bản vẽ 3D</option>
+                                                    <option value="3">Yêu cầu Báo Giá</option>
+                                                    <option value="4">TDS,MDS</option>
+                                                    <option value="5">Spec sản phẩm</option>
+                                                </select>
+                                            </td>
+                                            <td>
+                                                <select class="form-control" id="CateID" name="CateID" style="">
+                                                    <option selected="selected" value="1">Bản vẽ 2D</option>
+                                                    <option value="2">Bản vẽ 3D</option>
+                                                    <option value="3">Yêu cầu Báo Giá</option>
+                                                    <option value="4">TDS,MDS</option>
+                                                    <option value="5">Spec sản phẩm</option>
+                                                </select>
+                                            </td>
+                                            <td><input class="form-control" id="Name" name="Name" style="" type="text" value=""></td>
+                                        </tr>
+                                        <tr>
+                                            <td style="text-align: center; font-size: 24px;">2</td>
+                                            <td>
+                                                <div class='input-group'>
+                                                    @Html.TextBoxFor(model => model.Link, new { @class = "form-control", @style = "background: #f9d7d4;", @placeholder = "*pdf,docx,xlxs,pttx.." })
+                                                    <div class=" input-group-append">
+                                                        <span class="input-group-text">
+                                                            <a id="btnViewFile" href="#"><span class="fa fa-paperclip"></span></a>
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <script>
+                                                    $('#btnViewFile').on('click', function (e) {
+                                                        e.preventDefault();
+                                                        var finder = new CKFinder();
+                                                        finder.selectActionFunction = function (url) {
+                                                            $('#Link').val(url);
+                                                            $('#btnViewFile').attr("href", $('#Link').val());
+                                                        };
+                                                        finder.popup();
+                                                    })
+                                                </script>
+                                            </td>
+                                            <td>
+                                                <select class="form-control" id="CateID" name="CateID" style="">
+                                                    <option selected="selected" value="1">Bản vẽ 2D</option>
+                                                    <option value="2">Bản vẽ 3D</option>
+                                                    <option value="3">Yêu cầu Báo Giá</option>
+                                                    <option value="4">TDS,MDS</option>
+                                                    <option value="5">Spec sản phẩm</option>
+                                                </select>
+                                            </td>
+                                            <td>
+                                                <select class="form-control" id="CateID" name="CateID" style="">
+                                                    <option selected="selected" value="1">Bản vẽ 2D</option>
+                                                    <option value="2">Bản vẽ 3D</option>
+                                                    <option value="3">Yêu cầu Báo Giá</option>
+                                                    <option value="4">TDS,MDS</option>
+                                                    <option value="5">Spec sản phẩm</option>
+                                                </select>
+                                            </td>
+                                            <td><input class="form-control" id="Name" name="Name" style="" type="text" value=""></td>
+                                        </tr>
+                                        <tr>
+                                            <td style="text-align: center; font-size: 24px;">3</td>
+                                            <td>
+                                                <div class='input-group'>
+                                                    @Html.TextBoxFor(model => model.Link, new { @class = "form-control", @style = "background: #f9d7d4;", @placeholder = "*pdf,docx,xlxs,pttx.." })
+                                                    <div class=" input-group-append">
+                                                        <span class="input-group-text">
+                                                            <a id="btnViewFile" href="#"><span class="fa fa-paperclip"></span></a>
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <script>
+                                                    $('#btnViewFile').on('click', function (e) {
+                                                        e.preventDefault();
+                                                        var finder = new CKFinder();
+                                                        finder.selectActionFunction = function (url) {
+                                                            $('#Link').val(url);
+                                                            $('#btnViewFile').attr("href", $('#Link').val());
+                                                        };
+                                                        finder.popup();
+                                                    })
+                                                </script>
+                                            </td>
+                                            <td>
+                                                <select class="form-control" id="CateID" name="CateID" style="">
+                                                    <option selected="selected" value="1">Bản vẽ 2D</option>
+                                                    <option value="2">Bản vẽ 3D</option>
+                                                    <option value="3">Yêu cầu Báo Giá</option>
+                                                    <option value="4">TDS,MDS</option>
+                                                    <option value="5">Spec sản phẩm</option>
+                                                </select>
+                                            </td>
+                                            <td>
+                                                <select class="form-control" id="CateID" name="CateID" style="">
+                                                    <option selected="selected" value="1">Bản vẽ 2D</option>
+                                                    <option value="2">Bản vẽ 3D</option>
+                                                    <option value="3">Yêu cầu Báo Giá</option>
+                                                    <option value="4">TDS,MDS</option>
+                                                    <option value="5">Spec sản phẩm</option>
+                                                </select>
+                                            </td>
+                                            <td><input class="form-control" id="Name" name="Name" style="" type="text" value=""></td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        </div>
+        <div class="card-footer">
+            <button type="submit" class="btn btn-success" style="width:100%; font-size:24px;" onclick="openNav()">Lưu thông tin</button>
+        </div>
+    }
+</div>
+

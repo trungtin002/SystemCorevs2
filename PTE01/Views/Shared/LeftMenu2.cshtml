@@ -1,0 +1,39 @@
+﻿@{
+    string infoUser = (string)ViewBag.infoUser;
+    string avartar =(string)ViewBag.avatar;
+    string infoUser2 = (string)ViewBag.infoUser2;
+    string avartar2 = (string)ViewBag.avatar2;
+}
+
+<aside class="main-sidebar sidebar-dark-light elevation-4">
+    <a href="~/HOME/INDEX2" class="brand-link">
+        <img src="/Assets/theme3/dist/img/logo.png" alt="PTE Logo" class="brand-image img-circle elevation-3"
+             style="opacity: .8">
+        <span class="brand-text font-weight-light">HIỆP PHƯỚC THÀNH</span>
+    </a>
+    <div class="sidebar">
+        <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+            <div class="image">
+                <div style="width: 40px;height: 40px;border-radius: 50%;background: url('../../../@avartar');background-size: 40px;float: left;"></div>
+                @*<img src="/Assets/theme3/dist/img/user.png" class="img-circle elevation-2" alt="User Image">*@
+            </div>
+            <div class="info">
+                <a href="#" class="d-block">@infoUser</a>
+            </div>
+        </div>
+        <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+            <div class="image">
+                <div style="width: 40px;height: 40px;border-radius: 50%;background: url('../../../@avartar2');background-size: 40px;float: left;"></div>
+                @*<img src="/Assets/theme3/dist/img/user.png" class="img-circle elevation-2" alt="User Image">*@
+            </div>
+            <div class="info">
+                <a href="#" class="d-block">@infoUser2</a>
+            </div>
+        </div>
+        <nav class="mt-2">
+            <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+            </ul>
+        </nav>
+    </div>
+</aside>
+

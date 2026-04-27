@@ -1,0 +1,164 @@
+﻿@model PagedList.IPagedList<Model.EF.CILDevice>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Maintenance";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    List<SelectListItem> line = new List<SelectListItem>();
+    line.Add(new SelectListItem
+    {
+        Text = "--- Chọn dây chuyền ---",
+        Value = "",
+    });
+    line.Add(new SelectListItem
+    {
+        Text = "Injection X1",
+        Value = "Injection X1",
+    });
+    line.Add(new SelectListItem
+    {
+        Text = "Injection LH",
+        Value = "Injection LH",
+    });
+    line.Add(new SelectListItem
+    {
+        Text = "Line 1.1",
+        Value = "Line 1.1",
+    });
+    line.Add(new SelectListItem
+    {
+        Text = "Sơn in",
+        Value = "Sơn in",
+    });
+    List<SelectListItem> fatory = new List<SelectListItem>();
+    fatory.Add(new SelectListItem
+    {
+        Text = "--- Chọn Phân Xưởng ---",
+        Value = "",
+    });
+    fatory.Add(new SelectListItem
+    {
+        Text = "Phân Xưởng 1",
+        Value = "Phân Xưởng 1",
+    });
+}
+
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+            <div class="card-body">
+                @using (Html.BeginForm("Maintenance", "CIlDevice", FormMethod.Get))
+                {
+                    <div class="row">
+                        <div class="col-md-4 col-6" style="margin-bottom: 10px">
+                            <label>Tìm Kiếm</label>
+                            <input class="form-control" name="searchString" value="@ViewBag.SearchString"  type="text" placeholder="Tìm Kiếm" />
+                        </div>
+                        <div class="col-md-2 col-6" style="margin-bottom: 10px">
+                            <div class="form-group">
+                                <label>Ngày</label>
+                                <div class="input-group mb-3">
+
+                                    <input class="date form-control" autocomplete="off" value="@ViewBag.TargetDate" name="targetDate" />
+                                    <div class=" input-group-append">
+                                        <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <script>
+                            $(function () {
+                                $(".date").datepicker();
+                            });
+                        </script>
+                        <div class="col-md-2 col-6">
+                            <label>Phân xưởng</label>
+                            <select class="form-control select2" name="type1" style="background: #b4f3c3">
+
+                                @foreach (var item in fatory)
+                                {
+                                    <option value="@item.Value" @(item.Value == ViewBag.Type1 ? "selected" : "")> @item.Text</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2 col-6">
+                            <label>Dây chuyền</label>
+                            <select class="form-control select2" name="type" style="background: #b4f3c3">
+
+                                @foreach (var item in line)
+                                {
+                                    <option value="@item.Value" @(item.Value == ViewBag.Type ? "selected" : "")> @item.Text</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-2">
+                            <label>Search</label>
+                            <button class="btn btn-success form-control" type="submit"> Tìm </button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-body" style="max-height: 580px;overflow-y: auto; margin-top: 10px;">
+                <div class="row">
+                    @foreach (var item in Model)
+                    {
+                        <div class="card col-md-3 " style="border-radius: 2%;">
+                            <div class="row">
+                                <div class="col-4" style="margin-bottom: 11px;">
+                                    <img style="width:100%" src="~/Assets/theme3/dist/img/en.jpg" />
+                                </div>
+                                <div class="col-8" style="align-content:center">
+                                    <div class="row">
+                                        <div class="col-10">
+                                            <h3>@item.DeviceName</h3>
+                                            <h6>@item.Line</h6>
+                                            <h6>@item.Factory</h6>
+                                        </div>
+                                        <div class="col-2">
+                                            @if (item.FileCIL == null)
+                                            {
+
+
+                                                <p style="font-size:13px">Chưa có file</p>
+                                            }
+                                            else
+                                            {
+                                                <a href="@Url.Content("~/Data/CIL/" + item.FileCIL)" target="_blank">
+                                                    <img style="width: 45px; border-radius: 2%;" src="/Assets/theme3/dist/img/Picture5.png">
+                                                </a>
+                                            }
+                                        </div>
+
+                                    </div>
+                                </div>
+                                @using (Html.BeginForm("MainenancePlan", "CILSetUp", FormMethod.Get, new { @style = "padding: 0", @class = "form-control" }))
+                                {
+                                    <input type="hidden" name="DeviceId" value="@item.Id" />
+                                    <input type="hidden" name="actionDate" value="@ViewBag.TargetDate" />
+                                    <button type="submit" class="form-control btn btn-primary">Thực hiện hạng mục CIL</button>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="card-footer clearfix">
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("Maintenance", new { page, @searchString = ViewBag.SearchString, @type = ViewBag.Type }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+

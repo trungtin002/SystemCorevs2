@@ -1,0 +1,234 @@
+﻿@model PagedList.IPagedList<Model.EF.ContractSignIndex>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+
+}
+<style>
+    .table td {
+        padding: 4px;
+    }
+</style>
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Trình ký hợp đồng</h3>
+                <div class="card-tools">
+                    <a href="/ContractSign/Create" data-toggle="tooltip" title="Thêm mới "><i class="fa fa-plus-circle" style="font-size: 40px; color: red; margin:0 5px"></i></a>
+                    <a href="/ContractSign/ViewHistoryUpdate" data-toggle="tooltip" title="Xem lịch sử update ">
+                        <img style="width:40px;margin-bottom:20px" src="~/Assets/theme3/dist/img/preview.png" />
+                    </a>
+                    <a href="javascript:void(0)" data-toggle="modal" data-target="#previewModal" title="Xem quyền">
+                        <img style="width:40px;margin-bottom:20px" src="~/Assets/theme3/dist/img/not03.png" />
+                    </a>
+                    <div style="float:left">
+                        @using (Html.BeginForm("Index", "ContractSign", FormMethod.Get))
+                        {
+                            <div class="input-group " style="width: 350px;" data-toggle="tooltip" title="Tìm bằng mã nhân viên, họ tên, tên khách hàng">
+                                <input type="text" value="@ViewBag.SearchString" name="searchString" class="form-control float-right" placeholder="search by ....">
+                                <select class="form-control" name="Status" id="Status" style="background: #e5ffe6;">
+                                    <option value="">Tất cả</option>
+                                    <option value="Expired">Expired</option>
+                                    <option value="Expiring Soon">Expiring Soon (60days)</option>
+                                    <option value="Active">Active</option>
+                                    <option value="Cancel">Cancel</option>
+                                </select>
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                                </div>
+                                <script type="text/javascript">
+                                       $(document).ready(() => {
+                                           $("#Status option[value='@ViewBag.Status']").prop('selected', true);
+                                           $("#Status").val('@ViewBag.Status');
+                                       });
+                                </script>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th width="50px">ID </th>
+                                <th>Create info</th>
+                                <th>Customer</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th>TPKD</th>
+                                <th>GDKD</th>
+                                <th>GDTC</th>
+                                <th>GDCL</th>
+                                <th>Detail</th>
+                                <th> </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr style="border-left: 6px solid green;">
+                                    <td>@item.ID</td>
+                                    <td style="font-weight:bold">
+                                        @item.PerName
+                                        <div class="tooltipImage" style="background: url('@item.PerImg');background-size: 35px;margin:6px;background-repeat:round;width:48px;height:48px">
+                                            <span>
+                                                <img src="@item.PerImg" style="width: 100px;">
+                                                <p>@item.PerID</p>
+                                            </span>
+                                        </div>
+                                        <p style="font-weight:normal">( MSHD : @item.Code)</p>
+                                    </td>
+
+                                    <td>@item.CusName</td>
+                                    <td>
+                                        <p style=" margin-bottom: 0;">@item.StartDate.ToString("dd/MM/yyyy")</p>
+                                        <b>@item.EndDate.ToString("dd/MM/yyyy")</b>
+                                    </td>
+                                    <td>
+                                        @item.tinhtrang
+                                    </td>
+                                    <td>
+                                        @if (item.Approve1 == null)
+                                        {<img style="width:48px" src='/Assets/theme3/dist/img/icon-wait2.png' /> }
+                                        else
+                                        {
+                                            if (item.Approve1 == true)
+                                            {<img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' />}
+                                            else
+                                            {<img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' />}
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.Approve2 == null)
+                                        {<img style="width:48px" src='/Assets/theme3/dist/img/icon-wait2.png' /> }
+                                        else
+                                        {
+                                            if (item.Approve2 == true)
+                                            {<img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' />}
+                                            else
+                                            {<img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' />}
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.Approve3Name != null)
+                                        {
+                                            if (item.Approve3 == null)
+                                            {<img style="width:48px" src='/Assets/theme3/dist/img/icon-wait2.png' /> }
+                                            else
+                                            {
+                                                if (item.Approve3 == true)
+                                                {<img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' />}
+                                                else
+                                                {<img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' />}
+
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <img style="width:48px"  src="~/Assets/theme3/dist/img/na.png" />
+                                           
+                                        }
+
+                                    </td>
+                                    <td>
+                                        @if (item.Approve4Name != null)
+                                        {
+                                            if (item.Approve4 == null)
+                                            {<img style="width:48px" src='/Assets/theme3/dist/img/icon-wait2.png' /> }
+                                            else
+                                            {
+                                                if (item.Approve4 == true)
+                                                {<img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' />}
+                                                else
+                                                {<img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' />}
+
+                                            }
+                                        }
+                                        else
+                                        {
+
+                                            <img style="width:48px" src="~/Assets/theme3/dist/img/na.png" />
+                                        }
+                                    </td>
+                                    <td>
+                                        <a href="/ContractSign/Edit/@item.ID"><img src="/Assets/theme3/dist/img/icon-viewmore.png"></a>
+                                    </td>
+                                    <td>
+                                        @if (item.LinkFile0 != null)
+                                        {
+
+
+                                            <img src="/Assets/theme3/dist/img/icon-pdf.png" style="height:48px">
+                                        }
+                                        else
+                                        {
+                                            <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height:48px">
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer clearfix">
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("Index", new { page, @searchString = @ViewBag.SearchString, @status = @ViewBag.Status }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="previewModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+
+            <!-- HEADER -->
+            <div class="modal-header">
+                <h5 class="modal-title">Xem quyền</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+
+            <!-- BODY -->
+            <div class="modal-body">
+               <div class="table-responsive">
+                   <table class="table table-bordered table-hover">
+                       <thead>
+                           <tr>
+                               <th>ID</th>
+                               <th>Mô tả</th>
+                               <th>Danh sách user</th>
+                           </tr>
+                       </thead>
+                       <tbody>
+                           @foreach (var item in ViewBag.Permission)
+                           {
+                               <tr>
+                                   <td>@item.ID</td>
+                                   <td>@item.Name</td>
+                                   <td>@item.ListUser</td>
+                               </tr>
+                           }
+
+                       </tbody>
+                   </table>
+               </div>
+            </div>
+
+            <!-- FOOTER -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+            </div>
+
+        </div>
+    </div>
+</div>

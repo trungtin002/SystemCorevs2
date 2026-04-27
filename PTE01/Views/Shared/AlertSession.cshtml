@@ -1,0 +1,32 @@
+﻿<script src="~/Scripts/AutoRefesh.js"></script>
+<div class="container">
+    <!-- Button to Open the Modal -->
+    <button id="ShowAlert" type="button" class="btn btn-warning" data-toggle="modal" data-target="#demoModal">
+        Open modal
+    </button>
+
+    <!-- The Modal -->
+    <div class="modal" id="demoModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header">
+                    <h4 class="modal-title">Thông báo</h4>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body">
+                    <h4>Thời gian phiên còn lại: <a style="color:red" id="TimeDown"> </a></h4>
+                    <h4>Bạn có muốn tiếp tục?</h4>
+                </div>
+                <!-- Modal footer -->
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-success" data-dismiss="modal" onclick="Continue()">Có</button>
+                    <button type="button" id="LogOut" class="btn btn-danger" data-dismiss="modal" onclick="LogOut()">Không</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,99 @@
+﻿@model PagedList.IPagedList<Model.View.ProjectList>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title"> @{Html.RenderAction("UMViewDetail", "UserManual", new { item = ViewBag.uManual }); }Dự án sản phẩm</h3>
+                <div class="card-tools">                
+                    <a href="/Project/CreateSP" data-toggle="tooltip" title="Thêm mới "><i class="fa fa-plus-circle" style="font-size: 40px; color: red"></i></a>
+                    <div style="float:left">
+                        @using (Html.BeginForm("IndexSP", "Project", FormMethod.Get))
+                        {
+                            <div class="input-group " style="width: 200px;">
+                                <input type="text" value="@ViewBag.SearchString" name="searchString" class="form-control float-right" placeholder="search by..." data-toggle="tooltip" title="Tìm bằng mã ERP, mã dự án, tên dự án, tên khách hàng">
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive" style="overflow:inherit">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th width="110px">Project ID</th>
+                                <th>Project Name</th>
+                                <th>Customer</th>
+                                <th width="70px">Task</th>
+                                <th width="100px">Status</th>
+                                <th width="70px">Createby</th>
+                                <th width="100px">Due date</th>
+                                <th width="70px">Import</th>
+                                <th width="60px">Config</th>
+                                <th width="60px">View</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr style="border-left: 6px solid green;">
+                                    <td style="font-weight: bold;">@item.ProCode</td>
+                                    <td>
+                                        <a href="/Project/Edit/@item.ID"><b>@item.Name</b></a><br />
+                                        <span style="font-style: italic; color: #6c757d;">@string.Join(", ", item.ListItem)</span>
+                                    </td>
+                                    <td>@item.Customer</td>
+                                    <td><span style="font-weight:bold; color:green;"> @item.Count1 </span>/@item.Count2 </td>
+                                    @if (item.Status == 0)
+                                    {
+                                        <td style="background: #ffc107;font-size:12px;">Working</td>
+                                    }
+                                    @if (item.Status == 1)
+                                    {
+                                        <td style="background: #28a745; font-size: 12px;">Done</td>
+                                    }
+                                    @if (item.Status == 2)
+                                    {
+                                        <td style="background: #dc3545; font-size: 12px;">Delay</td>
+                                    }
+                                    @if (item.Status == 3)
+                                    {
+                                        <td style="background: #9e9e9e; font-size: 12px;">Cancel</td>
+                                    }
+                                    <td>
+                                        <div class="tooltipImage" style="background: url('@item.ImageOwner');background-size: 35px;">
+                                            <span>
+                                                <img src="@item.ImageOwner" style="width: 100px;">
+                                                <p>@item.CreateBy</p>
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td> @item.EndDate.ToString("dd/MM/yyyy")</td>
+                                    <td><a href="/Project/LoadDataFromExcelToGV?idpro=@item.ID"><img src="~/Assets/theme3/dist/img/iexcel2.png" /></a></td>
+                                    <td><a href="/Project/EditSP/@item.ID"><span class='fa fa-cogs' style="font-size: 20px;"></span></a></td>
+                                    <td><a href="/Project/Edit/@item.ID"><img src="/Assets/theme3/dist/img/icon-viewmore.png"></a></td>
+
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer clearfix">
+              
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("Index", new { page, @searchString = @ViewBag.SearchString }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

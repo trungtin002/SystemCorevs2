@@ -1,0 +1,361 @@
+﻿@{
+    var infoUser = (Model.EF.User)ViewBag.infoUser;
+    string avartar =(string)ViewBag.avatar;
+    Model.EF.InfoCom infocom= ViewBag.infoCom;
+    DateTime homnay = DateTime.Now;
+}
+
+<aside class="main-sidebar sidebar-dark-light elevation-4">
+    <a href="~/" class="brand-link">
+        @*<img src="/Assets/theme3/dist/img/logo.png" alt="PTE Logo" class="brand-image img-circle elevation-3"
+             style="opacity: .8">
+        <span class="brand-text font-weight-light">HIỆP PHƯỚC THÀNH</span>*@
+        <img src="@infocom.Logo2" alt="Logo" class="brand-image img-circle elevation-3"
+             style="opacity: .8">
+        <span class="brand-text font-weight-light">@infocom.Name</span>
+    </a>
+    <div class="sidebar">
+        @*<div class="user-panel mt-3 pb-3 mb-3 d-flex">
+            <div class="image">
+                <div style="width: 40px;height: 40px;border-radius: 50%;background: url('../../../@avartar');background-size: 40px;float: left;"></div>
+            </div>
+            <div class="info">
+                <a href="~/Personal/ViewPer" class="d-block">@Model.FullName</a>
+                 @Html.ActionLink("Thoát", "Logout", "Login") <i class="fa fa-sign-out" aria-hidden="true"></i>
+            </div>
+        </div>*@
+        <nav class="mt-2">
+            <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+
+                <li class="nav-item has-treeview">
+                    <a href="#" class="nav-link">
+                        <i class="nav-icon fa fa-shopping-cart"></i><p>Vật Tư<i class="right fa fa-angle-left"></i></p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="~/ItemF/Index" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-info"></i> <p>Item Fast(vật tư-sản phẩm)</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/ProposalToMaterial/index" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-info"></i>
+                                <p>Đề Nghị Cấp<span class="right badge badge-info">New</span></p>
+
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/ProposalToBuy/index" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-danger"></i>
+                                <p>Đề Nghị Mua</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/ProposalToBuy/buy" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-danger"></i>
+                                <p>Vật Tư Đã Duyệt</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/ProposalToBuy/WaitImport?ngay=@homnay.ToShortDateString()" class="waitimport nav-link">
+                                <i class="fa fa-circle-o nav-icon text-danger"></i>
+                                <p>Ngày Về Vật Tư</p>
+                            </a>
+                            @*<script>
+                        $(document).ready(function () {
+                            var today = new Date();
+                            $('#waitimport').attr("href", "../../ProposalToBuy/WaitImport?ngay=" + (today.getMonth() + 1) + "-" + today.getDate() + "-" + today.getFullYear());
+
+                        });
+                    </script>*@
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/ProposalToBuy/reportbuy" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-danger"></i>
+                                <p>Tiến Độ Mua Hàng</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/Itemprice" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-danger"></i>
+                                <p>Giá Mua Vật Tư</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/ItempriceKH" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-danger"></i>
+                                <p>Giá Bán Vật Tư</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/Vendor" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-danger"></i>
+                                <p>Nhà Cung Cấp</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/ItemPacking" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-danger"></i>
+                                <p>Quy Cách Đóng Gói</p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                <li class="nav-item has-treeview">
+                    <a href="#" class="nav-link">
+                        <i class="nav-icon fa fa-microphone"></i><p>Cuộc Họp<i class="right fa fa-angle-left"></i></p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="~/Meeting/MeetingRoom/1" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-danger"></i><p>Thông tin phòng họp</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/Meeting/index" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-danger"></i><p>Thông tin cuộc họp</p>
+                            </a>
+                        </li>
+                        @*<li class="nav-item">
+                    <a href="~/Meeting/IndexMinutesMeeting" class="nav-link">
+                        <i class="fa fa-circle-o nav-icon text-danger"></i><p>Biên Bản Họp</p>
+                    </a>
+                </li>*@
+
+                    </ul>
+                </li>
+                <li class="nav-item has-treeview">
+                    <a href="#" class="nav-link">
+                        <i class="nav-icon fa fa-graduation-cap"></i><p>Đào Tạo<i class="right fa fa-angle-left"></i></p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="~/Document/Index" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-danger"></i><p>Tài liệu</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/DoTestQuestion/Index" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-danger"></i><p>Làm Trắc Nghiệm</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/Dictionary/Index" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-danger"></i><p>Từ Điển Kinh Nghiệm</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/Dictionary/Index2" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-danger"></i><p>Từ Điển Kiến Thức</p>
+                            </a>
+                        </li>
+
+                    </ul>
+                </li>
+                <li class="nav-item has-treeview">
+                    <a href="#" class="nav-link">
+                        <i class="nav-icon fa fa-industry"></i><p>ERP Infor Styline<i class="right fa fa-angle-left"></i></p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="~/ERP/indexitem" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-info"></i> <p>Item (vật tư-sản phẩm)</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/ERP/indexvendor" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-info"></i> <p>Vendor</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/ERP/indexbom" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-info"></i> <p>BOM Info</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/BomItem/VersionBOM" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-info"></i> <p>BOM List</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/BomItem/ListRequest" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-info"></i> <p>BOM Approve</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/ERP/index3e" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-info"></i> <p>Kế Hoạch Sản Xuất</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/ERP/RecordProduction" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-info"></i> <p>SX-QC Xác nhận TP </p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/RecordMaterial/IndexDetail" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-info"></i> <p>Export Data Xác nhận NVL </p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/ERP/indexproj" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-info"></i> <p>Dự Án</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/ERP/IndexPNKMH" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-info"></i> <p>Nhập Kho Mua Hàng</p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                <li class="nav-item has-treeview">
+                    <a href="#" class="nav-link">
+                        <i class="nav-icon fa fa-industry"></i><p>Sản Xuất<i class="right fa fa-angle-left"></i></p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="~/RFQuotation/index" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-info"></i>
+                                <p>Yêu Cầu Báo Giá<span class="right badge badge-info">New</span></p>
+
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/PurchaseOrder/index" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-info"></i>
+                                <p>Đơn Đặt Hàng</p>
+
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/T5SDefect/index" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-info"></i>
+                                <p>Defect 5S<span class="right badge badge-info">New</span></p>
+
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/Product/index" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-danger"></i><p>Thông tin Sản Phẩm</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/BOMItem/index" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-danger"></i><p>BOM Sản Xuất</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/Planing/index3" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-info"></i> <p>Kế Hoạch Sản Xuất<span class="right badge badge-info">New</span></p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                <li class="nav-item has-treeview">
+                    <a href="#" class="nav-link">
+                        <i class="nav-icon fa fa-magic"></i><p>Công Cụ<i class="right fa fa-angle-left"></i></p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="~/ProjectFile/index" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-info"></i>
+                                <p>Hồ Sơ Báo Giá Hợp Đồng<span class="right badge badge-info">New</span></p>
+
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/Task/index" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-info"></i><p>Quản Lý Nhiệm Vụ<span class="right badge badge-info">New</span></p>
+                            </a>
+                        </li>
+                    </ul>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="~/Project/index" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-info"></i><p>Quản Lý Dự Án<span class="right badge badge-info">New</span></p>
+                            </a>
+                        </li>
+                    </ul>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="~/Calendar/Personal" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-info"></i><p>Lịch của tôi<span class="right badge badge-info">New</span></p>
+                            </a>
+                        </li>
+                    </ul>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="~/Checklist/index" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-danger"></i><p>Checklist Form</p>
+                            </a>
+                        </li>
+                    </ul>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="~/Checklist/history" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-danger"></i><p>Checklist History</p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                <li class="nav-item has-treeview">
+                    <a href="#" class="nav-link">
+                        <i class="nav-icon fa fa-question-circle-o"></i><p>Khảo Sát - Góp Ý<i class="right fa fa-angle-left"></i></p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="~/MMRate/Index" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-danger"></i><p>Đánh Giá MM</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/AllRate/Index" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-danger"></i><p>Khảo Sát Nhân Viên</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/Comment/Index" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-danger"></i><p>Phản Ánh / Góp Ý</p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                @*<li class="nav-item has-treeview">
+                    <a href="#" class="nav-link">
+                        <i class="nav-icon fa fa-users"></i><p>Hành Chính Nhân Sự<i class="right fa fa-angle-left"></i></p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="~/ProposalRecruitment/Index" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-danger"></i><p>Yêu Cầu Tuyển Dụng</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/User/Index" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-danger"></i><p>Tài khoản đăng nhập</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/Personal/CheckInOut" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-danger"></i><p>Chi Tiết Chấm Công</p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>*@
+                <li class="nav-item">
+                    <a href="~/FixRequest/Index" class="nav-link">
+                        <i class="fa fa-wrench nav-icon"></i><p>Sửa Chữa Thiết Bị</p>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="~/Home/Chat" class="nav-link">
+                        <i class="fa fa-wrench nav-icon"></i><p>Chat App</p>
+                    </a>
+                </li>
+
+            </ul>
+        </nav>
+    </div>
+</aside>
+

@@ -1,0 +1,148 @@
+﻿
+@model PagedList.IPagedList<Model.EF.BOS1>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "ViewByEmp";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    var ListStatus = new List<SelectListItem>();
+    ListStatus.Add(new SelectListItem
+    {
+        Text = "Tất cả",
+        Value = "0",
+    });
+    ListStatus.Add(new SelectListItem
+    {
+        Text = "Đã thực hiện",
+        Value = "1",
+    });
+    ListStatus.Add(new SelectListItem
+    {
+        Text = "Chưa thực hiện",
+        Value = "2",
+    });
+}
+@section jsFooter
+{
+    <script src="/Scripts/ChangeStatusUser.js"></script>
+    <script src="/Scripts/ChangeStatusUser.js"></script>
+    <script src="/Assets/theme3/plugins/datepicker/js/bootstrap-datetimepicker.js"></script>
+    <script src="/Assets/theme3/plugins/datepicker/js/locales/bootstrap-datetimepicker.fr.js" charset="UTF-8"></script>
+    <script>
+        $(".date").datepicker();
+    </script>
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fa fa-clipboard"></i>Lịch chấm BOS</h3>
+                @using (Html.BeginForm("ViewByEmp", "BOS", FormMethod.Get))
+                {
+                    <div class="row">
+                        <div class="col-md-2">
+                            <label class="control-label" style="color: #FF5722;">Từ</label><br>
+                            <div class="bootstrap-timepicker">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <input type="text" id="startDate" name="startDate" class="form-control date" readonly="readonly" value="@ViewBag.startDate.ToShortDateString()"><br>
+                                        <div class="input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="control-label" style="color: #FF5722;">Đến</label><br>
+                            <div class="bootstrap-timepicker">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <input type="text" id="endDate" name="endDate" class="form-control date" readonly="readonly" value="@ViewBag.endDate.ToShortDateString()"><br>
+                                        <div class="input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="control-label" style="color: #FF5722;">Trạng thái</label><br>
+                            <select class="form-control" name="status">
+                                @foreach (var item in ListStatus)
+                                {
+                                    if (ViewBag.status.ToString() == item.Value)
+                                    {
+                                        <option value="@item.Value" selected>@item.Text</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@item.Value">@item.Text</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="control-label" style="color: #FF5722;">Search</label><br>
+                            <input type="text" class="form-control" id="searchString" name="searchString" value="@ViewBag.SearchString" placeholder="Tìm kiếm" />
+                        </div>
+                        <div>
+                            <label class="control-label" style="color: #FF5722;">Tìm kiếm</label><br>
+                            <div class="form-group text-center">
+                                <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i>Tìm kiếm</button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <script src="~/Scripts/jquery-1.9.1.min.js"></script>
+            @if (Model != null)
+            {
+                <div class="card-body">
+                    <table class="table table-striped table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th style="width:100px">Mã NV</th>
+                                <th>Tên NV</th>
+                                <th style="width:100px">Bộ phận</th>
+                                <th style="width: 100px">BOS</th>
+                                <th style="width: 100px">Deadline</th>
+                                <th style="width: 100px">Action</th>
+                                <th style="width: 100px">View Task</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@item.PerID</td>
+                                    <td>@item.PerName</td>
+                                    <td>@item.DeptName</td>
+                                    <td>@item.ContentName</td>
+                                    <td>@item.Deadline.ToShortDateString()</td>
+                                    <td>
+                                        @if (item.ActionStatus == true)
+                                        {
+                                            <a href="/BOSAction/Infor/@item.ID">@item.ActionDate.Value.ToShortDateString()</a>
+                                        }
+                                        else
+                                        {
+                                            <a href="/BOSAction/GrantByID/@item.ID"><i class="fa fa-hand-o-up"></i></a>}
+                                    </td>
+                                    <td><a href="/Task/Edit/@item.TaskID"><i class="fa fa-eye"></i></a> </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer clearfix">
+                    <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                        @Html.PagedListPager(Model, page => Url.Action("Index", new { page, @searchString = @ViewBag.SearchString }))
+                    </div>
+                </div>}
+
+
+        </div>
+    </div>
+</div>

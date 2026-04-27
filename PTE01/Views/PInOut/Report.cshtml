@@ -1,0 +1,306 @@
+﻿@model Model.EF.PInOut4
+@{
+    ViewBag.Title = "ViewReportGotGoods";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    var fromDate = Request["fromDate"];
+    var toDate = Request["toDate"];
+}
+@section jsFooter
+    {
+    <script src="~/Assets/theme3/js/controler/ChangeStatusCategory.js"></script>
+    <script>
+        function updateDateRange() {
+            var thang = parseInt($('#thang').val());
+            var nam = parseInt($('#nam').val());
+
+            var month = ('0' + thang).slice(-2);
+            var firstDay = `${month}/01/${nam}`;
+            var lastDate = new Date(nam, thang, 0).getDate();
+            var lastDay = `${month}/${lastDate}/${nam}`;
+
+            $('#ngay1').val(firstDay);
+            $('#ngay2').val(lastDay);
+            $('#ngay1R').val(firstDay);
+            $('#ngay2R').val(lastDay);
+        }
+
+        $(document).ready(function () {
+            updateDateRange();
+
+            $('#thang, #nam').change(function () {
+                updateDateRange();
+            });
+        });
+    </script>
+    <script type="text/javascript">
+        google.charts.load('current', { 'packages': ['corechart'] });
+        google.charts.setOnLoadCallback(drawChart);
+
+        function drawChart() {
+
+            var data = google.visualization.arrayToDataTable([
+                ['Task', 'Hours per Day'],
+                ['Có hàng hóa', @Model.Goods],
+                ['Có mang hàng về', @Model.CountHaveGoods],
+                ['Không có hàng hóa', @Model.NotGoods],
+                ['Không mang về', @Model.CountNotGoods],
+            ]);
+
+
+            var options = {
+                title: 'Thống kê ra vào có hàng hóa'
+            };
+
+            var data1 = google.visualization.arrayToDataTable([
+                ['Task', 'Hours per Day'],
+                ['Không quay lại', @Model.CountNotBack],
+                ['Có quay lại', @Model.CountBack],
+                ['Đi nơi khác', @Model.CountOther],
+                ['Lý do "Cá nhân"', @Model.CountReason],
+            ]);
+
+
+            var options1 = {
+                title: 'Thống kê ra vào'
+            };
+
+             var data2 = google.visualization.arrayToDataTable([
+                 ['Task', 'Hours per Day'],
+                 ['Khu vực HP', @Model.CountHP],
+                 ['Khu vực LH', @Model.CountLH],
+                 ['Giữa 2 khu vực HP và LH', @Model.CountHPLH],
+             ]);
+
+
+             var options2 = {
+                 title: 'Thống kê di chuyển giữa các xưởng'
+            };
+
+              var data3 = google.visualization.arrayToDataTable([
+                 ['Task', 'Hours per Day'],
+                  ['Bất thường', @Model.CountWarning],
+                  ['Bất thường(có hàng hóa)', @Model.CountWarGoods],
+             ]);
+
+
+             var options3 = {
+                 title: 'Cảnh báo'
+             };
+            var chart = new google.visualization.PieChart(document.getElementById('piechart'));
+            var chart1 = new google.visualization.PieChart(document.getElementById('piechart1'));
+            var chart2 = new google.visualization.PieChart(document.getElementById('piechart2'));
+            var chart3 = new google.visualization.PieChart(document.getElementById('piechart3'));
+
+
+
+            chart.draw(data, options);
+            chart1.draw(data1, options1);
+            chart2.draw(data2, options2);
+            chart3.draw(data3, options3);
+
+
+        }
+    </script>
+}
+<div class="col-md-12">
+    <div class="card card-primary card-outline">
+
+        @using (Html.BeginForm("Report", "PInOut", FormMethod.Get))
+        {
+
+            <div class="card-header">
+                <h3 class="card-title">Thống Kê Ra Vào Cổng Trong Của Nhân Viên</h3>
+                <div class="card-tools d-flex" style="width: 350px;">
+                    <select id="thang" class="form-control">
+                        @for (int i = 1; i <= 12; i++)
+                        {
+                            DateTime? month = ViewBag.FromDate;
+                            <option value="@i" @(month.HasValue && i == month.Value.Month ? "selected" : "")>Tháng @i</option>
+                        }
+                    </select>
+                    <input type="hidden" id="ngay1" name="fromDate" class="form-control" readonly />
+
+                    <select id="nam" class="form-control">
+                        @for (int i = 2025; i <= DateTime.Now.Year; i++)
+                        {
+                            DateTime? year = ViewBag.FromDate;
+                            <option value="@i" @(year.HasValue && i == year.Value.Year ? "selected" : "")>@i</option>
+                        }
+                    </select>
+                    <input type="hidden" id="ngay2" name="toDate" class="form-control" readonly />
+
+                    <div class="form-group text-center">
+                        <button type="submit" class="btn btn-primary btn-outline" style="width: 100%; background: #28a745;"><i class="fa fa-search" style="font-size: 17px; font-weight: bold;"></i></button>
+                    </div>
+
+                </div>
+            </div>
+
+
+
+        }
+
+
+        @if (Request["fromDate"] != null && Request["toDate"] != null)
+        {
+            
+
+            <div class="col-12" style="text-align:center">
+                <span style="font-weight:bold; font-size:20px">Tổng số phiếu là @Model.Total</span>
+                <div class="form-group text-center" style="margin-left: 10px;">
+                    @using (Html.BeginForm("ExportExcel", "PInOut", FormMethod.Post))
+                    {
+                        <input type="hidden" value="@ViewBag.FromDate" id="ngay1R" name="fromDate" />
+                        <input type="hidden" value="@ViewBag.ToDate"id="ngay2R" name="toDate" />
+                        <button type="submit" class="btn btn-success" style="width: 100%;">
+                            <i class="fa fa-file-excel"></i> Xuất Excel
+                        </button>
+                    }
+
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3" style="text-align:center">
+                        <div id="piechart" style="width:100%; height:400px"></div>
+                    </div>
+                    <div class="col-md-3" style="text-align:center">
+                        <div id="piechart1" style="width:100%; height:400px"></div>
+                    </div>
+                    <div class="col-md-3" style="text-align:center">
+                        <div id="piechart2" style="width:100%; height:400px"></div>
+                    </div>
+                    <div class="col-md-3" style="text-align:center">
+                        <div id="piechart3" style="width:100%; height:400px"></div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="card-body">
+                        <div class=" row">
+                            <div class="col-md-3">
+                                <h3> Ra vào có HÀNG HÓA</h3>
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th width="75%"></th>
+                                                <th> Số lượng</th>
+
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr style="border-left: 6px solid green;">
+                                                <th>Không mang hàng theo/tổng số phiếu</th>
+                                                <td><a href="/PInOut/Index?fromDate=@fromDate&toDate=@toDate&types=NotGoods" style="text-decoration:none">@Model.NotGoods</a>/<a>@Model.Total</a></td>
+
+                                            </tr>
+                                            <tr style="border-left: 6px solid green;">
+                                                <th>Có mang hàng về/Có mang hàng theo</th>
+                                                <td><a href="/PInOut/index?fromDate=@fromDate&toDate=@toDate&types=Back " style="text-decoration:none">@Model.CountHaveGoods</a>/<a href="/PInOut/Index?fromDate=@fromDate&toDate=@toDate&types=Goods" style="text-decoration:none">@Model.Goods</a></td>
+
+                                            </tr>
+                                            <tr style="border-left: 6px solid green;">
+                                                <th>Không mang hàng về/Có mang hàng theo</th>
+                                                <td><a href="/PInOut/index?fromDate=@fromDate&toDate=@toDate&types=NotBack " style="text-decoration:none">@Model.CountNotGoods</a>/<a href="/PInOut/Index?fromDate=@fromDate&toDate=@toDate&types=Goods" style="text-decoration:none">@Model.Goods</a></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <h3>Ra vào</h3>
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th width="75%"></th>
+                                                <th> Số lượng</th>
+
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+
+                                            <tr style="border-left: 6px solid green;">
+                                                <th>Số phiếu ra không quay lại</th>
+                                                <td><a href="/PInOut/Index?fromDate=@fromDate&toDate=@toDate&types=NB" style="text-decoration:none">@Model.CountNotBack</a></td>
+
+                                            </tr>
+                                            <tr style="border-left: 6px solid green;">
+                                                <th>Số Phiếu ra có quay lại</th>
+                                                <td><a href="/PInOut/Index?fromDate=@fromDate&toDate=@toDate&types=B" style="text-decoration:none">@Model.CountBack</a></td>
+                                            </tr>
+                                            <tr style="border-left: 6px solid green;">
+                                                <th>Số phiếu đi nơi khác</th>
+                                                <td><a href="/PInOut/index?fromDate=@fromDate&toDate=@toDate&types=O " style="text-decoration:none">@Model.CountOther</a></td>
+
+                                            </tr>
+                                            <tr style="border-left: 6px solid green;">
+                                                <th>Số phiếu lý do "Cá nhân"</th>
+                                                <td><a href="/PInOut/index?fromDate=@fromDate&toDate=@toDate&types=Reason " style="text-decoration:none">@Model.CountReason</a></td>
+
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                            </div>
+                            <div class="col-md-3">
+                                <h3>Di chuyển giữa các xưởng</h3>
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th width="75%"></th>
+                                                <th> Số lượng</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr style="border-left: 6px solid green;">
+                                                <th>Trong khu vực HP</th>
+                                                <td><a href="/PInOut/index?fromDate=@fromDate&toDate=@toDate&types=HP" style="text-decoration:none">@Model.CountHP</a></td>
+                                            </tr>
+                                            <tr style="border-left: 6px solid green;">
+                                                <th>Trong khu vực LH </th>
+                                                <td><a href="/PInOut/index?fromDate=@fromDate&toDate=@toDate&types=LH" style="text-decoration:none">@Model.CountLH</a></td>
+                                            </tr>
+                                            <tr style="border-left: 6px solid green;">
+                                                <th>Giữa 2 khu vực HP và LH </th>
+                                                <td><a href="/PInOut/index?fromDate=@fromDate&toDate=@toDate&types=HPLH" style="text-decoration:none">@Model.CountHPLH</a></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="col-md-3 ">
+                                <h3 class="d-flex">Cảnh báo<img src="~/Assets/theme3/dist/img/iconf-waring.gif" style="width: 28px;height: 26px;" /></h3>
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th width="75%"></th>
+                                                <th> Số lượng</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr style="border-left: 6px solid red;">
+                                                <th>Di chuyển bất thường hoặc thiếu check-in</th>
+                                                <td><a href="/PInOut/ViewReport?fromDate=@fromDate&toDate=@toDate&type=WNG" style="text-decoration:none">@Model.CountWarning</a></td>
+                                            </tr>
+                                            <tr style="border-left: 6px solid red;">
+                                                <th>Di chuyển bất thường hoặc thiếu check-in(có hàng hóa)</th>
+                                                <td><a href="/PInOut/ViewReport?fromDate=@fromDate&toDate=@toDate&type=WG" style="text-decoration:none">@Model.CountWarGoods</a></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+

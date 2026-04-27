@@ -1,0 +1,157 @@
+﻿@model PagedList.IPagedList<Model.EF.DePInOut4>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Report";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+@section jsFooter
+{
+    <script src="/Scripts/AppovalPInOut.js"></script>
+    <script src="/Scripts/DeletePInOut.js"></script>
+    <script>
+
+        $(document).ready(function () {
+            $(".date").datepicker();
+        })
+    </script>
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+
+            @using (Html.BeginForm("ViewReport", "PInOut", FormMethod.Get))
+            {
+
+                <div class="card-header">
+
+                    <div class="col-md-8"><h3 class="card-title">TRƯỜNG HỢP CẢNH BÁO</h3></div>
+
+                </div>
+
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 col-6">
+                            <label class="control-label" style="color: #FF5722;">Tìm kiếm</label>
+                            <input type="text" value="@ViewBag.SearchString" name="searchString" class="form-control float-right" placeholder="tên nv, user người tạo, bộ phận">
+                        </div>
+                        <div class="col-md-2 col-6">
+                            <label class="control-label" style="color: #FF5722;">Từ ngày</label>
+                            <div class="bootstrap-timepicker">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <input type="text" id="ngay1" name="fromdate" class="date form-control " autocomplete="off" value="@ViewBag.Fromdate "><br>
+
+                                        <div class="input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-6">
+                            <label class="control-label" style="color: #FF5722;">Đến ngày</label>
+                            <div class="bootstrap-timepicker">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <input type="text" id="ngay2" name="todate" class="date form-control " autocomplete="off" value="@ViewBag.Todate "><br>
+                                        <div class="input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2 ">
+                            <label class="control-label" style="color: #FF5722;">Tìm:</label>
+                            <div class="form-group text-center">
+                                <button type="submit" class="btn btn-primary btn-outline" style="width: 100%; background: #28a745;"><i class="fa fa-search" style="font-size: 22px; font-weight: bold;"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+
+            }
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th>Họ Tên</th>
+                                <th>Bộ Phận</th>
+                                <th>Lý Do</th>
+                                <th>Nơi đi</th>
+                                <th>Nơi đến</th>
+                                <th width="120px">Thời gian</th>
+                                <th width="120px">Thời gian đi</th>
+                                <th width="120px">Thời gian tới</th>
+                                <th width="120px">TG di chuyển</th>
+                                <th width="60px">View</th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr style="border-left: 6px solid green;">
+                                    <td>
+                                        @item.PerName
+                                        <div class="tooltipImage" style="background: url('@item.Image2');background-size: 35px;">
+                                            <span>
+                                                <img src="@item.Image2" style="width: 100px;">
+                                                <p>@item.PerID</p>
+                                            </span>
+                                        </div>
+                                        <p>( MSP : @item.ID)</p>
+                                    </td>
+                                    <td>@item.DepName </td>
+                                    <td>@item.Reason </td>
+                                    <td>
+                                        @if (item.FromPlace == item.Location)
+                                        {@item.BackPlace}
+                                    else
+                                    {@item.ToPlace}
+                                    </td>
+                                    <td>
+                                        @if (item.FromPlace != item.Location)
+                                        {@item.BackPlace}
+                                    else
+                                    {@item.ToPlace}
+                                    </td>
+                                    <td>@item.TimeFrom.ToString("dd/MM/yyyy")<span style="color:red;"> @item.TimeFrom.ToString("HH:mm")-@item.TimeTo.ToString("HH:mm")</td>
+                                    <td style="text-align:center">@item.TimeGoReal.Value.ToString("dd/MM/yyyy")<span style="color:red;"> @item.TimeGoReal.Value.ToString("HH:mm")</td>
+                                    @if (item.TimeToReal != null)
+                                    {
+                                        <td style="text-align:center">@item.TimeToReal.Value.ToString("dd/MM/yyyy")<span style="color:red;"> @item.TimeToReal.Value.ToString("HH:mm")</td>
+
+                                    }
+                                    else
+                                    {
+                                        <td></td>
+}
+                                    @if (item.TimeToReal == null)
+                                    {
+                                        <td style="background-color: red; color:white ; text-align:center">Error</td>
+                                    }
+                                    else
+                                    {
+                                        <td style="text-align:center">@item.MoveMinutes <h4 style="background-color: yellow; color:white">⚠️</h4></td>
+                                    }
+                                    <td><a href="/PInOut/Edit/@item.ID"><img src="~/Assets/theme3/dist/img/icon-viewmore.png"></a></td>
+
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer clearfix">
+
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("ViewReport", new { page, @searchString = @ViewBag.SearchString, @type = @ViewBag.Type, @fromdate = ViewBag.Fromdate, @todate = ViewBag.ToDate }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

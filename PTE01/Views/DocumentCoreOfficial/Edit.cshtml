@@ -1,0 +1,559 @@
+﻿@model Model.EF.DocumentCoreOfficialEdit
+@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    List<Model.EF.DocumentCoreOfficialDoc> listTheSame = ViewBag.listTheSame;
+    string typefile = ViewBag.typefile;
+
+    List<string> mTagP1 = new List<string>();
+    if (!string.IsNullOrEmpty(Model.Permission1)) { mTagP1 = Model.Permission1.Split(',').ToList(); }
+    IEnumerable<Model.View.Dropdownlist2> listD = ViewBag.listDept;
+
+
+    List<string> mTagP2 = new List<string>();
+    if (!string.IsNullOrEmpty(Model.Permission2)) { mTagP2 = Model.Permission2.Split(',').ToList(); }
+    IEnumerable<Model.EF.Position> listP = ViewBag.listPosi;
+
+
+    List<string> mTagP3 = new List<string>();
+    if (!string.IsNullOrEmpty(Model.Permission3)) { mTagP3 = Model.Permission3.Split(',').ToList(); }
+    IEnumerable<Model.View.Dropdownlist2> listU = ViewBag.listUser;
+
+
+    List<string> mTag = new List<string>();
+    List<string> mTagListDefault = new List<string>() { "Ép nhựa", "Xi mạ", "Sơn In", "Ôtô", "Xe máy", "Gia dụng", "Lắp ráp", "Hot stamping", "Hàn siêu âm", "Insert mold", "Hairline" };
+    if (!string.IsNullOrEmpty(Model.Tag)) { mTag = Model.Tag.Split(',').ToList(); }
+
+    List<Model.View.Dropdownlist2> listproduct = ViewBag.listproduct;
+    List<Model.EF.DocumentCoreGroup> listgroup = ViewBag.listgroup;
+    List<SelectListItem> lproducts = ViewBag.Products as List<SelectListItem>;
+    lproducts.Add(new SelectListItem
+    {
+        Text = "Chưa chọn sản phẩm",
+        Value = null,
+    });
+    foreach (var item in listproduct)
+    {
+
+        lproducts.Add(new SelectListItem
+        {
+            Text = item.Name,
+            Value = item.ID,
+        });
+
+    }
+    List<SelectListItem> lgroups = new List<SelectListItem>();
+    foreach (var item in listgroup)
+    {
+        lgroups.Add(new SelectListItem
+        {
+            Text = item.Group1 + item.Group2 + item.Group3 + "-" + item.Name,
+            Value = item.ID.ToString(),
+        });
+    }
+    List<SelectListItem> lstatus = new List<SelectListItem>();
+
+    lstatus.Add(new SelectListItem
+    {
+        Text = "SỬ DỤNG",
+        Value = "A",
+    });
+    lstatus.Add(new SelectListItem
+    {
+        Text = "NGƯNG SỬ DỤNG",
+        Value = "D",
+    });
+
+    List<SelectListItem> ltype = new List<SelectListItem>();
+
+    ltype.Add(new SelectListItem
+    {
+        Text = "TẠO MỚI",
+        Value = "N",
+    });
+    ltype.Add(new SelectListItem
+    {
+        Text = "CẬP NHẬT",
+        Value = "U",
+    });
+    ltype.Add(new SelectListItem
+    {
+        Text = "BAN HÀNH LẠI",
+        Value = "BHL",
+    });
+    List<SelectListItem> typeDrawing = new List<SelectListItem>();
+    typeDrawing.Add(new SelectListItem
+    {
+        Text = "2D",
+        Value = "2D",
+    });
+    typeDrawing.Add(new SelectListItem
+    {
+        Text = "3D",
+        Value = "3D",
+    });
+    List<SelectListItem> lorigin = new List<SelectListItem>();
+
+    lorigin.Add(new SelectListItem
+    {
+        Text = "NỘI BỘ",
+        Value = "NB",
+    });
+    lorigin.Add(new SelectListItem
+    {
+        Text = "KHÁCH HÀNG",
+        Value = "KH",
+    });
+    lorigin.Add(new SelectListItem
+    {
+        Text = "KHÁC",
+        Value = "OT",
+    });
+}
+@section jsFooter
+{
+    <script src="/Assets/plugin/ckfinder/ckfinder.js"></script>
+    <script>
+        $('.select2').select2()
+        $('.date').datepicker()
+        function groupchange1() {
+            var grptext = $("#groupSelect :selected").text();
+            var temp = grptext.substr(0, 2);
+            if (temp != "PR") { $("#Code1").attr("disabled", "disabled"); $("#Code1").val(""); }
+            else { $("#Code1").removeAttr("disabled"); }
+
+            if (grptext.includes("vẽ")) {
+                $('#isType').show();
+            } else {
+                $('#isType').hide();
+            }
+        }
+        function groupchange() {
+            var grptext = $("#Group :selected").text();
+            var temp = grptext.substr(0, 2);
+            if (temp != "PR") { $("#Code1").attr("disabled", "disabled"); $("#Code1").val(""); }
+            else { $("#Code1").removeAttr("disabled"); }
+
+        }
+        function ReverseFile(id) {
+
+            $.ajax({
+                url: '/DocumentCoreOfficial/ReverseFile',
+                type: 'POST',
+                data: { id: id },
+                success: function (res) {
+                    alert("Đảo file thành công");
+                    location.reload();
+                },
+                error: function () {
+                    alert("Có lỗi xảy ra");
+                }
+            });
+
+        }
+        $("#selectTag").change(function () {
+            $('#Tag').val($("#selectTag").val());
+        });
+
+    </script>
+    <script>
+        var item = {
+            init: function () {
+                item.registerEvents();
+            },
+            registerEvents: function () {
+                $('.btnFindVT').off('click').on('click', function (e) {
+                    e.preventDefault();
+                    var btn = $(this);
+                    var name = $('#tenvt').val();
+                    $.ajax({
+                        url: "/M4MRequest/FindFullNameVT",
+                        data: { name: name },
+                        dataType: "json",
+                        type: "POST",
+                        success: function (response) {
+                            console.log(response);
+                            var lankanListArray = JSON.parse(response.status);
+                            $("#ItemID").find("option").remove();
+                            $.each(lankanListArray, function (index, value) {
+                                $("#ItemID").append($("<option></option>").val(this.ID).html(this.Name));
+                            });
+
+
+                        }
+                    });
+                });
+            }
+        }
+        item.init();
+    </script>
+    <script>
+        $(document).ready(function () {
+
+            $('#Permission1').val($("#selectTagP1").val());
+            $("#selectTagP1").change(function () {
+                $('#Permission1').val($("#selectTagP1").val());
+            });
+            $('#Permission2').val($("#selectTagP2").val());
+            $("#selectTagP2").change(function () {
+                $('#Permission2').val($("#selectTagP2").val());
+            });
+            $('#Permission3').val($("#selectTagP3").val());
+            $("#selectTagP3").change(function () {
+                $('#Permission3').val($("#selectTagP3").val());
+            });
+
+        });
+    </script>
+
+}
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script>
+    $(document).ready(function () {
+        var grptext = $("#groupSelect :selected").text();
+        if (grptext.includes("vẽ")) {
+            $('#isType').show();
+        } else {
+            $('#isType').hide();
+        }
+        $("#PromulgateDate").change(function () {
+            var promulgateDate = $(this).val();
+
+            if (promulgateDate) {
+                var dateParts = promulgateDate.split('/');
+                var selectedDate = new Date(dateParts[2], dateParts[0] - 1, dateParts[1]);
+
+                selectedDate.setFullYear(selectedDate.getFullYear() + 2);
+
+                var month = ("0" + (selectedDate.getMonth() + 1)).slice(-2);
+                var day = ("0" + selectedDate.getDate()).slice(-2);
+                var year = selectedDate.getFullYear();
+                var newDate = month + "/" + day + "/" + year;
+
+                $("#ExpriedDate").val(newDate);
+            }
+
+        });
+        $("#indefinitely").change(function () {
+            if ($(this).is(":checked")) {
+                $("#ExpriedDate").val("").prop("disabled", true);
+            } else {
+                $("#ExpriedDate").prop("disabled", false);
+                var promulgateDate = $("#PromulgateDate").val();
+                if (promulgateDate) {
+                    var dateParts = promulgateDate.split('/');
+                    var selectedDate = new Date(dateParts[2], dateParts[0] - 1, dateParts[1]);
+                    selectedDate.setFullYear(selectedDate.getFullYear() + 2);
+
+                    var month = ("0" + (selectedDate.getMonth() + 1)).slice(-2);
+                    var day = ("0" + selectedDate.getDate()).slice(-2);
+                    var year = selectedDate.getFullYear();
+                    var newDate = month + "/" + day + "/" + year;
+
+                    $("#ExpriedDate").val(newDate);
+                }
+            }
+        });
+    });
+</script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<style>
+    .select2-container--default .select2-selection--single, .select2-selection .select2-selection--single {
+        background: #f9d7d4;
+    }
+</style>
+<div class="card card-primary">
+    <div class="card-header">
+        <h3 class="card-title">
+            Thông tin tài liệu
+
+        </h3>
+    </div>
+    @using (Html.BeginForm("Edit", "DocumentCoreOfficial", FormMethod.Post))
+    {
+
+        @Html.AntiForgeryToken()
+
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+        <div class="card-body">
+            <div class="row" style="background: #f6fcfd; padding-bottom: 15px;">
+                <div class='col-md-1'>
+                    <label>Trạng thái</label>
+                    @Html.DropDownListFor(model => model.Status, lstatus, new { @class = "form-control", @style = "background: #f9d7d4;" })
+                </div>
+                <div class='col-md-1'>
+                    <label>Version</label>
+                    @Html.TextBoxFor(model => model.Version, new { @class = "form-control" })
+                </div>
+
+                <div class='col-md-1'>
+                    <label>Loại</label>
+                    @Html.DropDownListFor(model => model.ReasonType, ltype, new { @class = "form-control", @style = "background: #f9d7d4;" })
+                </div>
+                <div class='col-md-1'>
+                    <label>Nguồn gốc</label>
+                    @Html.DropDownListFor(model => model.Origin, lorigin, new { @class = "form-control", @style = "background: #f9d7d4;" })
+                </div>
+                <div class='col-md-6'>
+                    <label>Loại tài liệu</label>
+                    @Html.DropDownListFor(model => model.GroupID, lgroups, new { @class = "form-control select2", @onchange = "groupchange1()", @id = "groupSelect" })
+                </div>
+                <div class='col-md-1' id="isType" style="display:none">
+                    <label>Loại bản vẽ</label>
+                    @Html.DropDownListFor(model => model.TypeDrawing, typeDrawing, new { @class = "form-control" })
+                </div>
+                <div class='col-md-1'>
+                    <label class="control-label">File mềm</label>
+                    <p>
+                        <a href="~/DocumentCoreOfficial/DownloadFileSFTP?iddoc=@Model.ID"><img src="/Assets/theme3/dist/img/icon-cloud-download.png" style="height: 38px"></a>
+                    </p>
+                </div>
+                @*//lỗi hiện mã vật tư*@
+                <div class='col-md-2'>
+                    <label>Tìm Sản Phẩm</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control tenvt" id="tenvt" placeholder="tìm theo mã ERP, mã khách, tên..." style=" background: #d6ffa7;">
+                        <div class="input-group-append btnFindVT" id="btnFindVT">
+                            <span class="btn btn-default"><i class="fa fa-search"></i></span>
+                        </div>
+                    </div>
+                </div>
+                @*List<SelectListItem>lproducts = new List<SelectListItem>();*@
+                <div class='col-md-4'>
+                    <label>Chọn Sản Phẩm</label>
+                    @Html.DropDownListFor(model => model.ItemID, lproducts, new { @class = "form-control", @style = "background: #f9d7d4;" })
+                </div>
+
+                <div class='col-md-3'>
+                    <label>Gắn Tag - key word</label>
+                    <select id="selectTag" class="form-control select2" multiple="multiple" data-placeholder="Empty" style="width: 100%; ">
+                        @foreach (var item in mTagListDefault)
+                        {
+                            <option value="@item" @(mTag.Contains(item) ? "selected" : "")>@item</option>
+                        }
+                    </select>
+                    <input type="hidden" id="Tag" name="Tag" value="@ViewBag.Tag" />
+                </div>
+                <div class='col-md-1'>
+                    <label class="control-label">DownPDF</label><p>
+                        @Html.CheckBoxFor(model => model.DownPDF, new { @class = "flat-red", @style = "height: 38px; width: 38px;" })
+                    </p>
+                </div>
+
+                <div class='col-md-2'>
+                    <label class="control-label">File ban hành</label>
+                    <p> <a href="~/DocumentCoreOfficial/DownloadFile2SFTP?iddoc=@Model.ID"><img src="/Assets/theme3/dist/img/icon-cloud-download.png" style="height: 38px"></a></p>
+                </div>
+
+                <div class='col-md-4'>
+                    <label>Mã tài liệu</label>
+                    @Html.TextBoxFor(model => model.DocCode, new { @class = "form-control" })
+                </div>
+                <div class='col-md-8'>
+                    <label>Diễn giải</label>
+                    @Html.TextBoxFor(model => model.Description, new { @class = "form-control" })
+                </div>
+                <div class="col col-6" style="padding-top:15px">
+                    <div class="bootstrap-timepicker">
+                        <label class=" control-label" style="color: #FF5722;width:100%;text-align:center">Ngày ban hành:</label><br />
+                        <div class="form-group">
+                            <div class="input-group" style="width: 250px; margin:auto">
+                                @*sửa*@
+                                @Html.TextBoxFor(model => model.PromulgateDate, "{0:MM/dd/yyyy}", new { @class = "date form-control", @style = "background:antiquewhite" })<br>
+                                <div class="input-group-append">
+                                    <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col col-4" style="padding-top:15px">
+                    <div class="bootstrap-timepicker">
+                        <label class=" control-label" style="color: #FF5722;width:100%;text-align:center">Ngày hết hạn:</label><br />
+                        <div class="form-group">
+                            <div class="input-group" style="width: 250px; margin:auto">
+                                @Html.TextBoxFor(model => model.ExpriedDate, "{0:MM/dd/yyyy}", new { @class = "date form-control", @style = "background:antiquewhite" })<br>
+                                <div class="input-group-append">
+                                    <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+                <div class="col col-1" style="padding-top:15px">
+                    <label class=" control-label" style="color: #FF5722;width:100%;text-align:center">Nếu vô thời hạn</label><br />
+
+                    @if (Model.ExpriedDate == null)
+                    {
+                        <input type="checkbox" id="indefinitely" class="form-control" style="height:30px" checked />
+                    }
+                    else
+                    {
+                        <input type="checkbox" id="indefinitely" class="form-control" style="height:30px" />
+                    }
+
+
+
+                </div>
+                <div class="col col-1" style="padding-top:15px;text-align:center">
+                    <label class=" control-label" style="color: #FF5722;width:100%;text-align:center">Đảo file</label><br />
+
+
+                    <a href="" onclick="ReverseFile(@Model.ID)" style="font-size:26px">🔁</a>
+
+
+                </div>
+                <div class="col-12" style=" padding-top: 20px;">
+
+
+                    <div class="row">
+                        <div class="col-12" style="background: #f1ea9b; padding: 20px;">
+                            <div class="table-responsive">
+                                <h1 class="text-center">DANH SÁCH TÀI LIỆU LIÊN QUAN</h1>
+                                <table class="table table-striped table-bordered table-hover" style=" background: #f8f9fa;">
+                                    <thead>
+                                        <tr>
+                                            <th>Tình trạng</th>
+                                            <th style="width:100px;">Người ban hành</th>
+                                            <th style="width:100px;">Người tạo</th>
+                                            <th>Loại</th>
+                                            <th>Version</th>
+                                            <th>Mã tài liệu</th>
+                                            <th>Tên/ Diễn giải</th>
+                                            <th>Lý do ban hành</th>
+                                            <th style="width:50px;">Detail</th>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (listTheSame != null)
+                                        {
+                                            foreach (var item in listTheSame)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        @if (item.Status == "A")
+                                                        {<span style=" color: #28a745; font-weight: bold;">SỬ DỤNG</span>}
+                                                        @if (item.Status == "D")
+                                                        {<span style="color: #dc3545; font-weight: bold;">NGƯNG SỬ DỤNG</span>}
+                                                    </td>
+
+                                                    <td>@item.CreateBy<br />@item.CreateDate.ToString("dd/MM/yy")</td>
+                                                    <td>@item.CreateByDoc<br />@item.CreateDateDoc.ToString("dd/MM/yy")</td>
+
+                                                    <td>
+                                                        @if (item.ReasonType == "N")
+                                                        {<span>Tạo Mới</span>}
+                                                        @if (item.ReasonType == "U")
+                                                        {<span>Cập Nhật</span>}
+                                                        @if (item.ReasonType == "BHL")
+                                                        {<span>Ban Hành Lại</span>}
+                                                    </td>
+                                                    <td>@item.Version</td>
+                                                    <td>@item.DocCode</td>
+                                                    <td>@item.Description</td>
+                                                    <td>@item.ReasonDes</td>
+                                                    <td><a href="~/DocumentCoreOfficial/Edit/@item.ID"><img src="/Assets/theme3/dist/img/icon-viewmore.png"></a></td>
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row" style="background: #a6f5b8;">
+
+                        <div class='col-md-12 text-center'>
+                            <h1 style="color: #dc3545;">PHÂN QUYỀN ĐƯỢC XEM/DOWNLOAD TÀI LIỆU</h1>
+                            <label>
+                                @Html.CheckBoxFor(model => model.ViewAll, new { @class = "flat-red", @style = "height: 42px; width: 42px;" })
+                                <br />
+                                TẤT CẢ USER
+                            </label>
+                        </div>
+                    </div>
+                    <div class="row" id="divquyen" style="background: #a6f5b8;">
+                        <div class='col-md-12'>
+                            <div class="form-group">
+                                <label>THEO PHÒNG BAN</label>
+                                <select id="selectTagP1" class="form-control select2" multiple="multiple" data-placeholder="Empty" style="width: 100%; ">
+                                    @if (listD != null)
+                                    {
+                                        foreach (var item in listD)
+                                        {
+                                            if (mTagP1.Contains(item.ID) == true)
+                                            {
+                                                <option value="@item.ID" selected>@item.Name</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@item.ID">@item.Name</option>
+                                            }
+                                        }
+                                    }
+                                </select>
+                                <input type="hidden" id="Permission1" name="Permission1" value="" />
+                            </div>
+                        </div>
+                        <div class='col-md-12'>
+                            <div class="form-group">
+                                <label>THEO CHỨC VỤ</label>
+                                <select id="selectTagP2" class="form-control select2" multiple="multiple" data-placeholder="Empty" style="width: 100%; ">
+                                    @if (listP != null)
+                                    {
+                                        foreach (var item in listP)
+                                        {
+                                            if (mTagP2.Contains(item.ID.ToString()) == true)
+                                            {
+                                                <option value="@item.ID" selected>@item.Name</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@item.ID">@item.Name</option>
+                                            }
+                                        }
+                                    }
+                                </select>
+                                <input type="hidden" id="Permission2" name="Permission2" value="" />
+                            </div>
+                        </div>
+                        <div class='col-md-12'>
+                            <div class="form-group">
+                                <label>THEO NHÂN VIÊN</label>
+                                <select id="selectTagP3" class="form-control select2" multiple="multiple" data-placeholder="Empty" style="width: 100%; ">
+                                    @if (listU != null)
+                                    {
+                                        foreach (var item in listU)
+                                        {
+                                            if (mTagP3.Contains(item.ID) == true)
+                                            {
+                                                <option value="@item.ID" selected>@item.Name</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@item.ID">@item.Name</option>
+                                            }
+                                        }
+                                    }
+                                </select>
+                                <input type="hidden" id="Permission3" name="Permission3" value="" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <div class="card-footer">
+            <button type="submit" class="btn btn-success" style="width:100%; font-size:24px;" onclick="openNav()">Lưu thông tin</button>
+        </div>
+    }
+</div>
+
+

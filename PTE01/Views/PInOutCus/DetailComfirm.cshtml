@@ -1,0 +1,216 @@
+﻿@model Model.EF.PInOutCustomerComfirm
+@{
+    ViewBag.Title = "DetailComfirm";
+    Layout = "~/Views/Shared/_Theme2.cshtml";
+    List<Model.EF.DetailPInOutCus> listCus = ViewBag.listCus;
+    List<SelectListItem> placeReception = new List<SelectListItem>();
+    // XƯỞNG 1
+    placeReception.Add(new SelectListItem { Text = "Xưởng 1 - Kho", Value = "1-Kho" });
+    placeReception.Add(new SelectListItem { Text = "Xưởng 1 - Phòng họp A1.1", Value = "1-A1.1" });
+    placeReception.Add(new SelectListItem { Text = "Xưởng 1 - Phòng họp A1.2", Value = "1-A1.2" });
+    placeReception.Add(new SelectListItem { Text = "Xưởng 1 - Phòng họp B2.1", Value = "1-B2.1" });
+    placeReception.Add(new SelectListItem { Text = "Xưởng 1 - Phòng họp B2.2", Value = "1-B2.2" });
+    placeReception.Add(new SelectListItem { Text = "Xưởng 1 - Phòng họp B3.2", Value = "1-B3.2" });
+
+    // XƯỞNG 2
+    placeReception.Add(new SelectListItem { Text = "Xưởng 2 - Kho", Value = "2-Kho" });
+    placeReception.Add(new SelectListItem { Text = "Xưởng 2 - Phòng họp", Value = "2-PhongHop" });
+
+    // XƯỞNG LONG HẬU 1
+    placeReception.Add(new SelectListItem { Text = "Xưởng Long Hậu 1 - Kho", Value = "LH1-Kho" });
+    placeReception.Add(new SelectListItem { Text = "Xưởng Long Hậu 1 - Phòng họp", Value = "LH1-PhongHop" });
+
+    // XƯỞNG LONG HẬU 2
+    placeReception.Add(new SelectListItem { Text = "Xưởng Long Hậu 2 - Kho", Value = "LH2-Kho" });
+    placeReception.Add(new SelectListItem { Text = "Xưởng Long Hậu 2 - Phòng họp", Value = "LH2-PhongHop" });
+
+    // KHO 2000
+    placeReception.Add(new SelectListItem { Text = "Kho 2000 - Kho", Value = "K2000-Kho" });
+
+    // XƯỞNG 3
+    placeReception.Add(new SelectListItem { Text = "Xưởng 3 - Kho", Value = "3-Kho" });
+    List<SelectListItem> typeCus = new List<SelectListItem>();
+    typeCus.Add(new SelectListItem
+    {
+        Text = "Ứng viên",
+        Value = "UV",
+        Selected = true
+    });
+    typeCus.Add(new SelectListItem
+    {
+        Text = "Đối tác",
+        Value = "ĐT",
+    });
+    typeCus.Add(new SelectListItem
+    {
+        Text = "Nhà cung cấp",
+        Value = "NCC",
+    });
+
+}
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+    $(document).ready(function () {
+
+        // Khi thay đổi tên
+        $("input[name='Name']").on("input", function () {
+            $("input#Name").val($(this).val());
+        });
+
+        // Khi thay đổi số điện thoại
+        $("input[name='PhoneNumber']").on("input", function () {
+            $("input#PhoneNumber").val($(this).val());
+        });
+
+        // Khi thay đổi CCCD
+        $("input[name='CCCDNumber']").on("input", function () {
+            $("input#CCCDNumber").val($(this).val());
+        });
+
+        // Khi thay đổi biển số xe
+        $("input[name='VehicleNumber']").on("input", function () {
+            $("input#VehicleNumber").val($(this).val());
+        });
+        $("#idCard1").trigger('focus');
+    });
+    function submitCheckIn() {
+        var val = $('#idCard1').val();
+
+        console.log(val);
+        if (val !== "") {
+            $('#idCard').val(val);
+            $('#formCheckIn').submit();
+        }
+    }
+        
+    
+    $("#noteString").on("change", function () {
+        var val = $(this).val();
+
+        if (val !== "") {
+            $('#note').val(val);
+
+        }
+    });
+
+</script>
+
+<div class="row">
+    <div class="col-md-2">
+        <label>Tên Công Ty: </label>
+        @Html.TextBoxFor(model => model.CompanyName, new { @class = "form-control", @disabled = "disabled" })
+    </div>
+    <div class="col-md-6">
+        <label>SĐT người tiếp đón: </label>
+        <input class="form-control" disabled value="@Model.CreatePhoneNumber ( @Model.CreateName - BP: @Model.CreateDep) " />
+
+    </div>
+    <div class="col-md-4">
+        <label style="">Nơi Tiếp Khách</label>
+        @Html.DropDownListFor(model => model.PlaceReception, placeReception, new { @class = "form-control", @required = "required", @disabled = "disabled" })
+    </div>
+
+    <div class="col-md-6">
+        <label>Lưu ý cho bảo vệ</label>
+        <textarea class="form-control" style="background: #ffe8e8" id="noteString" disabled value="" autocomplete="off">@Model.Description</textarea>
+    </div>
+    <div class="col-md-6">
+        <label>Ghi chú của bảo vệ(nếu có)</label>
+        <textarea class="form-control" style="background: #ffe8e8" id="noteString" value="" autocomplete="off">@Model.Note</textarea>
+    </div>
+
+    @if (Model.IsGoods == true)
+    {
+        <div class="col-md-12">
+            <div class="row">
+                <div class="col-md-2" style="display: flex; justify-content: center;">
+                    @if (Model.ImageGoods != null)
+                    {
+                        <img src="@Url.Content(Model.ImageGoods)" style="width:150px;" />
+                    }
+                    else
+                    {
+                        <p style="font-weight: bold;align-content: center;font-style: italic;color:blue;font-size: 24px;">Không có hình ảnh</p>
+                    }
+                </div>
+                <div class="col-md-10">
+                    <label>Liệt kê hàng hóa</label>
+                    <textarea class="form-control" rows="4" disabled id="" autocomplete="off">@Model.DescriptionGoods</textarea>
+                </div>
+            </div>
+
+        </div>
+    }
+    <div class="col-md-12">
+        <label style="color:red">Số thẻ từ (chú ý vào ô này)</label>
+        <input class="form-control" onchange="submitCheckIn()"  autofocus="autofocus" id="idCard1" value="@Model.IDCard" style="height:50px" autocomplete="off" />
+    </div>
+    <div class="col-md-12" style="margin:15px 0; ">
+
+        <input type="hidden" name="note" value="" id="note" />
+        <input type="hidden" name="id" value="@Model.ID" />
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th style="width:38%">Tên</th>
+                        <th>Số điện thoại</th>
+                        <th>CCCD</th>
+                        <th>Biển số xe</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><input type="text" class="form-control" value="@Model.NameCus" name="Name" placeholder="Nhập tên...." /></td>
+                        <td><input type="text" class="form-control" value="@Model.PhoneNumber" name="PhoneNumber" placeholder="Số điện thoại...." /></td>
+                        <td><input type="text" class="form-control" value="@Model.CCCD" name="CCCDNumber" placeholder="Số CCCD...." /></td>
+                        <td><input type="text" class="form-control" value="@Model.VehicleNumber" name="VehicleNumber" placeholder="Biển số xe...." /></td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+
+    </div>
+    <div class="col-md-6">
+        <label>XÁC NHẬN VÀO</label>
+        @using (Html.BeginForm("CheckIn", "PInOutCus", FormMethod.Post, new { style = "text-align:center;", @id = "formCheckIn" }))
+        {
+            <input type="hidden" name="id" value="@Model.ID" />
+            <input type="hidden" id="Name" name="Name" value="@Model.NameCus" />
+            <input type="hidden" id="PhoneNumber" name="PhoneNumber" value="@Model.PhoneNumber" />
+            <input type="hidden" id="CCCDNumber" name="CCCDNumber" value="@Model.CCCD" />
+            <input type="hidden" id="VehicleNumber" name="VehicleNumber" value="@Model.VehicleNumber" />
+            <input type="hidden" name="Note" value="" id="note" />
+            <input type="hidden" name="idCard" id="idCard" value="" />
+            if (Model.TimeInReal != null)
+            {
+                <button class="form-control btn btn-success" type="submit" style=" height: 90px;">VÀO (@Model.TimeInReal)</button>
+            }
+            else
+            {
+                <button class="form-control btn btn-success" type="submit" style="height: 90px; ">VÀO</button>
+            }
+        }
+
+    </div>
+    <div class="col-md-6">
+        <label>XÁC NHẬN RA</label>
+        @using (Html.BeginForm("CheckOut", "PInOutCus", FormMethod.Post, new { style = "text-align:center;" }))
+        {
+            <input type="hidden" name="idCard" value="@Model.IDCard" />
+
+            if (Model.TimeOutReal != null)
+            {
+                <button class="form-control btn btn-danger" type="submit" style=" height: 90px;">RA (@Model.TimeOutReal)</button>
+            }
+            else
+            {
+                <button class="form-control btn btn-danger" type="submit" style=" height: 90px;">RA</button>
+            }
+
+        }
+
+    </div>
+</div>

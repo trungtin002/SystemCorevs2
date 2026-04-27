@@ -1,0 +1,274 @@
+﻿@model Model.EF.Mold1
+@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    IEnumerable<SelectListItem> Cus = ViewBag.Cus;
+    IEnumerable<SelectListItem> Item = ViewBag.Item;
+    List<SelectListItem> Own = new List<SelectListItem>();
+    Own.Add(new SelectListItem
+    {
+        Text = "Yes",
+        Value = "Yes",
+    });
+    Own.Add(new SelectListItem
+    {
+        Text = "No",
+        Value = "No",
+    });
+    List<SelectListItem> Manufacture = new List<SelectListItem>();
+    Manufacture.Add(new SelectListItem
+    {
+        Text = "Xưởng 1",
+        Value = "Xưởng 1",
+    });
+    Manufacture.Add(new SelectListItem
+    {
+        Text = "Xưởng LH",
+        Value = "Xưởng LH",
+    });
+}
+@section jsFooter{
+    <script>
+        $(document).ready(function () {
+            $('.select2').select2();
+            $('.date').datepicker();
+        });
+
+    </script>
+    <script>
+        $(document).ready(function () {
+            
+            $("#btnAddRow").click(function () {
+                var rowCount = $("#rowContainer .rowItem").length;
+                var newRow = $(".rowItem:first").clone(false); 
+                newRow.find("input[type=text]").val("");
+                newRow.find("span.select2").remove();
+                newRow.find("input, select").each(function () {
+                    var name = $(this).attr("name");
+                    if (name) {
+                        var newName = name.replace(/\[\d+\]/, "[" + rowCount + "]");
+                        $(this).attr("name", newName);
+                    }
+                });
+                $("#rowContainer").append(newRow);
+                newRow.find("select.select2").select2().value(null);
+            });
+        });
+        $(document).on("change", ".Main", function () {
+            $(".Main").not(this).prop("checked", false);
+        });
+    </script>
+    <script>
+        var item = {
+            init: function () {
+                item.registerEvents();
+            },
+            registerEvents: function () {
+
+                $(document).off('click', '.btnFindVT').on('click', '.btnFindVT', function (e) {
+                    e.preventDefault();
+                    var btn = $(this);
+                    var row = btn.closest('.rowItem'); 
+                    var name = row.find('.tenvt').val();
+
+                    $.ajax({
+                        url: "/Mold1/FindFullNameVT",
+                        data: { name: name },
+                        dataType: "json",
+                        type: "POST",
+                        success: function (response) {
+                            var lankanListArray = response.status;
+                            var select = row.find(".ItemID"); 
+                            select.empty();
+
+                            $.each(lankanListArray, function (index, value) {
+                                select.append($("<option></option>").val(value.ID).html(value.Name));
+                            });
+                            select.trigger('change');
+                        }
+                    });
+                });
+            }
+        }
+        item.init();
+    </script>
+
+}
+<style>
+    .select2-container {
+        width: 100%;
+    }
+
+    p.myradio {
+        padding-top: 10px;
+        font-size: 18px;
+        color: #0b2de7;
+        font-style: italic;
+        font-weight: bold;
+    }
+
+    span.myradio {
+        padding-right: 16px;
+    }
+
+    input[type="radio"] {
+        width: 37px;
+        height: 37px;
+        top: 10%;
+    }
+
+    .custom-radio {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 20px;
+        height: 20px;
+        border: 2px solid #555;
+        border-radius: 4px;
+        display: inline-block;
+        position: relative;
+        cursor: pointer;
+    }
+
+        .custom-radio:checked {
+            background-color: #007bff;
+        }
+
+            .custom-radio:checked::after {
+                content: "✓";
+                position: absolute;
+                font-size: 25px;
+                color: white;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+            }
+</style>
+@using (Html.BeginForm("Create", "Mold1", FormMethod.Post))
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card card-primary card-outline">
+                <div class="card-header">
+                    <h3 class="card-title">Tạo Khuôn Mới</h3>
+
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label>Mã số khuôn-Tên khuôn</label>
+                            @Html.DropDownListFor(model => model.Code, (IEnumerable<SelectListItem>)ViewBag.Item, new { @class = "form-control select2", @style = "width: 100%;background: #b9ffbb" })
+
+                        </div>
+                        <div class="col-md-2">
+                            <label>Khách hàng</label>
+                            @Html.DropDownListFor(model => model.CustomerID, (IEnumerable<SelectListItem>)ViewBag.Cus, new { @class = "form-control select2", @style = "width: 100%;background: #b9ffbb" })
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label>Ngày áp dụng sản xuất<span style="color:red">*</span></label>
+                                <div class="input-group mb-3">
+                                    @Html.TextBoxFor(model => model.ProductionDate, "{0:MM/dd/yyyy}", new { @class = "date form-control", @autocomplete = "off", @style = "background: #fffde7", @required= "required" })
+                                    <div class="input-group-append">
+                                        <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-2">
+                            <label>Khuôn của khách</label>
+                            @Html.DropDownListFor(model => model.Own, Own, new { @class = "form-control" })
+                        </div>
+                        <div class="col-md-2">
+                            <label>Xưởng sản xuất</label>
+                            @Html.DropDownListFor(model => model.Manufacture, Manufacture, new { @class = "form-control select2" })
+                        </div>
+                        <div class="col-md-2">
+                            <label>Kích thước DxRxC</label>
+                            @Html.TextBoxFor(model => model.Size, new { @class = "form-control" })
+                        </div>
+                        <div class="col-md-2">
+                            <label>Khối lượng khuôn</label>
+                            @Html.TextBoxFor(model => model.Volume, new { @class = "form-control" })
+                        </div>
+                        <div class="col-md-2">
+                            <label>Cấp độ</label>
+                            @Html.TextBoxFor(model => model.Level, new { @class = "form-control" })
+                        </div>
+                        <div class="col-md-2">
+                            <label>Số Shot cần bảo trì<span style="color:red">*</span></label>
+                            @Html.TextBoxFor(model => model.ShotMaintance, new { @class = "form-control", @required = "required" })
+                        </div>
+                        <div class="col-md-2">
+                            <label>Số Shot bảo hành<span style="color:red">*</span></label>
+                            @Html.TextBoxFor(model => model.ShotWarranty, new { @class = "form-control", @required = "required" })
+                        </div>
+                        <div class="col-md-2">
+                            <label>Số Cavity<span style="color:red">*</span></label>
+                            @Html.TextBoxFor(model => model.Cavity, new { @class = "form-control", @required = "required" })
+                        </div>
+                        <div class="col-md-12" style="margin-top:15px">
+                            <div class="card card-info card-outline">
+                                <div class="card-header">
+                                    <h3 class="card-title">Thêm sản phẩm</h3>
+                                    <div class="card-tools " style="padding:0">
+                                        <a href="javascript:void(0)" id="btnAddRow" data-toggle="tooltip" title="Thêm mới">
+                                            <i class="fa fa-plus-circle" style="font-size: 32px; color: red"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <div id="rowContainer">
+                                                <div class="row rowItem">
+                                                    <div class='col-md-3'>
+                                                        <label>Tìm sản phẩm</label>
+                                                        <div class="input-group">
+                                                            <input type="text" class="form-control tenvt" placeholder="tìm theo mã ERP, mã khách, tên..." style=" background: #d6ffa7;">
+                                                            <div class="input-group-append btnFindVT">
+                                                                <span class="btn btn-default"><i class="fa fa-search"></i></span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    @{
+                                                        List<SelectListItem> lproducts = new List<SelectListItem>();
+                                                    }
+                                                    <div class='col-md-6'>
+                                                        <label>Chọn Sản Phẩm</label>
+                                                        <select class="select2 form-control ItemID" name="Products[0].ItemID"  style="background: #f9d7d4">
+                                                            @foreach (var item in lproducts)
+                                                            {
+                                                                <option value="@item.Value">@item.Text</option>
+                                                            }
+                                                        </select>
+                                                    </div>
+
+                                                    <div class="col-md-2">
+                                                        <label>Số Cavity</label>
+                                                        <input type="text" name="Products[0].Cavity" class="form-control Cavity" />
+                                                    </div>
+
+                                                    <div class="col-md-1" style="display: flex;justify-content: center;align-items: end;">
+                                                        <input type="checkbox" value="true" name="Products[0].Main" class="form-control Main" style="height: 55%; " />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12" style="margin-top:15px">
+                            <button type="submit" class="btn btn-success form-control">Lưu Thông Tin</button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

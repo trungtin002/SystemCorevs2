@@ -1,0 +1,1176 @@
+﻿@*////// MỤC 1: Khai báo các biến C#//////*@
+
+@model Model.EF.ContractSign
+@{
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+
+    #region nhóm SelectList
+    List<SelectListItem> loaitien = new List<SelectListItem>();
+    loaitien.Add(new SelectListItem
+    {
+        Text = "VNĐ",
+        Value = "VND",
+    });
+    loaitien.Add(new SelectListItem
+    {
+        Text = "USD",
+        Value = "USD",
+    });
+
+    List<SelectListItem> listA1 = new List<SelectListItem>();
+    listA1.Add(new SelectListItem
+    {
+        Text = "Phạm Thị Thanh Hương",
+        Value = "huong.ptt",
+    });
+    listA1.Add(new SelectListItem
+    {
+        Text = "Dương Thanh Hân",
+        Value = "han.duong",
+    });
+
+    List<SelectListItem> listA2 = new List<SelectListItem>();
+    listA2.Add(new SelectListItem
+    {
+        Text = "Trần Trung Hiếu",
+        Value = "hieu.tran",
+    });
+    List<SelectListItem> listA3 = new List<SelectListItem>();
+    listA3.Add(new SelectListItem
+    {
+        Text = "Lê Văn Tiến",
+        Value = "tien.le",
+    });
+    listA3.Add(new SelectListItem
+    {
+        Text = "Cao Thị Kim Hạnh",
+        Value = "hanh.ctk",
+    });
+    List<SelectListItem> listA4 = new List<SelectListItem>();
+    listA4.Add(new SelectListItem
+    {
+        Text = "Đỗ Vũ Anh Thùy",
+        Value = "thuy.do",
+    });
+    #endregion
+    bool approve3Required = Model.Approve3Name != null;
+    bool approve4Required = Model.Approve4Name != null;
+
+    bool approve3Valid = !approve3Required || Model.Approve3 == true;
+    bool approve4Valid = !approve4Required || Model.Approve4 == true;
+}
+
+@*////// MỤC 2: JavaSript-JQuery-CSS chung cả trang //////*@
+@section jsFooter
+{
+    @*////// Set mặc định khi load trang//////*@
+    <script>
+        $(document).ready(function () {
+            $('.select2').select2()
+            $(".date").datepicker();
+             if (@Model.ContractType == 4)
+             {
+                 $('#divhide1').show();
+             } else {
+                 $('#divhide1').hide();
+                 $('#DetailOther').val("");
+            }
+            if (@Model.ChangeContract == false) {
+                $('#divhide2').show();
+                $('#divhide3').show();
+            } else {
+                $('#divhide2').hide();
+                $('#divhide3').hide();
+                $('#NumberOld').val("");
+                $('#DetailOld').val("");
+            }
+        });
+        $(document).on("click", ".open-comment", function (e) {
+            e.preventDefault();
+            $("#createSetUpModal").modal({
+                backdrop: 'static',
+                keyboard: false
+            });
+            setTimeout(function () {
+                var modalBody = document.getElementById("commentModalBody");
+                if (modalBody) {
+                    modalBody.scrollTop = modalBody.scrollHeight;
+                }
+            }, 500);
+        });
+    </script>
+    @*////// Thay đổi khi element change //////*@
+    <script>
+        $('input[type="radio"][name="ContractType"]').on('change', function () {
+            if ($(this).val() == '4') {
+                $('#divhide1').show();
+            } else {
+                $('#divhide1').hide();
+                $('#DetailOther').val("");
+            }
+        });
+        $('input[type="radio"][name="ChangeContract"]').on('change', function () {
+            if ($(this).val() == 'false') {
+                $('#divhide2').show();
+                $('#divhide3').show();
+            } else {
+                $('#divhide2').hide();
+                $('#divhide3').hide();
+                $('#NumberOld').val("");
+                $('#DetailOld').val("");
+            }
+        });
+        function UpdateHistpry(Id) {
+            $.ajax({
+                url: "/ContractSign/HistoryUpdate",
+                type: "GET",
+                data: { Id: Id },
+                success: function (partialViewHtml) {
+                    $("#historyUpModal .modal-body").html(partialViewHtml);
+                    $("#historyUpModal").modal("show");
+                }
+
+            });
+        }
+
+        function ChangeApprove1(id, type) {
+            var note1 = $('#note1').val();
+            $.ajax({
+                url: "/ContractSign/Approve1Change",
+                data: { id: id, type: type, note1: note1 },
+                dataType: "json",
+                type: "POST",
+                success: function (response) {
+                    location.reload();
+                }
+            });
+        }
+        function ChangeApprove2(id, type) {
+            var note2 = $('#note2').val();
+            $.ajax({
+                url: "/ContractSign/Approve2Change",
+                data: { id: id, type: type, note2: note2 },
+                dataType: "json",
+                type: "POST",
+                success: function (response) {
+                    location.reload();
+                }
+            });
+        }
+        function ChangeApprove3(id, type) {
+            var note3 = $('#note3').val();
+            $.ajax({
+                url: "/ContractSign/Approve3Change",
+                data: { id: id, type: type, note3: note3 },
+                dataType: "json",
+                type: "POST",
+                success: function (response) {
+                    location.reload();
+                }
+            });
+        }
+        function ChangeApprove4(id, type) {
+            var note4 = $('#note4').val();
+            $.ajax({
+                url: "/ContractSign/Approve4Change",
+                data: { id: id, type: type, note4: note4 },
+                dataType: "json",
+                type: "POST",
+                success: function (response) {
+                    location.reload();
+                }
+            });
+        }
+        function CreaterCancel(id) {
+            openNav();
+            $.ajax({
+                url: "/ContractSign/CreaterCancel",
+                data: { id: id },
+                dataType: "json",
+                type: "POST",
+                success: function (response) {
+                    window.location.href = "/ContractSign/Index";
+                }
+            });
+        }
+    </script>
+}
+<style>
+    .select2-container--default .select2-selection--single, .select2-selection .select2-selection--single {
+        background: #f9d7d4;
+    }
+
+    .form-control {
+        margin-bottom: 15px;
+        background: #fffde7;
+    }
+
+    p.myradio {
+        padding-top: 10px;
+        font-size: 18px;
+        color: #0b2de7;
+        font-style: italic;
+        font-weight: bold;
+    }
+
+    span.myradio {
+        padding-right: 20px;
+    }
+
+    input[type="radio"] {
+        width: 20px;
+        height: 20px;
+    }
+
+    .title-contract {
+        width: 100%;
+        text-align: center
+    }
+</style>
+
+
+
+@*////// MỤC 3; Kết hợp HTML và C# cú pháp Razor + CSS/JavaScript riêng cho element //////*@
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<div class="card card-primary card-outline">
+    <div class="card-header">
+        <h3 class="card-title">Đơn Trình Ký Hợp Đồng (@Model.CreateBy - @Model.CreateDate.ToString("MM/dd/yy"))</h3>
+        <div class="card-tools">
+            <span onclick="CreaterCancel(@Model.ID)"><img src="/Assets/theme3/dist/img/icon-remove.png" style="height:32px;margin-right:5px"></span>
+            <a href="#" class="open-comment">
+                <img style="width: 32px; margin-right: 5px" src="~/Assets/theme3/dist/img/icon-commentall2.png" />
+            </a>
+            <a href="#" onclick="UpdateHistpry(@Model.ID)">
+                <img style="width:32px; height:32px" src="~/Assets/theme3/dist/img/preview.png" />
+            </a>
+        </div>
+    </div>
+
+    @using (Html.BeginForm("Edit", "ContractSign", FormMethod.Post))
+    {
+
+
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        @Html.TextBoxFor(model => model.CreateBy, new { @type = "hidden" })
+        @Html.TextBoxFor(model => model.CreateDate, new { @type = "hidden" })
+        @Html.TextBoxFor(model => model.Status, new { @type = "hidden" })
+        @Html.TextBoxFor(model => model.Code, new { @type = "hidden" })
+        <div class="card-body">
+            <div class="row" style="background: #f6fcfd; padding-bottom: 15px;">
+                <div class='col-3'>
+                    <label class="control-label">Khách Hàng <span style="font-weight:bold;color:red">*</span></label>
+                    @Html.DropDownListFor(model => model.CusID, null, new { @class = "form-control select2", @style = "width: 100%;" })
+                </div>
+                <div class='col-md-2'>
+                    <label class="control-label">File đính kèm <span style="font-weight:bold;color:red">*</span></label>
+                    <div class='input-group'>
+                        <input class="form-control" id="a1" readonly type="text" value="@Model.LinkFile" style="background: #f9d7d4;">
+                        <div class=" input-group-append">
+                            <div class="input-group-text" style="padding:0">
+                                <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                    <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
+                                    <input type='file' id="files" name="item.Files">
+                                </div>
+                                <div class="btn btn-default btn-file" style="padding: 0 4px;  background: none; border: none;">
+                                    <img class="removefile" src="/Assets/theme3/dist/img/icon-remove.png" style="height: 32px">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:none"> <input id="LinkFile" name="LinkFile" type="text" value="@Model.LinkFile">  </div>
+                    <script>
+                        $(document).ready(function () {
+
+                            $("#files").change(function () {
+                                openNav();
+                                var data = new FormData();
+                                var files = $("#files").get(0).files;
+                                for (i = 0; i < files.length; i++) {
+                                    data.append("files" + i, files[i]);
+                                }
+                                var sizefile = Math.round(files[0].size / 1024);
+                                var namefile = files[0].name;
+                                var typefile = namefile.split('.').pop();
+                                document.getElementById("LinkFile").value = sizefile;
+                                document.getElementById("a1").value = namefile;
+
+                                closeNav();
+                                if (files.length > 0) {
+                                    $.ajax({
+                                        type: 'POST',
+                                        url: "/ContractSign/uploadFileSFTP?sizef=" + sizefile,
+                                        data: data,
+                                        contentType: false,
+                                        processData: false,
+                                        success: function (response) {
+                                            console.log(response);
+                                            var idlinksftp = JSON.parse(response.idsftp);
+                                            document.getElementById("LinkFile").value = idlinksftp;
+                                            document.getElementById("nutluuthongtin").style.display = "block";
+
+                                        },
+                                    });
+                                }
+                            });
+                            $(".removefile").click(function () {
+                                openNav();
+                                $.ajax({
+                                    type: 'POST',
+                                    url: "/DocumentCore/removeFileSFTP?id=" + document.getElementById("LinkFile").value,
+                                    contentType: false,
+                                    processData: false,
+                                    success: function (response) {
+                                    },
+                                });
+                                document.getElementById("LinkFile").value = "";
+                                document.getElementById("a1").value = "";
+                                document.getElementById("nutluuthongtin").style.display = "none";
+                                closeNav();
+                            });
+                        });
+                    </script>
+                </div>
+                <a href="~/PDF/ViewPDFSFTP?idftp=@Model.LinkFile&Path=vhewvewv25127" target="_blank" style="align-content:center"><img src="~/Assets/theme3/dist/img/icon-pdf.png" style="height: 62px" /></a>
+                <div class='col-3'>
+                    <label class="control-label">Form hợp đồng</label>
+                    <p class="myradio">
+                        <span class="myradio"> @Html.RadioButtonFor(m => m.ContractForm, "1") PTE </span>
+                        <span class="myradio"> @Html.RadioButtonFor(m => m.ContractForm, "0") Khách hàng</span>
+                    </p>
+                </div>
+                <div class='col-3'>
+                    <label class="control-label">Loại hợp đồng</label>
+                    <p class="myradio">
+                        <span class="myradio"> @Html.RadioButtonFor(m => m.ContractType, "1") Nguyên tắc </span>
+                        <span class="myradio"> @Html.RadioButtonFor(m => m.ContractType, "2") Mua bán</span>
+                        <span class="myradio"> @Html.RadioButtonFor(m => m.ContractType, "3") Khuôn</span>
+                        <span class="myradio"> @Html.RadioButtonFor(m => m.ContractType, "4") Khác</span>
+                    </p>
+                </div>
+                <div class='col-12' id="divhide1">
+                    <label>Thông tin ghi chú nếu là loại "Khác"</label>
+                    @Html.TextBoxFor(model => model.DetailOther, new { @class = "form-control" })
+                </div>
+                <div class='col-md-12'>
+                    <label>Chi tiết giao dịch( ví dụ sản phẩm cung cấp, sản lượng,...)</label>
+                    @Html.TextAreaFor(model => model.DetailTransation, new { @class = "form-control", @row = "3" })
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>Ngày bắt đầu hiệu lực<span style="font-weight:bold;color:red">*</span></label>
+                        <div class="input-group mb-3">
+                            @Html.TextBoxFor(model => model.StartDate, new { @class = "date form-control", @autocomplete = "off" })
+                            <div class=" input-group-append">
+                                <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>Ngày hết hạn hiệu lực<span style="font-weight:bold;color:red">*</span></label>
+                        <div class="input-group mb-3">
+                            @Html.TextBoxFor(model => model.EndDate, new { @class = "date form-control", @autocomplete = "off" })
+                            <div class=" input-group-append">
+                                <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>Hạn ký duyệt<span style="font-weight:bold;color:red">*</span></label>
+                        <div class="input-group mb-3">
+                            @Html.TextBoxFor(model => model.DateDL, new { @class = "date form-control", @autocomplete = "off" })
+                            <div class=" input-group-append">
+                                <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class='col-md-2'>
+                    <label>Thời hạn hiệu lực(năm)</label>
+                    @Html.TextBoxFor(model => model.DurationYear, new { @class = "form-control", @type = "number" })
+                </div>
+                <div class='col-md-2'>
+                    <label>Giá trị HĐ</label>
+                    <input type="text" class="form-control" id="contractValueDisplay" value="@Model.ContractValue.ToString("N0")" />
+                    <input type="hidden" id="contractValue" name="ContractValue" value="@Model.ContractValue" />
+                </div>
+
+                <script>
+                    $(document).ready(function () {
+                        const $displayInput = $('#contractValueDisplay');
+                        const $hiddenInput = $('#contractValue');
+
+                        $displayInput.on('input', function () {
+                            let rawValue = $(this).val().replace(/\D/g, '');
+                            if (rawValue.length === 0) return;
+
+                            let formattedValue = '';
+                            let length = rawValue.length;
+
+                            for (let i = length - 1, count = 0; i >= 0; i--, count++) {
+                                formattedValue = rawValue[i] + formattedValue;
+                                if (count % 3 === 2 && i !== 0) {
+                                    formattedValue = '.' + formattedValue;
+                                }
+                            }
+
+                            $displayInput.val(formattedValue);
+                            $hiddenInput.val(rawValue);
+                        });
+
+
+                        $('form').on('submit', function () {
+                            if ($displayInput.val().trim() === '') {
+                                $hiddenInput.val('@Model.ContractValue');
+                            }
+                        });
+                    });
+                </script>
+
+
+                <div class='col-md-2'>
+                    <label>Loại tiền</label>
+                    @Html.DropDownListFor(model => model.MonetaryUnit, loaitien, new { @class = "form-control" })
+                </div>
+                <div class='col-md-2'>
+                    <label class="control-label">Mới/Ký tiếp</label>
+                    <p class="myradio">
+                        <span class="myradio"> @Html.RadioButtonFor(m => m.ChangeContract, "true") Mới</span>
+                        <span class="myradio"> @Html.RadioButtonFor(m => m.ChangeContract, "false") Ký tiếp </span>
+                    </p>
+                </div>
+                @if (Model.ChangeContract == false)
+                {
+                    <div class='col-md-2' id="divhide2">
+                        <label>Số hợp đồng cũ</label>
+                        @Html.TextBoxFor(model => model.NumberOld, new { @class = "form-control" })
+                    </div>
+                }
+                <div class='col-md-3'>
+                    <label class="control-label">Mức độ rủi ro</label>
+                    <p class="myradio">
+                        <span class="myradio"> @Html.RadioButtonFor(m => m.RiskLevel, "1") Thấp </span>
+                        <span class="myradio"> @Html.RadioButtonFor(m => m.RiskLevel, "2") Vừa</span>
+                        <span class="myradio"> @Html.RadioButtonFor(m => m.RiskLevel, "3") Cao</span>
+                    </p>
+                </div>
+                <div class='col-md-5'>
+                    <label>Điều kiện thanh toán</label>
+                    @Html.TextBoxFor(model => model.PaymentCondition, new { @class = "form-control" })
+                </div>
+                @if (Model.ChangeContract == false)
+                {
+                    <div class='col-md-12' id="divhide3">
+                        <label>Các thay đổi so với Hợp đồng cũ nếu là “Ký tiếp”:</label>
+                        @Html.TextAreaFor(model => model.DetailOld, new { @class = "form-control", @rows = "3" })
+                    </div>
+                }
+                <div class='col-md-6'>
+                    <label>Các yếu tố chính và Có Lợi:</label>
+                    @Html.TextAreaFor(model => model.ContractTerms, new { @class = "form-control", @rows = "6" })
+                </div>
+                <div class='col-md-6'>
+                    <label>Các Rủi Ro Chính và Biện Pháp giảm thiểu:</label>
+                    @Html.TextAreaFor(model => model.MainRisks, new { @class = "form-control", @rows = "6" })
+                </div>
+                <div class="col-12" style=" background: #bde78c; padding: 8px 12px; margin-top: 20px;">
+                    <span style="font-weight:bold; font-size:24px;">DANH SÁCH NGƯỜI CẦN KÝ DUYỆT</span>
+                </div>
+
+                <div class="col-md-3 text-center">
+                    <label>Trưởng / Phó Phòng Kinh Doanh</label>
+                    <div class="text-center">
+                        <div class="btn-group" style="padding-bottom: 15px;">
+                            <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                @if (Model.Approve1 == null)
+                                {
+                                    <img style="width: 48px; padding-bottom: 15px;" src='/Assets/theme3/dist/img/icon-wait2.png' />
+                                }
+                                else if (Model.Approve1 == true)
+                                {
+                                    <img style="width: 48px; padding-bottom: 15px;" src='/Assets/theme3/dist/img/icon-like2.png' />
+                                }
+                                else
+                                {
+                                    <img style="width: 48px; padding-bottom: 15px;" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                }
+
+                            </button>
+                            <div class="dropdown-menu float-right" role="menu">
+                                <a class="dropdown-item" onclick="ChangeApprove1(@Model.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                <a class="dropdown-item" onclick="ChangeApprove1(@Model.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                            </div>
+                        </div>
+                        @Html.DropDownListFor(model => model.Approve1Name, listA1, new { @class = "form-control" })
+                        <label>Lý do từ chối( nếu có )</label>
+                        <textarea class="form-control" name="note1" id="note1">@Model.Note1</textarea>
+                    </div>
+                </div>
+                <div class="col-md-3 text-center">
+                    <label>Giám Đốc Kinh Doanh</label>
+                    <div class="text-center">
+                        <div class="btn-group" style="padding-bottom: 15px;">
+                            <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                @if (Model.Approve2 == null)
+                                {
+                                    <img style="width: 48px; padding-bottom: 15px;" src='/Assets/theme3/dist/img/icon-wait2.png' />
+                                }
+                                else if (Model.Approve2 == true)
+                                {
+                                    <img style="width: 48px; padding-bottom: 15px;" src='/Assets/theme3/dist/img/icon-like2.png' />
+                                }
+                                else
+                                {
+                                    <img style="width: 48px; padding-bottom: 15px;" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                }
+
+                            </button>
+                            <div class="dropdown-menu float-right" role="menu">
+                                <a class="dropdown-item" onclick="ChangeApprove2(@Model.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                <a class="dropdown-item" onclick="ChangeApprove2(@Model.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                            </div>
+                        </div>
+                        @Html.DropDownListFor(model => model.Approve2Name, listA2, new { @class = "form-control" })
+                        <label>Lý do từ chối( nếu có )</label>
+                        <textarea class="form-control" name="note2" id="note2">@Model.Note2</textarea>
+                    </div>
+                </div>
+                @if (Model.Approve3Name != null)
+                {
+                    <div class="col-md-3 text-center">
+                        <label>Giám Đốc Tài Chính/Kế toán trưởng</label>
+                        <div class="text-center">
+                            <div class="btn-group" style="padding-bottom: 15px;">
+                                <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                    @if (Model.Approve3 == null)
+                                    {
+                                        <img style="width: 48px; padding-bottom: 15px;" src='/Assets/theme3/dist/img/icon-wait2.png' />
+                                    }
+                                    else if (Model.Approve3 == true)
+                                    {
+                                        <img style="width: 48px; padding-bottom: 15px;" src='/Assets/theme3/dist/img/icon-like2.png' />
+                                    }
+                                    else
+                                    {
+                                        <img style="width: 48px; padding-bottom: 15px;" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                    }
+
+                                </button>
+                                <div class="dropdown-menu float-right" role="menu">
+                                    <a class="dropdown-item" onclick="ChangeApprove3(@Model.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                    <a class="dropdown-item" onclick="ChangeApprove3(@Model.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                </div>
+                            </div>
+                            @Html.DropDownListFor(model => model.Approve3Name, listA3, new { @class = "form-control" })
+                            <label>Lý do từ chối( nếu có )</label>
+                            <textarea class="form-control" name="note3" id="note3">@Model.Note3</textarea>
+                        </div>
+                    </div>
+                }
+                @if (Model.Approve4Name != null)
+                {
+                    <div class="col-md-3 text-center">
+                        <label>Giám Đốc Chất Lượng / SNO</label>
+                        <div class="text-center">
+                            <div class="btn-group" style="padding-bottom: 15px;">
+                                <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                    @if (Model.Approve4 == null)
+                                    {
+                                        <img style="width: 48px; padding-bottom: 15px;" src='/Assets/theme3/dist/img/icon-wait2.png' />
+                                    }
+                                    else if (Model.Approve4 == true)
+                                    {
+                                        <img style="width: 48px; padding-bottom: 15px;" src='/Assets/theme3/dist/img/icon-like2.png' />
+                                    }
+                                    else
+                                    {
+                                        <img style="width: 48px; padding-bottom: 15px;" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                    }
+
+                                </button>
+                                <div class="dropdown-menu float-right" role="menu">
+                                    <a class="dropdown-item" onclick="ChangeApprove4(@Model.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                    <a class="dropdown-item" onclick="ChangeApprove4(@Model.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                </div>
+                            </div>
+                            @Html.DropDownListFor(model => model.Approve4Name, listA4, new { @class = "form-control" })
+                            <label>Lý do từ chối( nếu có )</label>
+                            <textarea class="form-control" name="note4" id="note4">@Model.Note4</textarea>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="card-footer" id="nutluuthongtin">
+            <button type="submit" class="btn btn-success" @(Model.LinkFile0 != null ? "disabled" : "") style="width:100%; font-size:24px;" onclick="openNav()">Lưu thông tin</button>
+        </div>
+
+
+        if (Model.Approve1 == true && Model.Approve2 == true && approve3Valid && approve4Valid)
+        {
+
+
+            <div class="row" style="background: #ffebb0; padding: 20px; margin: 40px 0;">
+                <div class="col-12" style=" background: #bde78c; padding: 8px 12px; margin-top: 20px;">
+                    <span style="font-weight:bold; font-size:24px;">IN TRÌNH KÝ VÀ DANH SÁCH HỒ SƠ ĐÃ KÝ CẦN LƯU TRỮ</span>
+                </div>
+                <div class='col-md-1'>
+                    <label class="control-label">IN Hợp đồng</label>
+                    <p> <a href="~/ContractSign/DownloadFileSFTPwithFooter/@Model.ID" target="_blank"><img src="~/Assets/theme3/dist/img/icon-printer.png" style="height: 64px; " /></a></p>
+                </div>
+                <div class='col-md-1'>
+                    <label class="control-label">IN Đơn </label>
+                    <p> <a href="~/ContractSign/Print/@Model.ID" target="_blank"><img src="~/Assets/theme3/dist/img/icon-printer.png" style="height: 64px; " /></a></p>
+                </div>
+                <div class='col-md-1'>
+                </div>
+
+                @if (String.IsNullOrEmpty(Model.LinkFile0))
+                {
+                    <div class='col-md-1'>
+                        <label class="control-label">Hợp đồng</label>
+                        <div class='input-group'>
+                            <div class=" input-group-append">
+                                <div class="input-group-text" style="padding:0">
+                                    <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                        <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="width: 100%">
+                                        <input type='file' id="file0s">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <script>
+            $(document).ready(function () {
+
+                $("#file0s").change(function () {
+                    openNav();
+                    var data = new FormData();
+                    var files = $("#file0s").get(0).files;
+                    for (i = 0; i < files.length; i++) {
+                        data.append("files" + i, files[i]);
+                    }
+                    var sizefile = Math.round(files[0].size / 1024);
+                    closeNav();
+                    if (files.length > 0) {
+                        $.ajax({
+                            type: 'POST',
+                            url: "/ContractSign/uploadFileSFTP2?sizef=" + sizefile + "&idcon=@Model.ID" +"&typelf=0" ,
+                            data: data,
+                            contentType: false,
+                            processData: false,
+                            success: function (response) {
+                                location.reload();
+                            },
+                        });
+                    }
+                });
+
+            });
+                        </script>
+                    </div>
+                }
+                else
+                {
+                    <div class='col-md-1'>
+                        <label class="control-label title-contract" style="width:100%;text-align:center">Hợp đồng</label>
+                        <p>
+                            <a href="~/PDF/ViewPDFSFTP?idftp=@Model.LinkFile0&Path=vhewvewv25127" target="_blank">
+                                <img src="~/Assets/theme3/dist/img/icon-pdf.png" style="height: 64px; " />
+                            </a>
+                            <br />
+                            <a href="/DocumentCore/DownloadFileSFTP/@Model.LinkFile0">
+
+                                <label class="control-label title-contract" style="width:65%;text-align:center">Tải File</label>
+                            </a>
+                        </p>
+
+                    </div>
+                }
+                @if (String.IsNullOrEmpty(Model.LinkFile1))
+                {
+                    <div class='col-md-1'>
+                        <label class="control-label">Phụ Lục 1</label>
+                        <div class='input-group'>
+                            <div class=" input-group-append">
+                                <div class="input-group-text" style="padding:0">
+                                    <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                        <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 64px;">
+                                        <input type='file' id="file1s">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <script>
+                    $(document).ready(function () {
+                        $("#file1s").change(function () {
+                            openNav();
+                            var data = new FormData();
+                            var files = $("#file1s").get(0).files;
+                            for (i = 0; i < files.length; i++) {
+                                data.append("files" + i, files[i]);
+                            }
+                            var sizefile = Math.round(files[0].size / 1024);
+                            closeNav();
+                            if (files.length > 0) {
+                                $.ajax({
+                                    type: 'POST',
+                                    url: "/ContractSign/uploadFileSFTP2?sizef=" + sizefile + "&idcon=@Model.ID" +"&typelf=1" ,
+                                    data: data,
+                                    contentType: false,
+                                    processData: false,
+                                    success: function (response) {
+                                        location.reload();
+                                    },
+                                });
+                            }
+                        });
+
+                    });
+                        </script>
+                    </div>
+                }
+                else
+                {
+                    <div class='col-md-1'>
+                        <label class="control-label title-contract">Phụ Lục 1</label>
+                        <p>
+                            <a href="~/PDF/ViewPDFSFTP?idftp=@Model.LinkFile1&Path=vhewvewv25127" target="_blank">
+                                <img src="~/Assets/theme3/dist/img/icon-pdf.png" style="height: 64px; " />
+                            </a>
+                            <a href="/DocumentCore/DownloadFileSFTP/@Model.LinkFile1">
+                                <label class="control-label title-contract" style="width:65%;text-align:center">Tải File</label>
+                            </a>
+                        </p>
+                    </div>
+                }
+                @if (String.IsNullOrEmpty(Model.LinkFile2))
+                {
+                    <div class='col-md-1'>
+                        <label class="control-label">Phụ Lục 2</label>
+                        <div class='input-group'>
+                            <div class=" input-group-append">
+                                <div class="input-group-text" style="padding:0">
+                                    <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                        <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 64px;">
+                                        <input type='file' id="file2s">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <script>
+         $(document).ready(function () {
+             $("#file2s").change(function () {
+                 openNav();
+                 var data = new FormData();
+                 var files = $("#file2s").get(0).files;
+                 for (i = 0; i < files.length; i++) {
+                     data.append("files" + i, files[i]);
+                 }
+                 var sizefile = Math.round(files[0].size / 1024);
+                 closeNav();
+                 if (files.length > 0) {
+                     $.ajax({
+                         type: 'POST',
+                         url: "/ContractSign/uploadFileSFTP2?sizef=" + sizefile + "&idcon=@Model.ID" +"&typelf=2" ,
+                         data: data,
+                         contentType: false,
+                         processData: false,
+                         success: function (response) {
+                             location.reload();
+                         },
+                     });
+                 }
+             });
+
+         });
+                        </script>
+                    </div>
+                }
+                else
+                {
+                    <div class='col-md-1'>
+                        <label class="control-label title-contract">Phụ Lục 2</label>
+                        <p>
+                            <a href="~/PDF/ViewPDFSFTP?idftp=@Model.LinkFile2&Path=vhewvewv25127" target="_blank">
+                                <img src="~/Assets/theme3/dist/img/icon-pdf.png" style="height: 64px; " />
+                            </a>
+                            <a href="/DocumentCore/DownloadFileSFTP/@Model.LinkFile2">
+                                <label class="control-label title-contract" style="width:65%;text-align:center">Tải File</label>
+                            </a>
+                        </p>
+                    </div>
+                }
+                @if (String.IsNullOrEmpty(Model.LinkFile3))
+                {
+                    <div class='col-md-1'>
+                        <label class="control-label">Phụ Lục 3</label>
+                        <div class='input-group'>
+                            <div class=" input-group-append">
+                                <div class="input-group-text" style="padding:0">
+                                    <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                        <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 64px;">
+                                        <input type='file' id="file3s">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <script>
+         $(document).ready(function () {
+             $("#file3s").change(function () {
+                 openNav();
+                 var data = new FormData();
+                 var files = $("#file3s").get(0).files;
+                 for (i = 0; i < files.length; i++) {
+                     data.append("files" + i, files[i]);
+                 }
+                 var sizefile = Math.round(files[0].size / 1024);
+                 closeNav();
+                 if (files.length > 0) {
+                     $.ajax({
+                         type: 'POST',
+                         url: "/ContractSign/uploadFileSFTP2?sizef=" + sizefile + "&idcon=@Model.ID" +"&typelf=3" ,
+                         data: data,
+                         contentType: false,
+                         processData: false,
+                         success: function (response) {
+                             location.reload();
+                         },
+                     });
+                 }
+             });
+
+         });
+                        </script>
+                    </div>
+                }
+                else
+                {
+                    <div class='col-md-1'>
+                        <label class="control-label title-contract">Phụ Lục 3</label>
+                        <p>
+                            <a href="~/PDF/ViewPDFSFTP?idftp=@Model.LinkFile3&Path=vhewvewv25127" target="_blank">
+                                <img src="~/Assets/theme3/dist/img/icon-pdf.png" style="height: 64px; " />
+                            </a>
+                            <a href="/DocumentCore/DownloadFileSFTP/@Model.LinkFile3">
+                                <label class="control-label title-contract" style="width:65%;text-align:center">Tải File</label>
+                            </a>
+                        </p>
+                    </div>
+                }
+                @if (String.IsNullOrEmpty(Model.LinkFile4))
+                {
+                    <div class='col-md-1'>
+                        <label class="control-label">Phụ Lục 4</label>
+                        <div class='input-group'>
+                            <div class=" input-group-append">
+                                <div class="input-group-text" style="padding:0">
+                                    <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                        <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 64px;">
+                                        <input type='file' id="file4s">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <script>
+         $(document).ready(function () {
+             $("#file4s").change(function () {
+                 openNav();
+                 var data = new FormData();
+                 var files = $("#file4s").get(0).files;
+                 for (i = 0; i < files.length; i++) {
+                     data.append("files" + i, files[i]);
+                 }
+                 var sizefile = Math.round(files[0].size / 1024);
+                 closeNav();
+                 if (files.length > 0) {
+                     $.ajax({
+                         type: 'POST',
+                         url: "/ContractSign/uploadFileSFTP2?sizef=" + sizefile + "&idcon=@Model.ID" +"&typelf=4" ,
+                         data: data,
+                         contentType: false,
+                         processData: false,
+                         success: function (response) {
+                             location.reload();
+                         },
+                     });
+                 }
+             });
+
+         });
+                        </script>
+                    </div>
+                }
+                else
+                {
+                    <div class='col-md-1'>
+                        <label class="control-label title-contract">Phụ Lục 4</label>
+                        <p> <a href="~/PDF/ViewPDFSFTP?idftp=@Model.LinkFile4&Path=vhewvewv25127" target="_blank"><img src="~/Assets/theme3/dist/img/icon-pdf.png" style="height: 64px; " /></a> <a href="/DocumentCore/DownloadFileSFTP/@Model.LinkFile4"><img src="/Assets/theme3/dist/img/icon-cloud-download.png" style="height: 62px"></a></p>
+                    </div>
+                }
+                @if (String.IsNullOrEmpty(Model.LinkFile5))
+                {
+                    <div class='col-md-1'>
+                        <label class="control-label">Phụ Lục 5</label>
+                        <div class='input-group'>
+                            <div class=" input-group-append">
+                                <div class="input-group-text" style="padding:0">
+                                    <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                        <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 64px;">
+                                        <input type='file' id="file5s">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <script>
+         $(document).ready(function () {
+             $("#file5s").change(function () {
+                 openNav();
+                 var data = new FormData();
+                 var files = $("#file5s").get(0).files;
+                 for (i = 0; i < files.length; i++) {
+                     data.append("files" + i, files[i]);
+                 }
+                 var sizefile = Math.round(files[0].size / 1024);
+                 closeNav();
+                 if (files.length > 0) {
+                     $.ajax({
+                         type: 'POST',
+                         url: "/ContractSign/uploadFileSFTP2?sizef=" + sizefile + "&idcon=@Model.ID" +"&typelf=5" ,
+                         data: data,
+                         contentType: false,
+                         processData: false,
+                         success: function (response) {
+                             location.reload();
+                         },
+                     });
+                 }
+             });
+
+         });
+                        </script>
+                    </div>
+                }
+                else
+                {
+                    <div class='col-md-1'>
+                        <label class="control-label title-contract">Phụ Lục 5</label>
+                        <p>
+                            <a href="~/PDF/ViewPDFSFTP?idftp=@Model.LinkFile5&Path=vhewvewv25127" target="_blank">
+                                <img src="~/Assets/theme3/dist/img/icon-pdf.png" style="height: 64px; " />
+                            </a>
+                            <a href="/DocumentCore/DownloadFileSFTP/@Model.LinkFile5">
+                                <label class="control-label title-contract" style="width:65%;text-align:center">Tải File</label>
+                            </a>
+                        </p>
+                    </div>
+                }
+                @if (String.IsNullOrEmpty(Model.LinkFile6))
+                {
+                    <div class='col-md-1'>
+                        <label class="control-label">Phụ Lục 6</label>
+                        <div class='input-group'>
+                            <div class=" input-group-append">
+                                <div class="input-group-text" style="padding:0">
+                                    <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                        <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 64px;">
+                                        <input type='file' id="file6s">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <script>
+         $(document).ready(function () {
+             $("#file6s").change(function () {
+                 openNav();
+                 var data = new FormData();
+                 var files = $("#file6s").get(0).files;
+                 for (i = 0; i < files.length; i++) {
+                     data.append("files" + i, files[i]);
+                 }
+                 var sizefile = Math.round(files[0].size / 1024);
+                 closeNav();
+                 if (files.length > 0) {
+                     $.ajax({
+                         type: 'POST',
+                         url: "/ContractSign/uploadFileSFTP2?sizef=" + sizefile + "&idcon=@Model.ID" +"&typelf=6" ,
+                         data: data,
+                         contentType: false,
+                         processData: false,
+                         success: function (response) {
+                             location.reload();
+                         },
+                     });
+                 }
+             });
+
+         });
+                        </script>
+                    </div>
+                }
+                else
+                {
+                    <div class='col-md-1'>
+                        <label class="control-label title-contract">Phụ Lục 6</label>
+                        <p>
+                            <a href="~/PDF/ViewPDFSFTP?idftp=@Model.LinkFile6&Path=vhewvewv25127" target="_blank">
+                                <img src="~/Assets/theme3/dist/img/icon-pdf.png" style="height: 64px; " />
+                            </a>
+                            <a href="/DocumentCore/DownloadFileSFTP/@Model.LinkFile6">
+                                <label class="control-label title-contract" style="width:65%;text-align:center">Tải File</label>
+                            </a>
+                        </p>
+                    </div>
+                }
+                @if (String.IsNullOrEmpty(Model.LinkFile7))
+                {
+                    <div class='col-md-1'>
+                        <label class="control-label ">Phụ Lục 7</label>
+                        <div class='input-group'>
+                            <div class=" input-group-append">
+                                <div class="input-group-text" style="padding:0">
+                                    <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                        <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 64px;">
+                                        <input type='file' id="file7s">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <script>
+         $(document).ready(function () {
+             $("#file7s").change(function () {
+                 openNav();
+                 var data = new FormData();
+                 var files = $("#file7s").get(0).files;
+                 for (i = 0; i < files.length; i++) {
+                     data.append("files" + i, files[i]);
+                 }
+                 var sizefile = Math.round(files[0].size / 1024);
+                 closeNav();
+                 if (files.length > 0) {
+                     $.ajax({
+                         type: 'POST',
+                         url: "/ContractSign/uploadFileSFTP2?sizef=" + sizefile + "&idcon=@Model.ID" +"&typelf=7" ,
+                         data: data,
+                         contentType: false,
+                         processData: false,
+                         success: function (response) {
+                             location.reload();
+                         },
+                     });
+                 }
+             });
+
+         });
+                        </script>
+                    </div>
+                }
+                else
+                {
+                    <div class='col-md-1'>
+                        <label class="control-label title-contract">Phụ Lục 7</label>
+                        <p> <a href="~/PDF/ViewPDFSFTP?idftp=@Model.LinkFile7&Path=vhewvewv25127" target="_blank"><img src="~/Assets/theme3/dist/img/icon-pdf.png" style="height: 64px; " /></a> <a href="/DocumentCore/DownloadFileSFTP/@Model.LinkFile7"><img src="/Assets/theme3/dist/img/icon-cloud-download.png" style="height: 62px"></a></p>
+                    </div>
+                }
+                @if (String.IsNullOrEmpty(Model.LinkFile8))
+                {
+                    <div class='col-md-1'>
+                        <label class="control-label">Phụ Lục 8</label>
+                        <div class='input-group'>
+                            <div class=" input-group-append">
+                                <div class="input-group-text" style="padding:0">
+                                    <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                        <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 64px;">
+                                        <input type='file' id="file8s">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <script>
+                             $(document).ready(function () {
+                                 $("#file8s").change(function () {
+                                     openNav();
+                                     var data = new FormData();
+                                     var files = $("#file8s").get(0).files;
+                                     for (i = 0; i < files.length; i++) {
+                                         data.append("files" + i, files[i]);
+                                     }
+                                     var sizefile = Math.round(files[0].size / 1024);
+                                     closeNav();
+                                     if (files.length > 0) {
+                                         $.ajax({
+                                             type: 'POST',
+                                             url: "/ContractSign/uploadFileSFTP2?sizef=" + sizefile + "&idcon=@Model.ID" +"&typelf=8" ,
+                                             data: data,
+                                             contentType: false,
+                                             processData: false,
+                                             success: function (response) {
+                                                 location.reload();
+                                             },
+                                         });
+                                     }
+                                 });
+
+                             });
+                        </script>
+                    </div>
+                }
+                else
+                {
+                    <div class='col-md-1'>
+                        <label class="control-label title-contract">Phụ Lục 8</label>
+                        <p>
+                            <a href="~/PDF/ViewPDFSFTP?idftp=@Model.LinkFile8&Path=vhewvewv25127" target="_blank">
+                                <img src="~/Assets/theme3/dist/img/icon-pdf.png" style="height: 64px; " />
+                            </a>
+                            <a href="/DocumentCore/DownloadFileSFTP/@Model.LinkFile8">
+                                <label class="control-label title-contract" style="width:65%;text-align:center">Tải File</label>
+                            </a>
+                        </p>
+                    </div>
+                }
+            </div>
+        }
+
+    }
+</div>
+
+<div class="modal fade" id="createSetUpModal" tabindex="-1" role="dialog" aria-labelledby="createSetUpLabel">
+    <div class="modal-dialog modal-lg" style="width: 100%;" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createSetUpLabel">Bình luận</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                @{Html.RenderAction("CommentAll", "CommentAll", new { typeid = Model.ID, type = "ContractSign" }); }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="historyUpModal" tabindex="-1" role="dialog" aria-labelledby="historyLabel">
+    <div class="modal-dialog modal-lg" style="width: 100%;" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="historyLabel">Xem lịch sử cập nhật</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+
+            </div>
+        </div>
+    </div>
+</div>
+
+

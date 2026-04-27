@@ -1,0 +1,240 @@
+﻿@model  PagedList.IPagedList<Model.EF.MoldIndex>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+
+<script>
+    $(document).ready(function () {
+        $('.date').datepicker();
+    });
+
+    $(document).on("click", ".open-createM", function (e) {
+        e.preventDefault();
+        var id = $(this).data("id");
+        $('#MoldID').val(id);
+        console.log(id);
+        $("#createMModal").modal("show");
+    });
+    $(document).on("click", ".open-createR", function (e) {
+        e.preventDefault();
+        var id = $(this).data("id");
+        console.log(id)
+        $.get("/Mold1/CreateR/", function (html) {
+            $("#createRepair").html(html);
+            $("#MoldID1").val(id);
+            $("#createRModal").modal("show");
+
+            $("#createRepair").find("script").each(function () {
+                $.globalEval(this.text || this.textContent || this.innerHTML || '');
+            });
+        }).fail(function (xhr) {
+            alert("Không tải được chi tiết: " + xhr.responseText);
+        });
+    });
+</script>
+<script>
+    function SaveShotItem() {
+        $.ajax({
+            url: '/Mold1/LoadItem',
+            type: 'POST',
+            success: function () {
+                location.reload();
+            }
+        });
+    }
+</script>
+<style>
+    .blink-green {
+        background-color: #55dd55;
+        text-align: center;
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Danh sách Khuôn</h3>
+                <div class="card-tools">
+                    <div class="btn-group">
+
+                        <a href="" onclick="SaveShotItem()" style="margin-top: -25px;">
+                            <img src="/Assets/theme3/dist/img/icon-cloud-refresh.png" style="height: 40px;">
+                        </a>
+                        <a href="/Mold1/Report" style="margin-top: -25px;">
+                            <img src="/Assets/theme3/dist/img/mes07.jpg" style="height: 40px;">
+                        </a>
+                    </div>
+                    <a href="/Mold1/Create" data-toggle="tooltip" title="Thêm mới "><i class="fa fa-plus-circle" style="font-size: 40px; color: red"></i></a>
+                    <div style="float:left">
+                        @using (Html.BeginForm("Index", "Mold1", FormMethod.Get, new { id = "searchForm" }))
+                        {
+                            <div class="input-group" style="width: 500px;" data-toggle="tooltip" title="Tìm bằng mã phiếu, người lập">
+                                <input type="text" value="@ViewBag.SearchString" name="searching" class="form-control float-right" placeholder="search by ....">
+                                <select class="form-control" name="type" id="Status" style="background: #e5ffe6;">
+                                    <option value="0">Tất cả</option>
+                                    <option value="1"@(ViewBag.Type == 1 ? "selected" : "" )>Khuôn quá hạn</option>
+                                    <option value="2"@(ViewBag.Type == 2 ? "selected" : "" )>Khuôn gần quá hạn</option>
+                                    <option value="3"@(ViewBag.Type == 3 ? "selected" : "" )>Khuôn đang bảo trì</option>
+                                    <option value="4"@(ViewBag.Type == 4 ? "selected" : "" )>Khuôn bình thường</option>
+                                </select>
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th width="2%">ID</th>
+                                <th>Tên khuôn</th>
+                                <th>Khách hàng</th>
+                                <th>Mã ERP</th>
+                                <th style="width: 10%;text-align: center;">Vị trí sản xuất</th>
+                                <th width="10%" style="text-align: center">Trạng thái BH</th>
+                                <th width="10%" style="text-align: center">Trạng thái BT</th>
+                                <th style="width: 10%;text-align: center;">Shot PM trước</th>
+                                <th style="width: 6%;text-align: center;">Sửa chữa</th>
+                                <th style="width: 6%;text-align: center;">Bảo trì</th>
+                                <th style="width: 5%;text-align: center;">Chi tiết</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@item.ID</td>
+                                    <td>@item.NameMold</td>
+                                    <td>@item.Customer</td>
+                                    <td>@item.CodeERP</td>
+                                    <td style="text-align: center;">@item.Manufacture</td>
+                                    <td style="text-align: center;">
+                                        @if (item.ShotWarranty > item.ShotWar)
+                                        {
+                                            <span style="color: #c00; font-weight: bold;">
+                                                <strong>@item.ShotWarranty / @item.ShotWar</strong><br />
+                                                <small><i>Đã vượt</i></small>
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span style="color: #339933; font-weight: bold;">
+                                                <strong>@item.ShotWarranty / @item.ShotWar</strong><br />
+                                                <small><i>Chưa vượt</i></small>
+                                            </span>
+                                        }
+
+                                    </td>
+                                    <td style="text-align: center;">
+                                        @if (item.ShotMaintenance > item.ShotMain)
+                                        {
+                                            <span style="color: #c00; font-weight: bold;">
+                                                <strong>@item.ShotMaintenance / @item.ShotMain</strong><br />
+                                                <small><i>Đã vượt</i></small>
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span style="color: #339933; font-weight: bold; ">
+                                                <strong>@item.ShotMaintenance / @item.ShotMain</strong><br />
+                                                <small><i>Chưa vượt</i></small>
+                                            </span>
+                                        }
+
+                                    </td>
+                                    <td style="text-align: center;">
+                                        <span style="color: #2e30f8; font-weight: bold;">
+                                            <strong>@item.ShotOld</strong><br />
+                                            
+                                        </span>
+                                    </td>
+                                    <td style="text-align: center;"><a href="" data-id="@item.ID" class="open-createR"><img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/cmms04.jpg" /></a></td>
+                                    <td style="text-align: center;"><a href="" data-id="@item.ID" class="open-createM"><img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/cmms05.jpg" /></a></td>
+                                    <td style="text-align: center;"><a href="/Mold1/Detail/@item.ID"><img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/icon-viewmore.png" /></a></td>
+                                </tr>
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer clearfix">
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("Index", new { page, @searchString = ViewBag.searchString, @type = ViewBag.type }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="createMModal" tabindex="-1" role="dialog" aria-labelledby="createMModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createMModalLabel">Thêm mới bảo trì</h5>
+                <button type="button" class="close" data-dismiss="modal" style="width: 70px; font-size: 20px;"><i class="fa fa-2x fa-times-circle-o" style=" color: #dc3545;"></i></button>
+            </div>
+            <div class="modal-body">
+                @using (Html.BeginForm("CreateM", "Mold1", FormMethod.Post))
+                {
+                    <input type="hidden" name="MoldID" id="MoldID" value="" />
+                    <div class="row">
+                        <div class="col-md-12">
+
+                            <div class="card-body">
+
+                                <div class="row">
+                                    <div class="col-md-6" style="margin-bottom: 9px;">
+                                        <label for="content" class="form-label">Xác nhận đã chuyển khuôn</label>
+                                        <select class="form-control" name="MoveComfirm">
+                                            <option value="C">Chưa chuyển khuôn</option>
+                                            <option value="D">Đã chuyển khuôn</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6" style="margin-bottom: 9px;">
+                                        <div class="form-group">
+                                            <label>Ngày chuyển khuôn</label>
+                                            <div class="input-group mb-3">
+                                                <input class="date form-control" name="DateMove" autocomplete="off" style="background:#fffde7" required="required" />
+                                                <div class="input-group-append">
+                                                    <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                        <div class="col-md-12 mt-3 text-end">
+                            <button type="submit" class="btn btn-success form-control">Lưu thông tin</button>
+                        </div>
+                    </div>
+                }
+
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="createRModal" tabindex="-1" role="dialog" aria-labelledby="createRModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createMModalLabel">Thêm mới sửa chữa</h5>
+                <button type="button" class="close" data-dismiss="modal" style="width: 70px; font-size: 20px;"><i class="fa fa-2x fa-times-circle-o" style=" color: #dc3545;"></i></button>
+            </div>
+            <div class="modal-body">
+                <div id="createRepair">
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,110 @@
+﻿@{
+    ViewBag.Title = "ImportTask";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+@section jsFooter{
+    <script>
+        let selectedFile = null;
+        $(".btn_upload").click(function () {
+            $("#excelFile").click();
+        });
+        $("#excelFile").on("change", function () {
+            selectedFile = this.files[0];
+
+            if (selectedFile) {
+                alert("Đã chọn file: " + selectedFile.name);
+            }
+        });
+        $(".btn_save").click(function () {
+
+            if (!selectedFile) {
+                alert("Vui lòng chọn file trước!");
+                return;
+            }
+                
+            let projectId = $("#ProjectId").val(); 
+
+            let formData = new FormData();
+            formData.append("file", selectedFile);
+            formData.append("id", projectId);
+
+            $.ajax({
+                url: "/Project/ImportExcel",
+                type: "POST",
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (res) {
+                    if (res.success) {
+                        alert("Import thành công!");
+                        location.reload();
+                    } else {
+                        alert(res.message || "Import thất bại!");
+                    }
+                },
+                error: function () {
+                    alert("Lỗi khi import!");
+                }
+            });
+        });
+    </script>
+    }
+<style>
+    .btn_import{
+        height: 52px;
+    }
+    
+</style>
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header" style="background: #8ee9a3;color: red;  text-align: center;">
+                <h3 class="card-title">Import Dự Án</h3>
+            </div>
+            <div class="card-body">
+                <div class="row  ">
+                    <div class="col-md-4 card" style="background: #e2ffe1;">
+                        <div class="row" style=" padding: 7px;">
+                            <div class="col-md-2"><button class="btn btn-success form-control btn_import" style=" font-size: 27px;"><i class="fa fa-table" aria-hidden="true"></i></button></div>
+                            <div class="col-md-6">
+                                <span>Bước 1:</span><br />
+                                <strong>Download Template</strong>
+                            </div>
+                        </div>
+
+
+                    </div>
+                    <div class="col-md-4 card" style=" background: #acffb1;">
+                        <div class="row" style=" padding: 7px;">
+                            <div class="col-md-2">
+                                <button class="btn btn-success form-control  btn_upload" style=" font-size: 27px;"><i class="fa fa-upload" aria-hidden="true"></i></button>
+                            </div>
+                            <div class="col-md-6">
+                                <span>Bước 2:</span><br />
+                                <strong>Upload & Check</strong>
+                            </div>
+                        </div>
+
+
+                    </div>
+                    <div class="col-md-4 card" style=" background: #6cf573;">
+                        <div class="row" style=" padding: 7px;">
+                            <div class="col-md-2">
+                                <button class="btn btn-success form-control btn_save" style=" font-size: 27px;"><i class="fa fa-floppy-o" aria-hidden="true"></i></button>
+                            </div>
+                            <div class="col-md-6">
+
+                                <span>Bước 3:</span><br />
+                                <strong>Import & Save</strong>
+                            </div>
+                        </div>
+
+                    </div>
+                    <!-- input file ẩn -->
+                    <input type="file" id="excelFile" style="display:none" accept=".xlsx,.xls" />
+                    <input type="hidden" id="ProjectId" value="@ViewBag.id" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

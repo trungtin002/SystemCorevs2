@@ -1,0 +1,440 @@
+﻿@model Model.EF.Project
+
+@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    List<Model.EF.ProjectMemberInfo> listMember = ViewBag.listMember;
+    List<Model.EF.Project> listKey = ViewBag.listKey;
+
+    List<SelectListItem> lproducts = new List<SelectListItem>();
+    List<Model.View.ProductView2> listProduct = ViewBag.listProduct;
+
+    var listU = (IEnumerable<Model.View.UserView2>)ViewBag.listUser;
+    List<Model.View.Dropdownlist1> dskhach = ViewBag.listCus;
+
+    List<SelectListItem> khachhang = new List<SelectListItem>();
+    List<SelectListItem> nguoinhan = new List<SelectListItem>();
+    List<SelectListItem> tinhtrang = new List<SelectListItem>();
+    var publish = new List<SelectListItem>();
+    #region khởi tạo các danh sách
+    foreach (var item in dskhach)
+    {
+        khachhang.Add(new SelectListItem
+        {
+            Text = item.Name,
+            Value = item.ID.ToString(),
+        });
+    }
+
+
+    nguoinhan.Add(new SelectListItem
+    {
+        Text = "Chọn Người Tham Gia",
+        Value = "none",
+        Selected = true
+    });
+    foreach (var item in listU)
+    {
+        nguoinhan.Add(new SelectListItem
+        {
+            Text = item.FullName,
+            Value = item.UserName,
+        });
+    }
+
+    tinhtrang.Add(new SelectListItem
+    {
+        Text = "Working",
+        Value = "0",
+        Selected = true
+    });
+    tinhtrang.Add(new SelectListItem
+    {
+        Text = "Done",
+        Value = "1",
+    });
+    tinhtrang.Add(new SelectListItem
+    {
+        Text = "Delay",
+        Value = "2",
+    });
+    tinhtrang.Add(new SelectListItem
+    {
+        Text = "Cancel",
+        Value = "3",
+    });
+
+
+    publish.Add(new SelectListItem
+    {
+        Text = "Private",
+        Value = "0",
+    });
+    publish.Add(new SelectListItem
+    {
+        Text = "Public",
+        Value = "1",
+    });
+    publish.Add(new SelectListItem
+    {
+        Text = "Sản Phẩm",
+        Value = "2",
+    });
+    #endregion
+}
+@section jsFooter
+{
+    <script src="/Scripts/AddMemberProject.js"></script>
+    <script src="/Scripts/ChangeStatusMemberProject.js"></script>
+    <script src="/Scripts/ChangeTaskMemberProject.js"></script>
+    <script src="/Scripts/RemoveMemberProject.js"></script>
+    <script src="/Scripts/AddKeyProject.js"></script>
+
+
+    <script src="~/Scripts/FindNameProductItem.js"></script>
+}
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<script>
+    $(function () {
+        $(".date").datepicker();
+        $('.select2').select2()
+    })
+</script>
+<div class="card card-primary">
+    <div class="card-header">
+        <h3 class="card-title">Thông tin cơ bản Dự Án</h3>
+    </div>
+    @using (Html.BeginForm("EditSP", "Project", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        <div class="card-body">
+            <div class="row">
+                <div style="display:none;">@Html.TextBoxFor(model => model.ID, new { @class = "form-control" })</div>
+                <div class="col-md-3">
+                    <label class="control-label col-md-12">Tên Dự Án</label>
+                    @Html.TextBoxFor(model => model.Name, new { @class = "form-control" })
+                </div>
+                <div class='col-md-3'>
+                    <label class="control-label">Khách Hàng <span style="font-weight:bold;color:red">*</span></label>
+                    @Html.DropDownListFor(model => model.IDCus, khachhang, new { @class = "form-control select2", @style = "width: 100%;" })
+                </div>
+                <div class="col-md-2">
+                    <label class="control-label">Loại</label>
+                    @Html.DropDownListFor(model => model.Published, publish, new { @class = "form-control" })
+                </div>
+                <div class="col-md-2">
+                    <label class="control-label col-md-12">Status</label>
+                    @Html.DropDownListFor(model => model.Status, tinhtrang, new { @class = "form-control" })
+                </div>
+                <div class="col-md-2">
+                    <label>Ngày bắt đầu:</label>
+                    <div class="input-group mb-3">
+                        <input class="date form-control" type="text" id="StartDate" name="StartDate" value='@Model.StartDate.ToString("MM/dd/yyyy")'>
+                        <div class=" input-group-append">
+                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <label class="control-label col-md-12">Diễn giải chi tiết</label>
+                    @Html.TextAreaFor(model => model.Description, new { @class = "form-control", @rows = "4" })
+                </div>
+            </div>
+
+
+
+        </div>
+        <div class="card-footer" style="margin-top: 50px;">
+            <button type="submit" class="btn btn-success" onclick="openNav()" style="width:100%; font-size:20px;">Lưu thông tin</button>
+        </div>
+
+    }
+</div>
+<div class="card card-primary card-outline">
+    <div class="card-header">
+        <h3 class="card-title">Thông tin sản phẩm thuộc dự án</h3>
+        <div class="card-tools"> <button type="button" data-toggle="modal" data-target="#myModaladdSP" style="color: red; width: 30px; height: 30px; border-radius: 50%;"><span class="fa fa-plus"></span></button></div>
+    </div>
+    <div class="card-body" style="background: #edf6ff;">
+        <script>
+      function RemovePro(productID) {
+
+          $('#Pro_' + productID).hide(100);
+              $.ajax({
+                  url: "/Project/RemoveProduct",
+                  data: { productID: productID, projectID:@Model.ID  },
+                  dataType: "json",
+                  type: "POST",
+                  success: function (response) {
+                      console.log(response.Jsonthongbao);
+                        showNew("fa-check", "#007bff", "Thành công", response.Jsonthongbao);
+                  }
+              });
+      };
+      function addRowSP(masanpham, tensanpham, hinhsanpham, nhomsanpham) {
+          var stringmasanpham = "'" + masanpham + "'";
+          var html =
+              ' <div class="col-md-2 col-4" id="Pro_' + masanpham + '">'
+              + '    <div style="background: #ffffff; height: 120px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">'
+          /*    + '       <img src="' + hinhsanpham + '" style="padding: 10px 10px 0 10px; width: 100%;" />'*/
+              + '     <p style="font-size: 15px;  padding-left: 10px; margin-bottom: 0px;">' + nhomsanpham + '</p>'
+              + '     <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">' + masanpham + ' - ' + tensanpham + ' </p>'
+              + '  </div>'
+              + '   <span class="remove-proinlist" onclick="RemovePro(' + stringmasanpham + ')" style="position: absolute; top: 10px; right: 15px;"><i class="fa fa-minus-circle" style="font-size: 24px; color: #dc3545"></i></span>'
+              + '  </div>'
+
+
+          $(html).appendTo($("#divlistSP"))
+
+      };
+      function AddNewPro() {
+          var productID = $('#danhsachsanpham').val();
+          $.ajax({
+              url: "/Project/AddProduct",
+              data: { productID: productID, projectID:@Model.ID },
+              dataType: "json",
+              type: "POST",
+              success: function (response) {
+                  console.log(response.Jsonthongbao);
+                  showNew("fa-check", "#007bff", "Thành công", response.Jsonthongbao);
+                  addRowSP(response.JsonID, response.JsonName, response.JsonImg, response.JsonGroup)
+                  
+              }
+          });
+      };
+
+        </script>
+
+        <div class="row" id="divlistSP">
+
+            @if (listProduct != null && listProduct.Count > 0)
+            {
+                foreach (var item in listProduct)
+                {
+                    <div class="col-md-2 col-4" id="Pro_@item.ID">
+                        <div style="background: #ffffff; height: 120px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                            @*<img src="@item.Img" style="padding: 10px 10px 0 10px; width: 100%;" />*@
+                            <p style="font-size: 15px;  padding-left: 10px; margin-bottom: 0px;">@item.Group </p>
+                            <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">@item.ID - @item.Name </p>
+                        </div>
+                        <span class="remove-proinlist" onclick="RemovePro('@item.ID')" style="position: absolute; top: 10px; right: 15px;"><i class="fa fa-minus-circle" style="font-size: 24px; color: #dc3545"></i></span>
+                    </div>
+                }
+            }
+        </div>
+
+
+
+    </div>
+</div>
+<div class="modal fade" id="myModaladdSP" role="dialog">
+    <div class="modal-dialog" style="max-width: 450px;">
+        <div class="modal-content">
+            <div class="modal-header" style="padding:8px;">
+                <h4 class="modal-title">Thêm sản phẩm của dự án</h4><span class="closeAddSP"><i class="fa fa-2x fa-times-circle-o" style=" color: #dc3545;"></i></span>
+                <script>
+                    $(document).ready(function () {
+                        $('.closeAddSP').click(function () {
+                            $("#myModaladdSP").modal("hide");
+                        });
+                    });
+                </script>
+            </div>
+            <div class="modal-body" >
+                <div class="row">
+                    <div class='col-12'>
+                        <label>B1:Tìm Sản Phẩm</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="valueFindProductItem" placeholder="tìm theo mã ERP, mã khách, tên..." style="background: #d6ffa7;" />
+                            <div class="input-group-append btnFindProductItem">
+                                <span class="btn btn-default"><i class="fa fa-search"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class='col-12'>
+                        <label>B2:Chọn Sản Phẩm</label>
+                        @Html.DropDownList("danhsachsanpham", lproducts, new { @class = "form-control", @style = "background: #f9d7d4;" })
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <span onclick="AddNewPro()" style="background: red; padding: 7px; color: white; width: 100%; text-align: center;">Thêm mới</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card card-primary card-outline">
+    <div class="card-header">
+        <h3 class="card-title">Thông tin thành viên dự án</h3>
+        <div class="card-tools"> <button type="button" data-toggle="modal" data-target="#myModaladdU" style="color: red; width: 30px; height: 30px; border-radius: 50%;"><span class="fa fa-plus"></span></button></div>
+    </div>
+    <div class="card-body" style="background: #edf6ff;">
+        <div class="row">
+            <table class="table table-striped table-bordered table-hover" id="gvMembers">
+                <thead>
+                    <tr>
+                        <th width="70px">Remove</th>
+                        <th>Thông tin thành viên</th>
+                        <th width="150px">Phòng ban</th>
+                        <th width="150px">Quyền</th>
+                        <th width="70px">Save</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (listMember != null && listMember.Count > 0)
+                    {
+                        foreach (var item in listMember)
+                        {
+                            var stringuser = item.Username.Replace(".", "_");
+                            <tr id="rowM_@stringuser">
+                                <td><img src="/Assets/theme3/dist/img/icon-remove.png" style=" width: 40px;" onclick="RemoveMem('@stringuser','@item.Username')"></td>
+                                <td><span>@item.Username - @item.PerID - @item.PerName</span></td>
+                                <td><span>@item.PerGroup</span></td>
+                                <td>
+                                    <select class="form-control" id="quyen_@stringuser">
+                                        @if (item.Write == false)
+                                        {
+                                            <option value="false" selected>Chỉ xem</option>
+                                            <option value="true">Chỉnh sửa</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="false">Chỉ xem</option>
+                                            <option value="true" selected>Chỉnh sửa</option>
+                                        }
+                                    </select>
+                                </td>
+                                <td>
+                                    <img src="/Assets/theme3/dist/img/icon-save.png" style=" width: 40px;" onclick="UpdateMem('@stringuser','@item.Username')">
+                                </td>
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+            </table>
+            <script>
+                 function RemoveMem(stringuser,username) {
+                         $.ajax({
+                             url: "/Project/RemoveMem",
+                             data: { username: username, projectID:@Model.ID  },
+                             dataType: "json",
+                             type: "POST",
+                             success: function (response) {
+                                 console.log(response);
+                                 var ketqua = response.Jsonketqua;
+                                 if (ketqua == true) {
+                                     showNew("fa-check", "#007bff", "Thành công", response.Jsonthongbao);
+                                     $('#rowM_' + stringuser).hide(100);
+                                 }
+                                 else {
+                                     showNew("fa-remove", "#dc3545", "Thất bại", response.Jsonthongbao);
+                                 }
+                             }
+                         });
+                };
+                function UpdateMem(stringuser, username) {
+                    var write = $('#quyen_' + stringuser).val();
+                        $.ajax({
+                            url: "/Project/UpdateMemWrite",
+                            data: { username: username, projectID:@Model.ID, write: write  },
+                            dataType: "json",
+                            type: "POST",
+                            success: function (response) {
+                                console.log(response);
+                                var ketqua = response.Jsonketqua;
+                              /*  openNav();*/
+                                if (ketqua == true) {
+                                    showNew("fa-check", "#007bff", "Thành công", response.Jsonthongbao);
+                                }
+                                else {
+                                    showNew("fa-remove", "#dc3545", "Thất bại", response.Jsonthongbao);
+                                }
+                              /* closeNav();*/
+                            }
+                        });
+                };
+                function addRowMem(username,manhanvien, tennhanvien ) {
+                    var stringusername = "'" + username + "'";
+                    var stringuser = username.replace(/\./g, "_");
+                    var stringuser2 = "'" + username.replace(/\./g, "_");
+                    var html =
+                         ' <tr id="rowM_' + stringuser + '">'
+                        + ' <td><img src="/Assets/theme3/dist/img/icon-remove.png" style=" width: 40px;" onclick="RemoveMem(' + stringuser2 + ',' + stringusername + ')"></td>'
+                        + ' <td><span>' + username + ' - ' + manhanvien + ' - ' + tennhanvien + '</span></td>'
+                        + ' <td></td>'
+                        + ' <td> <select class="form-control" id="quyen_' + stringuser + '"> <option value="false" selected>Chỉ xem</option> <option value="true">Chỉnh sửa</option> </select></td>'
+                        + ' <td><img src="/Assets/theme3/dist/img/icon-save.png" style=" width: 40px;" onclick="UpdateMem('+ stringuser2 + ',' + stringusername +')"></td>'
+                        +'</tr>'
+
+                    $(html).appendTo($("#gvMembers tbody"))
+
+                };
+
+                 function AddMem() {
+                     var username = $('#usernguoimoi').val();
+                             $.ajax({
+                                 url: "/Project/AddMem",
+                                 data: { username: username, projectID:@Model.ID },
+                                 dataType: "json",
+                                 type: "POST",
+                                 success: function (response) {
+                                     console.log(response);
+                                     var ketqua = response.Jsonketqua;
+                                     if (ketqua == true) {
+                                         showNew("fa-check", "#007bff", "Thành công", response.Jsonthongbao);
+                                         addRowMem(username, response.JsonPerID, response.JsonPerName)
+                                     }
+                                     else {
+                                         showNew("fa-remove", "#dc3545", "Thất bại", response.Jsonthongbao);
+                                     }
+                                 }
+                             });
+                     };
+            </script>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="myModaladdU" role="dialog">
+    <div class="modal-dialog" style="max-width: 450px;">
+        <div class="modal-content">
+            <div class="modal-header" style="padding:8px;">
+                <h4 class="modal-title">Nhân viên</h4><span class="closeAddU"><i class="fa fa-2x fa-times-circle-o" style=" color: #dc3545;"></i></span>
+                <script>
+                    $(document).ready(function () {
+                        $('.closeAddU').click(function () {
+                            $("#myModaladdU").modal("hide");
+                        });
+                    });
+                </script>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class='col-md-12'>
+                        <select class='form-control select2' id="usernguoimoi" style="width:100%">
+                            @foreach (var item in nguoinhan)
+                            {
+                                <option value="@item.Value"> @item.Text</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <span onclick="AddMem()" style="background: red; padding: 7px; color: white; width: 100%; text-align: center;">Thêm mới</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row" style="margin-top: 50px;">
+    <a class="btn btn-info" href="/Project/IndexSP" style="width:100%; font-size:20px;">Quay về danh sách dự án sản phẩm </a>
+</div>
+
+

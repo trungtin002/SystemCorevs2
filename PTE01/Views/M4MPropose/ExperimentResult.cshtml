@@ -1,0 +1,471 @@
+﻿@model IEnumerable<Model.View.TaskView1>
+
+@{
+    ViewBag.Title = "ExperimentResult";
+    Layout = ViewBag.IsPartial == true ? null : "~/Views/Shared/_Theme3.cshtml";
+    string perGroup = ViewBag.PerGroup1 == null ? ViewBag.PerGroup : ViewBag.PerGroup1;
+    Model.EF.M4MRequest request = ViewBag.request;
+    var selectedGroupItems = (perGroup ?? "")
+        .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+        .Select(x => x.Trim())
+        .ToList();
+}
+
+    <script>
+        $(document).ready(function () {
+            $('.select2').select2();
+            initMethodSelect1();
+        });
+        function initMethodSelect1() {
+            const method = $('#Group8');
+
+            method.select2({
+                tags: true,
+                tokenSeparators: [','],
+                width: 'resolve',
+                closeOnSelect: false
+            });
+
+            method.on('change', function () {
+                var Pergroup = $('#Group8').val();
+                $('#GroupString8').val(Pergroup.join(','))
+
+            });
+
+
+        }
+    </script>
+    <script>
+        function Approve4(id,  type) {
+            var judge = $('.judge').val();
+            console.log(judge)
+            $.ajax({
+                url: '/M4MRequest/Approve4',
+                type: 'POST',
+                data: { id: id, judge1: judge,type:type },
+                success: function () {
+                    location.reload();
+                }
+            });
+        }
+        function Approve5(id,type) {
+            $.ajax({
+                url: '/M4MRequest/Approve5',
+                type: 'POST',
+                data: { id: id, type: type },
+                success: function () {
+                    location.reload();
+                }
+            });
+        }
+        function Approve6(id, type) {
+            $.ajax({
+                url: '/M4MRequest/Approve6',
+                type: 'POST',
+                data: { id: id, type: type },
+                success: function () {
+                    location.reload();
+                }
+            });
+        }
+    </script>
+
+<style>
+    .custom-radio input[type="radio"] {
+        display: none;
+    }
+    .custom-radio label {
+        display: inline-block;
+        width: 40px;
+        height: 40px;
+        border: 2px solid #555;
+        border-radius: 4px;
+        cursor: pointer;
+        position: relative;
+    }
+    .custom-radio input[type="radio"]:checked + label {
+        background-color: #2196F3; 
+        border-color: #2196F3;
+    }
+    .custom-radio input[type="radio"]:checked + label::after {
+        content: "✓";
+        position: absolute;
+        font-size: 25px;
+        color: white;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h3 class="card-title" style="font-weight:bold">Kết quả thực nghiệm</h3>
+
+            </div>
+            <div class="card-body">
+                <ul class="todo-list">
+                    @foreach (var item in Model)
+                    {
+                        @MyHelper.ViewTaskinTask2(item, null)
+                    }
+                </ul>
+            </div>
+
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card card-info">
+            <div class="card-header">
+                <h3 class="card-title" style="font-weight:bold">Đánh giá kết quả</h3>
+            </div>
+            <div class="card-body" style="padding:0;font-size:22px">
+                <div class="table-responsive">
+                    <table class="table" style="text-align:center; margin:0">
+                        <thead style="background: #ade4ed;">
+                            <tr>
+                                <th width="50%">Đồng ý</th>
+                                <th>Không đồng ý</th>
+                            </tr>
+                        </thead>
+                        <tbody style=" background: #daeeff;">
+                            <tr>
+                                <td class="custom-radio" style="padding-bottom: 0px;">
+                                    <input type="radio" id="yes" class="judge" name="judge" value="Đồng ý" @(request.Judge == "Đồng ý" ? "checked" : "") @(request.Approve4 == true ? "disabled" : "") />
+                                    <label for="yes" title="Đồng ý" style="margin:0"></label>
+                                </td>
+                                <td class="custom-radio " style="padding-bottom: 0px;">
+                                    <input type="radio" id="no" class="judge" name="judge" value="Không đồng ý" @(request.Judge == "Không đồng ý" ? "checked" : "") @(request.Approve4 == true ? "disabled" : "") />
+                                    <label for="no" title="Không đồng ý" style="margin:0"></label>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card" style="background: #d8ffe1">
+            <div class="card-header d-flex justify-content-center" style="background: #9cf148">
+                <h3 class="card-title">KÝ DUYỆT</h3>
+            </div>
+            <div class=" card-body">
+                <div class="table-responsive" style="justify-content: center;">
+                    <table class="table" style="text-align: center;font-size: 21px;">
+                        <thead>
+                            <tr>
+                                <th style=" width: 33%;">QA</th>
+                                <th style=" width: 33%;">RD</th>
+                                <th style=" width: 33%;">BGD</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="background: #cdf2d6;">
+                                <td>
+                                    @if (request.Approve4 == true)
+                                    {
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                <img style="width: 48px; text-align: center; cursor: pointer" src="~/Assets/theme3/dist/img/icon-like2.png" />
+                                            </button>
+                                            <div class="dropdown-menu float-right" role="menu">
+                                                <a class="dropdown-item" onclick="Approve4(@request.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                <a class="dropdown-item" onclick="Approve4(@request.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                            </div>
+                                        </div>
+                                    }
+                                    else if (request.Approve4 == false)
+                                    {
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                <img style="width: 48px; text-align: center; cursor: pointer" src="~/Assets/theme3/dist/img/icon-dislike2.png" />
+                                            </button>
+                                            <div class="dropdown-menu float-right" role="menu">
+                                                <a class="dropdown-item" onclick="Approve4(@request.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                <a class="dropdown-item" onclick="Approve4(@request.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                <img style="width: 48px; text-align: center; cursor: pointer" src="~/Assets/theme3/dist/img/icon-wait2.png" />
+                                            </button>
+                                            <div class="dropdown-menu float-right" role="menu">
+                                                <a class="dropdown-item" onclick="Approve4(@request.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                <a class="dropdown-item" onclick="Approve4(@request.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                            </div>
+                                        </div>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (request.Approve5 == true)
+                                    {
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                <img style="width: 48px; text-align: center; cursor: pointer" src="~/Assets/theme3/dist/img/icon-like2.png" />
+                                            </button>
+                                            <div class="dropdown-menu float-right" role="menu">
+                                                <a class="dropdown-item" onclick="Approve5(@request.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                <a class="dropdown-item" onclick="Approve5(@request.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                            </div>
+                                        </div>
+                                    }
+                                    else if (request.Approve5 == false)
+                                    {
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                <img style="width: 48px; text-align: center; cursor: pointer" src="~/Assets/theme3/dist/img/icon-dislike2.png" />
+                                            </button>
+                                            <div class="dropdown-menu float-right" role="menu">
+                                                <a class="dropdown-item" onclick="Approve5(@request.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                <a class="dropdown-item" onclick="Approve5(@request.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                <img style="width: 48px; text-align: center; cursor: pointer" src="~/Assets/theme3/dist/img/icon-wait2.png" />
+                                            </button>
+                                            <div class="dropdown-menu float-right" role="menu">
+                                                <a class="dropdown-item" onclick="Approve5(@request.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                <a class="dropdown-item" onclick="Approve5(@request.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                            </div>
+                                        </div>
+                                    }
+                                </td>
+                                <td>
+                                    @if (request.Approve6 == true)
+                                    {
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                <img style="width: 48px; text-align: center; cursor: pointer" src="~/Assets/theme3/dist/img/icon-like2.png" />
+                                            </button>
+                                            <div class="dropdown-menu float-right" role="menu">
+                                                <a class="dropdown-item" onclick="Approve6(@request.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                <a class="dropdown-item" onclick="Approve6(@request.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                            </div>
+                                        </div>
+                                    }
+                                    else if (request.Approve6 == false)
+                                    {
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                <img style="width: 48px; text-align: center; cursor: pointer" src="~/Assets/theme3/dist/img/icon-dislike2.png" />
+                                            </button>
+                                            <div class="dropdown-menu float-right" role="menu">
+                                                <a class="dropdown-item" onclick="Approve6(@request.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                <a class="dropdown-item" onclick="Approve6(@request.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                <img style="width: 48px; text-align: center; cursor: pointer" src="~/Assets/theme3/dist/img/icon-wait2.png" />
+                                            </button>
+                                            <div class="dropdown-menu float-right" role="menu">
+                                                <a class="dropdown-item" onclick="Approve6(@request.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                <a class="dropdown-item" onclick="Approve6(@request.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                            </div>
+                                        </div>
+                                    }
+                                </td>
+
+                            </tr>
+                            <tr>
+                                @{
+                                    DateTime? app4Date = request.Approve4Date as DateTime?;
+                                    DateTime? app5Date = request.Approve5Date as DateTime?;
+                                    DateTime? app6Date = request.Approve6Date as DateTime?;
+                                }
+                                <td>@request.Approve4By @(app4Date.HasValue ? app4Date.Value.ToString("dd/MM/yyyy") : "")</td>
+                                <td>@request.Approve5By @(app5Date.HasValue ? app5Date.Value.ToString("dd/MM/yyyy") : "")</td>
+                                <td>@request.Approve6By @(app6Date.HasValue ? app6Date.Value.ToString("dd/MM/yyyy") : "")</td>
+                            </tr>
+                            <tr style="background: #cdf2d6;">
+                                <td>
+                                    @using (Html.BeginForm("NoteApprove4", "M4MRequest", FormMethod.Post, new { style = "margin-top:10px;" }))
+                                    {
+                                        <input type="hidden" name="id" value="@request.ID" />
+                                        <textarea name="note" class="form-control" style="margin-top:10px;" placeholder="Ghi chú...">@request.Note4</textarea>
+                                        <button type="submit" class="btn btn-info form-control" style="margin-top:10px">Gửi</button>
+                                    }
+                                </td>
+                                <td>
+                                    @using (Html.BeginForm("NoteApprove5", "M4MRequest", FormMethod.Post, new { style = "margin-top:10px;" }))
+                                    {
+                                        <input type="hidden" name="id" value="@request.ID" />
+                                        <textarea name="note" class="form-control" style="margin-top:10px;" placeholder="Ghi chú...">@request.Note5</textarea>
+                                        <button type="submit" class="btn btn-info form-control" style="margin-top:10px">Gửi</button>
+                                    }
+                                </td>
+                                <td>
+                                    @using (Html.BeginForm("NoteApprove6", "M4MRequest", FormMethod.Post, new { style = "margin-top:10px;" }))
+                                    {
+                                        <input type="hidden" name="id" value="@request.ID" />
+                                        <textarea name="note" class="form-control" style="margin-top:10px;" placeholder="Ghi chú...">@request.Note6</textarea>
+                                        <button type="submit" class="btn btn-info form-control" style="margin-top:10px">Gửi</button>
+                                    }
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    @if (request.Approve4 == true && request.Approve5 == true && request.Approve6 == true)
+    {
+        using (Html.BeginForm("SendMail", "M4MPropose", FormMethod.Post, new { @class = "form-control" }))
+        {
+            <input type="hidden" name="id" value="@request.ID" />
+            <div class="col-md-12">
+                <div class="card" style="background: #8cd5f9">
+                    <div class="card-header">
+                        <h3 class="card-title" style="font-weight:bold">Bộ phận tiếp nhận thông báo</h3>
+
+                    </div>
+                    <div class="card-body">
+                        <select class="form-control select2" id="Group8" multiple="multiple" style="width: 100%; background: #b9ffbb">
+
+                            @foreach (var item in ViewBag.Group)
+                            {
+                                var isSelected = selectedGroupItems.Contains(item.Value) ? "selected" : "";
+                                <option value="@item.Value" @isSelected>@item.Text</option>
+                            }
+
+                        </select>
+                        <input type="hidden" name="perGroup8" value="@(request.PerGroup1 != null ? request.PerGroup1 : request.PerGroup )" id="GroupString8" />
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <button type="submit" class="btn btn-warning form-control" style=" font-size: 25px; color: black;">Thông báo</button>
+            </div>
+        }
+
+    }
+    @if (request.FromChange == "2")
+    {
+        using (Html.BeginForm("FileProof", "M4MRequest", FormMethod.Post, new { @class = "form-control" , enctype = "multipart/form-data" }))
+        {
+            <input  type="hidden" name="id" value="@request.ID"/>
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label>Theo dõi 3 lot</label>
+                        <div class='input-group'>
+                            @if (request.File3Lot != null)
+                            {
+                                <a href="@Url.Content(request.File3Lot)" style="width: 90.9%;" name="File3Lot" target="_blank"><input class="form-control" id="a3lot" readonly type="text" value="@request.File3Lot" style="background: #f9d7d4;" /></a>
+
+                            }
+                            else
+                            {
+                                <input class="form-control" id="a3lot" readonly type="text" value="" name="File3Lot" style="background: #f9d7d4;" />
+                            }
+                            <div class=" input-group-append">
+                                <div class="input-group-text" style="padding:0">
+                                    <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                        <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
+                                        <input type='file' id="filesFile3Lot" accept="application/pdf" name="File3Lot" >
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display:none">
+                            @*@Html.TextBoxFor(mode => mode.FileBefore1, new { @type = "text" })*@
+                            <input type="text"  name="File3Lot" id="File3Lot" value=""/>
+                        </div>
+                        <script>
+                            $(document).ready(function () {
+
+                                $("#filesFile3Lot").change(function () {
+
+                                    var data = new FormData();
+                                    var files = $("#filesFile3Lot").get(0).files;
+                                    for (i = 0; i < files.length; i++) {
+                                        data.append("files" + i, files[i]);
+                                    }
+
+                                    var namefile = files[0].name;
+                                    var typefile = namefile.split('.').pop();
+                                    document.getElementById("File3Lot").value = namefile;
+                                    document.getElementById("a3lot").value = namefile;
+
+
+
+                                });
+
+                            });
+                        </script>
+                    </div>
+                    <div class="col-md-6">
+                        <label>Bằng chứng approve của khách</label>
+                        <div class='input-group'>
+                            @if (request.FileRecord != null)
+                            {
+                                <a href="@Url.Content(request.FileRecord )" style="width: 90.9%;" name="FileRecord" target="_blank"><input class="form-control" id="aFileRecord" readonly type="text" value="@request.FileRecord" style="background: #f9d7d4;" /></a>
+
+                            }
+                            else
+                            {
+                                <input class="form-control" id="aFileRecord" readonly type="text" value="" name="FileRecord" style="background: #f9d7d4;" />
+                            }
+                            <div class=" input-group-append">
+                                <div class="input-group-text" style="padding:0">
+                                    <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                        <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
+                                        <input type='file' id="filesFileRecord" accept="application/pdf" name="FileRecord">
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display:none">
+                            @*@Html.TextBoxFor(mode => mode.FileBefore1, new { @type = "text" })*@
+                            <input type="text" name="FileRecord" id="FileRecord" value="" />
+                        </div>
+                        <script>
+                            $(document).ready(function () {
+
+                                $("#filesFileRecord").change(function () {
+
+                                    var data = new FormData();
+                                    var files = $("#filesFileRecord").get(0).files;
+                                    for (i = 0; i < files.length; i++) {
+                                        data.append("files" + i, files[i]);
+                                    }
+
+                                    var namefile = files[0].name;
+                                    var typefile = namefile.split('.').pop();
+                                    document.getElementById("FileRecord").value = namefile;
+                                    document.getElementById("aFileRecord").value = namefile;
+                                });
+
+                            });
+                        </script>
+                    </div>
+                    <div class="col-md-12">
+                        <button class="btn btn-success form-control" style="margin-top:15px" type="submit">Lưu thông tin</button>
+                    </div>
+                </div>
+            </div>
+        }
+
+    }
+
+
+</div>

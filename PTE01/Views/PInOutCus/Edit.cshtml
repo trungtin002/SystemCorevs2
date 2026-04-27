@@ -1,0 +1,476 @@
+﻿@model Model.EF.PInOutCustomer
+@{
+    ViewBag.Title = "Edit";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    var listCus = ViewBag.listCus as List<Model.EF.DetailPInOutCus>;
+    if (listCus == null) { listCus = new List<Model.EF.DetailPInOutCus>(); }
+
+    var listCus1 = ViewBag.listCus1 as List<Model.EF.DetailPInOutCusComfirm>;
+    if (listCus1 == null) { listCus1 = new List<Model.EF.DetailPInOutCusComfirm>(); }
+
+    List<SelectListItem> purpose = new List<SelectListItem>();
+    var purposeTexts = new List<string>
+{
+        "Giao hàng",
+        "Lấy hàng",
+        "Thu mua phế liệu",
+        "Thi công/sửa chữa",
+        "Khách họp/Audit",
+        "Thanh tra ban ngành",
+        "Phỏng vấn",
+        "Khác"
+    };
+    purpose = purposeTexts
+    .Select(x => new SelectListItem { Text = x, Value = x })
+    .ToList();
+
+
+    List<SelectListItem> placeReception = new List<SelectListItem>();
+
+    // XƯỞNG 1
+    placeReception.Add(new SelectListItem { Text = "Xưởng 1 - Kho", Value = "Xưởng 1 - Kho" });
+    placeReception.Add(new SelectListItem { Text = "Xưởng 1 - Phòng họp A1.1", Value = "Xưởng 1 - Phòng họp A1.1" });
+    placeReception.Add(new SelectListItem { Text = "Xưởng 1 - Phòng họp A1.2", Value = "Xưởng 1 - Phòng họp A1.2" });
+    placeReception.Add(new SelectListItem { Text = "Xưởng 1 - Phòng họp B2.1", Value = "Xưởng 1 - Phòng họp B2.1" });
+    placeReception.Add(new SelectListItem { Text = "Xưởng 1 - Phòng họp B2.2", Value = "Xưởng 1 - Phòng họp B2.2" });
+    placeReception.Add(new SelectListItem { Text = "Xưởng 1 - Phòng họp B3.2", Value = "Xưởng 1 - Phòng họp B3.2" });
+
+    // XƯỞNG 2
+    placeReception.Add(new SelectListItem { Text = "Xưởng 2 - Kho", Value = "Xưởng 2 - Kho" });
+    placeReception.Add(new SelectListItem { Text = "Xưởng 2 - Phòng họp", Value = "Xưởng 2 - Phòng họp" });
+
+    // XƯỞNG LONG HẬU 1
+    placeReception.Add(new SelectListItem { Text = "Xưởng Long Hậu 1 - Kho", Value = "Xưởng Long Hậu 1 - Kho" });
+    placeReception.Add(new SelectListItem { Text = "Xưởng Long Hậu 1 - Phòng họp", Value = "Xưởng Long Hậu 1 - Phòng họp" });
+
+    // XƯỞNG LONG HẬU 2
+    placeReception.Add(new SelectListItem { Text = "Xưởng Long Hậu 2 - Kho", Value = "Xưởng Long Hậu 2 - Kho" });
+    placeReception.Add(new SelectListItem { Text = "Xưởng Long Hậu 2 - Phòng họp", Value = "Xưởng Long Hậu 2 - Phòng họp" });
+
+    // KHO 2000
+    placeReception.Add(new SelectListItem { Text = "Kho 2000 - Kho", Value = "Kho 2000 - Kho" });
+
+    // XƯỞNG 3
+    placeReception.Add(new SelectListItem { Text = "Xưởng 3 - Kho", Value = "Xưởng 3 - Kho" });
+
+
+    List<SelectListItem> typeCus = new List<SelectListItem>();
+
+    string[] items = {
+    "Nhà thầu thi công",
+    "Khách hàng",
+    "NCC",
+    "Ứng viên",
+    "Khác"
+};
+
+    foreach (var item in items)
+    {
+        typeCus.Add(new SelectListItem
+        {
+            Text = item,
+            Value = item
+        });
+    }
+}
+@section jsFooter{
+    <script src="/Assets/theme3/plugins/datepicker/js/bootstrap-datetimepicker.js"></script>
+    <script src="/Assets/theme3/plugins/datepicker/js/locales/bootstrap-datetimepicker.fr.js" charset="UTF-8"></script>
+    <script>
+        $(document).ready(function () {
+            ClickPurpose();
+            ClickGoods();
+            $('.date1').datetimepicker({
+                format: 'mm/dd/yyyy hh:ii',
+                todayBtn: 1,
+                autoclose: 1,
+                todayHighlight: 1,
+            });
+            $('.date2').datetimepicker({
+                format: 'mm/dd/yyyy hh:ii',
+                todayBtn: 1,
+                autoclose: 1,
+                todayHighlight: 1,
+            });
+            $('#checkbox').click(function () {
+                ClickGoods();
+            });
+            $('#Purpose').click(function () {
+                ClickPurpose();
+            });
+        });
+    </script>
+    <script>
+        function ApproveTBP(id, type) {
+            $.ajax({
+                url: "/PInOutCus/ApproveTBP",
+                data: { id: id, type: type },
+                dataType: "json",
+                type: "POST",
+                success: function (response) {
+                    location.reload();
+                }
+            });
+        }
+        function ApproveTBPNote(id) {
+            var note = $('#note').val();
+            $.ajax({
+                url: "/PInOutCus/ApproveTBPNote",
+                data: { id: id, note: note },
+                dataType: "json",
+                type: "POST",
+                success: function (response) {
+                    location.reload();
+                }
+            });
+        }
+        function ClickPurpose() {
+            if ($('#Purpose').val() == 'Khác') {
+                $("#showp").show();
+                $(".g-requirep").attr("required", "required");
+
+            } else {
+                $("#showp").hide();
+                $(".g-requirep").removeAttr("required");
+            }
+        }
+        function ClickGoods() {
+            if ($('#checkbox').is(':checked')) {
+                $(".showhh").show();
+                $(".g-require").attr("required", "required");
+
+            } else {
+                $(".showhh").hide();
+                $(".g-require").removeAttr("required");
+            }
+        }
+    </script>
+    <script>
+        $(document).on("click", ".btnRemove", function () {
+            $(this).closest("tr").remove();
+
+            // Đánh lại index
+            $("#infoCus tr").each(function (i) {
+                $(this).find("input").each(function () {
+                    let oldName = $(this).attr("name");
+                    let newName = oldName.replace(/\[\d+\]/, `[${i}]`);
+                    $(this).attr("name", newName);
+                });
+            });
+        });
+
+        document.getElementById("btnAdd").addEventListener("click", function (e) {
+            e.preventDefault();
+            let tbody = document.getElementById("infoCus");
+            let index = tbody.rows.length;
+            let newRow = document.createElement("tr");
+
+            newRow.innerHTML = `
+                <td><input type="text" class="form-control" name="listCus[${index}].Name" placeholder="Nhập họ và tên của khách......." /></td>
+                <td><input type="text" class="form-control" name="listCus[${index}].CCCDNumber" placeholder="Nhập số CCCD......." /></td>
+                <td><input type="text" class="form-control" name="listCus[${index}].PhoneNumber" placeholder="Nhập số điện thoại......." /></td>
+                <td><input type="text" class="form-control" name="listCus[${index}].VehicleNumber" placeholder="Nhập biển số xe......." /></td>
+                <td><button class="btn btn-danger btnRemove"><i class="fa fa-trash"></i></button></td>
+            `;
+            tbody.appendChild(newRow);
+        });
+    </script>
+}
+<div class="row">
+
+    <div class="col-md-12">
+        @using (Html.BeginForm("Edit", "PInOutCus", FormMethod.Post))
+        {
+            <div class="card card-primary card-outline">
+                <div class="card-header">
+                    <h3 class="card-title">Chi tiết ra/vào cho khách hàng/NCC ( @Model.CreateBy - @Model.CreateDate.ToString("dd/MM/yyyy HH:mm") )</h3>
+                </div>
+                <div class="card-bpdy">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label style="">Mục đích</label>
+                            @Html.DropDownListFor(model => model.Purpose, purpose, new { @class = "form-control", @required = "required" })
+                        </div>
+                        <div class="col-md-3" id="showp" style="display:none">
+                            <label style="">Chi tiết mục đích "Khác"</label>
+                            @Html.TextBoxFor(model => model.OrtherPurpose, new { @class = "form-control g-requirep" })
+                        </div>
+                        <div class="col-md-3">
+                            <label style="">Tên Công Ty</label>
+                            @Html.TextBoxFor(model => model.CompanyName, new { @class = "form-control", @required = "required" })
+                        </div>
+                        <div class="col-md-3">
+                            <label style="">Nơi Tiếp Khách</label>
+                            @Html.DropDownListFor(model => model.PlaceReception, placeReception, new { @class = "form-control", @required = "required" })
+                        </div>
+                        <div class="col-md-4">
+                            <label>Đối tượng khách hàng</label>
+                            @Html.DropDownListFor(model => model.TypeCustomer, typeCus, new { @class = "form-control", @required = "required" })
+                        </div>
+                        <div class="col-md-1">
+                            <label>SL người</label>
+                            @Html.TextBoxFor(model => model.QtyPerson, new { @class = "form-control", @required = "required" })
+                        </div>
+
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label>Thời gian đến:</label>
+                                <div class="input-group mb-3">
+                                    @Html.TextBoxFor(model => model.TimeIn, "{0:MM/dd/yyyy HH:mm}", new { @class = "time1 form-control", @required = "required", @autocomplete = "off" })
+                                    <div class="input-group-append">
+                                        <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label>Thời gian ra:</label>
+                                <div class="input-group mb-3">
+                                    @Html.TextBoxFor(model => model.TimeOut, "{0:MM/dd/yyyy HH:mm}", new { @class = "time2 form-control", @required = "required", @autocomplete = "off" })
+                                    <div class="input-group-append">
+                                        <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12" style="text-align:center; margin-bottom:15px">
+                            <label style="color: red">Có hàng hóa</label>
+                            @Html.CheckBoxFor(model => model.IsGoods, new { @class = "form-control", @style = "height:32px", @id = "checkbox" })
+                        </div>
+                        <div class="col-md-12 showhh" style="display:none; margin-bottom:15px">
+
+
+                            <label style="color: red">Hình ảnh hàng hóa</label>
+                            <div class='input-group'>
+                                @if (Model.ImageGoods == null)
+                                {
+                                    <input class="form-control" id="a1" readonly type="text" value="@Model.ImageGoods" style="background: #f9d7d4;">
+                                }
+                                else
+                                {
+                                    <a href="@Url.Content(Model.ImageGoods)" class="form-control" target="_blank"><input class="form-control" id="a1" readonly type="text" value="@Model.ImageGoods" style="background: #f9d7d4;"></a>
+                                }
+                                <div class=" input-group-append">
+                                    <div class="input-group-text" style="padding:0">
+                                        <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                            <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
+                                            <input type='file' id="files" name="image">
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="display:none"> <input id="LinkFile" name="image" type="text">  </div>
+                            <script>
+                                $(document).ready(function () {
+
+                                    $("#files").change(function () {
+
+                                        var data = new FormData();
+                                        var files = $("#files").get(0).files;
+                                        for (i = 0; i < files.length; i++) {
+                                            data.append("files" + i, files[i]);
+                                        }
+
+                                        var namefile = files[0].name;
+                                        var typefile = namefile.split('.').pop();
+                                        document.getElementById("LinkFile").value = namefile;
+                                        document.getElementById("a1").value = namefile;
+
+
+
+                                    });
+
+                                });
+                            </script>
+
+                        </div>
+                        <div class="col-md-12 showhh" style="display:none; margin-bottom:15px">
+                            <label style="color: red">Liệt kê hàng hóa</label>
+                            <textarea class="form-control g-require" name="DescriptionGoods" rows="5">@Model.DescriptionGoods</textarea>
+                        </div>
+                        <div class="col-md-12" style="margin-bottom:15px">
+                            <label>DiGhi chú cho bảo vệ</label>
+                            @Html.TextAreaFor(model => model.Description, new { @class = "form-control", @rows = "5" })
+
+                        </div>
+                        <div class="col-md-12">
+                            <div class="card card-info card-outline">
+                                <div class="card-header">
+                                    <h3 class="card-title">Danh sách tên Khách</h3>
+
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered">
+                                            <thead>
+                                                <tr>
+                                                    <th>Họ và Tên</th>
+                                                    <th>CCCD</th>
+                                                    <th>Số Điện Thoại</th>
+                                                    <th>Biển số xe</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="infoCus">
+                                                @{
+                                                    int i = 0;
+                                                    foreach (var item in listCus)
+                                                    {
+                                                        <tr>
+                                                            <td><input type="text" name="listCus[@i].Name" value="@item.Name" class="form-control" /></td>
+                                                            <td><input type="text" name="listCus[@i].CCCDNumber" value="@item.CCCDNumber" class="form-control" /></td>
+                                                            <td><input type="text" name="listCus[@i].PhoneNumber" value="@item.PhoneNumber" class="form-control" /></td>
+                                                            <td><input type="text" name="listCus[@i].NumberVehicle" value="@item.VehicleNumber" class="form-control" /></td>
+                                                            <td><input type="hidden" name="listCus[@i].ID" value="@item.ID" /></td>
+                                                        </tr>
+                                                        i++;
+                                                    }
+                                                }
+                                            </tbody>
+
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <button class="form-control btn btn-success" type="submit" style="font-size:24px">Lưu Thông Tin</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+    </div>
+
+
+    <div class="col-md-12">
+        <div class="card ">
+            <div class="card-header" style=" background: #9cf148;">
+                <h3 class="card-title" style="text-align:center">
+                    Xác nhận của Trưởng Bộ Phận
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" style="text-align:center;background: #d8ffe1;">
+                        <thead>
+                            <tr>
+                                <th>TBP</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style=" background: #cdf2d6;">
+                                <td>
+                                    @if (Model.ApproveTBP == null)
+                                    {
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                <img style="width:48px" src='/Assets/theme3/dist/img/icon-wait2.png' />
+                                            </button>
+                                            <div class="dropdown-menu float-right" role="menu">
+                                                <a class="dropdown-item" onclick="ApproveTBP(@Model.ID, 1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                <a class="dropdown-item" onclick="ApproveTBP(@Model.ID, 0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                            </div>
+                                        </div>
+                                    }
+
+                                    else if (Model.ApproveTBP == true)
+                                    {
+
+
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                <img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' />
+                                            </button>
+
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                <img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                            </button>
+
+                                        </div>
+                                    }<br />
+                                    @if (Model.ApproveTBP == true)
+                                    {
+                                        <span>@Model.ApproveBy đã duyệt vào @Model.ApproveDate.Value.ToString("dd/MM/yyyy")</span>
+                                    }
+
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <label>Ghi chú (nếu có)</label>
+                                    <textarea class="form-control" id="note" style="background: #fffde7;" rows="3">
+                                    @if(Model.ApproveNote != null)
+                                    {
+                                        @Model.ApproveNote
+                                    }
+                                    </textarea>
+                                    <button style=" margin-top: 8px;" onclick="ApproveTBPNote(@Model.ID)" class="btn btn-info form-control">Gửi ghi chú</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h3 class="card-title">
+                    Thông tin xác nhận
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Tên khách</th>
+                                <th>Người xác nhận vào</th>
+                                <th>Người xác nhận ra</th>
+                                <th>Thời gian</th>
+                                <th>Ghi chú</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in listCus1)
+                            {
+                                <tr>
+                                    <td>@item.Name </td>
+                                    <td>@item.ComfirmInBy - @item.ComfirmInName (CV : @item.ComfirmInPosition)</td>
+                                    <td>@item.ComfirmOutBy - @item.ComfirmOutName (CV : @item.ComfirmOutPosition)</td>
+                                    <td>
+                                        <strong style="color: #0c7c1a;">
+                                            @(item.InTimeReal == null ? "" : item.InTimeReal.Value.ToString("dd/MM/yyyy"))
+                                        </strong>
+                                        <br />
+
+                                        <small>
+                                            <i style="color: #c00;">
+                                                @(item.InTimeReal == null ? "" : item.InTimeReal.Value.ToString("HH:mm"))
+                                                ->
+                                                @(item.OutTimeReal == null ? "" : item.OutTimeReal.Value.ToString("HH:mm"))
+                                            </i>
+                                        </small>
+                                    </td>
+                                    <td>@item.Note</td>
+                                </tr>
+                            }
+
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

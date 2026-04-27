@@ -1,0 +1,340 @@
+﻿@model PagedList.IPagedList<Model.EF.CILDevice>
+@using PagedList.Mvc;
+
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    var devices = ViewBag.ListCIL;
+    var device = new Model.EF.CILDevice();
+
+    List<SelectListItem> line = new List<SelectListItem>();
+    line.Add(new SelectListItem
+    {
+        Text = "--- Chọn dây chuyền ---",
+        Value = "",
+    });
+    line.Add(new SelectListItem
+    {
+        Text = "Injection X1",
+        Value = "Injection X1",
+    });
+    line.Add(new SelectListItem
+    {
+        Text = "Injection LH",
+        Value = "Injection LH",
+    });
+    line.Add(new SelectListItem
+    {
+        Text = "Line 1.1",
+        Value = "Line 1.1",
+    });
+    line.Add(new SelectListItem
+    {
+        Text = "Sơn in",
+        Value = "Sơn in",
+    });
+    List<SelectListItem> fatory = new List<SelectListItem>();
+    fatory.Add(new SelectListItem
+    {
+        Text = "--- Chọn Phân Xưởng ---",
+        Value = "",
+    });
+    fatory.Add(new SelectListItem
+    {
+        Text = "Phân Xưởng 1",
+        Value = "Phân Xưởng 1",
+    });
+}
+@section jsFooter{
+
+
+    <script>
+    $(document).ready(function () {
+        $('#createDeviceForm').submit(function (e) {
+            e.preventDefault();
+
+            $.ajax({
+                url: '@Url.Action("Create", "CILDevice")',
+                type: 'POST',
+                data: $(this).serialize(),
+                success: function (response) {
+                    location.reload();
+                },
+                error: function () {
+                    alert("Lỗi hệ thống!");
+                }
+            });
+        });
+    });
+
+    </script>
+    <script>
+        $(document).on("click", ".open-detail", function (e) {
+            e.preventDefault();
+            var id = $(this).data("id");
+
+            $.get("/CILDevice/Detail/" + id, function (html) {
+                $("#editDeviceForm").html(html);
+                $("#editDeviceModal").modal("show");
+
+                // Thực thi script trong html nếu có
+                $("#editDeviceForm").find("script").each(function () {
+                    $.globalEval(this.text || this.textContent || this.innerHTML || '');
+                });
+            }).fail(function (xhr) {
+                alert("Không tải được chi tiết: " + xhr.responseText);
+            });
+        });
+        $(document).on("click", ".open-create", function (e) {
+            e.preventDefault();
+            $("#createDeviceModal").modal("show");
+
+        });
+        $(document).on("click", ".open-info", function (e) {
+            e.preventDefault();
+            $("#myModalInfo").modal("show");
+
+        });
+    </script>
+}
+<style>
+    #example2_paginate {
+        margin-right: 1%;
+    }
+
+    td {
+        align-content: center;
+    }
+</style>
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+                    <a href="#" class="open-info" title="" style=" margin-bottom: 4px;">
+                        <img style="width: 20px;" src="~/Assets/theme3/dist/img/infoo.jpg" />
+                    </a>
+                    Thiết Bị CIL
+                </h3>
+                <div class="card-tools">
+                    <a href="#" class="open-create" title="Thêm mới" style=" margin-left: 10px;">
+                        <i class="fa fa-plus-circle" style="font-size: 40px; color: red"></i>
+                    </a>
+                    <a href="@Url.Action("SumaryReport","CILDevice")"><img style="width: 40px; margin-bottom: 22px;" src="~/Assets/theme3/dist/img/Picture2.png"></a>
+                    <div style="float:left">
+                        @using (Html.BeginForm("Index", "CIlDevice", FormMethod.Get))
+                        {
+                            <div class="input-group " style="width: 100%;" data-toggle="tooltip" title="Tìm bằng tên thiết bị, dây chuyền, phân xưởng">
+                                <input type="text" value="@ViewBag.SearchString" name="searchString" class="form-control float-right" placeholder="search by ....">
+                                <select class="form-control select2" name="type1" style="background: #b4f3c3">
+
+                                    @foreach (var item in fatory)
+                                    {
+                                        <option value="@item.Value" @(item.Value == ViewBag.Type1 ? "selected" : "")> @item.Text</option>
+                                    }
+                                </select>
+                                <select class="form-control select2" name="type" style="background: #b4f3c3">
+
+                                    @foreach (var item in line)
+                                    {
+                                        <option value="@item.Value" @(item.Value == ViewBag.Type ? "selected" : "")> @item.Text</option>
+                                    }
+                                </select>
+
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                                </div>
+
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered table-hover">
+                        <thead>
+                            <tr style="border-width:0 !important">
+                                <th width="50px">ID </th>
+                                <th width="50px">Edit</th>
+                                <th>Tên thiết bị</th>
+                                <th>Line</th>
+                                <th>Factory</th>
+                                <th width="100px">SetUp CIL</th>
+                                <th width="60px">Approve</th>
+                                <th width="60px">Report</th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                var checkMap = ViewBag.CheckMap as Dictionary<long, bool>;
+                                var isApproved = checkMap != null && checkMap.ContainsKey(item.Id) && checkMap[item.Id];
+                                <tr style="border-left: 6px solid green; border-bottom-width: 0 ; border-top-width: 0  ">
+                                    <td>@item.Id</td>
+                                    <td style="text-align:center">
+                                        <a href="#" class="open-detail" data-id="@item.Id">
+                                            <img style="width:48px" src="~/Assets/theme3/dist/img/icon-viewmore.png" />
+                                        </a>
+                                    </td>
+                                    <td>@item.DeviceName</td>
+                                    <td>@item.Line</td>
+                                    <td>@item.Factory</td>
+                                    <td style="text-align:center">
+                                        <a href="@Url.Action("SetupCIL", "CILSetUp", new { id = item.Id })">
+                                            <img style="width:48px" src="~/Assets/theme3/dist/img/Picture1.png" />
+                                        </a>
+                                    </td>
+                                    <td style="text-align:center">
+                                        @if (isApproved)
+                                        {
+                                            <img style="width: 48px; " src='/Assets/theme3/dist/img/icon-like2.png' />
+                                        }
+                                        else
+                                        {
+                                            <img style="width: 48px;" src='/Assets/theme3/dist/img/icon-wait2.png' />
+                                        }
+                                    </td>
+                                    <td style="text-align:center"><a href="@Url.Action("ReportByMachine", "CILDevice", new {id = item.Id})"><img style="width:48px" src="~/Assets/theme3/dist/img/Picture2.png"></a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer clearfix">
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("Index", new { page, @searchString = @ViewBag.SearchString, @type = ViewBag.Type }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="createDeviceModal" tabindex="-1" role="dialog" aria-labelledby="createModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" style="
+    width: 20%;
+" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createModalLabel">Thêm mới thiết bị</h5>
+                <button type="button" class="close" data-dismiss="modal" style="width: 70px; font-size: 20px;"><i class="fa fa-2x fa-times-circle-o" style=" color: #dc3545;"></i></button>
+            </div>
+            <div class="modal-body">
+                @using (Html.BeginForm("Create", "CILDevice", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                {
+                   
+                    <div class="row">
+                        <div class="col-md-12" style="margin-bottom: 9px;">
+                            <label for="DeviceName" class="form-label">Tên thiết bị<span style="font-weight:bold;color:red">*</span></label>
+                            <input type="text" name="DeviceName" id="DeviceName" class="form-control"required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Xưởng<span style="font-weight:bold;color:red">*</span></label>
+                            <select class="form-control select2" name="Factory" id="Factory" style="background: #b4f3c3" required>
+                                @foreach (var item in fatory)
+                                {
+                                    <option value="@item.Value"> @item.Text</option>
+                                }
+                            </select>
+
+                        </div>
+                        <div class="col-md-6" style="margin-bottom: 9px;">
+                            <label class="form-label">Line<span style="font-weight:bold;color:red">*</span></label>
+                            <select class="form-control select2" name="Line" id="Line" style="background: #b4f3c3" required>
+                                @foreach (var item in line)
+                                {
+                                    <option value="@item.Value"> @item.Text</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="control-label">Sơ Đồ CIL</label>
+                            <div class='input-group'>
+                                <input class="form-control" id="a1" readonly type="text" value="" style="background: #f9d7d4;">
+                                <div class=" input-group-append">
+                                    <div class="input-group-text" style="padding:0">
+                                        <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                            <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
+                                            <input type='file' accept="application/pdf" id="files" name="fileCIL">
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="display:none"> <input id="LinkFile" name="fileCIL" type="text">  </div>
+                            <script>
+                                $(document).ready(function () {
+
+                                    $("#files").change(function () {
+
+                                        var data = new FormData();
+                                        var files = $("#files").get(0).files;
+                                        for (i = 0; i < files.length; i++) {
+                                            data.append("files" + i, files[i]);
+                                        }
+
+                                        var namefile = files[0].name;
+                                        var typefile = namefile.split('.').pop();
+                                        document.getElementById("LinkFile").value = namefile;
+                                        document.getElementById("a1").value = namefile;
+
+
+
+                                    });
+
+                                });
+                            </script>
+                        </div>
+                        <div class="col-md-12 mt-3 text-end">
+                            <button type="submit" class="btn btn-success form-control">Lưu thông tin</button>
+                        </div>
+
+                    </div>
+
+
+                }
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editDeviceModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" style="width: 20%;" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Chi tiết thiết bị</h5>
+                <button type="button" class="close" data-dismiss="modal" style="width: 70px; font-size: 20px;"><i class="fa fa-2x fa-times-circle-o" style=" color: #dc3545;"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="editDeviceForm">
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="myModalInfo" role="dialog" style="">
+    <div class="modal-dialog" style="max-width: 600px;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" style="width: 70px; font-size: 20px;"><i class="fa fa-2x fa-times-circle-o" style=" color: #dc3545;"></i></button>
+                <h4 class="modal-title" style="position: absolute;">INFO</h4>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <p style="font-style:italic; font-size:18px;"> - Chỉ tạo được DO và JOB khi Fillter theo Khách Hàng</p>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+
+

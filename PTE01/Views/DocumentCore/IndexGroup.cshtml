@@ -1,0 +1,53 @@
+﻿@model List<Model.EF.DocumentCoreGroup>
+@{
+    ViewBag.Title = "IndexGroup";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+
+<div class="card card-primary card-outline">
+    <div class="card-header">
+        <h3 class="card-title">Danh sách loại tài liệu</h3>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered table-hover">
+                <thead>
+                    <tr>
+                        <th style="width:50px">ID</th>
+                        <th>Name</th>
+                        <th>Theo phòng ban</th>
+                        <th>Theo chức vụ</th>
+                        <th>Theo nhân viên</th>
+                        <th>Tất cả</th>
+                        <th>Viết tắt</th>
+                        <th>Ví dụ</th>
+                        <th>Điều chỉnh</th>
+
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.ID</td>
+                            <td>@item.Name</td>
+                            <td>@item.Permission1</td>
+                            <td>@item.Permission2</td>
+                            <td>@item.Permission3</td>
+                            <td style="text-align:center; font-size:24px">@(item.ViewAll == true ? "✅": "")</td>
+                            <td>@item.VT</td>
+                            <td>@item.VD</td>
+                            <td><a href="~/DocumentCore/EditGroup/@item.ID"><img src="/Assets/theme3/dist/img/icon-viewmore.png"></a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer clearfix">
+        @*<a class="btn btn-sm btn-info float-left" href="/Personal/Create"><i class="fa fa-plus"></i> Thêm mới</a>*@
+        <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+        </div>
+    </div>
+
+</div>

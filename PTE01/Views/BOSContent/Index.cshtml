@@ -1,0 +1,66 @@
+﻿@model List<Model.EF.BOSContent>
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title"> @{Html.RenderAction("UMViewDetail", "UserManual", new { item = ViewBag.uManual }); }BOS Content</h3>
+                <div class="card-tools">
+                    <div style="float:left">
+                        @using (Html.BeginForm("Index", "BOSContent", FormMethod.Get))
+                        {
+                            <div class="input-group " style="width: 200px;">
+                                <input type="text" value="@ViewBag.SearchString" name="searchString" class="form-control float-right" placeholder="tìm kiếm">
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                                </div>
+                            </div>
+
+                        }
+                    </div>
+                    <a href="/BOSContent/Create" data-toggle="tooltip" title="Thêm mới "><i class="fa fa-plus-circle" style="font-size: 40px; color: red"></i></a>
+                </div>
+            </div>
+            <div class="card-body">
+                <table class="table table-striped table-bordered table-hover" id="Warehouse">
+                    <thead>
+                        <tr>
+                            <th style="width: 100px">ID</th>
+                            <th>Type</th>
+                            <th>Name</th>
+                            <th style="width: 100px">Status</th>
+                            <th style="width:100px">View</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr id="row_@item.ID">
+                                <td>@item.ID</td>
+                                <td>@item.Type</td>
+                                <td>@item.Description</td>
+                                <td>
+                                    @if (item.Status)
+                                    {
+                                        <i class="fa fa-check-circle" style="color:blue"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="fa fa-remove" style="color:red"></i>
+                                    }
+                                </td>
+                                <td><a href="/BOSContent/Edit/@item.ID"><i class="fa fa-eye"></i></a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+    </div>
+</div>

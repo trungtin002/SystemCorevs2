@@ -1,0 +1,156 @@
+﻿@model Model.EF.DocumentCoreGroup
+@{
+    ViewBag.Title = "EditGroup";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+
+
+    var mTagP1 = (Model.Permission1 ?? "")
+        .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+        .Select(x => x.Trim())
+        .ToList();
+
+    var mTagP2 = (Model.Permission2 ?? "")
+        .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+        .Select(x => x.Trim())
+        .ToList();
+
+    var mTagP3 = (Model.Permission3 ?? "")
+        .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+        .Select(x => x.Trim())
+        .ToList();
+
+
+
+    IEnumerable<Model.EF.Position> listP = ViewBag.listPosi;
+
+    IEnumerable<Model.View.Dropdownlist2> listU = ViewBag.listUser;
+}
+@section jsFooter{
+    <script>
+        $('.select2').select2()
+    </script>
+    <script>
+        $(document).ready(function () {
+            $('#Permission1').val($("#selectTagP1").val());
+            $("#selectTagP1").change(function () {
+                $('#Permission1').val($("#selectTagP1").val());
+            });
+            $('#Permission2').val($("#selectTagP2").val());
+            $("#selectTagP2").change(function () {
+                $('#Permission2').val($("#selectTagP2").val());
+            });
+            $('#Permission3').val($("#selectTagP3").val());
+            $("#selectTagP3").change(function () {
+                $('#Permission3').val($("#selectTagP3").val());
+            });
+            
+        });
+    </script>
+}
+
+<div class="col-12">
+    <div class="card card-primary card-outline">
+        <div class="card-header">
+            <h3 class="card-title">@Model.Name</h3>
+        </div>
+        <div class="card-body">
+            @using (Html.BeginForm("EditGroup", "DocumentCore", FormMethod.Post))
+            {
+                <input type="hidden" name="id" value="@Model.ID" />
+                <div class="row">
+                    <div class="col-md-6">
+                        <label>Từ viết tắt của tài liệu (nếu có)</label>
+                        @Html.TextBoxFor(model => model.VT, new { @class = "form-control" })
+
+                    </div>
+                    <div class="col-md-6">
+                        <label>Ví dụ (nếu có)</label>
+                        @Html.TextBoxFor(model => model.VD, new { @class = "form-control" })
+
+                    </div>
+                    <div class='col-md-12'>
+
+                        <label>TẤT CẢ USER</label><br />
+                        @*<input type="checkbox" name="ViewAll" id="ViewAll" class="flat-red" style="height: 42px; width: 42px;" />*@
+                        @Html.CheckBoxFor(model => model.ViewAll, new { @class = "flat-red", @style = "height: 42px; width: 42px;" })
+
+
+                    </div>
+
+                    <div class='col-md-12'>
+                        <div class="form-group">
+                            <label>THEO PHÒNG BAN</label>
+                            <select id="selectTagP1" class="form-control select2" multiple="multiple" data-placeholder="Empty" style="width: 100%; ">
+                                @if (ViewBag.listDept != null)
+                                {
+                                    foreach (var item in ViewBag.listDept)
+                                    {
+                                        if (mTagP1.Contains(item.Value) == true)
+                                        {
+                                            <option value="@item.Value" selected>@item.Text</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@item.Value">@item.Text</option>
+                                        }
+                                    }
+                                }
+                            </select>
+                            <input type="hidden" id="Permission1" name="Permission1" value="" />
+                        </div>
+                    </div>
+                    <div class='col-md-12'>
+                        <div class="form-group">
+                            <label>THEO VỊ TRÍ</label>
+                            <select id="selectTagP2" class="form-control select2" multiple="multiple" data-placeholder="Empty" style="width: 100%; ">
+                                @if (listP != null)
+                                {
+                                    foreach (var item in listP)
+                                    {
+                                        if (mTagP2.Contains(item.ID.ToString()) == true)
+                                        {
+                                            <option value="@item.ID" selected>@item.Name</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@item.ID">@item.Name</option>
+                                        }
+                                    }
+                                }
+                            </select>
+                            <input type="hidden" id="Permission2" name="Permission2" value="" />
+                        </div>
+                    </div>
+                    <div class='col-md-12'>
+                        <div class="form-group">
+                            <label>THEO NHÂN VIÊN</label>
+                            <select id="selectTagP3" class="form-control select2" multiple="multiple" data-placeholder="Empty" style="width: 100%; ">
+                                @if (listU != null)
+                                {
+                                    foreach (var item in listU)
+                                    {
+                                        if (mTagP3.Contains(item.ID) == true)
+                                        {
+                                            <option value="@item.ID" selected>@item.Name</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@item.ID">@item.Name</option>
+                                        }
+                                    }
+                                }
+                            </select>
+                            <input type="hidden" id="Permission3" name="Permission3" value="" />
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <button class="btn btn-success form-control">Lưu Thông Tin</button>
+                    </div>
+                </div>
+            }
+
+        </div>
+    </div>
+
+
+</div>

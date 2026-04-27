@@ -1,0 +1,170 @@
+﻿@model PagedList.IPagedList<Model.EF.M4MRequest1>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    var selectedType = ViewBag.Type;
+    var selectedType1 = ViewBag.Type1;
+    var STT = 1;
+}
+@section jsFooter {
+   
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">  4M Change</h3>
+
+                <div class="card-tools">
+                    <div class="btn-group">
+                        <button data-toggle="dropdown" style="border: none; background: none; margin-top: -25px;">
+                            <img src="/Assets/theme3/dist/img/icon-more1.png" style="height: 40px;">
+                        </button>
+                        <div class="dropdown-menu float-right" role="menu">
+                            <a class="dropdown-item" href="/M4MRequest/ListTbpsPending">Danh sách Pending</a>
+                            <a class="dropdown-item" href="/M4MRequest/PendingCreateBy">Danh sách Pending của người tạo</a>
+                            <a class="dropdown-item" href="/M4MRequest?searchString=IsMyTask">My Task</a>
+                            <a class="dropdown-item" href="/M4MRequest/ChangeStageChart">Report</a>
+                            <a class="dropdown-item" href="/M4MQuestion/">Tạo câu hỏi 4M</a>
+                        </div>
+                    </div>
+                    <a href="/M4MRequest/Create" data-toggle="tooltip" title="Thêm mới "><i class="fa fa-plus-circle" style="font-size: 40px; color: red"></i></a>
+                    <div style="float:left">
+                        @using (Html.BeginForm("Index", "M4MRequest", FormMethod.Get, new { id = "searchForm" }))
+                        {
+                            <div class="input-group" style="width: 500px;" data-toggle="tooltip" title="Tìm bằng mã phiếu, người lập">
+                                <input type="text" value="@ViewBag.SearchString" name="searchString" class="form-control float-right" placeholder="search by ....">
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th style="text-align: center; width: 60px;">STT</th>
+                                <th style=" width: 17%;">Người lập, ngày tạo</th>
+                                <th style=" width: 70px;">Mã sản phẩm</th>
+                                <th>Khách hàng</th>
+                                <th style="">Nội dung thay đổi</th>
+                                <th style="width:100px">Tổng công việc</th>
+                                <th style="width: 120px;">Ngày dự kiến áp dụng</th>
+                                <th style="width:60px ; text-align: center">TBP</th>
+                                <th style="width:60px ; text-align: center">QA</th>
+                                <th style="width:60px ; text-align: center">TBPs</th>
+                                <th style="width:60px ; text-align: center">BOD</th>
+                                <th style="width:60px ; text-align: center">TKDX</th>
+                                <th style="width:60px ; text-align: center">Kết quả</th>
+                                <th style="width:60px ; text-align: center">Chi tiết</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr style="border-left: 6px solid green; border-bottom-width: 0 ; border-top-width: 0 ">
+                                    <td>@STT</td>
+                                    <td>
+                                        @item.CreateName
+                                        <div class="tooltipImage" style="background-image: url('@item.Image');margin-top: 6px; background-size: 35px;">
+                                            <span>
+                                                <img src="item.PerImg" style="width: 100px;">
+                                                <p>@item.PerId</p>
+                                            </span>
+                                        </div>
+                                        <p style="margin:0">Created @item.CreateDate.Value.ToString("dd/MM/yyyy")</p>
+                                    </td>
+                                    <td>@item.ItemID</td>
+                                    <td>@item.CustomerName</td>
+                                    <td>@item.ChangeBefore  <strong style="color: blue; font-style: italic;; font-size:13px">=></strong>  @item.ChangeAfter</td>
+                                    <td style="text-align:center">@item.TotalCompleteTask/@item.TotalTask</td>
+                                    <td style="text-align: center">@item.ExpectedDate.Value.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        @if (item.Approve1 == true)
+                                        {
+                                            <img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/icon-like2.png" />
+                                        }
+                                        else if (item.Approve1 == false)
+                                        {
+                                            <img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                        }
+                                        else
+                                        {
+                                            <img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/icon-wait2.png" />
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.Approve2 == true)
+                                        {
+                                            <img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/icon-like2.png" />
+                                        }
+                                        else if (item.Approve2 == false)
+                                        {
+                                            <img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                        }
+                                        else
+                                        {
+                                            <img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/icon-wait2.png" />
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.ApproveTBPs == 2)
+                                        {
+                                            <img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/icon-like2.png" />
+                                        }
+                                        else if (item.ApproveTBPs == 1)
+                                        {
+                                            <img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                        }
+                                        else
+                                        {
+                                            <img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/icon-wait2.png" />
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.Approve6 == true)
+                                        {
+                                            <img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/icon-like2.png" />
+                                        }
+                                        else if (item.Approve6 == false)
+                                        {
+                                            <img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                        }
+                                        else
+                                        {
+                                            <img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/icon-wait2.png" />
+                                        }
+                                    </td>
+                                    <td>
+                                        <a href="/M4MPropose/Index/@item.ID"><img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/icon-overview.png" /></a>
+                                    </td>
+                                    <td>
+                                        <a href="/M4MPropose/ExperimentResult/@item.ID"><img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/icon-results.png" /></a>
+                                    </td>
+                                    <td>
+                                        <a href="/M4MRequest/Detail/@item.ID"><img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/icon-viewmore.png" /></a>
+                                    </td>
+                         
+                                </tr>
+                                STT ++;
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer clearfix">
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("IndexShow", new { page, @searchString = @ViewBag.SearchString, @type = ViewBag.Type, @pendingTBP = ViewBag.pendingTBP, @pendingTBPC = ViewBag.PendingTBPC }))
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,182 @@
+﻿@{
+    ViewBag.Title = "Index3";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    //Model.View.PerProfile profile = ViewBag.perProfile;
+    //List<Model.View.Personal2> listPerBir = ViewBag.perBirthday;
+    //List<Model.View.ProposalLeave1> listPerOff = ViewBag.perOffline;
+    //List<Model.EF.Permission> listPermission = ViewBag.listPermission;
+    //Model.EF.User userProfile = ViewBag.userProfile;
+    List<Model.EF.MenuIcon> lmenuicon = ViewBag.lmenuicon;
+    List<Model.EF.MenuIcon> lmenuiconnew = ViewBag.lmenuiconnew;
+}
+@section jsFooter
+{
+    <script src="/Scripts/ChangePasswordUser.js"></script>
+    <script src="/Scripts/ChangeStatusPermission.js"></script>
+    <script src="/Scripts/ChangeOffMail.js"></script>
+    <script>
+        $(function () {
+
+
+            $('input[type="checkbox"].flat-green, input[type="radio"].flat-green').iCheck({
+                checkboxClass: 'icheckbox_flat-green',
+                radioClass: 'iradio_flat-green'
+            })
+            $('input[type="checkbox"].flat-red, input[type="radio"].flat-red').iCheck({
+                checkboxClass: 'icheckbox_flat-red',
+                radioClass: 'iradio_flat-red'
+            })
+
+        })
+    </script>
+
+}
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header" style=" background: #fdd1d6;">
+                <h3 class="card-title">My Shortcut</h3>
+                <div class="card-tools">
+                    <a href="/MenuIcon/Edit">
+                       <img src="~/Assets/theme3/dist/img/icon-customize.png" style="width: 32px; float: left;  " />
+                    </a>
+                </div>
+            </div>
+            <div class="card-body p-0" style="display: block;">
+                <div class="row">
+                    @if (lmenuicon != null && lmenuicon.Count > 0)
+                    {
+                        foreach (var item in lmenuicon)
+                        {
+                            <div class="col-4">
+                                <a href="@item.Link">
+                                    <div style="background: #ffffff; height: 120px; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000;">
+                                        <img src="@item.Icon" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                        <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">@item.Name</p>
+                                    </div>
+                                </a>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header" style="background: #93f1a9; ">
+                <h3 class="card-title">Main Module</h3>
+                <div class="card-tools">
+
+                </div>
+            </div>
+            <div class="card-body p-0" style="display: block;">
+
+                <div class="row">
+                    <div class="col-6 col-sm-3 col-md-3" style="margin-bottom: 10px;">
+                        <a href="/Home/PSP">
+                            <div>
+                                <span class="mailbox-attachment-icon has-img"><img src="~/Assets/theme3/dist/img/psp.jpg" alt="Attachment"></span>
+                                <div class="mailbox-attachment-info" style="background: #0657a9;border: 3px solid #0657a9;border-radius: 0 0 10px 10px; min-height:80px;">
+                                    <span class="mailbox-attachment-name" style="color: #f8f9fa;"> Public Service Portal</span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 col-sm-3 col-md-3" style="margin-bottom: 10px;">
+                        <a href="/Home/PM">
+                            <span class="mailbox-attachment-icon has-img"><img src="~/Assets/theme3/dist/img/pm.jpg" alt="Attachment"></span>
+                            <div class="mailbox-attachment-info" style="background: #0657a9;border: 3px solid #0657a9;border-radius: 0 0 10px 10px; min-height:80px;">
+                                <span class="mailbox-attachment-name" style="color: #f8f9fa;"> Purchase Management</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 col-sm-3 col-md-3" style="margin-bottom: 10px;">
+                        <a href="/Home/WMS">
+                            <span class="mailbox-attachment-icon has-img"><img src="~/Assets/theme3/dist/img/wmw.png" alt="Attachment"></span>
+                            <div class="mailbox-attachment-info" style="background: #0657a9;border: 3px solid #0657a9;border-radius: 0 0 10px 10px; min-height:80px;">
+                                <span class="mailbox-attachment-name" style="color: #f8f9fa;"> Warehouse Management System</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 col-sm-3 col-md-3" style="margin-bottom: 10px;">
+                        <a href="/Home/CRM">
+                            <span class="mailbox-attachment-icon has-img"><img src="~/Assets/theme3/dist/img/crm.jpg" alt="Attachment"></span>
+                            <div class="mailbox-attachment-info" style="background: #0657a9;border: 3px solid #0657a9;border-radius: 0 0 10px 10px;min-height:80px;">
+                                <span class="mailbox-attachment-name" style="color: #f8f9fa;"> Customer Relationship Management</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 col-sm-3 col-md-3" style="margin-bottom: 10px;">
+                        <a href="/Home/HRM">
+                            <span class="mailbox-attachment-icon has-img"><img src="~/Assets/theme3/dist/img/hrm.jpg" alt="Attachment"></span>
+                            <div class="mailbox-attachment-info" style="background: #0657a9;border: 3px solid #0657a9;border-radius: 0 0 10px 10px;min-height:80px;">
+                                <span class="mailbox-attachment-name" style="color: #f8f9fa;"> Human Resource Management</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 col-sm-3 col-md-3" style="margin-bottom: 10px;">
+                        <a href="/Home/CMMS">
+                            <span class="mailbox-attachment-icon has-img"><img src="~/Assets/theme3/dist/img/cmms.jpg" alt="Attachment"></span>
+                            <div class="mailbox-attachment-info" style="background: #0657a9;border: 3px solid #0657a9;border-radius: 0 0 10px 10px;min-height:80px;">
+                                <span class="mailbox-attachment-name" style="color: #f8f9fa;"> Computerized Maintenance Management System</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 col-sm-3 col-md-3" style="margin-bottom: 10px;">
+                        <a href="/Home/MES">
+                            <span class="mailbox-attachment-icon has-img"><img src="~/Assets/theme3/dist/img/mes.jpg" alt="Attachment"></span>
+                            <div class="mailbox-attachment-info" style="background: #0657a9;border: 3px solid #0657a9;border-radius: 0 0 10px 10px;min-height:80px;">
+                                <span class="mailbox-attachment-name" style="color: #f8f9fa;"> Manufacturing System</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 col-sm-3 col-md-3" style="margin-bottom: 10px;">
+                        <a href="/Home/OTT">
+                            <span class="mailbox-attachment-icon has-img"><img src="~/Assets/theme3/dist/img/otherT.jpg" alt="Attachment"></span>
+                            <div class="mailbox-attachment-info" style="background: #0657a9;border: 3px solid #0657a9;border-radius: 0 0 10px 10px;min-height:80px;">
+                                <span class="mailbox-attachment-name" style="color: #f8f9fa;"> Other Tool</span>
+                            </div>
+                        </a>
+                    </div>
+                   
+                </div>
+
+            </div>
+
+        </div>
+        <div class="card">
+            <div class="card-header" style="background: #03A9F4; ">
+                <h3 class="card-title">New Shortcut</h3>
+                <div class="card-tools">
+
+                </div>
+            </div>
+            <div class="card-body p-0" style="display: block;">
+                <div class="row">
+                    @if (lmenuiconnew != null && lmenuiconnew.Count > 0)
+                    {
+                        foreach (var item in lmenuiconnew)
+                        {
+                            <div class="col-md-2 col-6">
+                                <a href="@item.Link">
+                                    <div style="background: #ffffff; height: 120px; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000;">
+                                        <img src="@item.Icon" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                        <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">@item.Name</p>
+                                    </div>
+                                </a>
+                            </div>
+                        }
+                    }
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+</div>
+

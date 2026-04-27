@@ -1,0 +1,149 @@
+﻿
+@model Model.EF.CILSetUp
+@{
+    List<SelectListItem> freq = new List<SelectListItem>();
+    freq.Add(new SelectListItem
+    {
+        Text = "D",
+        Value = "D",
+    });
+    freq.Add(new SelectListItem
+    {
+        Text = "W",
+        Value = "W",
+    });
+    freq.Add(new SelectListItem
+    {
+        Text = "BW",
+        Value = "BW",
+    });
+    freq.Add(new SelectListItem
+    {
+        Text = "M",
+        Value = "M",
+    });
+    List<SelectListItem> status = new List<SelectListItem>();
+    status.Add(new SelectListItem
+    {
+        Text = "Run",
+        Value = "Run",
+    });
+    status.Add(new SelectListItem
+    {
+        Text = "Stop",
+        Value = "Stop",
+    });
+
+
+    var selectedTools = (Model.Tool ?? "")
+    .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+    .Select(x => x.Trim())
+    .ToList();
+
+    var selectedMethod = (Model.Method ?? "")
+        .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+        .Select(x => x.Trim())
+        .ToList();
+}
+
+
+@using (Html.BeginForm("Edit", "CILSetUp", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    <div class="row">
+        <input type="hidden" name="DeviceId" value="@Model.DeviceId" />
+        <input type="hidden" name="id" value="@Model.ID" />
+        <div class="col-md-6" style="margin-bottom: 9px;">
+            <label for="Point" class="form-label">Point<span style="font-weight:bold;color:red">*</span></label>
+            @Html.TextBoxFor(model => model.CILPoint, new { @class = "form-control", @required = "required" })
+        </div>
+        <div class="col-md-6" style="margin-bottom: 9px;">
+            <label class="form-label">Run/Stop</label>
+            @Html.DropDownListFor(model => model.IsStatus, status, new { @class = "form-control", @style = "background: #b4f3c3" })
+        </div>
+        <div class="col-md-6" style="margin-bottom: 9px;">
+            <label for="InsStandard" class="form-label">Hạng mục<span style="font-weight:bold;color:red">*</span></label>
+            @Html.TextBoxFor(model => model.InsStandard, new { @class = "form-control", @required = "required" })
+        </div>
+        <div class="col-md-6" style="margin-bottom: 9px;">
+            <label for="InsItem" class="form-label">Tiêu chuẩn<span style="font-weight:bold;color:red">*</span></label>
+            @Html.TextBoxFor(model => model.InsItem, new { @class = "form-control", @required = "required" })
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Method<span style="font-weight:bold;color:red">*</span></label>
+            <select class="form-control select2" id="Method" required multiple="multiple" >
+                @foreach (var item in ViewBag.Method as List<SelectListItem>)
+                {
+                    var isSelected = selectedMethod.Contains(item.Value) ? "selected" : "";
+                    <option value="@item.Value" @isSelected>@item.Text</option>
+                }
+            </select>
+            <input type="hidden" name="Method" value="@Model.Method" id="MethodString" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Tools<span style="font-weight:bold;color:red">*</span></label>
+            <select class="form-control select2" id="Tool" required multiple="multiple" style="">
+
+                @foreach (var item in ViewBag.Tools as List<SelectListItem>)
+                {
+                    var isSelected = selectedTools.Contains(item.Value) ? "selected" : "";
+                    <option value="@item.Value" @isSelected>@item.Text</option>
+                }
+            </select>
+           
+            <input type="hidden" name="Tool" value="@Model.Tool" id="ToolString" />
+        </div>
+        <div class="col-md-6" style="margin-bottom: 9px;">
+            <label for="Time" class="form-label">Time<span style="font-weight:bold;color:red">*</span></label>
+            @Html.TextBoxFor(model => model.Time, new { @class = "form-control", @type = "number", @required = "required" })
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Freq<span style="font-weight:bold;color:red">*</span></label>
+            @Html.DropDownListFor(model => model.Freq, freq, new { @class = "form-control ", @style = "background: #b4f3c3", @required = "required" })
+
+        </div>
+        <div class="col-md-12">
+            <label class="control-label">File OPL</label>
+            <div class='input-group'>
+                <input class="form-control" id="a3" readonly type="text" value="@Model.FileOPL" style="background: #f9d7d4;">  
+                <div class=" input-group-append">
+                    <div class="input-group-text" style="padding:0">
+                        <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                            <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
+                            <input type='file' id="files3" accept="application/pdf" name="fileOPL">
+                        </div>
+                        <div class="btn btn-default btn-file" style="padding: 0 4px;  background: none; border: none;">
+                            <img class="removefile" src="/Assets/theme3/dist/img/icon-remove.png" style="height: 32px">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="display:none"><input id="LinkFile3" name="fileOPL" type="text" value="@Model.FileOPL"></div>
+            <script>
+                $(document).ready(function () {
+                   
+                    $("#files3").change(function () {
+                       
+                        var data = new FormData();
+                        var files = $("#files3").get(0).files;
+                        for (i = 0; i < files.length; i++) {
+                            data.append("files" + i, files[i]);
+                        }
+                        
+                        var namefile = files[0].name;
+                        var typefile = namefile.split('.').pop();
+                        document.getElementById("LinkFile3").value = namefile;
+                        document.getElementById("a3").value = namefile;
+                    });
+                    $(".removefile").click(function () {
+                        document.getElementById("LinkFile3").value = "";
+                        document.getElementById("a3").value = "";
+                    });
+                });
+            </script>
+        </div>
+        <div class="col-md-12 mt-3 text-end">
+            <button style="width:100%" type="submit" class="btn btn-success">Lưu thông tin</button>
+        </div>
+    </div>
+}
+

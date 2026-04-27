@@ -1,0 +1,40 @@
+﻿@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    string homnay = DateTime.Now.ToString("dd/MM/yyyy");
+    string namnay = DateTime.Now.Year.ToString();
+    List<Model.EF.MenuIcon> lmenuiconnew = ViewBag.lmenuiconnew;
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header" style="background-image: url('/Assets/theme3/dist/img/pm-system.jpg'); background-size: cover;height:200px">
+
+            </div>
+            <!-- /.panel-heading -->
+            <div class="card-body">
+                <div class="row">
+                    @if (lmenuiconnew != null && lmenuiconnew.Count > 0)
+                    {
+                        foreach (var item in lmenuiconnew)
+                        {
+                    <div class="col-md-2 col-6">
+                        <a href="@item.Link">
+                            <div style="background: #ffffff; height: 120px; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="@item.Icon" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">@item.Name</p>
+                            </div>
+                        </a>
+                    </div>
+                        }
+                    }
+                
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>

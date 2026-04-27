@@ -1,0 +1,113 @@
+﻿@model PagedList.IPagedList<Model.EF.PInOutCustomerIndex>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">
+                    Danh sách đăng ký Ra/Vào của khách hàng
+                </h3>
+                <div class="card-tools" style="display : flex">
+
+
+                    @using (Html.BeginForm("Index", "PInOutCus", FormMethod.Get))
+                    {
+                        <div class="input-group " style="width: 450px;">
+                            <input type="text" value="@ViewBag.SearchString" name="searching" class="form-control float-right" placeholder="tìm kiếm">
+                            <select class="form-control select2" name="dep">
+                                <option value="">Chọn bộ phận</option>
+                                @foreach (var item in ViewBag.listdep)
+                                {
+                                    <option value="@item.ID" @(ViewBag.dep != null && ViewBag.dep.ToString() == item.ID ?"selected" : "")>@item.Name</option>
+                                }
+                            </select>
+                            <div class="input-group-append">
+                                <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    }
+                    <a style="float:left" href="/Pinoutcus/Create" data-toggle="tooltip" title="Thêm mới "><i class="fa fa-plus-circle" style="font-size: 40px; color: red"></i></a>
+                    <a href="/Pinoutcus/Report">
+                        <img src="/Assets/theme3/dist/img/mes07.jpg" style="height: 37px;">
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" style="text-align:center">
+                        <thead>
+                            <tr>
+                                <th style="width:2%">ID</th>
+                                <th style="text-align: left; width: 18%">Người tạo</th>
+                                <th style="text-align: left; width: 7%">Bộ phận</th>
+                                <th style="text-align: left; width: 12%">Tên công ty</th>
+                                <th style="text-align:left">Mục đích</th>
+                                <th style="text-align:left; width:28%">Diễn giải</th>
+                                <th style=" width: 6%">SL người</th>
+                                <th style=" width: 8%">Thời gian</th>
+                                <th style=" width: 5%">Duyệt</th>
+                                <th style=" width: 5%">Chi tiết</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@item.ID</td>
+                                    <td style="text-align:left">
+                                        @item.CreateName
+                                        <div class="tooltipImage" style="background-image: url('@item.CreateImage');margin-top: 6px; background-size: 35px;">
+                                            <span>
+                                                <img src="@item.CreateImage" style="width: 100px;">
+                                                <p>@item.CreateBy</p>
+                                            </span>
+                                        </div>
+                                        <p style="margin:0">Created @item.CreateDate.ToString("dd/MM/yyyy")</p>
+                                    </td>
+                                    <td>@item.CreateDep</td>
+                                    <td style="text-align:left">@item.CompanyName</td>
+                                    <td style="text-align:left">@item.Purpose</td>
+                                    <td style="text-align:left">@item.Description</td>
+                                    <td style="text-align:center">@item.QtyPerson</td>
+                                    <td>
+                                        <strong style="color: #0c7c1a;">@item.TimeIn.ToString("dd/MM/yyyy")</strong><br />
+                                        <small><i style="color: #c00;">@item.TimeIn.ToString("HH:mm") -> @item.TimeOut.ToString("HH:mm")</i></small>
+                                    </td>
+                                    <td style="text-align:center">
+                                        @if (item.ApproveTBP == true)
+                                        {
+                                            <img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' />
+                                        }
+                                        else if (item.ApproveTBP == false)
+                                        {
+                                            <img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                        }
+                                        else
+                                        {
+                                            <img style="width:48px" src='/Assets/theme3/dist/img/icon-wait2.png' />
+                                        }
+                                    </td>
+                                    <td style="text-align:center">
+                                        <a href="/Pinoutcus/edit/@item.ID"><img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/icon-viewmore.png" /></a>
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer clearfix">
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("Index", new { page, @searchString = @ViewBag.searching, @type = ViewBag.type, @fromdate = ViewBag.fromdate, @todate = ViewBag.todate }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,146 @@
+﻿@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    string homnay = DateTime.Now.ToString("dd/MM/yyyy");
+    string namnay = DateTime.Now.Year.ToString();
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header" style="background-image: url('/Assets/theme3/dist/img/otherT-system.jpg'); background-size: cover;height:200px">
+
+            </div>
+            <!-- /.panel-heading -->
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2 col-6">
+                        <a href="~/Home/QMS01">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/icon-dds-all.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">QMS</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/Home/DDS">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/icon-dds-all.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">DDS</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/Mindmap/">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/icon-mindmap.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Mindmap</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/Notes/Notes">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/icon-note-pin.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Note</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/TodoList/TodoList">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/icon-todolist.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">TodoList</p>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-md-2 col-6">
+                        <a href="~/Task/">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/ott01.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Quản lý công việc</p>
+                                <p style="font-size: 14px;padding-left:10px">Danh sách<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/Task/Report2">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/ott02.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Report công việc</p>
+                                <p style="font-size: 14px;padding-left:10px">Theo Bộ Phận<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/Project">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/crm10.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Dự Án</p>
+                                <p style="font-size: 14px;padding-left:10px">Danh Sách<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-md-2 col-6">
+                        <a href="~/ItemRequest/Index">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/icon-requestitem-.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Yêu cầu tạo mã Item<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/ProcessRequestForm/Index">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/icon-ycgchm.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Yêu cầu Gia Công Hàng Mẫu<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/ProcessRequest/Index">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/icon-gchm.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Phiếu Gia Công Hàng Mẫu<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/BOS/Index">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/icon-BOS.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Behavior Observation System </p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/PInOutCus/Index">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/icon-BOS.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Ra/Vào Khách Hàng</p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/PInOutCus/Comfirm">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/icon-BOS.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Xác nhận Ra/Vào khách hàng</p>
+
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>

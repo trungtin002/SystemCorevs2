@@ -1,0 +1,66 @@
+@{
+    ViewBag.Title = "Chat với AI";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+<h2>Chat với GPT (hỗ trợ hình ảnh)</h2>
+
+<div id="chatInput" contenteditable="true"
+     style="width: 100%; height: 120px; border: 1px solid #ccc; padding: 10px; overflow-y: auto; background: #fff;">
+</div>
+<br />
+<button onclick="sendMessage()">Gửi</button>
+
+<hr />
+<div id="responseArea"></div>
+
+<input type="file" id="imageFileInput" style="display: none;" accept="image/*" />
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    let base64Image = null;
+
+    document.getElementById('chatInput').addEventListener('paste', function (e) {
+        const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+        for (let index in items) {
+            const item = items[index];
+            if (item.kind === 'file') {
+                const blob = item.getAsFile();
+                const reader = new FileReader();
+                reader.onload = function (event) {
+                    base64Image = event.target.result; 
+                    const img = document.createElement('img');
+                    img.src = base64Image;
+                    img.style.maxWidth = "200px";
+                    img.style.marginTop = "5px";
+                   
+                };
+                reader.readAsDataURL(blob);
+            }
+        }
+    });
+
+    function sendMessage() {
+        var userText = $('#chatInput').text();
+
+        $.ajax({
+            type: 'POST',
+            url: '@Url.Action("Ask", "Chat")',
+            data: JSON.stringify({
+                userMessage: userText,
+                imageBase64: base64Image
+            }),
+            contentType: "application/json",
+            success: function (data) {
+                $('#responseArea').append('<p><strong>Bạn:</strong> ' + userText + '</p>');
+                if (base64Image)
+                    $('#responseArea').append('<img src="' + base64Image + '" style="max-width:200px;" /><br/>');
+
+                $('#responseArea').append('<p><strong>GPT:</strong> ' + data.reply + '</p><hr>');
+                $('#chatInput').html('');
+                base64Image = null;
+            }
+        });
+    }
+</script>
+
+

@@ -1,0 +1,147 @@
+﻿@model PagedList.IPagedList<Model.EF.DefectHandlingIndex>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Danh sách Defect Handling</h3>
+                <div class="card-tools d-flex">
+                    @using (Html.BeginForm("Index", "DefectHandling", FormMethod.Get))
+                    {
+                        <div class="input-group" style="width: 100%;" data-toggle="tooltip" title="Tìm bằng mã phiếu, người lập">
+                            <input type="text" value="@ViewBag.searching" name="search" class="form-control float-right" placeholder="search by ....">
+                            <select class="form-control select2" name="type" style="background: #b4f3c3">
+                                <option value="">Tất cả</option>
+                                <option value="1" @(ViewBag.type != null && ViewBag.type.ToString() == "1" ? "selected" : "")>Chưa hoàn thành</option>
+                                <option value="2" @(ViewBag.type != null && ViewBag.type.ToString() == "2" ? "selected" : "")>Đã hoàn thành</option>
+                            </select>
+                            <div class="input-group-append">
+                                <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+
+                    }
+                    <button data-toggle="dropdown" style="border: none; background: none; margin-top: -25px;">
+                        <img src="/Assets/theme3/dist/img/icon-more1.png" style="height: 40px;">
+                    </button>
+                    <div class="dropdown-menu float-right" role="menu">
+                        <a class="dropdown-item" href="DefectHandling/DashBoard">Report</a>
+                        <a class="dropdown-item" href="/defectHandling/Searching">Tìm kiếm nâng cao</a>
+                    </div>
+                
+
+                    <a href="/DefectHandling/Create" data-toggle="tooltip" title="Thêm mới "><i class="fa fa-plus-circle" style="font-size: 40px; color: red; margin-left:5px"></i></a>
+
+                </div>
+            </div>
+            <div class="card-body">
+                <ul class="todo-list">
+                    @foreach (var item in Model)
+                    {
+                        string bgColor = "#f4f4f4";
+                        string statusTag = "";
+
+                        DateTime endDate = item.ModifyDate.HasValue ? item.ModifyDate.Value : DateTime.Now;
+                        TimeSpan diff = endDate - item.CreateDate;
+
+                        bool isCompleted = item.ModifyBy != null && item.ModifyDate.HasValue;
+
+                        if (isCompleted)
+                        {
+                            if (diff.TotalDays <= 30)
+                            {
+                                bgColor = "#06f9065e";
+                                statusTag = "<span class='badge badge-success'>Xong</span>";
+                            }
+                            else
+                            {
+                                bgColor = "#06f9065e";
+                                statusTag = "<span class='badge badge-info'>xong-trễ</span>";
+                            }
+                        }
+                        else
+                        {
+                            if (diff.TotalDays > 30)
+                            {
+
+                                bgColor = "#ff9e9e";
+                                statusTag = "<span class='badge badge-dark'>Trễ hạn</span>";
+                            }
+
+                        }
+
+                        <li style="background-color: @bgColor;">
+                            <a  href="@Url.Action("Edit", "DefectHandling", new { id = item.ID })">
+                                <span class="text">
+                                    @item.CreateName -
+                                    @(item.DefectType == 1 ? "Khiếm khuyết nhỏ (Minor defect)" :
+                                     item.DefectType == 2 ? "Thiếu điều kiện cơ bản (Lack of basic condition)" :
+                                     item.DefectType == 3 ? "Vùng khó tiếp cận (Hard to reach area)" :
+                                     item.DefectType == 4 ? "Nguồn gây bẩn (Source of contamination)" :
+                                     item.DefectType == 5 ? "Nguồn gây hư sản phẩm (Quality defect source)" :
+                                     item.DefectType == 6 ? "Hạng mục không cần thiết (Unnecessary items)" :
+                                     item.DefectType == 7 ? "Khiếm khuyết về an toàn (Unsafe condition)" :
+                                    ""
+                                      )
+                                </span>
+                            </a>
+                            <br>
+                            <div class="row">
+                                <div class="col-6">
+                                    <span style="float:left">
+                                        <div class="tooltipImage" style="background: url('@item.CreateImage');background-size: 35px;">
+                                            <span>
+                                                <img src="@item.CreateImage" style="width: 100px;">
+                                                <p>@item.CreateBy</p>
+                                            </span>
+                                        </div>
+                                        <strong style="font-style: italic; color: red">( Số Defect: @item.ID)</strong>
+
+                                    </span>
+
+                                    <span class="badge badge-secondary"><i class="fa fa-archive" aria-hidden="true"></i> @item.DeviceName</span>
+                                    <span class="badge badge-warning"><i class="fa fa-industry" aria-hidden="true"></i> @item.Factory</span>
+                                    <span class="badge badge-info">
+                                        <i class="fa fa-calendar" aria-hidden="true"></i>
+                                        Tạo ngày: @item.CreateDate.ToString("dd/MM/yyyy")
+                                    </span>
+                                </div>
+                                <div class="col-2">
+                                    @if (item.FixRequestID != null)
+                                    {
+                                        <a class="btn btn-warning" href="@Url.Action("Edit", "FixRequest", new { id = item.FixRequestID })">Số phiếu ycsc: @item.FixRequestID</a>
+                                    }
+                                </div>
+                                @if (item.ModifyBy != null)
+                                {
+                                    <div class="col-md-4" style=" text-align: end">
+                                        <strong style="font-style: italic; color: red">@item.ModifyBy đã thực hiện @item.ModifyDate.Value.ToShortDateString()</strong>
+                                    </div>
+                                }
+
+                            </div>
+                        </li>
+                    }
+
+                </ul>
+            </div>
+            <div class="card-footer clearfix">
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("Index", new
+                    {
+                        page,
+                        searching = ViewBag.searching,
+                        type = ViewBag.type,
+                       
+                    }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

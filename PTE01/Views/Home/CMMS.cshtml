@@ -1,0 +1,167 @@
+﻿@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    int namnay = DateTime.Now.Year;
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header" style="background-image: url('/Assets/theme3/dist/img/CMMS-system.jpg'); background-size: cover;height:200px">
+
+            </div>
+            <!-- /.panel-heading -->
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2 col-6">
+                        <a href="~/FixRequest/">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/cmms01.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Yêu Cầu Sửa Chữa</p>
+                                <p style="font-size: 14px;padding-left:10px">Danh sách<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/Device/">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/cmms02.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Thiết Bị</p>
+                                <p style="font-size: 14px;padding-left:10px">Danh Sách<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/DeviceHandover/">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/cmms03.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Bàn Giao Thiết Bị</p>
+                                <p style="font-size: 14px;padding-left:10px">Danh Sách<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/DeviceFix/">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/cmms04.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Sữa Chữa Thiết Bị</p>
+                                <p style="font-size: 14px;padding-left:10px">Danh Sách<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/CMMSCategory/ViewListDivice">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/cmms06.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Hạng mục Bảo Trì</p>
+                                <p style="font-size: 14px;padding-left:10px">Danh Sách tình trạng<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/CMMSCategory/Schedule">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/cmms05.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Kế Hoạch Bảo trì<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i></p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/CMMSCategory/Report1?year=2023">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/cmms09.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Report Kế Hoạch BT</p>
+                                <p style="font-size: 14px;padding-left:10px">Report 01 theo năm<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-md-2 col-6">
+                        <a href="~/Device/ToolPrintCard">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/cmms07.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">In Tem QR Code<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i></p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/Device/ScanQR">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/cmms08.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Scan Tem QR Code<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i></p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/Device/Report1">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/cmms09.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Thống kê Thiết Bị<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i></p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="/WarehouseTransaction/ViewAmountTrans3">
+                            <div style="background: #ffffff; height: 120px; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="/Assets/theme3/dist/img/icon-tonkho-lot.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Check Tồn Kho SparePart</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="/warehouseTransaction/CreateNoQRBT">
+                            <div style="background: #ffffff; height: 120px; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="/Assets/theme3/dist/img/icon-xuatkho.png" style="padding: 10px 10px 0 10px; width: 80px;">
+                                <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Phiếu Xuất Kho SparePart</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="/warehouseTransaction/CreateNoQR3">
+                            <div style="background: #ffffff; height: 120px; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="/Assets/theme3/dist/img/icon-nhapkho.png" style="padding: 10px 10px 0 10px; width: 80px;">
+                                <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Phiếu Nhập Kho SparePart</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="/CILDevice/index">
+                            <div style="background: #ffffff; height: 120px; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/SetupPlan.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Set Up CIL</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="/CILDevice/Maintenance">
+                            <div style="background: #ffffff; height: 120px; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/thuchiencil.png" style="padding: 10px 10px 0 10px; width: 130px;" />
+                                <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Thực hiện CIL</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="/Mold1">
+                            <div style="background: #ffffff; height: 120px; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/thuchiencil.png" style="padding: 10px 10px 0 10px; width: 130px;" />
+                                <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Bảo trì Khuôn</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="/DefectHandling/Searching">
+                            <div style="background: #ffffff; height: 120px; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/thuchiencil.png" style="padding: 10px 10px 0 10px; width: 130px;" />
+                                <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Defect Handling</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

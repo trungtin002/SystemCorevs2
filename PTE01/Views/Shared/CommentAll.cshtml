@@ -1,0 +1,130 @@
+﻿@{ List<Model.EF.CommentView> ListComment = ViewBag.ListComment;
+    var ListUser = (List<Model.View.Dropdownlist2>)ViewBag.ListUser;
+    var User = new List<SelectListItem>();
+    User.Add(new SelectListItem
+    {
+        Value = "0",
+        Text = "Chọn Owner",
+    });
+    foreach (var item in ListUser)
+    {
+        User.Add(new SelectListItem
+        {
+            Text = item.Name,
+            Value = item.ID,
+        });
+    }
+}
+
+<link href="~/CSS/hieuung.css" rel="stylesheet" />
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script src="~/Scripts/CommentAll.js"></script>
+<style>
+    #avatar {
+        background: #1e8536;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        float: left;
+        display: block;
+        padding: 1px;
+    }
+
+    #content {
+        max-width: calc(100% - 80px);
+        float: left;
+    }
+    .SendC {
+        animation: newcomment 2s ease-in-out;
+    }
+
+</style>
+<div class="row" style="background: #fff;" id="gvCustomers2">
+    @if (ListComment.Count > 0)
+    {
+        foreach (var item in ListComment.OrderBy(x => x.ID))
+        {
+            var x = false;
+            try
+            {
+                x = item.UserLike.Contains(ViewBag.UserName);
+            }
+            catch { }
+            <div class="col-12" style="padding-bottom: 8px;" id="CommentAll_@item.ID">
+                <div id="avatar">
+                    <div style="width: 48px;height: 48px;border-radius: 50%;background: url('../../../@item.Image');background-size: 50px;float: left;"></div>
+                </div>
+                <div id="content">
+                    <div style="background: #f0f2f5; border-radius: 20px; padding: 8px; position: relative; ">
+                        <span style="color: #212529; font-weight: bold;">@item.UserName</span>
+                        <p class="comment-content" id="Comment_@item.ID" style="color: #444; font-size: 14px; line-height: 16px;">
+                            @Html.Raw(item.Text)
+                        </p>
+                        <span id="nutlike_@item.ID" style="background: #fff; padding: 1px; border-radius: 10px; bottom: 10px; right: -20px; position: absolute; box-shadow: 1px 1px 1px 1px #c2c7d0; }">
+                            <i class="fa fa-thumbs-up" style=" color: #fff; background: #007bff; font-size: 12px; padding: 4px; border-radius: 50%;"></i>
+                            <span id="CountLike_@item.ID" data-ilike="@item.Ilike" data-id="@(item.UserLike != null ? (item.UserLike.Split(',').Length - 1).ToString() : "0") ">@(item.UserLike != null ? (item.UserLike.Split(',').Length - 1).ToString() : "0") </span>
+                        </span>
+                    </div>
+                    <div style="color: #6c757d; font-size: 12px;">
+                        @if (item.Ilike)
+                        {
+                            <span onclick="Like(@item.ID)" style="color: #007bff">
+                                <span style="padding:7px;font-weight:bold" id="Like_@item.ID">Thích </span>
+                            </span>
+                        }
+                        else
+                        {
+                            <span onclick="Like(@item.ID)" style="color: #6c757d">
+                                <span style="padding:7px;font-weight:bold" id="Like_@item.ID">Thích </span>
+                            </span>
+                        }
+
+                        @if (item.CreateBy == ViewBag.UserName && item.CreateDate.AddHours(1) > DateTime.Now)
+                        {
+                            @*<span style="padding:7px;font-weight:bold" onclick="Edit(@item.ID)">Sửa </span>*@
+                            <span style="padding:7px;font-weight:bold" onclick="Hidden(@item.ID)">Xóa </span>
+                        }
+                        <span> @item.EditDate</span>
+                    </div>
+                </div>
+                <script>
+                        @if (item.UserLike.IsEmpty())
+                        {
+                             <text>
+                                 document.getElementById("nutlike_@item.ID").style.display = "none";
+                              </text>
+                        }
+                        else
+                        {
+                            <text>
+                                 document.getElementById("nutlike_@item.ID").style.display = "block";
+                           </text>
+                        }
+                </script>
+            </div>
+
+        }
+    }
+</div>
+
+<div class="col-12" style="color: #f8f9fa; font-size: 16px; padding: 15px; ">
+    <div style="background-color: #f0f2f5; border-radius: 8px 8px 21px 21px; padding: 8px;">
+        <div class="input-group">
+            <input placeholder="Viết bình luận ..." class="form-control" data-type="@ViewBag.type" data-typeid="@ViewBag.typeid" style="border: 0; background-color: #f0f2f5;" id="commentText" />
+            <div class="formatting">
+                <button type="submit" id="SendB" onclick="AddComment()" style="width: 50px; height: 50px;border-radius:50%; background-color: #0a84ff; font-size: 22px; color: #fff;">
+                    <i class="fa fa-paper-plane" id="SendC" ></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $("#SendB").click(function () {
+        $('#SendC').toggleClass('SendC');
+        setTimeout(
+            function () {
+                $('#SendC').toggleClass('SendC');
+            }, 1000);
+    });
+</script>

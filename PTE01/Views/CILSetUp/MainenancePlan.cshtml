@@ -1,0 +1,196 @@
+﻿
+@model IEnumerable<Model.EF.CILSchedule2>
+@{
+    ViewBag.Title = "MainenancePlan";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+
+@section jsFooter{
+
+    <script>
+        function openWorkPlanModal(id) {
+            $.ajax({
+                url: '/CILSchedule/ViewWorkPlan',
+                type: 'GET',
+                data: { id: id },
+                success: function (result) {
+                    $('#workPlanForm').html(result);
+                    $('#workPlanModal').modal('show');
+                    console.log("Đã click vào ID:", id);
+                },
+                error: function () {
+                    alert('Lỗi khi tải dữ liệu kế hoạch bảo trì.');
+                }
+            });
+        }
+
+        function StartTime(id) {
+            $.ajax({
+                url: "/CILSchedule/StartTime",
+                data: { id: id },
+                dataType: "json",
+                type: "POST",
+                success: function (response) {
+                    localStorage.setItem("workplanId", id);
+                    location.reload();
+
+                }
+            });
+        }
+        function EndTime(id) {
+            $.ajax({
+                url: "/CILSchedule/EndTime",
+                data: { id: id },
+                dataType: "json",
+                type: "POST",
+                success: function (response) {
+                    localStorage.setItem("workplanId", id);
+                    location.reload();
+
+                }
+            });
+        }
+        function saveResult(id) {
+            var result = $('#resultSelect_' + id).val();
+            var deviceId = $('#formContainer_' + id + ' input[name="DeviceId"]').val();
+            var actionDate = $('#formContainer_' + id + ' input[name="actionDate"]').val();
+
+            $.ajax({
+                url: '/CILSchedule/CreateResult',
+                type: 'POST',
+                data: {
+                    id: id,
+                    result: result,
+                    DeviceId: deviceId,
+                    actionDate: actionDate
+                },
+                success: function () {
+                    location.reload();
+            
+                },
+                error: function () {
+                    alert('Lỗi khi lưu');
+                }
+            });
+        }
+
+
+    </script>
+    <script>
+        $(document).ready(function () {
+            const id = localStorage.getItem("workplanId");
+            if (id) {
+                openWorkPlanModal(id);
+                localStorage.removeItem("workplanId");
+            }
+        });
+    </script>
+
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+            <div class="card-body">
+                @using (Html.BeginForm("MainenancePlan", "CIlSetUp", FormMethod.Get))
+                {
+                    <input type="hidden" name="DeviceId" value="@ViewBag.DeviceId" />
+                    <div class="row" style="justify-content:end">
+                        <div class="col-md-2 col-9" style="margin-bottom: 10px">
+                            <div class="form-group">
+                                <label>Ngày</label>
+                                @{
+                                    DateTime? target = ViewBag.ActionDate;
+                                }
+                                <div class="input-group mb-3">
+                                    <input class="date form-control" autocomplete="off" value="@target.Value.ToString("MM/dd/yyyy")" name="actionDate" />
+                                    <div class=" input-group-append">
+                                        <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <script>
+                            $(function () {
+                                $(".date").datepicker();
+                            });
+                        </script>
+                        <div class="col-md-1 col-3">
+                            <label>Search</label>
+                            <button class="btn btn-success form-control" type="submit"> Tìm </button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-body" style="max-height: 580px;overflow-y: auto; margin-top: 10px;">
+                <div class="row">
+                    @foreach (var item in Model)
+                    {
+                        <div class="card col-md-3 " style="border-radius: 2%;">
+                            <div class="row">
+                                <div class="col-4" style="margin-bottom: 11px;">
+                                    <img style="width:100%" src="~/Assets/theme3/dist/img/ep1.png" />
+                                </div>
+                                <div class="col-8">
+                                    <div class="row">
+                                        <div class="col-10">
+                                            <h3>@item.InsStandard</h3>
+                                            <h5>@item.ActionDate.ToString("dd/MM/yyyy")</h5>
+                                        </div>
+                                        <div class="col-2">
+                                            @if (item.FileOPL == null)
+                                            {
+                                                <p style="font-size:13px">Chưa có file</p>
+                                            }
+                                            else
+                                            {
+                                                <a href="@Url.Content("~/Data/CIL/" + item.FileOPL)" target="_blank">
+                                                    <img style="width: 45px; border-radius: 2%;" src="/Assets/theme3/dist/img/Picture5.png">
+                                                </a>
+                                            }
+                                        </div>
+
+                                    </div>
+                                </div>
+                                <button type="submit" onclick="openWorkPlanModal(@item.Id)" class="form-control btn btn-primary">Thực hiện hạng mục CIL</button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            @*<div class="card-footer clearfix">
+                    <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                        @Html.PagedListPager(Model, page => Url.Action("Maintenance", new { page, @searchString = ViewBag.SearchString, @type = ViewBag.Type }))
+                    </div>
+                </div>*@
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="workPlanModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Thực hiện hạng mục CIL</h5>
+                <button type="button" class="close" data-dismiss="modal" style="width: 70px; font-size: 20px;"><i class="fa fa-2x fa-times-circle-o" style=" color: #dc3545;"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="workPlanForm">
+                    
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+

@@ -1,0 +1,146 @@
+﻿@model PagedList.IPagedList<Model.EF.M4MQuestionIndex>
+@using PagedList.Mvc;
+
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+@section jsFooter{
+    <script>
+        $(document).on("click", ".open-createQ", function (e) {
+            e.preventDefault();
+            var id = $(this).find("#QuestionId").val();
+            $("#createQuestionModal").modal("show");
+            $("#CreateId").val(id);
+        });
+    </script>
+    <script>
+        function StopQuestion(id) {
+            $.ajax({
+                url: '/M4MQuestion/StopDate',
+                type: 'POST',
+                data: { questionId: id },
+                success: function () {
+                    location.reload();
+                }
+            });
+        }
+    </script>
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Danh sách câu hỏi của các phòng ban</h3>
+                <div class="card-tools" style=" display: flex;">
+                    @using (Html.BeginForm("Index", "M4MQuestion", FormMethod.Get, new { id = "searchForm" }))
+                    {
+                        <div class="input-group" style="width: 350px;" data-toggle="tooltip" title="Tìm bằng mã phiếu, người lập">
+                            <input type="text" value="@ViewBag.Searching" name="searching" class="form-control float-right" placeholder="search by ....">
+                            <select class="form-control" name="type" id="Status" style="background: #e5ffe6;">
+                                <option value="">Chọn tất cả</option>
+                                @foreach (var item in (IEnumerable<SelectListItem>)ViewBag.Group)
+                                {
+                                    <option value="@item.Value" @(ViewBag.Type == item.Value ? "selected" : "")>@item.Text</option>
+                                }
+
+                            </select>
+                            <div class="input-group-append">
+                                <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                            </div>
+                        </div>
+                    }
+                    <a href="#" class="open-createQ" title="Thêm mới" style=" align-content: center; margin-left: 5px;">
+                        <i class="fa fa-plus-circle" style="font-size: 30px; color: red"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th style="width:1%">ID</th>
+                                <th style="width:15%">Người tạo</th>
+                                <th>Câu hỏi</th>
+                                <th style="width: 10%;text-align:center">Bộ phận</th>
+                                <th style="width: 10%;text-align:center">Ngày ngưng áp dụng</th>
+                                <th style="width:1%">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr style="border-left: 6px solid green; border-bottom-width: 0 ; border-top-width: 0 ">
+                                    <td style="text-align:center">@item.ID</td>
+                                    <td style="font-weight: bold; padding: 0;">
+                                        @item.CreateName
+                                        <div class="tooltipImage" style="background: url('@item.CreateImage');background-size: 35px;margin:6px;background-repeat:round;width:40px;height:40px">
+                                            <span>
+                                                <img src="@item.CreateImage" style="width: 100px;">
+                                                <p>@item.CreateBy</p>
+                                            </span>
+                                        </div>
+                                        <p style="font-weight:normal;margin:0">Bắt đầu áp dụng @item.CreateDate.ToString("dd/MM/yyyy")</p>
+                                    </td>
+                                    <td>@item.Question</td>
+                                    <td style="text-align:center">@item.GroupName</td>
+                                    <td style="text-align:center">@( item.StopDate == null ?"":  item.StopDate.Value.ToString("dd/MM/yyyy"))</td>
+                                    <td style="text-align:center">
+                                        <input type="checkbox"
+                                               onchange="StopQuestion(@item.ID)"
+                                               style="width:20px; height:20px;"
+                                               @(item.StopDate == null ? "checked" : "") />
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer clearfix">
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("Index", new { page, @searchString = @ViewBag.SearchString , @type = ViewBag.Type}))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="createQuestionModal" tabindex="-1" role="dialog" aria-labelledby="createModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" style=" width: 20%;" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createModalLabel">Thêm mới câu hỏi</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                @using (Html.BeginForm("Create", "M4MQuestion", FormMethod.Post))
+                {
+
+                    <div class="row">
+                        <div class="col-md-12" style="margin-bottom: 9px;">
+                            <label for="content" class="form-label">Nội dung câu hỏi</label>
+                            <input type="text" name="content" id="content" class="form-control" />
+                        </div>
+                        <div class="col-md-12" style="margin-bottom: 9px;">
+                            <label for="content" class="form-label">Chọn bộ phận</label>
+                            <select class="form-control" name="perid">
+                                @foreach (var item in (IEnumerable<SelectListItem>)ViewBag.Group)
+                                {
+                                    <option value="@item.Value">@item.Text</option>
+                                }
+
+                            </select>
+                        </div>
+                        <div class="col-md-12 mt-3 text-end">
+                            <button type="submit" class="btn btn-success form-control">Lưu thông tin</button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

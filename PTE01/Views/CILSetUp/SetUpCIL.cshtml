@@ -1,0 +1,492 @@
+﻿@model IEnumerable<Model.EF.CILSetUp>
+@{
+    ViewBag.Title = "SetUpCIL";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    Model.EF.CILDevice device = ViewBag.Device;
+    IEnumerable<Model.EF.CILSetUp> checkApp1 = ViewBag.CheckApp1;
+    IEnumerable<Model.EF.CILSetUp> checkApp2 = ViewBag.CheckApp2;
+}
+
+@section jsFooter{
+    <script>
+
+        $(document).on("click", ".open-create", function (e) {
+            e.preventDefault();
+
+            document.activeElement.blur();
+
+            var id = $(this).data("id");
+            $.get("/CILSetUp/CreateSetCIL/" + id, function (html) {
+                if (!html || html.trim() === "") {
+                    alert("Nội dung rỗng!");
+                    return;
+                }
+                $("#createSetUpForm").html(html);
+                $("#createSetUpModal").modal({
+                    backdrop: 'static',
+                    keyboard: false
+                });
+                $('#createSetUpModal').on('shown.bs.modal', function () {
+                    $('.selectpicker').selectpicker?.('refresh');
+                    $('.select2').select2?.();
+                });
+                initMethodSelect();
+
+            })
+                .fail(function (xhr) {
+                    alert("Không tải được chi tiết: " + (xhr.responseText || "Lỗi không xác định."));
+                });
+        });
+
+        $(document).on("click", ".open-detail", function (e) {
+            e.preventDefault();
+
+            document.activeElement.blur();
+
+            var id = $(this).data("id");
+            $.get("/CILSetUp/Detail/" + id, function (html) {
+                if (!html || html.trim() === "") {
+                    alert("Nội dung rỗng!");
+                    return;
+                }
+                $("#detailSetUpForm").html(html);
+                $("#detailSetUpModal").modal({
+                    backdrop: 'static',
+                    keyboard: false
+                });
+                $('#detailSetUpModal').on('shown.bs.modal', function () {
+                    $('.selectpicker').selectpicker?.('refresh');
+                    $('.select2').select2?.();
+                });
+                initMethodSelect();
+
+            })
+                .fail(function (xhr) {
+                    alert("Không tải được chi tiết: " + (xhr.responseText || "Lỗi không xác định."));
+                });
+        });
+
+        $(document).on("click", ".open-plan", function (e) {
+            e.preventDefault();
+            $("#planSetUpModal").modal();
+        });
+        $(document).on("click", ".open-viewplan", function (e) {
+            e.preventDefault();
+            $("#viewPlanSetUpModal").modal();
+        });
+    </script>
+    <script>
+        function initMethodSelect() {
+            const method = $('#Method');
+
+            method.select2({
+                tags: true,
+                tokenSeparators: [','],
+                width: 'resolve',
+                closeOnSelect: false
+            });
+
+            method.on('change', function () {
+                let selected = method.select2('data');
+                let text = selected.map(item => item.text).join(', ');
+                $('#MethodString').val(text);
+
+            });
+
+            const tool = $('#Tool');
+
+            tool.select2({
+                tags: true,
+                tokenSeparators: [','],
+                width: 'resolve',
+                closeOnSelect: false
+            });
+
+            tool.on('change', function () {
+                let selected = tool.select2('data');
+                let text = selected.map(item => item.text).join(', ');
+                $('#ToolString').val(text);
+
+            });
+        }
+
+    </script>
+    <script>
+        $(document).ready(function () {
+            $('.btn-delete').click(function () {
+                if (!confirm("Bạn có chắc muốn xóa mục này?")) return;
+
+                var id = $(this).data('id');
+
+                $.ajax({
+                    url: '/CILSetUp/Delete',
+                    type: 'POST',
+                    data: { id: id },
+                    success: function (response) {
+
+                        window.location.href = response.redirectUrl || location.href;
+                    },
+                    error: function () {
+                        alert('Có lỗi xảy ra. Vui lòng thử lại sau.');
+                    }
+                });
+            });
+        });
+            function approveAll(deviceId) {
+                {
+                    $.ajax({
+                        url: '@Url.Action("ApproveAllSetUp", "CILSetUp")',
+                        type: 'POST',
+                        data: { id: deviceId },
+                        success: function (result) {
+                            location.reload();
+                        },
+                    });
+                }
+            }
+    </script>
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+
+                <h3 class="card-title">Thông tin thiết bị (@device.CreateBy createdate @device.CreateDate)</h3>
+                @if (checkApp1.Count() == 0 && checkApp2.Count() == 0 && ViewBag.SetUp != 0)
+                {
+                    <img class="open-viewplan card-tools" style="width:40px" src="~/Assets/theme3/dist/img/cmms09.jpg" />
+                }
+                </div>
+
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-7 col-6">
+                        <label class="control-label" style="color: #FF5722;">Tên thiết bị</label>
+                        <input type="text" style="background: #fffbc4" value="@device.DeviceName" class="form-control" disabled>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <label class="control-label" style="color: #FF5722;">Xưởng</label>
+                        <input type="text" style="background: #fffbc4; " value="@device.Factory" class="form-control " disabled>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <label class="control-label" style="color: #FF5722;">Line</label>
+                        <input type="text" style="background: #fffbc4" value="@device.Line" class="form-control " disabled>
+                    </div>
+
+                    <div class="col-md-1 col-6">
+                        <label class="control-label" style="color: #FF5722; margin-bottom: 0">File Sơ đồ</label>
+
+                        @if (!string.IsNullOrEmpty(device.FileCIL))
+                        {
+                            <a href="@Url.Content("~/Data/CIL/" + device.FileCIL)" target="_blank" style="align-content:center">
+                                <img src="~/Assets/theme3/dist/img/icon-pdf.png" style="width: 60px; border: none;" class="form-control" />
+                            </a>
+                        }
+                        else
+                        {
+                            <p class="text-muted" style="font-size: 12px; margin-top: 10px;">Không có file</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h3 class="card-title"> Danh sách hạng mục CIL</h3>
+
+                <a href="#" class="open-create card-tools" data-id="@device.Id" data-toggle="tooltip" title="Thêm mới "><i class="fa fa-plus-circle" style="font-size: 40px; color: red"></i></a>
+
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th style="width: 66px;text-align: center;">Del</th>
+                                <th style="width: 66px;text-align: center;">Edit</th>
+                                <th>Point</th>
+                                <th>R/S</th>
+                                <th>Hạng mục</th>
+                                <th>Tiêu chuẩn</th>
+                                <th>Method</th>
+                                <th>Tool</th>
+                                <th>Time</th>
+                                <th>Freq</th>
+                                <th style="width: 85px;text-align: center;">OPL</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <img src="~/Assets/theme3/dist/img/delete.png"
+                                             style="height: 37px; cursor: pointer;"
+                                             class="btn-delete"
+                                             data-id="@item.ID" />
+                                    </td>
+                                    <td style="text-align:center">
+                                        <a href="#" class="open-detail" data-id="@item.ID">
+                                            <img style="width:48px" src="~/Assets/theme3/dist/img/icon-viewmore.png" />
+                                        </a>
+                                    </td>
+                                    <td>@item.CILPoint</td>
+                                    <td>@item.IsStatus</td>
+                                    <td>@item.InsStandard</td>
+                                    <td>@item.InsItem</td>
+                                    <td>@item.Method</td>
+                                    <td>@item.Tool</td>
+                                    <td>@item.Time</td>
+                                    <td>@item.Freq</td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(item.FileOPL))
+                                        {
+                                            <a href="@Url.Content("~/Data/CIL/" + item.FileOPL)" target="_blank">
+                                                <img src="~/Assets/theme3/dist/img/icon-pdf.png"
+                                                     style="width: 67px; border: 0; background: #f2f2f2;"
+                                                     class="form-control" />
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <p class="text-muted" style="font-size: 12px; margin-top: 10px;">Không có file</p>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Lịch sử điều chỉnh</h3>
+            </div>
+            <div class="card-body">
+                <div clas="col-md-12" class="form-control">
+                    @foreach (var item in Model)
+                    {
+                        if (item.ModifyBy != null)
+                        {
+                            <p> - @item.ModifyDate.Value.ToString("dd/MM/yyyy HH:mm") @item.ModifyBy đã cập nhật Point @item.CILPoint</p>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success" style="background: #d8ffe1;">
+            <div class="card-header" style="text-align: center; background: #9cf148;">
+                <h3 class="card-text" style="color:black">KÝ DUYỆT</h3>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover" style="text-align:center">
+                        <thead>
+                            <tr>
+                                <th>Trưởng chuyền</th>
+                                <th>Trưởng bộ phận</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                @if (checkApp1.Any() || ViewBag.SetUp == 0)
+                                {
+
+                                    <td>
+                                        <a href="" onclick="approveAll(@ViewBag.DeviceID)">
+                                            <img style="width: 57px; padding-bottom: 15px;" src="~/Assets/theme3/dist/img/icon-wait2.png" />
+                                        </a>
+                                    </td>
+                                }
+                                else
+                                {
+
+                                    <td>
+                                        <img style="width: 57px; padding-bottom: 15px;" src='/Assets/theme3/dist/img/icon-like2.png' />
+                                    </td>
+                                }
+                                @if (checkApp2.Any() || ViewBag.SetUp == 0)
+                                {
+                                    <td>
+                                        <a href="" onclick="approveAll(@ViewBag.DeviceID)">
+                                            <img style="width: 57px; padding-bottom: 15px;" src="~/Assets/theme3/dist/img/icon-wait2.png" />
+                                        </a>
+                                    </td>
+                                }
+                                else
+                                {
+
+                                    <td>
+                                        <img style="width: 57px; padding-bottom: 15px;" src='/Assets/theme3/dist/img/icon-like2.png' />
+                                    </td>
+                                }
+
+                            </tr>
+                            <tr>
+                                @if (checkApp1.Any() || ViewBag.SetUp == 0)
+                                {
+                                    <td>
+                                    </td>
+                                }
+                                else
+                                {
+
+                                    <td>@ViewBag.ApproveUser1 @ViewBag.ApproveDate1</td>
+                                }
+                                @if (checkApp2.Any() || ViewBag.SetUp == 0)
+                                {
+                                    <td>
+                                    </td>
+                                }
+                                else
+                                {
+                                    <td>@ViewBag.ApproveUser2 @ViewBag.ApproveDate2</td>
+                                }
+
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@if (checkApp1.Count() == 0 && checkApp2.Count() == 0 && ViewBag.SetUp !=0)
+{
+
+    <div class="row" style="padding:0">
+        <div class="col-md-12">
+            <button style="background: #0070c0;" id="SetPlan" class="btn btn-primary form-control open-plan">Tạo kế hoạch CIL</button>
+        </div>
+    </div>
+}
+<div class="modal fade" id="createSetUpModal" tabindex="-1" role="dialog" aria-labelledby="createSetUpLabel">
+    <div class="modal-dialog modal-lg" style="width: 100%;" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createSetUpLabel">Thêm hạng mục CIL</h5>
+                <button type="button" class="close" data-dismiss="modal" style="width: 70px; font-size: 20px;"><i class="fa fa-2x fa-times-circle-o" style=" color: #dc3545;"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="createSetUpForm">
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="detailSetUpModal" tabindex="-1" role="dialog" aria-labelledby="detailSetUpLabel" data-bs-backdrop="true" data-bs-keyboard="true" aria-hidden="true">
+    <div class="modal-dialog modal-lg" style="width: 100%;" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="detailSetUpLabel">Thêm hạng mục CIL</h5>
+                <button type="button" class="close" data-dismiss="modal" style="width: 70px; font-size: 20px;"><i class="fa fa-2x fa-times-circle-o" style=" color: #dc3545;"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="detailSetUpForm">
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="planSetUpModal" tabindex="-1" role="dialog" aria-labelledby="planSetUpLabel" data-bs-backdrop="true" data-bs-keyboard="true" aria-hidden="true">
+    <div class="modal-dialog modal-lg" style="width: 20%;" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="planSetUpLabel">Tạo kế hoạch CIL</h5>
+                <button type="button" class="close" data-dismiss="modal" style="width: 70px; font-size: 20px;"><i class="fa fa-2x fa-times-circle-o" style=" color: #dc3545;"></i></button>
+            </div>
+            <div class="modal-body">
+                @using (Html.BeginForm("CreateSetPlan", "CILSchedule", FormMethod.Post))
+                {
+                    <div class="row">
+                        <input type="hidden" name="DeviceID" value="@device.Id" />
+                        <div class="col-md-6" style="margin-bottom: 9px;">
+                            <label class="form-label">Tháng</label>
+                            <select id="thang" name="month" class="form-control">
+                                @for (int i = 1; i <= 12; i++)
+                                {
+                                    <option value="@i">Tháng @i</option>
+                                }
+                            </select>
+
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Năm</label>
+                            <select id="nam" name="year" class="form-control">
+                                @for (int i = DateTime.Now.Year - 5; i <= DateTime.Now.Year + 5; i++)
+                                {
+                                    <option value="@i" @(i == DateTime.Now.Year ? "selected" : "")>@i</option>
+                                }
+                            </select>
+
+                        </div>
+                        <div class="col-md-12 mt-3 text-end">
+                            <button style="width:100%" type="submit" class="btn btn-success">Tạo kế hoạch</button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="viewPlanSetUpModal" tabindex="-1" role="dialog" aria-labelledby="viewPlanSetUpLabel" data-bs-backdrop="true" data-bs-keyboard="true" aria-hidden="true">
+    <div class="modal-dialog modal-lg" style="width: 20%;" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="viewPlanSetUpLabel">Điều chỉnh kế hoạch CIL</h5>
+                <button type="button" class="close" data-dismiss="modal" style="width: 70px; font-size: 20px;"><i class="fa fa-2x fa-times-circle-o" style=" color: #dc3545;"></i></button>
+            </div>
+            <div class="modal-body">
+                @using (Html.BeginForm("SetPlan", "CILSchedule", FormMethod.Get))
+                {
+                    <div class="row">
+                        <input type="hidden" name="DeviceID" value="@device.Id" />
+                        <div class="col-md-6" style="margin-bottom: 9px;">
+                            <label class="form-label">Tháng</label>
+                            <select id="thang" name="month" class="form-control">
+                                @for (int i = 1; i <= 12; i++)
+                                {
+                                    <option value="@i">Tháng @i</option>
+                                }
+                            </select>
+
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Năm</label>
+                            <select id="nam" name="year" class="form-control">
+                                @for (int i = 2024; i <= DateTime.Now.Year ; i++)
+                                {
+                                    <option value="@i" @(i == DateTime.Now.Year ? "selected" : "")>@i</option>
+                                }
+                            </select>
+
+                        </div>
+                        <div class="col-md-12 mt-3 text-end">
+                            <button style="width:100%" type="submit" class="btn btn-success">Tìm kiếm</button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

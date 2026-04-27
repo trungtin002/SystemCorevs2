@@ -1,0 +1,219 @@
+﻿@model PagedList.IPagedList<Model.EF.TicketITIndex>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+
+}
+
+<script>
+
+    function UpdateSupporter(id) {
+        openNav();
+        $.ajax({
+            url: "/TicketIT/UpdateSupporter",
+            data: { id: id },
+            dataType: "json",
+            type: "POST",
+            success: function (response) {
+                location.reload();
+            }
+        });
+    }
+    function timedRefresh(timeoutPeriod) {
+        setTimeout("location.reload(true);", timeoutPeriod);
+    }
+    $(document).ready(function () {
+        updateFavicon(@Model.Count);
+    });
+    window.onload = timedRefresh(180000);
+    function updateFavicon(unreadCount) {
+        var favicon = document.querySelector("link[rel='icon']");
+        console.log(favicon);
+        var faviconSize = 32; // Kích thước favicon (thường là 16x16 hoặc 32x32)
+
+        // Tạo canvas
+        var canvas = document.createElement("canvas");
+        canvas.width = faviconSize;
+        canvas.height = faviconSize;
+
+        var ctx = canvas.getContext("2d");
+
+        // Tải hình ảnh favicon gốc
+        var img = new Image();
+        img.src = favicon.href;
+
+        img.onload = function () {
+            // Vẽ lại favicon gốc lên canvas
+            ctx.drawImage(img, 0, 0, faviconSize, faviconSize);
+
+            // Nếu có tin nhắn chưa đọc, vẽ số lên icon
+            if (unreadCount > 0) {
+                ctx.fillStyle = "red"; // Màu nền của số
+                ctx.beginPath();
+                ctx.arc(faviconSize - 16, 16, 16, 0, 2 * Math.PI); // Vẽ hình tròn
+                ctx.fill();
+
+                // Vẽ số lên icon
+                ctx.fillStyle = "white"; // Màu chữ
+                ctx.font = "bold 18px Arial";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(unreadCount, faviconSize - 16, 16);
+            }
+
+            // Cập nhật icon favicon
+            favicon.href = canvas.toDataURL("image/png");
+        };
+    }
+
+
+
+
+</script>
+
+<style>
+    .table td {
+        padding: 4px;
+    }
+</style>
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title"></i>Ticket IT</h3>
+                <div class="card-tools">
+                    <div class="btn-group" style="height: 40px; margin-top: -20px; margin-left: 5px;">
+                        <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-toggle="dropdown">
+                            <i class="fa fa-filter" style="font-size: 22px;"></i>
+                        </button>
+                        <div class="dropdown-menu float-right" role="menu">                          
+                            <a class="dropdown-item" href="/TicketIT/Report1">Report Ticket</a>
+                        </div>
+                    </div>
+                    <a href="/TicketIT/Create" data-toggle="tooltip" title="Thêm mới "><i class="fa fa-plus-circle" style="font-size: 40px; color: red"></i></a>
+                    <div style="float:left">
+                        @using (Html.BeginForm("Index", "TicketIT", FormMethod.Get))
+                        {
+                            <div class="input-group " style="width: 450px;" data-toggle="tooltip" title="Tìm bằng mã nhân viên, họ tên, phòng ban">
+                                <input type="text" value="@ViewBag.SearchString" name="searchString" class="form-control float-right" placeholder="search by ....">
+                                <select class="form-control" value="" name="loaitk" id="loaitk" style=" background: #e5ffe6;">
+                                    <option value="">tất cả loại</option>
+                                    <option value="ERP">ERP</option>
+                                    <option value="Internet">Internet</option>
+                                    <option value="Email">Email</option>
+                                    <option value="Máy In">Máy in</option>
+                                    <option value="Data Center">Data Center</option>
+                                    <option value="Máy Photo">Máy Photo</option>
+                                    <option value="Máy tính/ Laptop">Máy tính/ Laptop</option>
+                                    <option value="System Core">System Core</option>
+                                    <option value="Phần mềm">Phần mềm</option>
+                                    <option value="Cấp máy tính">Cấp máy tính</option>
+                                    <option value="Phần mềm Office">Phần mềm Office</option>
+                                    <option value="Máy POS">Máy POS</option>
+                                    <option value="Khác">Khác</option>
+                                </select>
+                                <select class="form-control" value="" name="Status" id="Status" style=" background: #e5ffe6;">
+                                    <option value="">tất cả tình trạng</option>
+                                    <option value="Open">Open</option>
+                                    <option value="Solved">Solved</option>
+                                    <option value="Refuse">Refused</option>
+                                    <option value="Cancel">Cancel</option>
+                                </select>
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                                </div>
+                                <script type="text/javascript">
+                                       $(document).ready(() => {
+                                           $("#loaitk option[value='@ViewBag.loaitk']").prop('selected', true);
+                                           $("#loaitk").val('@ViewBag.loaitk');
+                                           $("#Status option[value='@ViewBag.Status']").prop('selected', true);
+                                           $("#Status").val('@ViewBag.Status');
+                                       });
+                                </script>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th width="70px">DETAIL</th>
+                                <th width="50px" style="font-weight: bold; text-align: center;">ID</th>
+                                <th width="50px"> </th>
+                                <th>REQUESTER</th>
+                                <th width="100px">CREATE</th>
+                                <th>SUBJECT</th>
+
+                                <th width="100px">STATUS</th>
+                                <th width="70px">SUPPORTER</th>
+                                <th width="140px">PROMISED TIME</th>
+                                <th>FEEDBACK</th>
+
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr style="border-left: 6px solid green;">
+                                    <td><a href="/TicketIT/Edit/@item.ID"><img src="/Assets/theme3/dist/img/icon-viewmore.png"></a></td>
+                                    <td style="font-weight: bold; text-align: center;">@item.ID</td>
+                                    <td>
+                                        <span style="width: 64px;height: 64px;border-radius: 50%;background: url('@item.CreateImg');background-size: 64px;float: left;"></span>
+                                    </td>
+                                    <td>
+                                        <b>@item.CreateName</b>
+                                        <p>@item.CreateBy - BP: @item.CreateDeptName</p>
+                                    </td>
+                                    <td>@item.CreateDate.ToString("dd/MM HH:mm") </td>
+                                    <td style="font-size: 20px; font-weight: bold; color: #F44336;">@item.RequestType</td>
+
+                                    <td>
+                                        @if (item.Status == "Open")
+                                        {
+                                            <span class="badge badge-warning" style="background: #ffc107; font-size: 18px; width: 90px; border-radius: 15px;">@item.Status</span>
+                                        }
+                                        @if (item.Status == "Refuse")
+                                        {
+                                            <span class="badge badge-warning" style="background: #ff8a95; font-size: 18px; width: 90px; border-radius: 15px;">@item.Status</span>
+                                        }
+                                        @if (item.Status == "Solved")
+                                        {
+                                            <span class="badge badge-warning" style="background: #28a745; font-size: 18px; width: 90px; border-radius: 15px; ">@item.Status</span>
+                                        }
+                                        @if (item.Status == "Cancel")
+                                        {
+                                            <span class="badge badge-warning" style="background: #aaa; font-size: 18px; width: 90px; border-radius: 15px; ">@item.Status</span>
+                                        }
+                                    </td>
+
+                                    <td class="text-center">
+                                        @if (item.Supporter == null)
+                                        {<span onclick="UpdateSupporter(@item.ID)"><img src="/Assets/theme3/dist/img/icon-user-support2.png"></span>}
+                                        else
+                                        {<span> <span style="width: 64px;height: 64px;border-radius: 50%;background: url('@item.SupporterImg');background-size: 64px;float: left;"></span>   </span>}
+                                    </td>
+                                    <td>
+                                        @if (item.PromisedTime != null)
+                                        {<span>@item.PromisedTime.Value.ToString("dd/MM HH:mm") </span>}
+                                    </td>
+                                    <td>@item.Feedback</td>
+
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer clearfix">
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("Index", new { page, @searchString = @ViewBag.SearchString, @status = @ViewBag.Status }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

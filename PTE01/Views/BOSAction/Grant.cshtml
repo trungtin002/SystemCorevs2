@@ -1,0 +1,280 @@
+﻿@{
+    ViewBag.Title = "Grant";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    var ListContent = (List<Model.EF.BOSContent>)ViewBag.ListContent;
+    ListContent = ListContent.Where(x => x.Status == true).ToList();
+
+}
+@section jsFooter
+{
+    <script src="~/Scripts/AutoRefeshSessionAll.js"></script>
+}
+<style>
+    .checkOK {
+        display: flex;
+        flex-direction: row-reverse;
+        /* Reverse the order of the stars */
+        font-size: 0;
+        /* Remove the space between the elements */
+    }
+
+        .checkOK input[type="radio"] {
+            display: none;
+            /* Hide the radio buttons */
+        }
+
+        .checkOK label {
+            font-size: 30px;
+            color: rgba(187, 183, 183, 0.726);
+            /* Empty star color */
+            margin: 0 2px;
+            cursor: pointer;
+        }
+
+            .checkOK label:before {
+                /* content: "\2606";*/
+                content: url(../../Assets/theme3/dist/img/i-NO-like25x25.png);
+                /* Unicode character for filled star */
+            }
+
+        .checkOK input[type="radio"]:checked ~ label:before {
+            content: url(../../Assets/theme3/dist/img/i-like25x25.png);
+            /* content: "\2605";*/
+            /* Unicode character for empty star */
+            /* color: #ffc107;*/
+            /* Filled star color */
+        }
+
+    .checkNG {
+        display: flex;
+        flex-direction: row-reverse;
+        /* Reverse the order of the stars */
+        font-size: 0;
+        /* Remove the space between the elements */
+    }
+
+        .checkNG input[type="radio"] {
+            display: none;
+            /* Hide the radio buttons */
+        }
+
+        .checkNG label {
+            font-size: 29px;
+            color: black;
+            /* Empty star color */
+            margin: 0 2px;
+            cursor: pointer;
+        }
+
+            .checkNG label:before {
+                /*content: "\2610";*/
+                color: #17a2b8;
+                content: url(../../Assets/theme3/dist/img/i-NO-dlike25x25.png);
+                /* Unicode character for filled star */
+            }
+
+        .checkNG input[type="radio"]:checked ~ label:before {
+            /*  content: "\2612";*/
+            content: url(../../Assets/theme3/dist/img/i-dlike25x25.png);
+            /* Unicode character for empty star */
+            color: #dc3545;
+            /* Filled star color */
+        }
+</style>
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<div class="card card-primary">
+    <div class="card card-header" style="background-image: linear-gradient(to right, #0043ff, #48d566);padding:0; ">
+        <div class="row" style="text-align:center">
+            <div class="col-6">
+                <h1>BOS @ViewBag.bos</h1>
+            </div>
+            <div class="col-6">
+                <h3>@ViewBag.deptName</h3>
+                <h3>@ViewBag.facID</h3>
+            </div>
+        </div>
+    </div>
+    <div class="card card-body">
+        <div class="row">
+            @foreach (var item in ListContent)
+            {
+                <div class="col-12 col-md-6" style=" border: 2px solid #28a745; padding: 10px; background: #f4fff3; border-radius: 10px; margin-top: 3px;">
+                    <div class="row">
+                        <div class="col-12" style="text-align: center;">
+                            <p style="font-size: 18px; font-weight: bold;">@item.Description</p>
+                        </div>
+                        @*<div class="col-md-3 col-12"></div>*@
+                        <div class="col-md-6 col-12" style=" border-right: 2px solid; text-align: right;">
+                            <label style=" color: #04c; font-size: 20px;">
+                                <span style="margin-left: 3px; display: none; padding: 1px; margin-left: 3px; background: none; color: #dc3545; font-size: 24px; border: none;" class="btn btn-success" type="button" id="OK_@item.ID" onclick="Reset(@item.ID)"><i class="fa fa-trash" aria-hidden="true"></i></span>
+                                <span>Hành vi an toàn</span>
+                            </label>
+                            <div class="checkOK" id="@item.ID">
+                                <input class="form-control" style="margin-left: 30px; width: 50px; display: none;" id="valueOK_@item.ID" value="0" />
+
+                                <input value="10" name="rateOK_@item.ID" id="starOK10_@item.ID" type="radio" onclick="Change(this)">
+                                <label title="text" for="starOK10_@item.ID"></label>
+                                <input value="9" name="rateOK_@item.ID" id="starOK9_@item.ID" type="radio" onclick="Change(this)">
+                                <label title="text" for="starOK9_@item.ID"></label>
+                                <input value="8" name="rateOK_@item.ID" id="starOK8_@item.ID" type="radio" onclick="Change(this)">
+                                <label title="text" for="starOK8_@item.ID"></label>
+                                <input value="7" name="rateOK_@item.ID" id="starOK7_@item.ID" type="radio" onclick="Change(this)">
+                                <label title="text" for="starOK7_@item.ID"></label>
+                                <input value="6" name="rateOK_@item.ID" id="starOK6_@item.ID" type="radio" onclick="Change(this)">
+                                <label title="text" for="starOK6_@item.ID"></label>
+
+
+                                <input value="5" name="rateOK_@item.ID" id="starOK5_@item.ID" type="radio" onclick="Change(this)">
+                                <label title="text" for="starOK5_@item.ID"></label>
+                                <input value="4" name="rateOK_@item.ID" id="starOK4_@item.ID" type="radio" onclick="Change(this)">
+                                <label title="text" for="starOK4_@item.ID"></label>
+                                <input value="3" name="rateOK_@item.ID" id="starOK3_@item.ID" type="radio" onclick="Change(this)">
+                                <label title="text" for="starOK3_@item.ID"></label>
+                                <input value="2" name="rateOK_@item.ID" id="starOK2_@item.ID" type="radio" onclick="Change(this)">
+                                <label title="text" for="starOK2_@item.ID"></label>
+                                <input value="1" name="rateOK_@item.ID" id="starOK1_@item.ID" type="radio" onclick="Change(this)">
+                                <label title="text" for="starOK1_@item.ID"></label>
+
+
+
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-12" style="text-align: right;">
+                            <label style="color: #dc3545; font-size: 20px; ">
+                                <span style="margin-left: 3px; display: none; padding: 1px; margin-left: 3px; background: none; color: #dc3545; font-size: 24px; border: none;" class="btn btn-success" type="button" id="NG_@item.ID" onclick="ResetNG(@item.ID)"><i class="fa fa-trash" aria-hidden="true"></i></span>
+                                <span>Hành vi KHÔNG an toàn</span>
+                            </label>
+                            <div class="checkNG" id="groupNG_@item.ID">
+
+                                <input class="form-control" style="margin-left: 30px; width: 50px; display: none;" id="valueNG_@item.ID" value="0" />
+                                <input value="10" name="rateNG_@item.ID" id="star10NG_@item.ID" type="radio" onclick="ChangeNG(this)">
+                                <label title="text" for="star10NG_@item.ID"></label>
+                                <input value="9" name="rateNG_@item.ID" id="star9NG_@item.ID" type="radio" onclick="ChangeNG(this)">
+                                <label title="text" for="star9NG_@item.ID"></label>
+                                <input value="8" name="rateNG_@item.ID" id="star8NG_@item.ID" type="radio" onclick="ChangeNG(this)">
+                                <label title="text" for="star8NG_@item.ID"></label>
+                                <input value="7" name="rateNG_@item.ID" id="star7NG_@item.ID" type="radio" onclick="ChangeNG(this)">
+                                <label title="text" for="star7NG_@item.ID"></label>
+                                <input value="6" name="rateNG_@item.ID" id="star6NG_@item.ID" type="radio" onclick="ChangeNG(this)">
+                                <label title="text" for="star6NG_@item.ID"></label>
+                                <input value="5" name="rateNG_@item.ID" id="star5NG_@item.ID" type="radio" onclick="ChangeNG(this)">
+                                <label title="text" for="star5NG_@item.ID"></label>
+                                <input value="4" name="rateNG_@item.ID" id="star4NG_@item.ID" type="radio" onclick="ChangeNG(this)">
+                                <label title="text" for="star4NG_@item.ID"></label>
+                                <input value="3" name="rateNG_@item.ID" id="star3NG_@item.ID" type="radio" onclick="ChangeNG(this)">
+                                <label title="text" for="star3NG_@item.ID"></label>
+                                <input value="2" name="rateNG_@item.ID" id="star2NG_@item.ID" type="radio" onclick="ChangeNG(this)">
+                                <label title="text" for="star2NG_@item.ID"></label>
+                                <input value="1" name="rateNG_@item.ID" id="star1NG_@item.ID" type="radio" onclick="ChangeNG(this)">
+                                <label title="text" for="star1NG_@item.ID"></label>
+                            </div>
+                        </div>
+                        @*<div class="col-md-3 col-12"></div>*@
+                    <script>
+                            $(document).ready(function () {
+                                $('#Note_@item.ID').on('input', function () {
+                                    var value = $(this).val();
+
+                                    if (!value || value.trim() === "") {
+                                        $('#groupNG_@item.ID').css({
+                                            'pointer-events': 'none',
+                                            'opacity': '0.5'
+                                        });
+                                    } else {
+                                        $('#groupNG_@item.ID').css({
+                                            'pointer-events': 'auto',
+                                            'opacity': '1'
+                                        });
+                                    }
+                                }).trigger('input'); // Kích hoạt ngay khi load trang
+                            });
+                    </script>
+                        <div class="col-12" style="padding-top:20px">
+                            <input class="form-control" placeholder="Bắt buộc ghi chú mới ghi nhận HÀNH VI KHÔNG AN TOÀN" id="Note_@item.ID" />
+                        </div>
+
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="card card-footer">
+        <button type="button" class="btn btn-success" id="Save" style=" width: 100%; font-size: 18px; height: 50px;" onclick="Check()">Lưu thông tin</button>
+    </div>
+</div>
+<script>
+    $body = $("body");
+    $(document).on({
+        ajaxStart: function () { $body.addClass("loading"); },
+        ajaxStop: function () { $body.removeClass("loading"); }
+    });
+    function Change(radio) {
+        document.getElementById("valueOK_" + radio.id.split("_")[1]).value = radio.value;
+        document.getElementById("OK_" + radio.id.split("_")[1]).style.display = "";
+    }
+    function ChangeNG(radio) {
+        document.getElementById("valueNG_" + radio.id.split("_")[1]).value = radio.value;
+        document.getElementById("NG_" + radio.id.split("_")[1]).style.display = "";
+
+    }
+    function Reset(rs) {
+        var ele = document.getElementsByName("rateOK_" + rs);
+        document.getElementById("valueOK_" + rs).value = 0;
+        for (var i = 0; i < ele.length; i++) {
+            ele[i].checked = false;
+        }
+        document.getElementById("OK_" + rs).style.display = "none";
+    }
+
+    function ResetNG(rs) {
+        var ele = document.getElementsByName("rateNG_" + rs);
+        document.getElementById("valueNG_" + rs).value = 0;
+        for (var i = 0; i < ele.length; i++) {
+            ele[i].checked = false;
+        }
+        document.getElementById("NG_" + rs).style.display = "none";
+    }
+    function Check() {
+        var getData = document.getElementsByClassName("checkOK");
+        var check = false;
+        for (var i = 0; i < getData.length; i++) {
+            var id = getData.item(i).id;
+            if (document.getElementById("valueOK_" + id).value + document.getElementById("valueNG_" + id).value == 0) {
+                check = true; break;
+            }
+        }
+        //if (check) {
+        //    alert("Chưa chấm đủ");
+        //}
+        //else {
+            var getData = document.getElementsByClassName("checkOK");
+            var data = new FormData();
+            data.append("IDBOS", "@ViewBag.BOSID");
+            data.append("FacID", "@ViewBag.facID");
+            data.append("DeptID", "@ViewBag.deptID");
+            data.append("Start", getData.item(0).id);
+            data.append("End", getData.item(getData.length-1).id);
+            for (var i = 0; i < getData.length; i++) {
+                var id = getData.item(i).id;
+                data.append("ContentID" + id, id);
+                data.append("OK"+id, document.getElementById("valueOK_" + id).value);
+                data.append("NG" + id, document.getElementById("valueNG_" + id).value);
+                data.append("Note" + id, document.getElementById("Note_" + id).value);
+            }
+            $.ajax({
+                type: 'POST',
+                url: "@Url.Action("Upload")",
+                data:  data,
+                contentType: false,
+                processData: false,
+                success: function (data) {
+                    window.location.href = "/BOSAction/Infor/@ViewBag.BOSID";
+                },
+                error: function () {
+                    window.location.href = "/BOSAction/Infor/@ViewBag.BOSID";
+                },
+            });
+       /* }*/
+    }
+</script>

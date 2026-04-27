@@ -1,0 +1,36 @@
+﻿@model Model.EF.MapDevice
+@{
+    ViewBag.Title = "_DetailDevicePartial";
+}
+<div class="modal fade" id="detailModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Thông tin thiết bị</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Thiết bị</label>
+                    <select name="device" class="form-control select2" required>
+                        <option value="">-- Chọn thiết bị --</option>
+                        @foreach (var d in ViewBag.Devices)
+                        {
+                            <option value="@d.ID" @(Model.DeviceID == d.ID ? "selected" : "") )>@d.Name</option>
+                        }
+                    </select>
+                </div>
+                <!-- IP -->
+                <div class="mb-3">  
+                    <label class="form-label">IP Address</label>
+                    <input type="text" name="Ip" value="@Model.IpAddress" class="form-control" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-success" onclick="EditDevice(@Model.MapId,@Model.ID)" data-dismiss="modal">Lưu</button>
+                <button type="button" onclick="DeleteScale(@Model.ID,@Model.MapId)" class="btn btn-danger" data-dismiss="modal">Xóa</button>
+            </div>
+        </div>
+    </div>
+</div>

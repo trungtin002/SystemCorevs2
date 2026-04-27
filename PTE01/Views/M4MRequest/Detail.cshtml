@@ -1,0 +1,1051 @@
+﻿@model Model.EF.M4MRequestDetail
+@{
+    ViewBag.Title = "Detail";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+
+    IEnumerable<Model.EF.M4MQuestion1> questions = ViewBag.Questions;
+    IEnumerable<Model.EF.M4MProposeViewModel> proposes = ViewBag.Propose;
+
+    var fileBefore = string.IsNullOrEmpty(Model.FileBefore)
+        ? ""
+        : System.IO.Path.GetFileName(Model.FileBefore);
+    var fileAfter = string.IsNullOrEmpty(Model.FileAfter)
+       ? ""
+       : System.IO.Path.GetFileName(Model.FileAfter);
+
+    var selectedItems = (Model.ChangeStage ?? "")
+.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+.Select(x => x.Trim())
+.ToList();
+    var selectedGroupItems = (Model.PerGroup ?? "")
+.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+.Select(x => x.Trim())
+.ToList();
+    //Phần Chỉnh sửa
+    var selectedPerGroup = ViewBag.SelectedPerGroup as List<string>;
+
+    //Xóa phần này
+    //var hasPermission = (bool)(ViewBag.Permission ?? false);
+    //var currentUser = (string)(ViewBag.CurrentUser ?? "");
+    //var createdBy = (string)(ViewBag.RequestCreateBy ?? "");
+    //var perGroup = (ViewBag.PerGroup ?? "").ToString();
+
+    //if (hasPermission || currentUser == createdBy)
+    //{
+    //    selectedPerGroup = selectedGroupItems;
+    //}
+    //else if (selectedGroupItems.Any(x => x == perGroup))
+    //{
+    //    selectedPerGroup = new List<string> { perGroup };
+    //}
+    //else
+    //{
+    //    selectedPerGroup = new List<string>();
+    //}
+
+    var groupDict = ((IEnumerable<SelectListItem>)ViewBag.Group)
+.ToDictionary(x => x.Value, x => x.Text);
+
+    var groupQuestions = questions
+        .GroupBy(q => q.PerGroupID.ToString())
+        .ToDictionary(g => g.Key, g => g.ToList());
+    var groupProposes = proposes
+    .GroupBy(q => q.PerGroupID.ToString())
+    .ToDictionary(g => g.Key, g => g.ToList());
+
+    List<SelectListItem> items = new List<SelectListItem>();
+    items.Add(new SelectListItem
+    {
+        Text = "Ép",
+        Value = "Ép",
+    });
+    items.Add(new SelectListItem
+    {
+        Text = "Khuôn",
+        Value = "Khuôn",
+    });
+    items.Add(new SelectListItem
+    {
+        Text = "Xi",
+        Value = "Xi",
+    });
+    items.Add(new SelectListItem
+    {
+        Text = "Sơn",
+        Value = "Sơn",
+    });
+    items.Add(new SelectListItem
+    {
+        Text = "Lắp ráp",
+        Value = "Lắp ráp",
+    });
+    items.Add(new SelectListItem
+    {
+        Text = "Tất cả",
+        Value = "Tất cả",
+    });
+
+}
+@section jsFooter{
+    <script>
+        $(document).ready(function () {
+            $('.select2').select2();
+            initMethodSelect();
+            var changeType = '@Model.ChangeType';
+            if (changeType === '4') {
+                $('#divhidetype').show();
+            } else {
+                $('#divhidetype').hide();
+                $('#ChangeType').val("");
+            }
+
+            var wantApply = '@Model.WantApply';
+            if (wantApply === '2') {
+                $('#divhidedate').show();
+            } else {
+                $('#divhidedate').hide();
+                $('#WantApply').val("");
+            }
+        });
+        function initMethodSelect() {
+            const method = $('#Stage');
+
+            method.select2({
+                tags: true,
+                tokenSeparators: [','],
+                width: 'resolve',
+                closeOnSelect: false
+            });
+
+            method.on('change', function () {
+                let selected = method.select2('data');
+                let text = selected.map(item => item.text).join(', ');
+                $('#StageString').val(text);
+
+            });
+
+        }
+    </script>
+    <script>
+
+        $(document).on("click", ".open-createP", function (e) {
+            e.preventDefault();
+            var id = $(this).data("id");
+            $("#ProposeId9").val(id);
+            $("#createProposeModal").modal("show");
+            console.log("perGroup2 set to:", id);
+        });
+
+        $('input[type="radio"][name="ChangeType"]').on('change', function () {
+            if ($(this).val() === '4') {
+                $('#divhidetype').show();
+            } else {
+                $('#divhidetype').hide();
+
+            }
+        });
+        $('input[type="radio"][name="WantApply"]').on('change', function () {
+            if ($(this).val() === '2') {
+                $('#divhidedate').show();
+                $("#TemporaryTime").removeClass("is-invalid");
+                $("#errorDate").hide();
+            } else {
+                $('#divhidedate').hide();
+                $("#TemporaryTime").val("");
+                $("#btnSave").show();
+            }
+        });
+    </script>
+    <script>
+
+        function deleteQuestion(questionId) {
+            $.ajax({
+                url: '/M4MQuestion/Delete',
+                type: 'POST',
+                data: { questionId: questionId },
+                success: function () {
+                    location.reload();
+                }
+            });
+        }
+        function DeletePropose(id) {
+            $.ajax({
+                url: '/M4MPropose/DeletePropose',
+                type: 'POST',
+                data: { proposeId: id },
+                success: function (response) {
+                    location.reload();
+                }
+            });
+        }
+        function Approve1(id, type) {
+            var AdditionalInfo = $('#AdditionalInfo').val();
+            $.ajax({
+                url: '/M4MRequest/Approve1',
+                type: 'POST',
+                data: {
+                    id: id,
+                    AdditionalInfo: AdditionalInfo,
+                    type: type
+                },
+                success: function (response) {
+                    location.reload();
+                }
+            });
+        }
+        function NoteApprove1(id) {
+            var note1 = $('#note1').val();
+            $.ajax({
+                url: '/M4MRequest/NoteApprove1',
+                type: 'POST',
+                data: {
+                    id: id,
+                    note: note1
+                },
+                success: function (response) {
+                    location.reload();
+                }
+            });
+        }
+        function Approve2(id, type) {
+            $.ajax({
+                url: '/M4MRequest/Approve2',
+                type: 'POST',
+                data: {
+                    id: id,
+                    type: type
+                },
+                success: function (response) {
+                    location.reload();
+                }
+            });
+        }
+        function NoteApprove2(id) {
+            var note2 = $('#note2').val();
+            $.ajax({
+                url: '/M4MRequest/NoteApprove2',
+                type: 'POST',
+                data: {
+                    id: id,
+                    note: note2
+                },
+                success: function (response) {
+                    location.reload();
+                }
+            });
+        }
+        function DeleteRequest(id) {
+            $.ajax({
+                url: '/M4MRequest/DeleteRequest',
+                type: 'POST',
+                data: { id: id },
+                success: function (response) {
+                    location.reload();
+                }
+            });
+        }
+    </script>
+    <script>
+        var item = {
+            init: function () {
+                item.registerEvents();
+            },
+            registerEvents: function () {
+                $('.btnFindVT').off('click').on('click', function (e) {
+                    e.preventDefault();
+                    var btn = $(this);
+                    var name = $('#tenvt').val();
+                    $.ajax({
+                        url: "/M4MRequest/FindFullNameVT",
+                        data: { name: name },
+                        dataType: "json",
+                        type: "POST",
+                        success: function (response) {
+                            console.log(response);
+                            var lankanListArray = JSON.parse(response.status);
+                            $("#ItemID").find("option").remove();
+                            $.each(lankanListArray, function (index, value) {
+                                $("#ItemID").append($("<option></option>").val(this.ID).html(this.Name));
+                            });
+
+
+                        }
+                    });
+                });
+            }
+        }
+        item.init();
+    </script>
+}
+<style>
+    #ui-datepicker-div {
+        top: 347px !important;
+    }
+
+    p.myradio {
+        padding-top: 10px;
+        font-size: 18px;
+        color: #0b2de7;
+        font-style: italic;
+        font-weight: bold;
+    }
+
+    span.myradio {
+        padding-right: 16px;
+    }
+
+    .select2-container {
+        z-index: 9999 !important;
+    }
+
+    input [type="radio"] {
+        width: 20px;
+        height: 20px;
+    }
+</style>
+@using (Html.BeginForm("Edit", "M4MRequest", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    <input type="hidden" name="id" value="@Model.Id" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card card-primary card-outline">
+                <div class="card-header">
+                    <h3 class="card-title">Chi tiết yêu cầu thay đổi (@Model.CreateBy created @Model.CreateDate.Value.Date)</h3>
+                    <div class="card-tools">
+                        <button type="submit"
+                                formaction="@Url.Action("DeleteRequest","M4MRequest")"
+                                formmethod="post"
+                                style="border: none;background: white;">
+                            <img style="width: 35px;" src="~/Assets/theme3/dist/img/icon-remove.png" />
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label class="control-label">Thay đổi từ</label>
+                            <p class="myradio" style=" margin-left: 10px;">
+                                <span class="myradio"> @Html.RadioButtonFor(m => m.FromChange, "1") Nội bộ </span>
+                                <span class="myradio"> @Html.RadioButtonFor(m => m.FromChange, "2") Bên ngoài</span>
+                            </p>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="control-label">Loại thay đổi</label>
+                            <p class="myradio" style=" margin-left: 10px;">
+                                <span class="myradio"> @Html.RadioButtonFor(m => m.ChangeType, "1") Máy móc </span>
+                                <span class="myradio"> @Html.RadioButtonFor(m => m.ChangeType, "2") Nguyên vật liệu</span>
+                                <span class="myradio"> @Html.RadioButtonFor(m => m.ChangeType, "3") Phương pháp</span>
+                                <span class="myradio"> @Html.RadioButtonFor(m => m.ChangeType, "4") Khác</span>
+                            </p>
+                        </div>
+
+                        <div class="col-md-4" id="divhidetype">
+                            <label class="control-label">Chi tiết loại "Khác"</label>
+                            @Html.TextBoxFor(model => model.OtherType, new { @class = "form-control" })
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="control-label">Mong muốn áp dụng</label>
+                            <p class="myradio" style=" margin-left: 10px;">
+
+                                <span class="myradio">
+                                    <input type="radio" name="WantApply" value="1" @(Model.WantApply == "1" ? "checked" : "") /> Lâu dài
+                                </span>
+
+                                <span class="myradio">
+                                    <input type="radio" name="WantApply" value="2" @(Model.WantApply == "2" ? "checked" : "") /> Tạm thời
+                                </span>
+
+                            </p>
+                        </div>
+
+
+
+                        <div class="col-md-2">
+
+                            <div class="form-group">
+                                <label>Ngày dự kiến áp dụng</label>
+                                <div class="input-group mb-3">
+
+                                    @Html.TextBoxFor(model => model.ExpectedDate, "{0:MM/dd/yyyy}", new { @class = "date form-control", @autocomplete = "off", @style = "background: #fffde7" })
+                                    <div class=" input-group-append">
+                                        <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <script>
+
+                                $(function () {
+                                    $(".date").datepicker({
+                                        onSelect: function () {
+                                            validateDateFields();
+                                        }
+                                    });
+
+                                    $("#TemporaryTime, #ExpectedDate").on("change", function () {
+                                        validateDateFields();
+
+
+                                    });
+
+                                    function validateDateFields() {
+                                        var tempDateStr = $("#TemporaryTime").val();
+                                        var expectedDateStr = $("#ExpectedDate").val();
+
+                                        if (tempDateStr && expectedDateStr) {
+                                            var tempDate = parseDate(tempDateStr);
+                                            var expectedDate = parseDate(expectedDateStr);
+
+                                            if (tempDate < expectedDate) {
+                                                // Lỗi: ẩn nút, báo đỏ
+                                                $("#TemporaryTime").addClass("is-invalid");
+                                                $("#errorDate").show();
+                                                $("#btnSave").hide(); // Ẩn nút lưu
+                                            } else {
+                                                // Hết lỗi: hiển thị lại
+                                                $("#TemporaryTime").removeClass("is-invalid");
+                                                $("#errorDate").hide();
+                                                $("#btnSave").show(); // Hiện nút lưu lại
+                                            }
+                                        } else {
+                                            // Chưa nhập đủ → không báo lỗi nhưng vẫn hiện nút
+                                            $("#TemporaryTime").removeClass("is-invalid");
+                                            $("#errorDate").hide();
+                                            $("#btnSave").show();
+                                        }
+                                    }
+
+                                    function parseDate(str) {
+                                        // Tách ngày và giờ nếu có
+                                        var [datePart, timePart] = str.trim().split(" ");
+                                        var [month, day, year] = datePart.split("/"); // đang dùng MM/dd/yyyy
+
+                                        var hours = 0, minutes = 0, seconds = 0;
+
+                                        if (timePart) {
+                                            // Xử lý định dạng 12h (có AM/PM)
+                                            var isPM = timePart.toUpperCase().includes("PM");
+                                            var timeParts = timePart.replace(/AM|PM/i, "").trim().split(":");
+
+                                            hours = parseInt(timeParts[0], 10);
+                                            minutes = parseInt(timeParts[1], 10);
+                                            seconds = timeParts[2] ? parseInt(timeParts[2], 10) : 0;
+
+                                            if (isPM && hours < 12) hours += 12;
+                                            if (!isPM && hours === 12) hours = 0;
+                                        }
+
+                                        return new Date(parseInt(year), parseInt(month) - 1, parseInt(day), hours, minutes, seconds);
+                                    }
+
+                                });
+
+
+                            </script>
+                        </div>
+                        <div class="col-md-2" id="divhidedate">
+                            <label class="control-label">Ngày kết thúc nếu "Tạm thời"</label>
+                            <div class="input-group mb-3">
+
+                                @Html.TextBoxFor(model => model.TemporaryTime, "{0:MM/dd/yyyy}", new { @class = "date form-control", @autocomplete = "off", @style = "background: #fffde7" })
+                                <div class=" input-group-append">
+                                    <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                </div>
+                            </div>
+                            <span id="errorDate" style="color:red; display:none">❌ Ngày kết thúc phải lớn hơn ngày áp dụng</span>
+                        </div>
+                        <div class="col-md-4">
+                            <label>Khách hàng</label>
+                            @Html.DropDownListFor(model => model.CustomerID, (IEnumerable<SelectListItem>)ViewBag.Cus, "--- Chọn Khách hàng( Không cần thiết ) ---", new { @class = "form-control select2", @style = "width: 100%;background: #b9ffbb" })
+                        </div>
+                        <div class="col-md-4">
+                            <label>Công đoạn thay đổi</label>
+                            <select class="form-control select2" id="Stage" multiple="multiple">
+
+                                @foreach (var item in items)
+                                {
+                                    var isSelected = selectedItems.Contains(item.Value) ? "selected" : "";
+                                    <option value="@item.Value" @isSelected>@item.Text</option>
+                                }
+                            </select>
+                            <input type="hidden" name="ChangeStage" value="@Model.ChangeStage" id="StageString" />
+                        </div>
+                        <div class='col-md-4'>
+                            <label>Tìm sản phẩm</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control tenvt" id="tenvt" placeholder="tìm theo mã ERP, mã khách, tên..." style=" background: #d6ffa7;">
+                                <div class="input-group-append btnFindVT" id="btnFindVT">
+                                    <span class="btn btn-default"><i class="fa fa-search"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                        @{
+                            var lproducts = ViewBag.Products as List<SelectListItem>;
+                        }
+                        <div class='col-md-8'>
+                            <label>Chọn Sản Phẩm</label>
+                            @Html.DropDownListFor(model => model.ItemID, lproducts, new { @class = "form-control", @style = "background: #f9d7d4;" })
+                        </div>
+
+
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="card card-primary card-outline">
+                                        <div class="card-header" style="text-align:center">
+                                            <h3 class="card-title">Chi tiết thay đổi</h3>
+                                        </div>
+                                        <div class="card-body" style="padding:0">
+
+                                            <div class="table-responsive" style="height: 165px;">
+                                                <table class="table">
+                                                    <thead style="text-align:center">
+                                                        <tr>
+                                                            <th style="padding:0">Trước thay đổi</th>
+                                                            <th style="padding:0">Sau thay đổi</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td>
+                                                                <textarea name="ChangeBefore" class="form-control">@Model.ChangeBefore</textarea>
+                                                            </td>
+                                                            <td>
+                                                                <textarea name="ChangeAfter" class="form-control">@Model.ChangeAfter</textarea>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <div class='input-group'>
+                                                                    @if (Model.FileBefore != null)
+                                                                    {
+                                                                        <a href="@Url.Content(@Model.FileBefore)" style="width: 94.9%;" name="FileBefore1" target="_blank"><input class="form-control" id="a1" readonly type="text" value="@fileBefore" style="background: #f9d7d4;" /></a>
+
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <input class="form-control" id="a1" readonly type="text" value="" name="FileBefore1" style="background: #f9d7d4;" />
+                                                                    }
+                                                                    <div class=" input-group-append">
+                                                                        <div class="input-group-text" style="padding:0">
+                                                                            <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                                                                <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
+                                                                                <input type='file' id="files" accept="application/pdf" name="FileBefore1">
+                                                                            </div>
+
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div style="display:none">
+                                                                    @Html.TextBoxFor(mode => mode.FileBefore1, new { @type = "text" })
+                                                                </div>
+                                                                <script>
+                                                                    $(document).ready(function () {
+
+                                                                        $("#files").change(function () {
+
+                                                                            var data = new FormData();
+                                                                            var files = $("#files").get(0).files;
+                                                                            for (i = 0; i < files.length; i++) {
+                                                                                data.append("files" + i, files[i]);
+                                                                            }
+
+                                                                            var namefile = files[0].name;
+                                                                            var typefile = namefile.split('.').pop();
+                                                                            document.getElementById("FileBefore1").value = namefile;
+                                                                            document.getElementById("a1").value = namefile;
+
+
+
+                                                                        });
+
+                                                                    });
+                                                                </script>
+                                                            </td>
+                                                            <td>
+                                                                <div class='input-group'>
+                                                                    @if (Model.FileAfter != null)
+                                                                    {
+                                                                        <a href="@Url.Content(@Model.FileAfter)" style="width: 94.9%;" target="_blank"><input name="FileAfter1" class="form-control" id="a2" readonly type="text" value="@fileAfter" style="background: #f9d7d4;" /></a>
+
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <input class="form-control" id="a2" readonly type="text" value="" name="FileAfter1" style="background: #f9d7d4;" />
+                                                                    }
+                                                                    <div class=" input-group-append">
+                                                                        <div class="input-group-text" style="padding:0">
+                                                                            <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                                                                <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
+                                                                                <input type='file' id="files2" accept="application/pdf" name="FileAfter1">
+                                                                            </div>
+
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div style="display:none">
+                                                                    @Html.TextBoxFor(mode => mode.FileAfter1, new { @type = "text" })
+                                                                </div>
+                                                                <script>
+                                                                    $(document).ready(function () {
+
+                                                                        $("#files2").change(function () {
+
+                                                                            var data = new FormData();
+                                                                            var files = $("#files2").get(0).files;
+                                                                            for (i = 0; i < files.length; i++) {
+                                                                                data.append("files" + i, files[i]);
+                                                                            }
+
+                                                                            var namefile = files[0].name;
+                                                                            var typefile = namefile.split('.').pop();
+                                                                            document.getElementById("FileAfter1").value = namefile;
+                                                                            document.getElementById("a2").value = namefile;
+
+
+
+                                                                        });
+
+                                                                    });
+                                                                </script>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12" style="margin-bottom:20px">
+                            <label>Lý do thay đổi</label>
+                            @Html.TextAreaFor(model => model.ChangeReason, new { @class = "form-control", @rows = "5" })
+                        </div>
+                        <div class="col-md-12" style="margin-bottom:20px">
+                            <label>Bổ sung thông tin(Nếu có)</label>
+                            @Html.TextAreaFor(model => model.AdditionalInfo, new { @class = "form-control", @style = "background:antiquewhite ", @rows = "2" })
+                        </div>
+                        <div class="col-md-12">
+                            <div class="card card-success" style="text-align:center">
+                                <div class="card-header" style="background: #9cf148;"><h3 class="card-title" style="color:black">KÝ DUYỆT</h3></div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table">
+                                            <thead>
+                                                <tr style=" background: #d8ffe1;">
+                                                    <th style="width:50%">Trưởng bộ phận</th>
+                                                    <th style="width:50%">QA</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr style="background: #cdf2d6;">
+                                                    <td>
+                                                        @if (@Model.Approve1 == null)
+                                                        {
+                                                            <div class="btn-group">
+                                                                <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                                    <img style="width:48px" src='/Assets/theme3/dist/img/icon-wait2.png' />
+                                                                </button>
+                                                                <div class="dropdown-menu float-right" role="menu">
+                                                                    <a class="dropdown-item" onclick="Approve1(@Model.Id,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                                    <a class="dropdown-item" onclick="Approve1(@Model.Id,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                        else
+                                                        {
+                                                            if (@Model.Approve1 == true)
+                                                            {
+
+                                                                <div class="btn-group">
+                                                                    <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                                        <img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' />
+                                                                    </button>
+                                                                    <div class="dropdown-menu float-right" role="menu">
+                                                                        <a class="dropdown-item" onclick="Approve1(@Model.Id,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                                        <a class="dropdown-item" onclick="Approve1(@Model.Id,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                                                    </div>
+                                                                </div>
+
+                                                            }
+                                                            else
+                                                            {
+                                                                <div class="btn-group">
+                                                                    <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                                        <img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                                                    </button>
+                                                                    <div class="dropdown-menu float-right" role="menu">
+                                                                        <a class="dropdown-item" onclick="Approve1(@Model.Id,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                                        <a class="dropdown-item" onclick="Approve1(@Model.Id,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                                                    </div>
+                                                                </div>
+
+                                                            }
+                                                        }
+
+
+                                                    </td>
+
+                                                    <td>
+                                                        @if (@Model.Approve2 == null)
+                                                        {
+                                                            <div class="btn-group">
+                                                                <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                                    <img style="width:48px" src='/Assets/theme3/dist/img/icon-wait2.png' />
+                                                                </button>
+                                                                <div class="dropdown-menu float-right" role="menu">
+                                                                    <a class="dropdown-item" onclick="Approve2(@Model.Id,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                                    <a class="dropdown-item" onclick="Approve2(@Model.Id,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                        else
+                                                        {
+                                                            if (@Model.Approve2 == true)
+                                                            {
+                                                                <div class="btn-group">
+                                                                    <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                                        <img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' />
+                                                                    </button>
+                                                                    <div class="dropdown-menu float-right" role="menu">
+                                                                        <a class="dropdown-item" onclick="Approve2(@Model.Id,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                                        <a class="dropdown-item" onclick="Approve2(@Model.Id,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                                                    </div>
+                                                                </div>
+                                                            }
+                                                            else
+                                                            {
+
+                                                                <div class="btn-group">
+                                                                    <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                                        <img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                                                    </button>
+                                                                    <div class="dropdown-menu float-right" role="menu">
+                                                                        <a class="dropdown-item" onclick="Approve2(@Model.Id,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                                        <a class="dropdown-item" onclick="Approve2(@Model.Id,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                                                    </div>
+                                                                </div>
+                                                            }
+                                                        }
+
+                                                    </td>
+                                                </tr>
+                                                <tr style=" background: #d8ffe1;">
+                                                    <td>@Model.Approve1By @Model.Approve1Date</td>
+                                                    <td>@Model.Approve2By @Model.Approve2Date</td>
+                                                </tr>
+                                                <tr style="background: #cdf2d6;">
+                                                    <td>
+
+
+                                                        <textarea name="note" id="note1" style="margin-top:10px;" class="form-control" cols="3" placeholder="Ghi chú...">@Model.Note1</textarea>
+                                                        <a onclick="NoteApprove1(@Model.Id)" style="margin-top:10px; color: white" class="btn btn-info form-control">Gửi</a>
+
+                                                    </td>
+                                                    <td>
+
+                                                        <textarea name="note" id="note2" class="form-control" style="margin-top: 10px; " placeholder="Ghi chú ...">@Model.Note2</textarea>
+                                                        <a onclick="NoteApprove2(@Model.Id)" class="btn btn-info form-control" style="margin-top: 10px; color: white">Gửi</a>
+
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (Model.Approve1 == null || Model.Approve2 == null)
+                        {
+                            <div class="col-md-12" style="margin-top:10px">
+                                <button class="btn btn-success form-control" style="font-size:24px" id="btnSave" type="submit"> Lưu Thông Tin </button>
+                            </div>
+                        }
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+}
+@if (Model.Approve1 == true && Model.Approve2 == true)
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card" style="background: #8cd5f9">
+                <div class="card-header">
+                    <h3 class="card-title" style="font-weight:bold">Các bộ phận xem xét ảnh hưởng</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-12">
+                            <select class="form-control select2" id="Group" multiple="multiple" style="width: 100%; background: #b9ffbb">
+
+                                @foreach (var item in ViewBag.Group)
+                                {
+                                    var isSelected = selectedGroupItems.Contains(item.Value) ? "selected" : "";
+                                    <option value="@item.Value" @isSelected>@item.Text</option>
+                                }
+                            </select>
+                            <input type="hidden" name="Pergroup" id="GroupString" />
+                        </div>
+                        <div class="col-12">
+                            <button class="btn btn-success form-control" onclick="CreatePer(@Model.Id)" type="submit"> Lưu </button>
+                        </div>
+
+                    </div>
+                    <script>
+                        function CreatePer(id) {
+                            var Pergroup = $('#Group').val();
+                            $('#GroupString').val(Pergroup.join(','));
+                            Pergroup = $('#GroupString').val();
+                            $.ajax({
+                                url: '/M4MRequest/CreatePer',
+                                type: 'POST',
+                                data: { Pergroup: Pergroup, id: id },
+                                success: function (result) {
+                                    location.reload();
+                                },
+                                error: function () {
+                                    alert('Lỗi khi tải dữ liệu kế hoạch bảo trì.');
+                                }
+                            });
+                        }
+                    </script>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12">
+            @foreach (var groupId in selectedPerGroup)
+            {
+                var groupName = groupDict.ContainsKey(groupId) ? groupDict[groupId] : "Không xác định";
+                var hasQuestions = groupQuestions.ContainsKey(groupId);
+                var questionList = hasQuestions ? groupQuestions[groupId] : new List<Model.EF.M4MQuestion1>();
+                <div class="card card-primary card-outline">
+                    <div class="card-header" style="padding: 0;">
+                        <div class="row" style=" padding-bottom: 10px;">
+                            <div class="col-md-6" style="align-content: center;">
+                                <h6 style="font-weight: bold; font-size: 20px; margin: 0">Bộ phận ảnh hưởng: <span style="font-style: italic;color: blue;">@groupName</span></h6>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+
+                                    <th style="width:40px">STT</th>
+                                    <th>Sự miêu tả</th>
+                                    <th style="width: 60px; text-align: center">Không</th>
+                                    <th style="width: 60px; text-align: center">Có</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (questionList.Any())
+                                {
+                                    int stt = 1;
+                                    foreach (var item in questionList)
+                                    {
+                                        <tr class="question-row"
+                                            data-questionid="@item.ID"
+                                            data-groupid="@groupId">
+
+                                            <td style="text-align:center">@stt</td>
+                                            <td>@item.Question</td>
+                                            <td style="text-align:center">
+                                                <input type="radio"
+                                                       name="yesno_@item.ID"
+                                                       value="false"
+                                                       class="yesno-radio"
+                                                       @(item.Check == false && item.RequestId == Model.Id ? "checked" : "") />
+                                            </td>
+                                            <td style="text-align:center">
+                                                <input type="radio"
+                                                       name="yesno_@item.ID"
+                                                       value="true"
+                                                       class="yesno-radio"
+                                                       @(item.Check == true && item.RequestId == Model.Id ? "checked" : "") />
+                                            </td>
+                                        </tr>
+                                        stt++;
+                                    }
+                                    <tr>
+                                        <td colspan="5">
+                                            <button id="btnSubmitAnswers_@groupId" class="btn btn-success form-control btnSubmitAnswers">Gửi câu trả lời</button>
+                                        </td>
+
+                                    </tr>
+
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted">Không có câu hỏi nào cho bộ phận này.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot>
+                                @{
+                                    var hasPropose = groupProposes.ContainsKey(groupId);
+                                    var proposeList = hasPropose ? groupProposes[groupId] : new List<Model.EF.M4MProposeViewModel>();
+                                }
+
+
+                                <tr>
+                                    <td colspan="5">
+                                        <div class="card card-primary card-outline">
+                                            <div class="card-header d-flex justify-content-between align-items-center">
+                                                <h3 class="card-title font-weight-bold mb-0">Đề xuất</h3>
+                                                <a href="#" class="open-createP card-tools" data-id="@groupId" style=" margin-left: 95%;" title="Thêm mới">
+                                                    <input type="hidden" id="ProposeId2" value="@groupId" />
+                                                    <i class="fa fa-plus-circle" style="font-size: 30px; color: red"></i>
+                                                </a>
+                                            </div>
+                                            <div class="table-responsive" style="margin-bottom:0">
+                                                <table class="table table-bordered mb-0">
+                                                    <thead>
+                                                        <tr>
+                                                            @if (ViewBag.App3 == null)
+                                                            {
+                                                                <th style="width:60px">Del</th>
+                                                            }
+                                                            <th>Nội dung</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @if (proposeList.Any())
+                                                        {
+
+                                                            foreach (var item in proposeList)
+                                                            {
+                                                                <tr>
+                                                                    @if (ViewBag.App3 == null)
+                                                                    {
+                                                                        <td><img onclick="DeletePropose(@item.ID)" style="width: 40px" src="~/Assets/theme3/dist/img/Picture6.png" /></td>
+                                                                    }
+
+                                                                    <td>@item.ContentPropose</td>
+                                                                </tr>
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            <tr>
+                                                                <td colspan="2" class="text-center text-muted">Không có đề xuất nào cho bộ phận này.</td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+
+
+                            </tfoot>
+                        </table>
+
+                    </div>
+                </div>
+            }
+
+        </div>
+        <script>
+
+            $(document).on('click', '.btnSubmitAnswers', function () {
+            const btnId = $(this).attr('id');
+            const groupId = btnId.split('_')[1];
+
+            let allAnswered = true;
+            const answers = [];
+
+            $(`.question-row[data-groupid="${groupId}"]`).each(function () {
+                const questionId = $(this).data('questionid');
+                const selected = $(this).find(`input[name="yesno_${questionId}"]:checked`);
+
+                if (selected.length === 0) {
+                    allAnswered = false;
+                    return;
+                }
+
+                answers.push({
+                    QuestionId: questionId,
+                    YesNo: selected.val() === "true"
+                });
+            });
+
+            if (!allAnswered) {
+                alert("Vui lòng chọn tất cả câu hỏi trước khi gửi.");
+                return;
+            }
+
+               $.ajax({
+                url: '@Url.Action("SubmitAnswers", "M4MCheck")',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    requestId: @Model.Id,
+                    answers: answers
+                }),
+                success: function (res) {
+                    alert(res.message);
+                    if (res.status) {
+                        location.reload();
+                    }
+                },
+                error: function () {
+                    alert("Lỗi khi gửi dữ liệu!");
+                }
+            });
+        });
+        </script>
+        <div class="col-md-12">
+            @{ Html.RenderAction("Index", "M4MPropose", new { id = Model.Id, isPartial = true }); }
+        </div>
+        <div class="col-md-12">
+            @{ Html.RenderAction("ExperimentResult", "M4MPropose", new { id = Model.Id, isPartial = true }); }
+        </div>
+
+    </div>
+}
+
+
+<div class="modal fade" id="createProposeModal" tabindex="-1" role="dialog" aria-labelledby="createModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" style=" width: 20%;" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createModalLabel">Thêm mới đề xuất</h5>
+                <button type="button" class="close" data-dismiss="modal" style="width: 70px; font-size: 20px;"><i class="fa fa-2x fa-times-circle-o" style=" color: #dc3545;"></i></button>
+            </div>
+            <div class="modal-body">
+                @using (Html.BeginForm("CreatePropose", "M4MPropose", FormMethod.Post))
+                {
+                    <input type="hidden" name="perGroup2" id="ProposeId9" />
+                    <input type="hidden" name="requestId" value="@Model.Id" />
+                    <div class="row">
+                        <div class="col-md-12" style="margin-bottom: 9px;">
+                            <label for="content" class="form-label">Nội dung đề xuất</label>
+                            <input type="text" name="contentPropose" id="content" class="form-control" />
+                        </div>
+                        <div class="col-md-12 mt-3 text-end">
+                            <button type="submit" class="btn btn-success form-control">Lưu thông tin</button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+

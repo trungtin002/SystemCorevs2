@@ -1,0 +1,132 @@
+﻿@model IEnumerable<Model.EF.LogHistory1>
+@{
+    ViewBag.Title = "_HistoryUpdate";
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                Lịch sử cập nhật
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th>Thông tin cập nhật</th>
+                                <th>Nội Dung Cũ</th>
+                                <th>Nội Dung Mới</th>
+                                <th>Thời Gian Cập Nhật</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        @{
+                                            var fieldDescriptions = new Dictionary<string, string>
+                                                                        {
+                                                { "DetailTransation", "Chi tiết giao dịch (sản phẩm, sản lượng,...)" },
+                                                { "ContractForm", "Form hợp đồng" },
+                                                { "RiskLevel", "Mức độ rủi ro" },
+                                                { "DetailOther", "Thông tin ghi chú nếu là loại \"Khác\"" },
+                                                { "StartDate", "Ngày bắt đầu hiệu lực" },
+                                                { "EndDate", "Ngày hết hạn hiệu lực" },
+                                                { "DateDL", "Ngày yêu cầu ký xong hợp đồng" },
+                                                { "DurationYear", "Thời hạn hiệu lực(năm)" },
+                                                { "ContractValue", "Giá trị HĐ" },
+                                                { "MonetaryUnit", "Loại tiền" },
+                                                { "ChangeContract", "Mới/Ký tiếp" },
+                                                { "ContractType", "Loại hợp đồng" },
+                                                { "NumberOld", "Số hợp đồng cũ" },
+                                                { "PaymentCondition", "Điều kiện thanh toán" },
+                                                { "DetailOld", "Các thay đổi so với Hợp đồng cũ nếu là “Ký tiếp”" },
+                                                { "ContractTerms", "Các yếu tố chính và Có Lợi" },
+                                                { "MainRisks", "Các Rủi Ro Chính và Biện Pháp giảm thiểu" },
+                                                { "CusID", "Khách Hàng" },
+                                                { "LinkFile", "File đính kèm" },
+
+                                            };
+                                            var desc = fieldDescriptions.ContainsKey(item.ColumnName) ? fieldDescriptions[item.ColumnName] : "Không rõ mô tả";
+                                        }
+                                        @desc
+                                    </td>
+                                    <td>
+                                        @{
+                                            var oldDisplay = item.OldContent;
+                                            if (item.ColumnName == "ContractForm")
+                                            {
+                                                oldDisplay = item.OldContent == "1" ? "PTE" :
+                                                             item.OldContent == "0" ? "Khách hàng" :
+                                                             item.OldContent;
+                                            }
+                                            else if (item.ColumnName == "ContractType")
+                                            {
+                                                oldDisplay = item.OldContent == "1" ? "Nguyên tắc" :
+                                                             item.OldContent == "2" ? "Mua bán" :
+                                                             item.OldContent == "3" ? "Khuôn":
+                                                             item.OldContent == "4" ? "Khác":
+                                                             item.OldContent;
+                                            }
+                                            else if(item.ColumnName == "ChangeContract")
+                                            {
+                                                oldDisplay = item.OldContent == "true" ? "Mới" :
+                                                             item.OldContent == "false" ? "Ký tiếp" :
+                                                             item.OldContent;
+                                            }
+                                            else if(item.ColumnName == "RiskLevel")
+                                            {
+                                                oldDisplay = item.OldContent == "1" ? "Thấp" :
+                                                             item.OldContent == "2" ? "Vừa" :
+                                                             item.OldContent == "3" ? "Cao" :
+                                                             item.OldContent; 
+                                            }
+                                        }
+                                        @oldDisplay
+                                    </td>
+
+                                    <td>
+                                        @{
+                                            var newDisplay = item.UpdateContent;
+                                            if (item.ColumnName == "ContractForm")
+                                            {
+                                                newDisplay = item.UpdateContent == "1" ? "PTE" :
+                                                             item.UpdateContent == "0" ? "Khách hàng" :
+                                                             item.UpdateContent;
+                                            }
+                                            else if (item.ColumnName == "ContractType")
+                                            {
+                                                newDisplay = item.UpdateContent == "1" ? "Nguyên tắc" :
+                                                             item.UpdateContent == "2" ? "Mua bán" :
+                                                             item.UpdateContent == "3" ? "Khuôn" :
+                                                             item.UpdateContent == "4" ? "Khác" :
+                                                             item.UpdateContent;
+                                            }
+                                            else if (item.ColumnName == "ChangeContract")
+                                            {
+                                                newDisplay = item.UpdateContent == "true" ? "Mới" :
+                                                             item.UpdateContent == "false" ? "Ký tiếp" :
+                                                             item.UpdateContent;
+                                            }
+                                            else if (item.ColumnName == "RiskLevel")
+                                            {
+                                                newDisplay = item.UpdateContent == "1" ? "Thấp" :
+                                                             item.UpdateContent == "2" ? "Vừa" :
+                                                             item.UpdateContent == "3" ? "Cao" :
+                                                             item.UpdateContent;
+                                            }
+                                        }
+                                        @newDisplay
+                                    </td>
+                                    <td>@item.UpdateDate.ToString("dd/MM/yyyy")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,292 @@
+﻿@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    string homnay = DateTime.Now.ToString("dd/MM/yyyy");
+    string namnay = DateTime.Now.Year.ToString();
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header" style="background-image: url('/Assets/theme3/dist/img/ms-system.jpg'); background-size: cover;height:200px">
+
+            </div>
+            <!-- /.panel-heading -->
+            <div class="card-body">
+                <div class="row">
+                    @*<div class="col-md-2 col-6">
+            <a href="~/Product/">
+                <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                    <img src="~/Assets/theme3/dist/img/mes01.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                    <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Product Info  </p>
+
+                </div>
+            </a>
+        </div>*@
+                    <div class="col-md-2 col-6">
+                        <a href="~/BOMItem/IndexE?type=D">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/mes02.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">BOM Bill of Material </p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/Planing/index3E">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/mes03.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Production Plan </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/Planing/CopyBOM">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/icon-copybom.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Copy BOM to JOB </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/RecordProduction/Index2E">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/mes04.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Production Record </p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/RecordProduction/POSIndex3E">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/mes05.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Production Record (QC) </p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/RecordProduction/Index">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/mes06.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Recorded Product History </p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/RecordProduction/IndexDetail">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/mes06.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Recorded Product Detail History </p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/RecordProduction/IndexJob">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/mes06.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Recorded Job History </p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/RecordMaterial/Index">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/mes06.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Recorded Material History </p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/QC/Report1E">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/mes07.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Report NG Detail </p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/QC/Report2E">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/mes08.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Report NG Mode</p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/QC/Report3E">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/mes09.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Report NG Day</p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/Planing/ReportPhoi">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/mes09.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Report Phôi</p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/Checklist/Index">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/mes10.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">CheckList Form</p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/Checklist/History">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/mes11.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">CheckList History</p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/mWorkCenter/IndexWC">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/mes12.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">WorkCenter</p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/mWorkCenter/IndexWCStatus3?groupid=cn">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/mes13.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">WorkCenter Status CNC</p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/mWorkCenter/IndexWCCNC?groupid=cn">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/mes13.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">TIVI Status CNC</p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        @*<a href="~/mWorkCenter/IndexWCStatus2?groupid=ep">*@
+                        <a href="~/mWorkCenter/IndexWCStatusERPPOS2?groupid=X1EP">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/mes13.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">WorkCenter Status Ép Nhựa</p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/mWorkCenter/GroupHisPOS">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/mes13.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">Group History Status Ép Nhựa</p>
+                                <p style="font-size: 14px;padding-left: 10px; margin-bottom: 0px;">Of WORK CNETER </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/mWorkCenter/IndexWCStatusHis1">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/mes13.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">History Status</p>
+                                <p style="font-size: 14px;padding-left: 10px; margin-bottom: 0px;">Of WORK CNETER </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/ItemTechDocument/Index">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/icon-item-tech-doc.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">Item Technical Document</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/ItemImage/Index">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/icon-item-image.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">Item Image</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/RecordMaterialP/Index">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/icon-materialP.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">Record Material to Line</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/RecordProduction/IndexRec">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/icon-product-tracing.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">Product Traceability</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/RecordProduction/ReportOutputXi">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/icon-product-tracing.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">Report Output Line Xi</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/Planing/CompareMaterial">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/icon-compare-material.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">So sánh NVL giữa BOM và Tiêu hao thực tế</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/Mold/IndexInfo">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/icon-mold.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">Mold Info</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/mWorkCenter/ReportDownTime1">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/report-downtime.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">Report Summary Downtime</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/mWorkCenter/ReportPR1">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/report-sumary-PR.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">Report Summary PR</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>

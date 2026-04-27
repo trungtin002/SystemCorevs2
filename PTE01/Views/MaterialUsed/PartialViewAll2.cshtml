@@ -1,0 +1,48 @@
+﻿@{ List<Model.EF.MaterialUsed> listMaterial = ViewBag.PartialViewAll;
+    double thanhtien = 0;
+    double tongtien = 0;
+}
+
+<div class="row"> 
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th width="150px">Mã vật tư</th>
+                    <th>Tên vật tư</th>
+                    <th width="100px">Số lượng</th>
+                    <th width="50px">ĐVT</th>
+                    <th>Giá</th>
+                    <th>Thành tiền</th>
+                    <th>Ghi chú</th>
+                    <th>Người tạo</th>
+                    @*<th width="50px">Sửa</th>
+                        <th width="50px">Xóa</th>*@
+                </tr>
+            </thead>
+            <tbody id="gvCustomers2">
+                @foreach (var item in listMaterial)
+                {
+                    <tr>
+                        <td>@item.ItemCode</td>
+                        <td>@item.ItemName</td>
+                        <td>@item.Qty</td>
+                        <td>@item.ItemUM</td>
+                        <td>@item.Price.Value.ToString("N0")</td>
+                        @{thanhtien = item.Qty * item.Price.Value; tongtien = tongtien + thanhtien;}
+                        <td>@thanhtien.ToString("N0")</td>
+                        <td>@item.Note</td>
+                        <td>@item.CreateBy @item.CreateDate.ToString("dd/MM/yy")</td>
+
+                        @*<td>Sửa</td>
+                            <td>Xóa</td>*@
+                    </tr>
+                }
+
+            </tbody>
+        </table>
+        <p style="font-size:22px; color:red">TỔNG TIỀN: @tongtien.ToString("N0")</p>
+    </div>
+</div>
+
+

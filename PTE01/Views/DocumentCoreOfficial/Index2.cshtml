@@ -1,0 +1,110 @@
+﻿@model PagedList.IPagedList<Model.EF.DocumentCoreOfficialIndex>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+<div class="card card-primary card-outline">
+    <div class="card-header" style="background-image: url('/Assets/theme3/dist/img/bg-document.jpg'); background-size: cover;height:120px">
+        <div class="card-tools">
+            <div style="float:left">
+                @using (Html.BeginForm("Index2", "DocumentCoreOfficial", FormMethod.Get))
+                {
+                    <div class="input-group " style="width: 440px;font-size:30px">
+                        <input type="hidden" value="@ViewBag.idgroup" name="idgroup" />
+                        <input type="text" value="@ViewBag.SearchString" name="searchString" style="height: 50px; font-size: 18px; background: #ffe8ea; " class="form-control float-right" placeholder="tìm theo mã sản phẩm, tên/ diễn giải tài liệu">
+                        <div class="input-group-append">
+                            <button type="submit" class="btn btn-default"><img src="~/Assets/theme3/dist/img/icon-search.png" style="height: 36px;" /></button>
+                        </div>
+                    </div>
+                }
+                <a style="float:right" href=/DocumentCore/Index><img src="/Assets/theme3/dist/img/icon-back.png" style="height:32px;"></a>
+            </div>
+        </div>
+    </div>
+    @*giao diện DocumentCoreOfficial/Index2*@
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered table-hover">
+                <thead>
+                    <tr>
+                        <th style="width:50px;">ID</th>
+                        <th style="width:50px;">Tải File</th>
+                        <th style="width:50px;">File</th>
+                        <th style="width:100px;">Người yêu cầu</th>
+                        <th>Loại</th>
+                        <th>Version</th>
+                        <th>Ngày ban hành</th>
+                        <th>Ngày hết hạn</th>
+                        <th>Diễn giải</th>
+                        <th>Sản phẩm</th>
+                        <th style="width:50px;">Detail</th>
+                        <th style="width:50px">Ban hành lại</th>
+                        <th style="width:50px">Yêu cầu hủy</th>
+                        
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model != null && Model.Count > 0)
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.ID</td>
+                                <td>
+                                    @if (!String.IsNullOrEmpty(item.TypeFile))
+                                    {
+                                        if ( item.DownPDF == true)
+                                        {
+                                            <a href="~/DocumentCoreOfficial/DownloadFile2SFTP?iddoc=@item.ID" target="_blank"><img src="/Assets/theme3/dist/img/icon-cloud-download.png" style="height: 62px"></a>
+                                        }
+                                    }
+                                </td>
+                                <td>
+                                    @if (!String.IsNullOrEmpty(item.TypeFile))
+                                    {
+                                        <a href="~/DocumentCoreOfficial/ViewPDFSFTP?iddoc=@item.ID&Path=vhewvewv25127" target="_blank"><img src="~/Assets/theme3/dist/img/icon-pdf.png" style="height: 62px" /></a>
+                                    }
+                                </td>
+
+                                <td>@item.CreateBy<br />@item.CreateDate.ToString("dd/MM/yy")</td>
+
+                                <td>
+                                    @if (item.ReasonType == "N")
+                                    {<span>Tạo Mới</span>}
+                                    @if (item.ReasonType == "U")
+                                    {<span>Cập Nhật</span>}
+                                    @if (item.ReasonType == "BHL")
+                                    {<span>Ban Hành Lại</span>}
+                                </td>
+
+                                <td>@item.Version</td>
+                                <td>@(item.PromulgateDate != null ? item.PromulgateDate.ToShortDateString() : "")</td>
+                                <td>@(item.ExpriedDate != null ? item.ExpriedDate.Value.ToShortDateString() : "Vô hạn")</td>
+
+                                <td>@item.Desc</td>
+                                <td>@item.ItemID / @item.ItemName</td>
+                                <td><a href="~/DocumentCoreOfficial/Edit/@item.ID"><img src="/Assets/theme3/dist/img/icon-viewmore.png"></a></td>
+                                <td><a href="~/DocumentCore/Create/@item.CoreID" ><img style="width:48px" src="/Assets/theme3/dist/img/icon-cloud-refresh.png"></a></td>
+                                <td><a href="@Url.Action("create","DocumentCore",
+                                                                new {  id = item.CoreID, type = "huy" })" ><img style="width:48px" src="/Assets/theme3/dist/img/icon-delete-file.png"></a></td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer clearfix">
+        <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+            @Html.PagedListPager(Model, page => Url.Action("Index2", new { page, @searchString = @ViewBag.SearchString, @idgroup = @ViewBag.idgroup }))
+        </div>
+    </div>
+
+</div>
+
+
+
+
+

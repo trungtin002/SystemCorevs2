@@ -1,0 +1,424 @@
+﻿@model Model.View.FullProject
+
+@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    var listU = (IEnumerable<Model.View.UserView2>)ViewBag.listUser;
+    var nguoinhan = new List<SelectListItem>();
+    nguoinhan.Add(new SelectListItem
+    {
+        Text = "Chọn Người Tham Gia",
+        Value = "none",
+        Selected = true
+    });
+    foreach (var item in listU)
+    {
+        nguoinhan.Add(new SelectListItem
+        {
+            Text = item.FullName,
+            Value = item.UserName,
+        });
+    }
+    var publish = new List<SelectListItem>();
+    publish.Add(new SelectListItem
+    {
+        Text = "Private",
+        Value = "0",
+    });
+    publish.Add(new SelectListItem
+    {
+        Text = "Public",
+        Value = "1",
+    });
+
+}
+@section jsFooter
+{
+
+
+@*<script src="~/Scripts/jquery-1.9.1.js"></script>*@
+@*<script src="~/Scripts/jquery.min.js"></script>*@
+@*<script src="~/Scripts/jquery-3.4.1.min.js"></script>*@
+
+
+
+
+
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+
+<script src="/Assets/theme3/plugins/timepicker/bootstrap-timepicker.min.js"></script>
+<script>
+    $(function () {
+        $(".date").datepicker();
+        $('.select2').select2()
+
+    })
+</script>
+
+
+<div class="card card-primary">
+    <div class="card-header">
+        <h3 class="card-title">Tạo Dự Án Mới</h3>
+    </div>
+    @using (Html.BeginForm("Create", "Project", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-5">
+                    <label class="control-label">Tên Dự Án</label>
+                    @Html.TextBoxFor(model => model.item.Name, new { @class = "form-control" })
+                </div>
+                <div class="col-md-2">
+                    <label class="control-label">Tên Khách Hàng</label>
+                    @Html.TextBoxFor(model => model.item.Customer, new { @class = "form-control" })
+                </div>
+                <div class="col-md-1">
+                    <label class="control-label">Loại</label>
+                    @Html.DropDownListFor(model => model.item.Published,publish, new { @class = "form-control" })
+                </div>
+
+                <div class="col-md-2">
+                    <label>Ngày bắt đầu:</label>
+                    <div class="input-group mb-3">
+                        <input class="date form-control" type="text" id="item_StartDate" name="item.StartDate" value="" autocomplete="off">
+                        <div class=" input-group-append">
+                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <label>Ngày kết thúc:</label>
+                    <div class="input-group mb-3">
+                        <input class="date form-control" type="text" id="item_EndDate" name="item.EndDate" value="" autocomplete="off">
+                        <div class=" input-group-append">
+                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <label class="control-label col-md-12">Diễn giải chi tiết</label>
+                    @Html.TextAreaFor(model => model.item.Description, new { @class = "form-control", @rows = "4" })
+                </div>
+            </div>
+            <div class="rows">
+                <div class="form-group" style="padding-top:20px;">
+                    <table class="table table-striped table-bordered table-hover" id="gvCustomers">
+                        <thead>
+                            <tr>
+                                <th>Key milestone</th>
+                                <th width="210px">StartDate</th>
+                                <th width ="210px">EndDate</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr id="row_0" class="clonedInput">                             
+                                <td> @Html.TextBoxFor(model => model.detail[0].Name, new { @class = "form-control", @placeholder = "" })</td>
+                                <td >                                   
+                                    <div class="input-group mb-3">
+                                        <input class="date form-control" type="text" id="detail_0_StartDate" name="detail[0].StartDate" value="" autocomplete="off">
+                                        <div class=" input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="input-group mb-3">
+                                        <input class="date form-control" type="text" id="detail_0_EndDate" name="detail[0].EndDate" value="" autocomplete="off">
+                                        <div class=" input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr id="row_1" class="clonedInput">
+                                <td> @Html.TextBoxFor(model => model.detail[1].Name, new { @class = "form-control", @placeholder = "" })</td>
+                                <td>
+                                    <div class="input-group mb-3">
+                                        <input class="date form-control" type="text" id="detail_1_StartDate" name="detail[1].StartDate" value="" autocomplete="off">
+                                        <div class=" input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="input-group mb-3">
+                                        <input class="date form-control" type="text" id="detail_1_EndDate" name="detail[1].EndDate" value="" autocomplete="off">
+                                        <div class=" input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr id="row_2" class="clonedInput">
+                                <td> @Html.TextBoxFor(model => model.detail[2].Name, new { @class = "form-control", @placeholder = "" })</td>
+                                <td>
+                                    <div class="input-group mb-3">
+                                        <input class="date form-control" type="text" id="detail_2_StartDate" name="detail[2].StartDate" value="" autocomplete="off">
+                                        <div class=" input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="input-group mb-3">
+                                        <input class="date form-control" type="text" id="detail_2_EndDate" name="detail[2].EndDate" value="" autocomplete="off">
+                                        <div class=" input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr id="row_3" class="clonedInput">
+                                <td> @Html.TextBoxFor(model => model.detail[3].Name, new { @class = "form-control", @placeholder = "" })</td>
+                                <td>
+                                    <div class="input-group mb-3">
+                                        <input class="date form-control" type="text" id="detail_3_StartDate" name="detail[3].StartDate" value="" autocomplete="off">
+                                        <div class=" input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="input-group mb-3">
+                                        <input class="date form-control" type="text" id="detail_3_EndDate" name="detail[3].EndDate" value="" autocomplete="off">
+                                        <div class=" input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr id="row_4" class="clonedInput">
+                                <td> @Html.TextBoxFor(model => model.detail[4].Name, new { @class = "form-control", @placeholder = "" })</td>
+                                <td>
+                                    <div class="input-group mb-3">
+                                        <input class="date form-control" type="text" id="detail_4_StartDate" name="detail[4].StartDate" value="" autocomplete="off">
+                                        <div class=" input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="input-group mb-3">
+                                        <input class="date form-control" type="text" id="detail_4_EndDate" name="detail[4].EndDate" value="" autocomplete="off">
+                                        <div class=" input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr id="row_5" class="clonedInput">
+                                <td> @Html.TextBoxFor(model => model.detail[5].Name, new { @class = "form-control", @placeholder = "" })</td>
+                                <td>
+                                    <div class="input-group mb-3">
+                                        <input class="date form-control" type="text" id="detail_5_StartDate" name="detail[5].StartDate" value="" autocomplete="off">
+                                        <div class=" input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="input-group mb-3">
+                                        <input class="date form-control" type="text" id="detail_5_EndDate" name="detail[5].EndDate" value="" autocomplete="off">
+                                        <div class=" input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr id="row_6" class="clonedInput">
+                                <td> @Html.TextBoxFor(model => model.detail[6].Name, new { @class = "form-control", @placeholder = "" })</td>
+                                <td>
+                                    <div class="input-group mb-3">
+                                        <input class="date form-control" type="text" id="detail_6_StartDate" name="detail[6].StartDate" value="" autocomplete="off">
+                                        <div class=" input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="input-group mb-3">
+                                        <input class="date form-control" type="text" id="detail_6_EndDate" name="detail[6].EndDate" value="" autocomplete="off">
+                                        <div class=" input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr id="row_7" class="clonedInput">
+                                <td> @Html.TextBoxFor(model => model.detail[7].Name, new { @class = "form-control", @placeholder = "" })</td>
+                                <td>
+                                    <div class="input-group mb-3">
+                                        <input class="date form-control" type="text" id="detail_7_StartDate" name="detail[7].StartDate" value="" autocomplete="off">
+                                        <div class=" input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="input-group mb-3">
+                                        <input class="date form-control" type="text" id="detail_7_EndDate" name="detail[7].EndDate" value="" autocomplete="off">
+                                        <div class=" input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr id="row_8" class="clonedInput">
+                                <td> @Html.TextBoxFor(model => model.detail[8].Name, new { @class = "form-control", @placeholder = "" })</td>
+                                <td>
+                                    <div class="input-group mb-3">
+                                        <input class="date form-control" type="text" id="detail_8_StartDate" name="detail[8].StartDate" value="" autocomplete="off">
+                                        <div class=" input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="input-group mb-3">
+                                        <input class="date form-control" type="text" id="detail_8_EndDate" name="detail[8].EndDate" value="" autocomplete="off">
+                                        <div class=" input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr id="row_9" class="clonedInput">
+                                <td> @Html.TextBoxFor(model => model.detail[9].Name, new { @class = "form-control", @placeholder = "" })</td>
+                                <td>
+                                    <div class="input-group mb-3">
+                                        <input class="date form-control" type="text" id="detail_9_StartDate" name="detail[9].StartDate" value="" autocomplete="off">
+                                        <div class=" input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="input-group mb-3">
+                                        <input class="date form-control" type="text" id="detail_9_EndDate" name="detail[9].EndDate" value="" autocomplete="off">
+                                        <div class=" input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                           
+                        </tbody>
+                    </table>
+                    
+
+
+
+                    @*<div id="addDelButtons" style="margin-top: 10px;" class="col-md-4">
+                        <button type="button" id="btnAdd" class="btn btn-danger">Thêm dòng vật tư</button>
+                    </div>*@
+
+
+                </div>
+
+            </div>
+
+            <div class="row" style="padding-top:20px;">
+                <div class="col-md-3" style="padding-top: 10px;">@Html.DropDownListFor(model => model.member[0].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</div>
+                <div class="col-md-3" style="padding-top: 10px;">@Html.DropDownListFor(model => model.member[1].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</div>
+                <div class="col-md-3" style="padding-top: 10px;">@Html.DropDownListFor(model => model.member[2].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</div>
+                <div class="col-md-3" style="padding-top: 10px;">@Html.DropDownListFor(model => model.member[3].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</div>
+                <div class="col-md-3" style="padding-top: 10px;">@Html.DropDownListFor(model => model.member[4].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</div>
+                <div class="col-md-3" style="padding-top: 10px;">@Html.DropDownListFor(model => model.member[5].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</div>
+                <div class="col-md-3" style="padding-top: 10px;">@Html.DropDownListFor(model => model.member[6].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</div>
+                <div class="col-md-3" style="padding-top: 10px;">@Html.DropDownListFor(model => model.member[7].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</div>
+                <div class="col-md-3" style="padding-top: 10px;">@Html.DropDownListFor(model => model.member[8].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</div>
+                <div class="col-md-3" style="padding-top: 10px;">@Html.DropDownListFor(model => model.member[9].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</div>
+                <div class="col-md-3" style="padding-top: 10px;">@Html.DropDownListFor(model => model.member[10].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</div>
+                <div class="col-md-3" style="padding-top: 10px;">@Html.DropDownListFor(model => model.member[11].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</div>
+                <div class="col-md-3" style="padding-top: 10px;">@Html.DropDownListFor(model => model.member[12].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</div>
+                <div class="col-md-3" style="padding-top: 10px;">@Html.DropDownListFor(model => model.member[13].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</div>
+                <div class="col-md-3" style="padding-top: 10px;">@Html.DropDownListFor(model => model.member[14].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</div>
+                <div class="col-md-3" style="padding-top: 10px;">@Html.DropDownListFor(model => model.member[15].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</div>
+                <div class="col-md-3" style="padding-top: 10px;">@Html.DropDownListFor(model => model.member[16].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</div>
+                <div class="col-md-3" style="padding-top: 10px;">@Html.DropDownListFor(model => model.member[17].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</div>
+                <div class="col-md-3" style="padding-top: 10px;">@Html.DropDownListFor(model => model.member[18].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</div>
+                <div class="col-md-3" style="padding-top: 10px;">@Html.DropDownListFor(model => model.member[19].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</div>
+                @*<table class="table table-striped table-bordered table-hover" id="gvCustomers">
+                    <thead>
+
+                    </thead>
+                    <tbody>
+                        <tr id="row_0" class="clonedInput">
+                            <td> @Html.DropDownListFor(model => model.member[0].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</td>
+                            <td> @Html.DropDownListFor(model => model.member[1].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</td>                        
+                            <td> @Html.DropDownListFor(model => model.member[2].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</td>
+                            <td> @Html.DropDownListFor(model => model.member[3].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</td>
+                        </tr>
+                        <tr id="row_0" class="clonedInput">
+                            <td> @Html.DropDownListFor(model => model.member[4].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</td>
+                            <td> @Html.DropDownListFor(model => model.member[5].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</td>                      
+                            <td> @Html.DropDownListFor(model => model.member[6].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</td>
+                            <td> @Html.DropDownListFor(model => model.member[7].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</td>
+                        </tr>
+                        <tr id="row_0" class="clonedInput">
+                            <td> @Html.DropDownListFor(model => model.member[8].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</td>
+                            <td> @Html.DropDownListFor(model => model.member[9].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</td>
+                            <td> @Html.DropDownListFor(model => model.member[10].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</td>
+                            <td> @Html.DropDownListFor(model => model.member[11].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</td>
+                        </tr>
+                        <tr id="row_0" class="clonedInput">
+                            <td> @Html.DropDownListFor(model => model.member[12].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</td>
+                            <td> @Html.DropDownListFor(model => model.member[13].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</td>
+                            <td> @Html.DropDownListFor(model => model.member[14].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</td>
+                            <td> @Html.DropDownListFor(model => model.member[15].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</td>
+                        </tr>
+                        <tr id="row_0" class="clonedInput">
+                            <td> @Html.DropDownListFor(model => model.member[16].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</td>
+                            <td> @Html.DropDownListFor(model => model.member[17].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</td>
+                            <td> @Html.DropDownListFor(model => model.member[18].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</td>
+                            <td> @Html.DropDownListFor(model => model.member[19].IDUse, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })</td>
+                        </tr>
+                        
+
+                    </tbody>
+                </table>*@
+
+            </div>
+        </div>
+        <div class="card-footer">
+            <button type="submit" class="btn btn-primary">Lưu thông tin</button>
+        </div>
+        <script>
+    var count = $('#gvCustomers tr').length - 1;
+    $(document).ready(function () {
+
+
+        function addRow() {
+            var html =
+            '<tr id="row_' + count + '">' +
+            '<td> <input class="form-control" data-val="true" id="detail_' + count + '__Name" name="detail[' + count + '].Name"  type="text" value=""> </td>' +
+           '<td><div class="input-group mb-3"><input class="date form-control hasDatepicker" type="text" id="detail_' + count + '_StartDate" name="detail[' + count + '].StartDate" value="" autocomplete="off"><div class=" input-group-append"><span class="input-group-text"><i class="fa fa-calendar"></i></span></div></div></td>' +
+           '<td><div class="input-group mb-3"><input class="date form-control hasDatepicker" type="text" id="detail_' + count + '_EndDate" name="detail[' + count + '].EndDate" value="" autocomplete="off"><div class=" input-group-append"><span class="input-group-text"><i class="fa fa-calendar"></i></span></div></div></td>' +
+            '</tr>'
+            count = count + 1;
+            $(html).appendTo($("#gvCustomers"))
+        };
+        $("#btnAdd").click(addRow);
+
+
+
+        $('.table tbody').on('click', '.xoadongR', function () {
+
+            var sodong = $(this).attr("data-sodong") - 1;
+            $('#detail_' + sodong + '__ItemID').attr("value", "");
+            $(this).closest('tr').hide();
+
+
+        });
+
+
+    });
+</script>
+    }
+</div>
+

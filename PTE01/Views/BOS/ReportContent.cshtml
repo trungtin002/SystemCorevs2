@@ -1,0 +1,264 @@
+﻿
+@{
+    ViewBag.Title = "ReportContent";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    var ListAction = (List<Model.EF.BOSReportContent>)ViewBag.ListAction;
+    var ListDept = (List<Model.EF.BOSDept>)ViewBag.ListDept;
+    var ListFac = new List<SelectListItem>();
+    ListFac.Add(new SelectListItem
+    {
+        Text = "Xưởng 1",
+        Value = "X1",
+        Selected = true
+    });
+
+    ListFac.Add(new SelectListItem
+    {
+        Text = "Xưởng 2",
+        Value = "X2",
+
+    });
+    ListFac.Add(new SelectListItem
+    {
+        Text = "Xưởng 3",
+        Value = "X3",
+    });
+
+    ListFac.Add(new SelectListItem
+    {
+        Text = "Xưởng Long Hậu",
+        Value = "XLH",
+    });
+}
+@section jsFooter
+{
+    <script src="/Scripts/ChangeStatusUser.js"></script>
+    <script src="/Assets/theme3/plugins/datepicker/js/bootstrap-datetimepicker.js"></script>
+    <script src="/Assets/theme3/plugins/datepicker/js/locales/bootstrap-datetimepicker.fr.js" charset="UTF-8"></script>
+    <script>
+        $(".date").datepicker();
+        $(".select2").select2();
+    </script>
+}
+<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fa fa-clipboard"></i>Report</h3>
+                <div class="card-tools">
+                    <div class="btn-group" style="height: 40px;">
+                        <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-toggle="dropdown">
+                            More
+                        </button>
+                        <div class="dropdown-menu float-right" role="menu">
+                            <a href="/BOS/Index2" style="color:black;" class="dropdown-item">Lịch chấm BOS công ty</a>
+                            <a href="/BOS/Import" style="color:black;" class="dropdown-item">Import KH BOS tháng</a>
+                            <a href="/BOS/ReportDeptTracking" style="color:black;" class="dropdown-item">Report tỉ lệ chấm</a>
+                            <a href="/BOS/ReportContent" style="color:black;" class="dropdown-item">Report tổng hành vi</a>
+                            <a href="/BOS/ReportDept" style="color:black;" class="dropdown-item">Report chi tiết hành vi</a>
+                            <a href="/BOSContent/Index" style="color:black;" class="dropdown-item">Danh sách câu hỏi BOS</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                @using (Html.BeginForm("ReportContent", "BOS", FormMethod.Get))
+                {
+                <div class="row">
+                    <div class="col-md-4 col-8">
+                        <label class="control-label" style="color: #FF5722;">Bộ phận</label><br>
+                        <select class="form-control select2" name="DeptID">
+                            <option value="0">Tất cả</option>
+                            @foreach (var item in ListDept)
+                            {
+                                if (item.ID == ViewBag.DeptID)
+                                {
+                                    <option selected value="@item.ID">@item.Name</option>
+                                }
+                                else
+                                {
+                                    <option value="@item.ID">@item.Name</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-4">
+                        <label class="control-label" style="color: #FF5722;">Xưởng</label><br>
+                        <select class="form-control select2" name="FacID">
+                            <option value="">Tất cả</option>
+                            @foreach (var item in ListFac)
+                            {
+                                if (item.Value == ViewBag.FacID)
+                                {
+                                    <option selected value="@item.Value">@item.Text</option>
+
+                                }
+                                else
+                                {
+                                    <option value="@item.Value">@item.Text</option>
+
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <label class="control-label" style="color: #FF5722;">Từ</label><br>
+                        <div class="bootstrap-timepicker">
+                            <div class="form-group">
+                                <div class="input-group">
+                                    <input type="text" id="startDate" name="startDate" class="form-control date" readonly="readonly" value="@ViewBag.startDate.ToShortDateString()"><br>
+                                    <div class="input-group-append">
+                                        <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <label class="control-label" style="color: #FF5722;">Đến</label><br>
+                        <div class="bootstrap-timepicker">
+                            <div class="form-group">
+                                <div class="input-group">
+                                    <input type="text" id="endDate" name="endDate" class="form-control date" readonly="readonly" value="@ViewBag.endDate.ToShortDateString() "><br>
+                                    <div class="input-group-append">
+                                        <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 text-center">
+                        <label class="control-label">Search:</label>
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary btn-outline" style="width: 100%; background: #fff;color:#000" id="inbaocao"><i class="fa fa-search" style="font-size: 22px; font-weight: bold;"></i></button>
+                        </div>
+                    </div>
+                    @*<div class="col-md-2">
+                        <label class="control-label" style="color: #FF5722;">Tìm kiếm</label><br>
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i></button>
+                    </div>*@
+                </div>
+                }
+            </div>
+          
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Kết quả</h3>
+            </div>
+            <div class="card-body">
+                <script src="~/Scripts/jquery-1.9.1.min.js"></script>
+                @if (ListAction != null)
+                {
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-12 col-sm-12 col-md-6 col-xl-6">
+                                <table class="table table-striped table-bordered table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>BOS</th>
+                                            <th>OK</th>
+                                            <th>NG</th>
+                                            <th>Tỉ lệ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in ListAction)
+                                        {
+                                            <tr>
+                                                <td>@item.BOS</td>
+                                                <td>@item.OK</td>
+                                                <td>
+                                                    @item.NG
+                                                </td>
+                                                <td>
+                                                    @try
+                                                    {
+                                                        <a>@(item.OK * 100 / (item.NG + item.OK))%</a>
+                                                    }
+                                                    catch
+                                                    {
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="col-12 col-sm-12 col-md-6 col-xl-6">
+                                <div id="columnchart_material5S" style="width: 100%; height: 300px;"></div>
+                                <script type="text/javascript">
+                                google.charts.load('current', { 'packages': ['bar'] });
+                                google.charts.setOnLoadCallback(drawChart);
+                                function drawChart() {
+                                    var data = [];
+                                    data.push(['BOS', 'Tỉ lệ']);
+                                    var temp = [];
+                                    @foreach (var item in ListAction)
+                                    {
+                                        int number = 0;
+                                        try
+                                        {
+                                            number = item.OK * 100 / (item.OK + item.NG);
+                                        }
+                                        catch (Exception)
+                                        {}
+                                        @: temp.push("@item.BOS");
+                                        try
+                                        {
+                                            @: temp.push(@number);
+                                        }
+                                        catch
+                                        {
+                                            @: temp.push(0);
+                                        }
+                                        @: data.push(temp);
+                                        @:temp = [];
+                                    }
+                                    var options = {
+                                        chart: {
+                                            title: 'Biểu đồ tỉ lệ hành vi đạt',
+                                        }
+                                    };
+                                    var chart = new google.charts.Bar(document.getElementById('columnchart_material5S'));
+
+                                    chart.draw(google.visualization.arrayToDataTable(data), google.charts.Bar.convertOptions(options));
+                                }
+                                </script>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="card-footer">
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@*<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Kết quả</h3>
+            </div>
+            <div class="card-body">
+
+            </div>
+
+            <div class="card-footer">
+
+            </div>
+        </div>
+    </div>
+</div>*@

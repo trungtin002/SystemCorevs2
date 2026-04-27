@@ -1,0 +1,130 @@
+﻿@{
+    ViewBag.Title = "PublishList";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+
+    List<Model.EF.DocumentCoreOfficial> coreOfficials = ViewBag.listDoc;
+}
+@section jsFooter{
+    <script>
+        $(document).ready(function () {
+            $('.select2').select2()
+            initMethodSelect();
+
+        });
+    </script>
+    <script>
+        function initMethodSelect() {
+            const method = $('#listDep');
+
+            method.select2({
+                tags: true,
+                tokenSeparators: [','],
+                width: 'resolve',
+                closeOnSelect: false
+            });
+
+            method.on('change', function () {
+                let selected = method.select2('data');
+                let text = selected.map(item => item.id).join(', ');
+                $('#listDepString').val(text);
+
+            });
+        }
+    </script>
+    <script>
+        // Khi "chọn tất cả"
+        $('#checkAll').change(function () {
+            $('.checkItem').prop('checked', $(this).prop('checked'));
+        });
+
+        // Nếu bỏ chọn 1 ô trong body => bỏ chọn "tất cả"
+        $('.checkItem').change(function () {
+            if (!$(this).prop('checked')) {
+                $('#checkAll').prop('checked', false);
+            }
+            if ($('.checkItem:checked').length === $('.checkItem').length) {
+                $('#checkAll').prop('checked', true);
+            }
+        });
+
+    </script>
+}
+@using (Html.BeginForm("PublishList", "DocumentCoreofficial", FormMethod.Post))
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card card-success card-outline">
+                <div class="card-header">
+                    <h3 class="card-title">Chọn bộ phận <strong style="font-style:italic; color:blue"> (nếu gửi all thì bỏ trống) </strong></h3>
+                </div>
+                <div class="card-body">
+                    <select class="select2 form-control" id="listDep" multiple>
+                        @foreach (var item in ViewBag.Group)
+                        {
+                            <option value="@item.Value">@item.Text</option>
+                        }
+                    </select>
+                    <input type="hidden" name="listDep" id="listDepString" value="" />
+
+                </div>
+            </div>
+            <div class="card card-primary card-outline">
+                <div class="card-header">
+                    <h3 class="card-title">Danh sách tài liệu chờ ban hành</h3>
+
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th> <input type="checkbox" id="checkAll" /></th>
+                                    <th>ID</th>
+                                    <th>Người ban hành</th>
+                                    <th>Loại</th>
+                                    <th>Version</th>
+                                    <th>Ngày ban hành</th>
+                                    <th>Ngày hết hạn</th>
+                                    <th>Diễn giải</th>
+                                    <th>Sản Phẩm</th>
+                                    <th>Detail</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in coreOfficials)
+                                {
+                                    <tr>
+                                        <td><input type="checkbox" name="docsID" class="checkItem" value="@item.ID" data-id="@item.ID" /></td>
+                                        <td>@item.ID</td>
+                                        <td>@item.CreateBy<br />@item.CreateDate.ToString("dd/MM/yy")</td>
+                                        <td>
+                                            @if (item.ReasonType == "N")
+                                            {<span>Tạo Mới</span>}
+                                            @if (item.ReasonType == "U")
+                                            {<span>Cập Nhật</span>}
+                                            @if (item.ReasonType == "BHL")
+                                            {<span>Ban Hành Lại</span>}
+                                        </td>
+                                        <td>@item.Version</td>
+                                        <td>@item.PromulgateDate.ToShortDateString()</td>
+                                        <td>@(item.ExpriedDate != null ? item.ExpriedDate.Value.ToShortDateString() : "Vô hạn")</td>
+                                        <td>@item.Description</td>
+                                        <td>@item.ItemID</td>
+                                        <td><a href="~/DocumentCoreOfficial/Edit/@item.ID"><img src="/Assets/theme3/dist/img/icon-viewmore.png"></a></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <button class="form-control btn btn-success" type="submit" style="font-size:24px">Gửi Thông Báo</button>
+        </div>
+    </div>
+
+}
+
+

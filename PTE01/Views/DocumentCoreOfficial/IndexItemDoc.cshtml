@@ -1,0 +1,98 @@
+﻿@{
+    ViewBag.Title = "";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    List<Model.EF.DocumentCoreGroup> temp = ViewBag.Group;
+    Model.EF.DocumentCoreOfficialItem docItem = ViewBag.docItem;
+    var docItems = new List<string>();
+    if (docItem != null)
+    {
+        docItems = (docItem.DocId ?? "")
+    .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+    .Select(x => x.Trim())
+    .ToList();
+    }
+
+}
+@section jsFooter
+{
+    <script>
+
+        function AddDocItem(id) {
+            var docs = [];
+
+            $(".doc-checkbox:checked").each(function () {
+                docs.push($(this).data("id"));
+            });
+
+            if (docs.length === 0) {
+                alert("Bạn chưa chọn mục nào!");
+                return;
+            }
+
+            var docIds = docs.join(",");
+            console.log(docIds);
+            $.ajax({
+                url: '/DocumentCoreOfficial/AddDocItem',
+                type: 'POST',
+                data: { itemID: id, docItem: docIds },
+                success: function (response) {
+                    location.reload();
+                },
+                error: function (xhr) {
+                    alert("Lỗi: " + xhr.responseText);
+                }
+            });
+        }
+    </script>
+    <script>
+        document.getElementById("checkAll").addEventListener("change", function () {
+            const isChecked = this.checked;
+            const checkboxes = document.querySelectorAll(".doc-checkbox");
+
+            checkboxes.forEach(cb => {
+                cb.checked = isChecked;
+            });
+        });
+    </script>
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header" style="background-image: url('/Assets/theme3/dist/img/bg-document.jpg'); background-size: cover;height:120px">
+                <div class="card-tools">
+                    <div style="float:left">
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="row">
+    <div class="col-md-12">
+        <input type="checkbox" id="checkAll" /> <label>Chọn tất cả</label>
+    </div>
+    @foreach (var item in temp.Where(x => x.Type1 == "Tài liệu sản phẩm"))
+    {
+        <div class="col-md-2">
+            @{
+                var Ids = docItems.Contains(item.ID.ToString());
+            }
+            <div style="background: #ffffff; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000; height: 120px;">
+                <input type="checkbox" class="doc-checkbox" data-id="@item.ID" style="float: right; margin: 6%; transform: scale(2);" @(Ids ? "checked" : "") />
+                <img src="/Assets/theme3/dist/img/icon-folder.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 15px;">@item.Type3</p>
+            </div>
+        </div>
+    }
+    <div class="col-md-12">
+        <button type="submit" onclick="AddDocItem('@ViewBag.itemid')" class="btn btn-success form-control" style=" font-size: 24px;">Lưu Thông Tin</button>
+    </div>
+</div>
+
+
+
+
+

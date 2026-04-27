@@ -1,0 +1,279 @@
+﻿@model Model.EF.PInOut2
+@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+
+
+    List<SelectListItem> noiden2 = new List<SelectListItem>();
+    noiden2.Add(new SelectListItem
+    {
+        Text = "Sẽ đem hàng về lại",
+        Value = "1",
+        Selected = true
+    });
+    noiden2.Add(new SelectListItem
+    {
+        Text = "Không đem hàng về lại",
+        Value = "0",
+    });
+    List<SelectListItem> lydo1 = new List<SelectListItem>();
+    lydo1.Add(new SelectListItem
+    {
+        Text = "Cá nhân",
+        Value = "1",
+        Selected = true
+    });
+    lydo1.Add(new SelectListItem
+    {
+        Text = "Tan ca",
+        Value = "2",
+    });
+    lydo1.Add(new SelectListItem
+    {
+        Text = "Công việc CTY",
+        Value = "3",
+    });
+}
+@section jsFooter
+{
+    <script src="/Assets/plugin/ckfinder/ckfinder.js"></script>
+    <script src="/Assets/theme3/plugins/timepicker/bootstrap-timepicker.min.js"></script>
+    <script src="~/Assets/theme3/plugins/ckfinder/ckfinder.js"></script>
+    <script>
+        $(function () {
+
+            $('.select2').select2()
+            $('.time1').timepicker({
+                showInputs: false,
+                showMeridian: false
+            })
+            $('.time2').timepicker({
+                showInputs: false,
+                showMeridian: false
+            })
+            $(".date").datepicker();
+        })
+    </script>
+
+    <script>
+        $(document).ready(function () {
+            $("#showhh").hide();
+            $(".nutsave").hide();
+
+            $('.cohh').click(function () {
+                if ($(this).is(':checked')) {
+                    $("#showhh").show();
+                    $(".g-require").attr("required", "required");
+
+                } else {
+                    $("#showhh").hide();
+                    $(".g-require").removeAttr("required");
+                }
+            });
+
+            $('.time1').change(function () {
+                var time1 = $(".date").val() + " " + $(".time1").val();
+                var time2 = $(".date").val() + " " + $(".time2").val();
+                if (time1 >= time2) {
+                    $('.thongbao').text("THÔNG BÁO!!!! chọn lại thời gian phù hợp");
+                    $('.nutsave').hide();
+                }
+                else {
+                    $('.thongbao').text("");
+                    $('.nutsave').show();
+                }
+            });
+            $('.date').change(function () {
+                var time1 = $(".date").val() + " " + $(".time1").val();
+                var time2 = $(".date").val() + " " + $(".time2").val();
+                if (time1 >= time2) {
+                    $('.thongbao').text("THÔNG BÁO!!!! chọn lại thời gian phù hợp");
+                    $('.nutsave').hide();
+                }
+                else {
+                    $('.thongbao').text("");
+                    $('.nutsave').show();
+                }
+            });
+            $('.time2').change(function () {
+                var time1 = $(".date").val() + " " + $(".time1").val();
+                var time2 = $(".date").val() + " " + $(".time2").val();
+                if (time1 >= time2) {
+                    $('.thongbao').text("THÔNG BÁO!!!! chọn lại thời gian phù hợp");
+                    $('.nutsave').hide();
+                }
+                else {
+                    $('.thongbao').text("");
+                    $('.nutsave').show();
+                }
+            });
+        });
+    </script>
+
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+
+<div class="card card-primary">
+    <div class="card-header">
+        <h3 class="card-title">PHIẾU RA VÀO CỔNG</h3>
+    </div>
+    @using (Html.BeginForm("Create", "PInOut", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        <div class="card-body">
+            <div class="row">
+
+                <div class='col-md-2'>
+                    <label class="control-label">Lý do</label>
+                    @Html.DropDownListFor(model => model.Type2, lydo1, new { @class = "form-control", @style = "background: #f3cdd1; font-weight: bold;" })
+                </div>
+                <div class='col-md-10'>
+                    <label class="control-label">Diễn giải Lý Do</label>
+                    @Html.TextBoxFor(model => model.Reason, new { @class = "form-control",@required = "required" })
+                </div>
+            </div>
+            <div class="row">
+                <div class='col-md-4'>
+                    <label class="control-label">Nhân Viên</label>
+                    @Html.DropDownListFor(model => model.PerID, null, new { @class = "form-control select2", })
+                </div>
+                <div class='col-md-2'>
+                    <label class="control-label">Nơi xuất phát</label>
+                    @Html.DropDownListFor(model => model.FromTo, (IEnumerable<SelectListItem>)ViewBag.Factory, new { @class = "phonghop  form-control", })
+                </div>
+                <div class='col-md-2'>
+                    <label class="control-label">Nơi đến</label>
+                    @Html.DropDownListFor(model => model.Type1, (IEnumerable<SelectListItem>)ViewBag.Factory, "---Chọn nơi đến nếu có---", new { @class = "toplace  form-control", })
+                </div>
+
+                <div class='col-md-2'>
+                    <label class="control-label">Nhập nơi khác</label>
+                    @Html.TextBoxFor(model => model.OtherPlace, new { @class = "form-control", placeholder = "Nhập nơi đến khác..." })
+                </div>
+                <div class='col-md-2'>
+                    <div class="form-group">
+                        <center> <label class="control-label" style="color:red;">Có quay lại không?</label></center>
+                        @Html.CheckBoxFor(model => model.IsBack, new { @class = "form-control", @style = "height:40px" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class='col-md-2'>
+                    <label>Ngày:</label>
+                    <div class="input-group mb-3">
+                        @*<input type="text" id="date" class="form-control">*@
+                        @Html.TextBoxFor(model => model.Date, new { @class = "date form-control", @autocomplete = "off", @required = "required" })
+                        <div class=" input-group-append">
+                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                        </div>
+                    </div>
+                </div>
+                <div class='col-md-2'>
+                    <div class="bootstrap-timepicker">
+                        <div class="form-group">
+                            <label>Từ:</label>
+                            <div class="input-group">
+                                @Html.TextBoxFor(model => model.Time1, new { @class = "time1 form-control", @autocomplete = "off", @required = "required" })
+                                <div class="input-group-append">
+                                    <span class="input-group-text"><i class="fa fa-clock-o"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class='col-md-2'>
+                    <div class="bootstrap-timepicker">
+                        <div class="form-group">
+                            <label>Đến:</label>
+                            <div class="input-group">
+                                @Html.TextBoxFor(model => model.Time2, new { @class = "time2 form-control", @autocomplete = "off", @required = "required" })
+                                <div class="input-group-append">
+                                    <span class="input-group-text"><i class="fa fa-clock-o"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class='col-md-12'>
+                    <div class="form-group">
+                        <center> <label class="control-label" style="color:red;">Có Mang Theo Hàng Hóa?</label></center>
+                        @Html.CheckBoxFor(model => model.Goods, new { @class = "cohh form-control", @style = "height:40px" })
+                    </div>
+                </div>
+            </div>
+            <div class="row" id="showhh">
+                <div class='col-md-4'>
+                    <label class="control-label">Tên Hàng Hóa</label>
+                    @Html.TextBoxFor(model => model.GName, new { @class = "form-control g-require " })
+                </div>
+                <div class='col-md-4'>
+                    <label class="control-label">Số Lượng Hàng Hóa</label>
+                    @Html.TextBoxFor(model => model.GQuantity, new { @class = "form-control g-require" })
+                </div>
+                <div class='col-md-4'>
+                    <label class="control-label">Có mang hàng về không?</label>
+                    @Html.DropDownListFor(model => model.GType, noiden2, new { @class = "form-control g-require" })
+                </div>
+                <div class='col-md-8'>
+                    <label class="control-label">Hình hàng hóa</label>
+                    <div class='input-group'>
+                        @Html.TextBoxFor(model => model.GImage, new { @class = "form-control g-require", @style = "background: #f9d7d4;", @placeholder = "chọn hình hàng hóa" })
+                        <div class=" input-group-append">
+                            <span class="input-group-text">
+                                <a id="btnSelectImage" href="#"><span class="fa fa-image"></span></a>
+                            </span>
+                        </div>
+                    </div>
+                    <script>
+                        $('#btnSelectImage').on('click', function (e) {
+                            e.preventDefault();
+                            var finder = new CKFinder();
+                            finder.selectActionFunction = function (url) {
+                                $('#GImage').val(url);
+                                $('#hinh').attr('src', $('#GImage').val());
+                            };
+                            finder.popup();
+                        })
+                    </script>
+
+                </div>
+                <div class='col-md-4'>
+                    <label>Ngày dự kiến mang về:</label>
+                    <div class="input-group mb-3">
+                        <input autocomplete="off" class="date form-control g-require" id="GDate" name="GDate" type="text" >
+                        <div class=" input-group-append">
+                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <img src="" id="hinh" class="img-thumbnail" style="max-height: 600px">
+                </div>
+                <div class='col-md-12'>
+                    <label class="control-label">Chi tiết về hàng hóa</label>
+                    @Html.TextAreaFor(model => model.GNote, new { @class = "form-control g-require", @rows = "7", @placeholder = "Số lượng hàng, tên từng loại hàng nếu có...." })
+                </div>
+                @*<div class='col-md-12'>
+                        <label class="control-label">Ghi chú của HCNS</label>
+                        @Html.TextAreaFor(model => model.Note, new { @class = "form-control", @rows = "4" })
+                    </div>*@
+            </div>
+
+        </div>
+        <div class="card-footer">
+            <button type="submit" class="nutsave btn btn-success" style="font-size:22px;width:100%" >Lưu thông tin</button>
+            <div class='col-md-12'>
+                <span class="thongbao" style="color:red;"></span>
+            </div>
+        </div>
+    }
+</div>
+
+
+
+
+

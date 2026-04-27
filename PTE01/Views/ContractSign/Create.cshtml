@@ -1,0 +1,384 @@
+﻿@*////// MỤC 1: Khai báo các biến C#//////*@
+
+@model Model.EF.ContractSign
+@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+
+    #region nhóm SelectList
+    List<SelectListItem> loaitien = new List<SelectListItem>();
+    loaitien.Add(new SelectListItem
+    {
+        Text = "VNĐ",
+        Value = "VND",
+    });
+    loaitien.Add(new SelectListItem
+    {
+        Text = "USD",
+        Value = "USD",
+    });
+    List<SelectListItem> listA1 = new List<SelectListItem>();
+    listA1.Add(new SelectListItem
+    {
+        Text = "Phạm Thị Thanh Hương",
+        Value = "huong.ptt",
+    });
+    listA1.Add(new SelectListItem
+    {
+        Text = "Dương Thanh Hân",
+        Value = "han.duong",
+    });
+
+    List<SelectListItem> listA2 = new List<SelectListItem>();
+
+    listA2.Add(new SelectListItem
+    {
+        Text = "Trần Trung Hiếu",
+        Value = "hieu.tran",
+    });
+
+    List<SelectListItem> listA3 = new List<SelectListItem>();
+    listA3.Add(new SelectListItem
+    {
+        Text = " Không cần duyệt ",
+        Value = "",
+    });
+    listA3.Add(new SelectListItem
+    {
+        Text = "Lê Văn Tiến",
+        Value = "tien.le",
+    });
+    listA3.Add(new SelectListItem
+    {
+        Text = "Cao Thị Kim Hạnh",
+        Value = "hanh.ctk",
+    });
+
+    List<SelectListItem> listA4 = new List<SelectListItem>();
+    listA4.Add(new SelectListItem
+    {
+        Text = " Không cần duyệt ",
+        Value = "",
+    });
+    listA4.Add(new SelectListItem
+    {
+        Text = "Đỗ Vũ Anh Thùy",
+        Value = "thuy.do",
+    });
+    #endregion
+
+}
+
+@*////// MỤC 2: JavaSript-JQuery-CSS chung cả trang //////*@
+@section jsFooter
+{
+    @*////// Set mặc định khi load trang//////*@
+    <script>
+        $(document).ready(function () {
+            $('.select2').select2()
+            $(".date").datepicker();
+            $("#divhide1").hide();
+            $("#divhide2").hide();
+            $("#divhide3").hide();
+            $('input[name="ContractForm"][value="1"]').prop('checked', true);
+            $('input[name="ContractType"][value="1"]').prop('checked', true);
+            $('input[name="ChangeContract"][value="true"]').prop('checked', true);
+            $('input[name="RiskLevel"][value="1"]').prop('checked', true);
+            $("#DurationYear").val("1");
+            $("#ContractValue").val("0");
+            $("#StartDate").val('@DateTime.Today.ToString("MM/dd/yyyy")');
+            $("#EndDate").val('@DateTime.Today.AddYears(1).ToString("MM/dd/yyyy")');
+        });
+    </script>
+    @*////// Thay đổi khi element change //////*@
+    <script>
+        $('input[type="radio"][name="ContractType"]').on('change', function () {
+            if ($(this).val() === '4') {
+                $('#divhide1').show();
+            } else {
+                $('#divhide1').hide();
+            }
+        });
+        $('input[type="radio"][name="ChangeContract"]').on('change', function () {
+            if ($(this).val() === 'false') {
+                $('#divhide2').show();
+                $('#divhide3').show();
+            } else {
+                $('#divhide2').hide();
+                $('#divhide3').hide();
+            }
+        });
+    </script>
+}
+<style>
+    .select2-container--default .select2-selection--single, .select2-selection .select2-selection--single {
+        background: #f9d7d4;
+    }
+
+    .form-control {
+        margin-bottom: 15px;
+        background: #fffde7;
+    }
+
+    p.myradio {
+        padding-top: 10px;
+        font-size: 18px;
+        color: #0b2de7;
+        font-style: italic;
+        font-weight: bold;
+    }
+
+    span.myradio {
+        padding-right: 20px;
+    }
+
+    input[type="radio"] {
+        width: 20px;
+        height: 20px;
+    }
+</style>
+
+@*////// MỤC 3; Kết hợp HTML và C# cú pháp Razor + CSS/JavaScript riêng cho element //////*@
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<div class="card card-primary">
+    <div class="card-header">
+        <h3 class="card-title">Đơn Trình Ký Hợp Đồng</h3>
+    </div>
+    @using (Html.BeginForm("Create", "ContractSign", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        <div class="card-body">
+            <div class="row" style="background: #f6fcfd; padding-bottom: 15px;">
+                <div class='col-md-3'>
+                    <label class="control-label">Khách Hàng <span style="font-weight:bold;color:red">*</span></label>
+                    @Html.DropDownListFor(model => model.CusID, null, new { @class = "form-control select2", @style = "width: 100%;" })
+                </div>
+                <div class='col-md-2'>
+                    <label class="control-label">File đính kèm <span style="font-weight:bold;color:red">*</span></label>
+                    <div class='input-group'>
+                        <input class="form-control" id="a1" readonly type="text" value="" style="background: #f9d7d4;">
+                        <div class=" input-group-append">
+                            <div class="input-group-text" style="padding:0">
+                                <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                    <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
+                                    <input type='file' id="files" name="item.Files">
+                                </div>
+                                <div class="btn btn-default btn-file" style="padding: 0 4px;  background: none; border: none;">
+                                    <img class="removefile" src="/Assets/theme3/dist/img/icon-remove.png" style="height: 32px">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:none"><input id="LinkFile" name="LinkFile" type="text" value=""></div>
+                    <script>
+                        $(document).ready(function () {
+
+                            $("#files").change(function () {
+                                openNav();
+                                var data = new FormData();
+                                var files = $("#files").get(0).files;
+                                for (i = 0; i < files.length; i++) {
+                                    data.append("files" + i, files[i]);
+                                }
+                                var sizefile = Math.round(files[0].size / 1024);
+                                var namefile = files[0].name;
+                                var typefile = namefile.split('.').pop();
+                                document.getElementById("LinkFile").value = sizefile;
+                                document.getElementById("a1").value = namefile;
+
+                                closeNav();
+                                if (files.length > 0) {
+                                    $.ajax({
+                                        type: 'POST',
+                                        url: "/ContractSign/uploadFileSFTP?sizef=" + sizefile,
+                                        data: data,
+                                        contentType: false,
+                                        processData: false,
+                                        success: function (response) {
+                                            console.log(response);
+                                            var idlinksftp = JSON.parse(response.idsftp);
+                                            document.getElementById("LinkFile").value = idlinksftp;
+                                            document.getElementById("nutluuthongtin").style.display = "block";
+                                        },
+                                    });
+                                }
+                            });
+                            $(".removefile").click(function () {
+                                openNav();
+                                $.ajax({
+                                    type: 'POST',
+                                    url: "/DocumentCore/removeFileSFTP?id=" + document.getElementById("LinkFile").value,
+                                    contentType: false,
+                                    processData: false,
+                                    success: function (response) {
+                                    },
+                                });
+                                document.getElementById("LinkFile").value = "";
+                                document.getElementById("a1").value = "";
+                                document.getElementById("nutluuthongtin").style.display = "none";
+                                closeNav();
+                            });
+                        });
+                    </script>
+                </div>
+                <div class='col-md-3'>
+                    <label class="control-label">Form hợp đồng</label>
+                    <p class="myradio">
+                        <span class="myradio"> @Html.RadioButtonFor(m => m.ContractForm, "1") PTE </span>
+                        <span class="myradio"> @Html.RadioButtonFor(m => m.ContractForm, "0") Khách hàng</span>
+                    </p>
+                </div>
+                <div class='col-md-4'>
+                    <label class="control-label">Loại hợp đồng</label>
+                    <p class="myradio">
+                        <span class="myradio"> @Html.RadioButtonFor(m => m.ContractType, "1") Nguyên tắc </span>
+                        <span class="myradio"> @Html.RadioButtonFor(m => m.ContractType, "2") Mua bán</span>
+                        <span class="myradio"> @Html.RadioButtonFor(m => m.ContractType, "3") Khuôn</span>
+                        <span class="myradio"> @Html.RadioButtonFor(m => m.ContractType, "4") Khác</span>
+                    </p>
+                </div>
+                <div class='col-md-12' id="divhide1">
+                    <label>Thông tin ghi chú nếu là loại "Khác"</label>
+                    @Html.TextBoxFor(model => model.DetailOther, new { @class = "form-control" })
+                </div>
+                <div class='col-md-12'>
+                    <label>Chi tiết giao dịch( ví dụ sản phẩm cung cấp, sản lượng,...)</label>
+                    @Html.TextAreaFor(model => model.DetailTransation, new { @class = "form-control", @row = "3" })
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>Ngày bắt đầu hiệu lực<span style="font-weight:bold;color:red">*</span></label>
+                        <div class="input-group mb-3">
+                            @Html.TextBoxFor(model => model.StartDate, new { @class = "date form-control", @autocomplete = "off" })
+                            <div class=" input-group-append">
+                                <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>Ngày hết hạn hiệu lực<span style="font-weight:bold;color:red">*</span></label>
+                        <div class="input-group mb-3">
+                            @Html.TextBoxFor(model => model.EndDate, new { @class = "date form-control", @autocomplete = "off" })
+                            <div class=" input-group-append">
+                                <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label>Hạn ký duyệt<span style="font-weight:bold;color:red">*</span></label>
+                        <div class="input-group mb-3">
+                            @Html.TextBoxFor(model => model.DateDL, new { @class = "date form-control", @autocomplete = "off" })
+                            <div class=" input-group-append">
+                                <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class='col-md-2'>
+                    <label>Thời hạn hiệu lực(năm)</label>
+                    @Html.TextBoxFor(model => model.DurationYear, new { @class = "form-control", @type = "number" })
+                </div>
+                <div class='col-md-2'>
+                    <label>Giá trị HĐ</label>
+                    <input type="text" class="form-control" id="contractValueDisplay" />
+                    <input type="hidden" id="contractValue" name="ContractValue" />
+                    <script>
+                        $(document).ready(function () {
+                            const $displayInput = $('#contractValueDisplay');
+                            const $hiddenInput = $('#contractValue');
+
+                            $displayInput.on('input', function () {
+                                let rawValue = $(this).val().replace(/\D/g, ''); // chỉ giữ số
+                                let formattedValue = '';
+                                let length = rawValue.length;
+
+                                for (let i = length - 1, count = 0; i >= 0; i--, count++) {
+                                    formattedValue = rawValue[i] + formattedValue;
+                                    if (count % 3 === 2 && i !== 0) {
+                                        formattedValue = '.' + formattedValue;
+                                    }
+                                }
+
+                                $displayInput.val(formattedValue);
+                                $hiddenInput.val(rawValue); // lưu giá trị không format
+                            });
+                        });
+                    </script>
+                </div>
+                <div class='col-md-2'>
+                    <label>Loại tiền</label>
+                    @Html.DropDownListFor(model => model.MonetaryUnit, loaitien, new { @class = "form-control" })
+                </div>
+                <div class='col-md-2'>
+                    <label class="control-label">Mới/Ký tiếp</label>
+                    <p class="myradio">
+                        <span class="myradio"> @Html.RadioButtonFor(m => m.ChangeContract, "true") Mới</span>
+                        <span class="myradio"> @Html.RadioButtonFor(m => m.ChangeContract, "false") Ký tiếp </span>
+                    </p>
+                </div>
+                <div class='col-md-2' id="divhide2">
+                    <label>Số hợp đồng cũ</label>
+                    @Html.TextBoxFor(model => model.NumberOld, new { @class = "form-control" })
+                </div>
+                <div class='col-md-3'>
+                    <label class="control-label">Mức độ rủi ro</label>
+                    <p class="myradio">
+                        <span class="myradio"> @Html.RadioButtonFor(m => m.RiskLevel, "1") Thấp </span>
+                        <span class="myradio"> @Html.RadioButtonFor(m => m.RiskLevel, "2") Vừa</span>
+                        <span class="myradio"> @Html.RadioButtonFor(m => m.RiskLevel, "3") Cao</span>
+                    </p>
+                </div>
+                <div class='col-md-5'>
+                    <label>Điều kiện thanh toán</label>
+                    @Html.TextBoxFor(model => model.PaymentCondition, new { @class = "form-control" })
+                </div>
+                <div class='col-md-12' id="divhide3">
+                    <label>Các thay đổi so với Hợp đồng cũ nếu là “Ký tiếp”:</label>
+                    @Html.TextAreaFor(model => model.DetailOld, new { @class = "form-control", @rows = "3" })
+                </div>
+                <div class='col-md-6'>
+                    <label>Các yếu tố chính và Có Lợi:</label>
+                    @Html.TextAreaFor(model => model.ContractTerms, new { @class = "form-control", @rows = "6" })
+                </div>
+                <div class='col-md-6'>
+                    <label>Các Rủi Ro Chính và Biện Pháp giảm thiểu:</label>
+                    @Html.TextAreaFor(model => model.MainRisks, new { @class = "form-control", @rows = "6" })
+                </div>
+                <div class="col-12" style=" background: #bde78c; padding: 8px 12px; margin-top: 20px;">
+                    <span style="font-weight:bold; font-size:24px;">DANH SÁCH NGƯỜI CẦN KÝ DUYỆT</span>
+                </div>
+
+                <div class="col-md-3">
+                    <label>Trưởng / Phó Phòng Kinh Doanh</label>
+                    @Html.DropDownListFor(model => model.Approve1Name, listA1, new { @class = "form-control" })
+                </div>
+                <div class="col-md-3">
+                    <label>Giám Đốc Kinh Doanh</label>
+                    @Html.DropDownListFor(model => model.Approve2Name, listA2, new { @class = "form-control" })
+                </div>
+                <div class="col-md-3">
+                    <label>Giám Đốc Tài Chính/Kế toán trưởng</label>
+                    @Html.DropDownListFor(model => model.Approve3Name, listA3, new { @class = "form-control" })
+                </div>
+                <div class="col-md-3">
+                    <label>Giám Đốc Chất Lượng / SNO</label>
+                    @Html.DropDownListFor(model => model.Approve4Name, listA4, new { @class = "form-control" })
+                </div>
+            </div>
+        </div>
+        <div class="card-footer" id="nutluuthongtin" style="display:none;">
+            <button type="submit" class="btn btn-success" style="width:100%; font-size:24px;" onclick="openNav()">Lưu thông tin</button>
+        </div>
+    }
+</div>
+
+
+

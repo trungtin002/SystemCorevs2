@@ -1,0 +1,190 @@
+﻿@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    string homnay = DateTime.Now.ToString("dd/MM/yyyy");
+    string namnay = DateTime.Now.Year.ToString();
+    List<Model.EF.MenuIcon> lmenuiconnew = ViewBag.lmenuiconnew;
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header" style="background-image: url('/Assets/theme3/dist/img/psp-system.jpg'); background-size: cover;height:200px">
+
+            </div>
+            <!-- /.panel-heading -->
+            <div class="card-body">
+
+                <div class="row">
+                    @if (lmenuiconnew != null && lmenuiconnew.Count > 0)
+                    {
+                        foreach (var item in lmenuiconnew)
+                        {
+                            <div class="col-md-2 col-6">
+                                <a href="@item.Link">
+                                    <div style="background: #ffffff; height: 120px; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000;">
+                                        <img src="@item.Icon" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                        <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">@item.Name</p>
+                                    </div>
+                                </a>
+                            </div>
+                        }
+                    }
+                    @*<div class="col-md-2 col-6">
+                        <a href="~/PTE_baocom/Index">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/PSP01.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Báo cơm</p>
+                                <p style="font-size: 14px;padding-left:10px">Báo cơm<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/CRMRestaurant">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/restauran.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545;padding-left: 10px; margin-bottom: 0px;">Review restaurant and hotel </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/PInOut/index">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/PSP03.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Ra vào cổng</p>
+                                <p style="font-size: 14px;padding-left:10px">Ra vào cổng<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/ProposalLeave/Index2">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/PSP04.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Xin nghỉ phép</p>
+                                <p style="font-size: 14px;padding-left:10px">Xin nghỉ phép<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/ProposalSCar/ProposalSCarRoom/0">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/PSP05.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Xe đi công tác</p>
+                                <p style="font-size: 14px;padding-left:10px">Xe đi công tác<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/Meeting/MeetingRoom/1">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/PSP06.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Phòng họp</p>
+                                <p style="font-size: 14px;padding-left:10px">Đặt phòng họp<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/FixRequest">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/PSP07.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Yêu cầu sửa chữa</p>
+                                <p style="font-size: 14px;padding-left:10px">Yêu cầu sửa chữa<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/ProposalToBuy/">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/PSP08.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Mua vật tư</p>
+                                <p style="font-size: 14px;padding-left:10px">Yêu cầu mua vật tư<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/ProposalToMaterial/index">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/PSP09.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Cấp vật tư</p>
+                                <p style="font-size: 14px;padding-left:10px">Yêu cầu cấp vật tư<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="http://chamcong.pte.vn:8888/">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/PSP10.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Tăng ca</p>
+                                <p style="font-size: 14px;padding-left:10px">Đơn xin tăng ca<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/Document/Index">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/PSP11.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Tài liệu</p>
+                                <p style="font-size: 14px;padding-left:10px">Tài liệu<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/ItemF/Index">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/PSP12.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Vật tư</p>
+                                <p style="font-size: 14px;padding-left:10px">Tra cứu vật tư<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/TestQuestion/Index">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/PSP02.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Trắc nghiệm</p>
+                                <p style="font-size: 14px;padding-left:10px">Trắc nghiệm<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/Dictionary/Index2">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/PSP13.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Từ điển kiến thức</p>
+                                <p style="font-size: 14px;padding-left:10px">Từ điển kiến thức<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/Dictionary/Index">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/PSP14.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Từ điển kinh nghiệm</p>
+                                <p style="font-size: 14px;padding-left:10px">Từ điển kinh nghiệm<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i> </p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/Personal/ViewDepart1">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/psp15.jpg" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Sơ Đồ Tổ Chức<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i></p>
+
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="~/Comment/">
+                            <div style="background: #ffffff; height: 130px; border-radius: 8px; margin: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="~/Assets/theme3/dist/img/icon-feedback.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 18px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Phản ánh/ Góp Ý<i class="fa fa-arrow-circle-right" style="color: #007bff;"></i></p>
+                            </div>
+                        </a>
+                    </div>*@
+                </div>
+
+
+            </div>
+
+        </div>
+    </div>
+</div>

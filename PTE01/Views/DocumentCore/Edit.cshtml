@@ -1,0 +1,1030 @@
+﻿@model Model.EF.DocumentCore
+@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    string typefile = ViewBag.typefile;
+    List<Model.EF.DocumentCoreOfficialDoc> listTheSame = ViewBag.listTheSame;
+    List<Model.EF.DocumentCoreOfficialListItem> listTheSameItem = ViewBag.listTheSameItem;
+
+    List<Model.EF.DocumentCoreCommentIndex> listcomment = ViewBag.listcomment;
+    List<Model.EF.DocumentCoreCommentIndex> listPcomment = ViewBag.listPcomment;
+
+    List<string> mTagGroup = new List<string>() { };
+    if (!string.IsNullOrEmpty(Model.ListDept)) { mTagGroup = Model.ListDept.Split(',').ToList(); }
+    List<string> mTagPer = new List<string>() { };
+    if (!string.IsNullOrEmpty(Model.ListPer)) { mTagPer = Model.ListPer.Split(',').ToList(); }
+
+    var checkAppBP = ViewBag.checkAppBP ?? false;
+    var approve1 = (ViewBag.docCore != null ? ViewBag.docCore.Approve1 : "");
+    var approve2 = (ViewBag.docCore != null ? ViewBag.docCore.Approve2 : "");
+
+
+    List<string> mTag = new List<string>();
+    List<string> mTagListDefault = new List<string>() { "Ép nhựa", "Xi mạ", "Sơn In", "Ôtô", "Xe máy", "Gia dụng", "Lắp ráp", "Hot stamping", "Hàn siêu âm", "Insert mold", "Hairline" };
+    if (!string.IsNullOrEmpty(Model.Tag)) { mTag = Model.Tag.Split(',').ToList(); }
+
+    //chức năng sửa BP liên quan
+    List<Model.View.Dropdownlist2> listDept = ViewBag.listpergroup;
+    List<Model.View.Dropdownlist2> listPer = ViewBag.listper;
+    List<Model.View.Dropdownlist2> listproduct = ViewBag.listproduct;
+    List<Model.EF.DocumentCoreGroup> listgroup = ViewBag.listgroup;
+
+    #region
+    List<SelectListItem> lproducts = ViewBag.Products as List<SelectListItem>;
+    lproducts.Add(new SelectListItem
+    {
+        Text = "Chưa chọn sản phẩm",
+        Value = null,
+    });
+    foreach (var item in listproduct)
+    {
+        lproducts.Add(new SelectListItem
+        {
+            Text = item.Name,
+            Value = item.ID,
+        });
+    }
+    #endregion
+
+    #region
+    List<SelectListItem> lgroups = new List<SelectListItem>();
+    foreach (var item in listgroup)
+    {
+        lgroups.Add(new SelectListItem
+        {
+            Text = item.Group1 + item.Group2 + item.Group3 + "-" + item.Name,
+            Value = item.ID.ToString(),
+        });
+    }
+    #endregion
+
+    #region
+    List<SelectListItem> lorigin = new List<SelectListItem>();
+
+    lorigin.Add(new SelectListItem
+    {
+        Text = "NỘI BỘ",
+        Value = "NB",
+    });
+    lorigin.Add(new SelectListItem
+    {
+        Text = "KHÁCH HÀNG",
+        Value = "KH",
+    });
+    lorigin.Add(new SelectListItem
+    {
+        Text = "KHÁC",
+        Value = "OT",
+    });
+    #endregion
+
+    #region
+    List<SelectListItem> ltype = new List<SelectListItem>();
+
+    ltype.Add(new SelectListItem
+    {
+        Text = "TẠO MỚI",
+        Value = "N",
+    });
+    ltype.Add(new SelectListItem
+    {
+        Text = "CẬP NHẬT",
+        Value = "U",
+    });
+    ltype.Add(new SelectListItem
+    {
+        Text = "BAN HÀNH LẠI",
+        Value = "BHL",
+    });
+    ltype.Add(new SelectListItem
+    {
+        Text = "HỦY",
+        Value = "H",
+    });
+    #endregion
+    List<SelectListItem> typeDrawing = new List<SelectListItem>();
+
+    typeDrawing.Add(new SelectListItem
+    {
+        Text = "2D",
+        Value = "2D",
+    });
+    typeDrawing.Add(new SelectListItem
+    {
+        Text = "3D",
+        Value = "3D",
+    });
+
+
+}
+@section jsFooter
+{
+    <script src="/Assets/plugin/ckfinder/ckfinder.js"></script>
+    <script>
+        $('.select2').select2()
+        function groupchange() {
+            var grptext = $("#groupSelect :selected").text();
+            var temp = grptext.substr(0, 2);
+            if (temp != "PR") { $("#Code1").attr("disabled", "disabled"); $("#Code1").val(""); }
+            else { $("#Code1").removeAttr("disabled"); }
+
+            if (grptext.includes("vẽ")) {
+                $('#isType').show();
+            } else {
+                $('#isType').hide();
+            }
+        }
+        $("#selectTag").change(function () {
+            $('#Tag').val($("#selectTag").val());
+        });
+        $("#selectTagD").change(function () {
+            $('#ListDept').val($("#selectTagD").val());
+        });
+        $("#selectTagP").change(function () {
+            $('#ListPer').val($("#selectTagP").val());
+        });
+
+    </script>
+    <script>
+        //lỗi hiện mã vật tư
+        var item = {
+            init: function () {
+                item.registerEvents();
+            },
+            registerEvents: function () {
+                $('.btnFindVT').off('click').on('click', function (e) {
+                    e.preventDefault();
+                    var btn = $(this);
+                    var name = $('#tenvt').val();
+                    $.ajax({
+                        url: "/M4MRequest/FindFullNameVT",
+                        data: { name: name },
+                        dataType: "json",
+                        type: "POST",
+                        success: function (response) {
+                            console.log(response);
+                            var lankanListArray = JSON.parse(response.status);
+                            $("#ItemID").find("option").remove();
+                            $.each(lankanListArray, function (index, value) {
+                                $("#ItemID").append($("<option></option>").val(this.ID).html(this.Name));
+                            });
+
+
+                        }
+                    });
+                });
+            }
+        }
+        item.init();
+    </script>
+
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+
+<script>
+    var checkAppBP = "@checkAppBP".toLowerCase();
+    var approve1 = "@approve1".toLowerCase();
+    var approve2 = "@approve2".toLowerCase();
+    function ChangeApprove1(id, type) {
+        $.ajax({
+            url: "/DocumentCore/Approve1Change",
+            data: { id: id, type: type },
+            dataType: "json",
+            type: "POST",
+            success: function (response) {
+                location.reload();
+            }
+        });
+    }
+    //chức năng Comment
+    function NoteApprove1(id) {
+        var note1 = $("#Note1").val();
+        $.ajax({
+            url: "/DocumentCore/Note1Change",
+            data: { id: id, note1: note1 },
+            dataType: "json",
+            type: "POST",
+            success: function (response) {
+                location.reload();
+            }
+        });
+    }
+    //chức năng Comment
+    function NoteApprove3(id) {
+        var note3 = $("#Note3").val();
+        $.ajax({
+            url: "/DocumentCore/Note3Change",
+            data: { id: id, note3: note3 },
+            dataType: "json",
+            type: "POST",
+            success: function (response) {
+                location.reload();
+            }
+        });
+    }
+    function ChangeApprove2(id, type) {
+        $.ajax({
+            url: "/DocumentCore/Approve2Change",
+            data: { id: id, type: type },
+            dataType: "json",
+            type: "POST",
+            success: function (response) {
+                location.reload();
+            }
+        });
+    }
+    //chức năng Comment
+    function NoteApprove2(id) {
+        var note2 = $("#Note2").val();
+        $.ajax({
+            url: "/DocumentCore/Note2Change",
+            data: { id: id, note2: note2 },
+            dataType: "json",
+            type: "POST",
+            success: function (response) {
+                location.reload();
+            }
+        });
+    }
+    function ChangeApprove3(id, type) {
+        if (checkAppBP !== "true" || approve1 !== "true" || approve2 !== "true") {
+            if (!confirm("Có vị trí chưa duyệt!! Bạn có chắc là sẽ duyệt không ??")) {
+                return;
+            }
+        }
+
+        $.ajax({
+            url: "/DocumentCore/Approve3Change",
+            data: { id: id, type: type },
+            dataType: "json",
+            type: "POST",
+            success: function (response) {
+                location.reload();
+            }
+        });
+    }
+    function ChangeApproveC(id, type) {
+        $.ajax({
+            url: "/DocumentCore/ApproveComChange",
+            data: { id: id, type: type },
+            dataType: "json",
+            type: "POST",
+            success: function (response) {
+                location.reload();
+            }
+        });
+    }
+    function ChangeComment(id, name) {
+        var com = $("#notec-" + name).val();
+        $.ajax({
+            url: "/DocumentCore/CommentChange",
+            data: { id: id, com: com },
+            dataType: "json",
+            type: "POST",
+            success: function (response) {
+                location.reload();
+            }
+        });
+    }
+</script>
+<script>
+    $(document).ready(function () {
+        $(window).keydown(function (event) {
+            if (event.keyCode == 13 && event.target.tagName !== "TEXTAREA") {
+                event.preventDefault();
+            }
+        });
+        var grptext = $("#groupSelect :selected").text();
+        if (grptext.includes("vẽ")) {
+            $('#isType').show();
+        } else {
+            $('#isType').hide();
+        }
+    });
+    function CreaterCancel(id) {
+        if (!confirm("Bạn có chắc muốn xóa phiếu này không?")) {
+            return;
+        }
+        openNav();
+        $.ajax({
+            url: "/DocumentCore/Delete",
+            data: { id: id },
+            dataType: "json",
+            type: "POST",
+            success: function (response) {
+                window.location.href = "/DocumentCore/Index";
+                /* Redirect("/DocumentCore/Index");*/
+            }
+        });
+    }
+</script>
+<style>
+    .select2-container--default .select2-selection--single, .select2-selection .select2-selection--single {
+        background: #f9d7d4;
+    }
+
+    .select2-container {
+        width: 100% !important;
+    }
+</style>
+<div class="card card-primary">
+    <div class="card-header">
+        <h3 class="card-title" style="display:flex; align-items:center">
+            <form action="/DocumentCore/BackPrevious" method="get">
+                <button type="submit" class="btn btn-primary" style="margin: -7px;"><img src="/Assets/theme3/dist/img/icon-back.png" style="height:32px;"></button>
+            </form> Thông tin tài liệu
+        </h3>
+        <div class="card-tools" style="display:flex">
+            <span onclick="CreaterCancel(@Model.ID)" style=" margin-right: 12px;"><img src="/Assets/theme3/dist/img/icon-remove.png" style="height:32px;"></span>
+
+
+        </div>
+    </div>
+
+    @using (Html.BeginForm("Edit", "DocumentCore", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+        <div class="card-body">
+            <div class="row" style="background: #f6fcfd; padding-bottom: 15px;">
+                <div style="display:none">@Html.TextBoxFor(model => model.ID, new { @class = "form-control" })</div>
+                <div class='col-md-1'>
+                    <label>Nguồn gốc</label>
+                    @Html.DropDownListFor(model => model.Origin, lorigin, new { @class = "form-control", @style = "background: #f9d7d4;" })
+                </div>
+                <div class='col-md-2'>
+                    <label>Loại</label>
+                    @Html.DropDownListFor(model => model.ReasonType, ltype, new { @class = "form-control", @style = "background: #f9d7d4;" })
+                </div>
+                <div class='col-md-1'>
+                    <label>Version</label>
+                    @Html.TextBoxFor(model => model.Version, new { @class = "form-control", @style = "background: #f9d7d4;" })
+
+                </div>
+                <div class='col-md-5'>
+                    <label>Loại tài liệu</label>
+                    @Html.DropDownListFor(model => model.GroupID, lgroups, new { @class = "form-control select2", @onchange = "groupchange()", @id = "groupSelect" })
+                </div>
+                <div class='col-md-1' id="isType" style="display:none">
+                    <label>Loại bản vẽ</label>
+                    @Html.DropDownListFor(model => model.TypeDrawing, typeDrawing, new { @class = "form-control select2" })
+                </div>
+                @*chức năng upload lại tài liệu*@
+                <div class='col-md-2'>
+                    <label class="control-label">File đính kèm</label>
+                  
+                    <div class='input-group'>
+                        @if (typefile != "null")
+                        {
+                            if (typefile == "mp4")
+                            {
+                                <a href="@Url.Action("ViewFileSFTP", "DocumentCore", new { id = Model.LinkFile })" style=" width: 57%;cursor:pointer" target="_blank"><input class="form-control" id="a1" readonly type="text" value="@Model.LinkFile" style="background: #f9d7d4;"></a>
+
+                            }
+                            else if (typefile == "pdf")
+                            {
+                                <a href="~/PDF/ViewPDFSFTP?idftp=@Model.LinkFile&Path=vhewvewv25127" style=" width: 57%;cursor:pointer" target="_blank"><input class="form-control" id="a1" readonly type="text" value="@Model.LinkFile" style="background: #f9d7d4;"></a>
+                            }
+                            else
+                            {
+                                <a href="/DocumentCore/DownloadFileSFTP/@Model.LinkFile" style="width: 57%; cursor: pointer "><input class="form-control" id="a1" readonly type="text" value="@Model.LinkFile" style="background: #f9d7d4;"></a>
+                            }
+                        }
+                        else
+                        {
+                            <input class="form-control" id="a1" readonly type="text" value="" style="background: #f9d7d4;">
+                        }
+
+                        <div class=" input-group-append">
+                            <div class="input-group-text" style="padding:0">
+                                <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                    <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
+                                    <input type='file' id="files" name="item.Files">
+                                </div>
+                                <div class="btn btn-default btn-file" style="padding: 0 4px;  background: none; border: none;">
+                                    @if (typefile != "null")
+                                    {
+                                        if (typefile == "pdf")
+                                        {
+                                            <a href="~/PDF/ViewPDFSFTP?idftp=@Model.LinkFile&Path=vhewvewv25127" style=" width: 57%;cursor:pointer" target="_blank">
+                                                <img src="/Assets/theme3/dist/img/icon-cloud-download.png" style="height: 32px">
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <a href="/DocumentCore/DownloadFileSFTP/@Model.LinkFile" style="width: 57%; cursor: pointer ">
+                                                <img src="/Assets/theme3/dist/img/icon-cloud-download.png" style="height: 32px">
+                                            </a>
+                                        }
+                                    }
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:none"> <input id="LinkFile" name="LinkFile" type="text" value="@Model.LinkFile">  </div>
+                    <script>
+
+                        $(document).ready(function () {
+
+                            $("#files").change(function () {
+                                openNav();
+                                var data = new FormData();
+                                var files = $("#files").get(0).files;
+                                for (i = 0; i < files.length; i++) {
+                                    data.append("files" + i, files[i]);
+                                }
+                                var sizefile = Math.round(files[0].size / 1024);
+                                var namefile = files[0].name;
+                                var typefile = namefile.split('.').pop();
+                                document.getElementById("a1").value = namefile;
+
+                                closeNav();
+                                if (files.length > 0) {
+                                    $.ajax({
+                                        type: 'POST',
+                                        url: "/DocumentCore/uploadFileSFTP?sizef=" + sizefile,
+                                        data: data,
+                                        contentType: false,
+                                        processData: false,
+                                        success: function (response) {
+                                            console.log(response);
+                                            var idlinksftp = JSON.parse(response.idsftp);
+                                            document.getElementById("LinkFile").value = idlinksftp;
+                                            document.getElementById("nutluuthongtin").style.display = "block";
+                                        },
+                                    });
+                                }
+                            });
+
+                        });
+                    </script>
+                </div>
+                @*//lỗi hiện mã vật tư*@
+                <div class='col-md-2'>
+                    <label>Tìm Sản Phẩm</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control tenvt" id="tenvt" placeholder="tìm theo mã ERP, mã khách, tên..." style=" background: #d6ffa7;">
+                        <div class="input-group-append btnFindVT" id="btnFindVT">
+                            <span class="btn btn-default"><i class="fa fa-search"></i></span>
+                        </div>
+                    </div>
+                </div>
+                @*List<SelectListItem>lproducts = new List<SelectListItem>();*@
+                <div class='col-md-6'>
+                    <label>Chọn Sản Phẩm</label>
+                    @Html.DropDownListFor(model => model.ItemID, lproducts, new { @class = "form-control", @style = "background: #f9d7d4;" })
+                </div>
+
+                <div class='col-md-4'>
+                    <label>Mã tài liệu</label>
+                    @Html.TextBoxFor(model => model.DocCode, new { @class = "form-control", @style = "background: #f9d7d4;" })
+                </div>
+
+
+
+                <div class='col-md-8'>
+                    <label>Diễn giải</label>
+                    @Html.TextBoxFor(model => model.Description, new { @class = "form-control" })
+                </div>
+
+                <div class='col-md-4'>
+                    <label>Gắn Tag - key word</label>
+                    <select id="selectTag" class="form-control select2" multiple="multiple" data-placeholder="Empty" style="width: 100%; ">
+                        @foreach (var item in mTagListDefault)
+                        {
+                            if (mTag.Contains(item) == true)
+                            {
+                                <option value="@item" selected>@item</option>
+                            }
+                            else
+                            {
+                                <option value="@item">@item</option>
+                            }
+                        }
+                    </select>
+                    <input type="hidden" id="Tag" name="Tag" value="@Model.Tag" />
+                </div>
+                <div class='col-md-12'>
+                    <label>Lý do yêu cầu</label>
+                    @Html.TextAreaFor(model => model.ReasonDesc, new { @class = "form-control", @rows = "5" })
+                </div>
+
+            </div>
+
+            <div class="row" style="margin-top: 30px; background: #d8ffe1; padding-bottom: 15px; ">
+                <div class="col-12 text-center" style=" background: #9cf148; padding: 8px 12px;">
+                    <h4 style="margin: 0px;">KÝ DUYỆT 1</h4>
+                </div>
+                <div class="col-12 table-responsive">
+                    <table class="table table-striped table-bordered table-hover" style="text-align: center;">
+                        <thead>
+                            <tr>
+                                <th style="width: 50%">TBP</th>
+                                <th style="width: 50%">QMS</th>
+                            </tr>
+                        </thead>
+                        @*chức năng Comment*@
+                        <tbody>
+                            <tr id="row_0">
+
+                                <td style="">
+                                    @if (Model.Approve1 == null)
+                                    {
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                <img style="width:48px" src='/Assets/theme3/dist/img/icon-wait2.png' />
+                                            </button>
+                                            <div class="dropdown-menu float-right" role="menu">
+                                                <a class="dropdown-item" onclick="ChangeApprove1(@Model.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                <a class="dropdown-item" onclick="ChangeApprove1(@Model.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        if (Model.Approve1 == true)
+                                        {
+
+                                            <div class="btn-group">
+                                                <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                    <img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' />
+                                                </button>
+                                                <div class="dropdown-menu float-right" role="menu">
+                                                    <a class="dropdown-item" onclick="ChangeApprove1(@Model.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                    <a class="dropdown-item" onclick="ChangeApprove1(@Model.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+
+                                            <div class="btn-group">
+                                                <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                    <img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                                </button>
+                                                <div class="dropdown-menu float-right" role="menu">
+                                                    <a class="dropdown-item" onclick="ChangeApprove1(@Model.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                    <a class="dropdown-item" onclick="ChangeApprove1(@Model.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                                </div>
+                                            </div>
+                                        }
+
+                                    }
+                                </td>
+                                <td style="">
+                                    @if (Model.Approve2 == null)
+                                    {
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                <img style="width:48px" src='/Assets/theme3/dist/img/icon-wait2.png' />
+                                            </button>
+                                            <div class="dropdown-menu float-right" role="menu">
+                                                <a class="dropdown-item" onclick="ChangeApprove2(@Model.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                <a class="dropdown-item" onclick="ChangeApprove2(@Model.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        if (Model.Approve2 == true)
+                                        {
+
+                                            <div class="btn-group">
+                                                <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                    <img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' />
+                                                </button>
+                                                <div class="dropdown-menu float-right" role="menu">
+                                                    <a class="dropdown-item" onclick="ChangeApprove2(@Model.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                    <a class="dropdown-item" onclick="ChangeApprove2(@Model.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+
+                                            <div class="btn-group">
+                                                <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                    <img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                                </button>
+                                                <div class="dropdown-menu float-right" role="menu">
+                                                    <a class="dropdown-item" onclick="ChangeApprove2(@Model.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                    <a class="dropdown-item" onclick="ChangeApprove2(@Model.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                                </div>
+                                            </div>
+                                        }
+
+                                    }
+                                </td>
+
+                            </tr>
+                            <tr id="row_0">
+                                <td>
+                                    @if (Model.Approve1 != null && Model.Approve1Date != null)
+                                    {
+                                        <span> @Model.Approve1Name @Model.Approve1Date.Value.ToString("dd/MM/yy")</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (Model.Approve2 != null && Model.Approve2Date != null)
+                                    {
+                                        <span> @Model.Approve2Name @Model.Approve2Date.Value.ToString("dd/MM/yy")</span>
+                                    }
+
+
+                                </td>
+                            </tr>
+                            <tr id="row_0">
+                                <td>
+
+                                    <input type="hidden" name="DocID" value="@Model.ID" />
+                                    <label>Ghi chú <span style="color:red; font-style:italic">@(Model.Note1Date != null ? "("+ Model.Note1Date.Value.ToString("dd/MM/yyyy") +")" : "" )</span></label>
+                                    <textarea class="form-control" name="Note1" id="Note1" style="background: #fffde7;" rows="3">@Model.Note1</textarea>
+                                    <button style=" margin-top: 8px;" onclick="NoteApprove1(@Model.ID)" class="btn btn-info form-control">Gửi ghi chú</button>
+
+
+                                </td>
+                                <td>
+
+                                    <input type="hidden" name="DocID" value="@Model.ID" />
+                                    <label>Ghi chú <span style="color:red; font-style:italic">@(Model.Note2Date != null ? "("+ Model.Note2Date.Value.ToString("dd/MM/yyyy") +")" : "" )</span></label>
+                                    <textarea class="form-control" name="Note2" id="Note2" style="background: #fffde7;" rows="3">@Model.Note2</textarea>
+                                    <button style=" margin-top: 8px;" onclick="NoteApprove2(@Model.ID)" class="btn btn-info form-control">Gửi ghi chú</button>
+
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="row" style="margin-top: 30px; background: #d3f0ff; padding-bottom: 15px; ">
+                <div class="col-12 text-center" style=" background: #8cd5f9; padding: 8px 12px;">
+                    <h4 style="margin: 0px;">BỘ PHẬN LIÊN QUAN CẦN XÁC NHẬN</h4>
+                </div>
+                <div class='col-6'>
+                    <label>Chọn phòng ban</label>
+                    <select id="selectTagD" class="form-control select2" multiple="multiple" data-placeholder="Empty" style="width: 100%; ">
+                        @*//chức năng sửa BP liên quan*@
+                        @if (listDept != null)
+                        {
+                            foreach (var item in listDept)
+                            {
+                                if (mTagGroup.Contains(item.ID) == true)
+                                {
+                                    <option value="@item.ID" selected>@item.Name</option>
+                                }
+                                else
+                                {
+                                    <option value="@item.ID">@item.Name</option>
+                                }
+                            }
+                        }
+                    </select>
+
+
+                    <input type="hidden" id="ListDept" name="ListDept" value="@Model.ListDept" />
+                </div>
+                <div class='col-6'>
+                    <label>Chọn nhân viên</label>
+                    <select id="selectTagP" class="form-control select2" multiple="multiple" data-placeholder="Empty" style="width: 100%; ">
+                        @if (listPer != null)
+                        {
+                            foreach (var item in listPer)
+                            {
+                                if (mTagPer.Contains(item.ID) == true)
+                                {
+                                    <option value="@item.ID" selected>@item.Name</option>
+                                }
+                                else
+                                {
+                                    <option value="@item.ID">@item.Name</option>
+                                }
+                            }
+                        }
+                    </select>
+
+                    <input type="hidden" id="ListPer" name="ListPer" value="@Model.ListPer" />
+
+                </div>
+            </div>
+
+            <div class="row" style="margin-top: 30px; background: #d3f0ff; padding-bottom: 15px; ">
+                <div class="col-12 text-center" style=" background: #8cd5f9; padding: 8px 12px;">
+                    <h4 style="margin: 0px;">BỘ PHẬN LIÊN QUAN NHẬN XÉT</h4>
+                </div>
+                <div class="col-6 table-responsive">
+                    <table class="table table-striped table-bordered table-hover" style="text-align: center;">
+                        <thead>
+                            <tr>
+                                <th style="width:100px">Dept</th>
+                                <th style="width:50px">Owner</th>
+                                <th style="width: 100px">Consider</th>
+                                <th style="">Comment</th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in listcomment)
+                            {
+                                <tr id="row_0">
+                                    <td>@item.DeptName</td>
+                                    <td><div style="width: 48px;height: 48px;border-radius: 50%;background: url('@item.OwnerImg');background-size: 48px;float: left;"></div></td>
+
+                                    <td style="">
+                                        @if (item.Approve == null)
+                                        {
+                                            <div class="btn-group">
+                                                <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                    <img style="width:48px" src='/Assets/theme3/dist/img/icon-wait2.png' />
+                                                </button>
+                                                <div class="dropdown-menu float-right" role="menu">
+                                                    <a class="dropdown-item" onclick="ChangeApproveC(@item.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                    <a class="dropdown-item" onclick="ChangeApproveC(@item.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            if (item.Approve == true)
+                                            {
+
+                                                <div class="btn-group">
+                                                    <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                        <img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' />
+                                                    </button>
+                                                    <div class="dropdown-menu float-right" role="menu">
+                                                        <a class="dropdown-item" onclick="ChangeApproveC(@item.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                        <a class="dropdown-item" onclick="ChangeApproveC(@item.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                                    </div>
+                                                </div>
+                                            }
+                                            else
+                                            {
+
+                                                <div class="btn-group">
+                                                    <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                        <img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                                    </button>
+                                                    <div class="dropdown-menu float-right" role="menu">
+                                                        <a class="dropdown-item" onclick="ChangeApproveC(@item.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                        <a class="dropdown-item" onclick="ChangeApproveC(@item.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                                    </div>
+                                                </div>
+                                            }
+
+                                        }
+                                    </td>
+                                    <td style="display:flex"><input class="form-control" id="notec-@item.DeptName" type="text" value="@item.Comment" placeholder="điền nhận xét" /><a onclick="ChangeComment(@item.ID,'@item.DeptName')" style="color:white" class="btn btn-success">Gửi</a></td>
+                                </tr>
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+                <div class="col-6 table-responsive">
+                    <table class="table table-striped table-bordered table-hover" style="text-align: center;">
+                        <thead>
+                            <tr>
+
+                                <th style="width:50px">Owner</th>
+                                <th style="width: 100px">Consider</th>
+                                <th style="">Comment</th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in listPcomment)
+                            {
+                                <tr id="row_0">
+
+                                    <td><div style="width: 48px;height: 48px;border-radius: 50%;background: url('@item.OwnerImg');background-size: 48px;float: left;"></div></td>
+                                    <td style="">
+                                        @if (item.Approve == null)
+                                        {
+                                            <div class="btn-group">
+                                                <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                    <img style="width:48px" src='/Assets/theme3/dist/img/icon-wait2.png' />
+                                                </button>
+                                                <div class="dropdown-menu float-right" role="menu">
+                                                    <a class="dropdown-item" onclick="ChangeApproveC(@item.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                    <a class="dropdown-item" onclick="ChangeApproveC(@item.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            if (item.Approve == true)
+                                            {
+
+                                                <div class="btn-group">
+                                                    <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                        <img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' />
+                                                    </button>
+                                                    <div class="dropdown-menu float-right" role="menu">
+                                                        <a class="dropdown-item" onclick="ChangeApproveC(@item.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                        <a class="dropdown-item" onclick="ChangeApproveC(@item.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                                    </div>
+                                                </div>
+                                            }
+                                            else
+                                            {
+
+                                                <div class="btn-group">
+                                                    <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                        <img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                                    </button>
+                                                    <div class="dropdown-menu float-right" role="menu">
+                                                        <a class="dropdown-item" onclick="ChangeApproveC(@item.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                        <a class="dropdown-item" onclick="ChangeApproveC(@item.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                                    </div>
+                                                </div>
+                                            }
+
+                                        }
+                                    </td>
+                                    <td style="display:flex"><input class="form-control" id="notec-@item.Owner" type="text" value="@item.Comment" placeholder="điền nhận xét" /><a onclick="ChangeComment(@item.ID,'@item.Owner')" style="color:white" class="btn btn-success">Gửi</a></td>
+                                </tr>
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12" style="background: #f1ea9b; padding: 20px;">
+                    <div class="table-responsive">
+                        <h1 class="text-center">DANH SÁCH TÀI LIỆU LIÊN QUAN</h1>
+                        <table class="table table-striped table-bordered table-hover" style=" background: #f8f9fa;">
+                            <thead>
+                                <tr>
+                                    <th>Tình trạng</th>
+                                    <th style="width:100px;">Người ban hành</th>
+                                    <th style="width:100px;">Người tạo</th>
+                                    <th>Loại</th>
+                                    <th>Version</th>
+                                    <th>Mã tài liệu</th>
+                                    <th>Tên/ Diễn giải</th>
+                                    <th>Lý do ban hành</th>
+                                    <th style="width:50px;">Detail</th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (listTheSame != null)
+                                {
+                                    foreach (var item in listTheSame)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @if (item.Status == "A")
+                                                {<span style=" color: #28a745; font-weight: bold;">SỬ DỤNG</span>}
+                                                @if (item.Status == "D")
+                                                {<span style="color: #dc3545; font-weight: bold;">NGƯNG SỬ DỤNG</span>}
+                                            </td>
+
+                                            <td>@item.CreateBy<br />@item.CreateDate.ToString("dd/MM/yy")</td>
+                                            <td>@item.CreateByDoc<br />@item.CreateDateDoc.ToString("dd/MM/yy")</td>
+
+                                            <td>
+                                                @if (item.ReasonType == "N")
+                                                {<span>Tạo Mới</span>}
+                                                @if (item.ReasonType == "U")
+                                                {<span>Cập Nhật</span>}
+                                            </td>
+                                            <td>@item.Version</td>
+                                            <td>@item.DocCode</td>
+                                            <td>@item.Description</td>
+                                            <td>@item.ReasonDes</td>
+                                            <td><a href="~/DocumentCoreOfficial/Edit/@item.ID"><img src="/Assets/theme3/dist/img/icon-viewmore.png"></a></td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12" style="background: #bfdd7399; padding: 20px;">
+                    <div class="table-responsive">
+                        <h1 class="text-center">DANH SÁCH SẢN PHẨM LIÊN QUAN ĐẾN TÀI LIỆU</h1>
+                        <table class="table table-striped table-bordered table-hover" style=" background: #f8f9fa;">
+                            <thead>
+                                <tr>
+                                    <th>Mã ERP</th>
+                                    <th>Mã khách hàng</th>
+                                    <th>Tên sản phẩm</th>
+                                    <th>Tên tài liệu</th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (listTheSameItem != null)
+                                {
+                                    foreach (var item in listTheSameItem)
+                                    {
+                                        <tr>
+                                            <td>@item.ItemID</td>
+                                            <td>@item.ItemID2</td>
+                                            <td>@item.ItemName</td>
+                                            <td>@item.GroupName</td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 30px; background: #d8ffe1; padding-bottom: 15px; ">
+                <div class="col-12 text-center" style=" background: #9cf148; padding: 8px 12px;">
+                    <h4 style="margin: 0px;">KÝ DUYỆT 2</h4>
+                </div>
+                <div class="col-12 table-responsive">
+                    <table class="table table-striped table-bordered table-hover" style="text-align: center;">
+                        <thead>
+                            <tr>
+                                <th style="width: 100%">BOD</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr id="row_0">
+
+
+                                <td style="">
+                                    @if (Model.Approve3 == null)
+                                    {
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                <img style="width:48px" src='/Assets/theme3/dist/img/icon-wait2.png' />
+                                            </button>
+                                            <div class="dropdown-menu float-right" role="menu">
+                                                <a class="dropdown-item" onclick="ChangeApprove3(@Model.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                <a class="dropdown-item" onclick="ChangeApprove3(@Model.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                            </div>
+                                        </div>
+                                    }
+                                    @*chức năng sửa thay đổi trạng thái duyệt*@
+                                    else
+                                    {
+                                        if (Model.Approve3 == true)
+                                        {
+
+                                            <div class="btn-group">
+                                                <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                    <img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' />
+                                                </button>
+                                                <div class="dropdown-menu float-right" role="menu">
+                                                    <a class="dropdown-item" onclick="ChangeApprove3(@Model.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                    <a class="dropdown-item" onclick="ChangeApprove3(@Model.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+
+                                            <div class="btn-group">
+                                                <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                    <img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                                </button>
+                                                <div class="dropdown-menu float-right" role="menu">
+                                                    <a class="dropdown-item" onclick="ChangeApprove3(@Model.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                    <a class="dropdown-item" onclick="ChangeApprove3(@Model.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                                </div>
+                                            </div>
+                                        }
+
+                                    }
+                                </td>
+                            </tr>
+                            <tr id="row_0">
+                                <td>
+                                    @if (Model.Approve3 != null && Model.Approve3Date != null)
+                                    {
+                                        <span> @Model.Approve3Name @Model.Approve3Date.Value.ToString("dd/MM/yy")</span>
+                                    }
+                                </td>
+                            </tr>
+                            <tr id="row_0">
+                                <td>
+                                    <input type="hidden" name="DocID" value="@Model.ID" />
+                                    <label>Ghi chú <span style="color:red; font-style:italic">@(Model.Note3Date != null ? "("+ Model.Note3Date.Value.ToString("dd/MM/yyyy") +")" : "" )</span></label>
+                                    <textarea class="form-control" name="Note3" id="Note3" style="background: #fffde7;">@Model.Note3</textarea>
+                                    <button style=" margin-top: 8px;" onclick="NoteApprove3(@Model.ID)" class="btn btn-info form-control">Gửi ghi chú</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <button type="submit" name="action" value="save" class="btn btn-success" style="width:100%; font-size:24px;" onclick="openNav()">Lưu thông tin</button>
+        </div>
+    }
+</div>

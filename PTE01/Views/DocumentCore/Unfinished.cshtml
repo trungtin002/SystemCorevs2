@@ -1,0 +1,222 @@
+﻿@model IEnumerable<Model.EF.DocumentCoreIndex>
+
+@{
+    ViewBag.Title = "Unfinished";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+@section jsFooter{
+    <script>
+        $('.select2').select2();
+        $('#chkAll').on('change', function () {
+            $('.chkItem').prop('checked', this.checked).trigger('change');
+        });
+        $(document).ready(function () {
+            $('#Permission3').val($("#selectTagP3").val());
+            $("#selectTagP3").change(function () {
+                $('#Permission3').val($("#selectTagP3").val());
+            });
+
+        });
+        $(document).on('change', '.chkItem', function () {
+            var ids = [];
+
+            $('.chkItem:checked').each(function () {
+                ids.push($(this).val());
+            });
+            console.log("trungfin:" + ids);
+            $('#Ids').val(ids.join(','));
+        });
+    </script>
+}
+<div class="row">
+    <div class="col-md-12" ">
+        <div class="card card-info card-outline">
+            <div class="card-header">
+                <h3 class="card-title">GỬI THÔNG BÁO</h3>
+
+
+            </div>
+            <div class="card-body">
+                @using (Html.BeginForm("SendNotification", "DocumentCore", FormMethod.Post))
+                {
+                    <div class="form-group">
+                        <select id="selectTagP3" class="form-control select2" multiple="multiple" data-placeholder="Chọn nhân viên" style="width: 100%; ">
+                            @foreach (var item in ViewBag.listUser)
+                            {
+                                <option value="@item.UserName">@item.FullName</option>
+
+                            }
+
+                        </select>
+                        <input type="hidden" id="Ids" name="Ids" />
+                        <input type="hidden" id="Permission3" name="users" value="" />
+                    </div>
+                    <button type="submit" class="form-control btn btn-success">Gửi thông báo</button>
+                }
+
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Danh sách chưa hoàn thành</h3>
+                <div class="card-tools" style="width:500px">
+                    @using (Html.BeginForm("unfinished", "DocumentCore", FormMethod.Get))
+                    {
+                        <input type="hidden" name="" />
+                        <div class="input-group">
+                            <select class=" form-control" name="DepID">
+                                <option value="">Chọn tất cả</option>
+                                @foreach (var item in ViewBag.listGroup)
+                                {
+                                    <option value="@item.Name" @(ViewBag.DepId == item.Name ? "selected" : "")>@item.Name</option>
+                                }
+
+                            </select>
+                            <select class=" form-control" name="type">
+                                <option value="">Chọn tất cả</option>
+                                <option value="1"@(ViewBag.type == 1 ? "selected" : "")>TBP chưa duyệt</option>
+                                <option value="2"@(ViewBag.type == 2 ? "selected" : "")>QMS chưa duyệt</option>
+                                <option value="3"@(ViewBag.type == 3 ? "selected" : "")>BOD chưa duyệt</option>
+                            </select>
+                            <div class="input-group-prepend">
+                                <button type="submit" class="input-group-text" id="inbaocao" style="font-size: 16px;">🔍</button>
+                            </div>
+                        </div>
+                    }
+
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th style="width: 2%;"><input type="checkbox" id="chkAll" /></th>
+                                <th style="width:50px">ID</th>
+                                <th style="width:50px;">TBP</th>
+                                <th style="width:50px;">QMS</th>
+                                <th style="width:50px;">BPLQ</th>
+                                <th style="width:50px;">BOD</th>
+                                <th style="width:50px;">Detail</th>
+                                <th style="width:100px;">Người ban hành</th>
+                                <th>BP</th>
+                                <th>Loại</th>
+                                <th>Diễn giải</th>
+                                <th>Lý do</th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td><input type="checkbox" class="chkItem" value="@item.ID" /></td>
+                                    <td>@item.ID</td>
+                                    <td>
+                                        @if (item.Approve1 == null)
+                                        {
+                                            <div class="btn-group">
+                                                <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                    <img style="width:48px" src='/Assets/theme3/dist/img/icon-wait2.png' />
+                                                </button>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            if (item.Approve1 == true)
+                                            {
+                                                <img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' />
+                                            }
+                                            else
+                                            {
+                                                <img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                            }
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.Approve2 == null)
+                                        {
+                                            <div class="btn-group">
+                                                <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                    <img style="width:48px" src='/Assets/theme3/dist/img/icon-wait2.png' />
+                                                </button>
+                                                
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            if (item.Approve2 == true)
+                                            {
+                                                <img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' />
+                                            }
+                                            else
+                                            {
+                                                <img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                            }
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.ApproveBPLQ == 3)
+                                        {
+                                            <img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' />
+                                        }
+                                        else if (item.ApproveBPLQ == 1)
+                                        {
+                                            <img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                        }
+                                        else if (item.ApproveBPLQ == 2)
+                                        {
+                                            <img style="width:48px" src='/Assets/theme3/dist/img/icon-wait2.png' />
+                                        }
+                                        else if (item.ApproveBPLQ == 0)
+                                        {
+                                            <img style="width:48px" src='/Assets/theme3/dist/img/na.png' />
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (item.Approve3 == null)
+                                        {
+                                            <div class="btn-group">
+                                                <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                    <img style="width:48px" src='/Assets/theme3/dist/img/icon-wait2.png' />
+                                                </button>
+                                                
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            if (item.Approve3 == true)
+                                            {
+                                                <img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' />
+                                            }
+                                            else
+                                            {
+                                                <img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                            }
+                                        }
+                                    </td>
+                                    <td><a href="~/DocumentCore/Edit/@item.ID"><img src="/Assets/theme3/dist/img/icon-viewmore.png"></a></td>
+                                    <td>@item.CreateBy <br />@item.CreateDate.ToString("dd/MM/yy")</td>
+                                    <td>@item.CreateGroupName</td>
+                                    <td>
+                                        @if (item.ReasonType == "N")
+                                        {<span>Tạo Mới</span>}
+                                        @if (item.ReasonType == "U")
+                                        {<span>Cập Nhật</span>}
+                                        @if (item.ReasonType == "BHL")
+                                        {<span>Ban Hành Lại</span>}
+                                    </td>
+                                    <td>@item.Desc</td>
+                                    <td>@item.ReasonDesc</td>
+                                    </tr>
+                            }
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

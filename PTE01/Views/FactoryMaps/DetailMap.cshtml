@@ -1,0 +1,292 @@
+﻿@model Model.EF.FactoryMaps
+@{
+    ViewBag.Title = "DetailMap";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+@section jsFooter{
+
+    <script>
+        var isDrawing;
+        let container = document.getElementById("map-container");
+        let img = document.getElementById("factory-map");
+
+        let startX, startY;
+        let selection = document.createElement("div");
+        selection.style.position = "absolute";
+        selection.style.border = "2px dashed blue";
+        container.appendChild(selection);
+
+        container.addEventListener("mousedown", function (e) {
+            // Nếu click vào device-box thì bỏ qua
+            if (e.target.classList.contains("device-box")) return;
+            isDrawing = true;
+            startX = e.offsetX;
+            startY = e.offsetY;
+
+            selection.style.left = startX + "px";
+            selection.style.top = startY + "px";
+            selection.style.width = 0;
+            selection.style.height = 0;
+            selection.style.display = "block";
+        });
+
+        container.addEventListener("mousemove", function (e) {
+            if (!isDrawing) return;
+
+
+            let width = e.offsetX - startX;
+            let height = e.offsetY - startY;
+
+            selection.style.width = width + "px";
+            selection.style.height = height + "px";
+        });
+
+        container.addEventListener("mouseup", function (e) {
+
+            if (!isDrawing) return;
+
+            let width = selection.offsetWidth;
+            let height = selection.offsetHeight;
+
+            // Nếu chỉ click (không kéo đủ lớn) thì bỏ qua
+            if (width < 5 || height < 5) {
+                selection.style.display = "none";
+                isDrawing = false;
+                startX = null;
+                return;
+            }
+
+            let imageWidth = img.clientWidth;
+            let imageHeight = img.clientHeight;
+
+            let xPercent = startX / imageWidth;
+            let yPercent = startY / imageHeight;
+            let wPercent = width / imageWidth;
+            let hPercent = height / imageHeight;
+
+            openModal(xPercent, yPercent, wPercent, hPercent);
+
+            isDrawing = false;
+            startX = null;
+        });
+        var deviceModal = document.getElementById('deviceModal');
+
+        deviceModal.addEventListener('hidden.bs.modal', function () {
+
+            // Ẩn khung chọn
+            selection.style.display = "none";
+
+            // Reset trạng thái
+            isDrawing = false;
+            startX = null;
+            startY = null;
+
+            // Optional: reset kích thước
+            selection.style.width = 0;
+            selection.style.height = 0;
+        });
+    </script>
+    <script>
+        function openModal(x, y, w, h) {
+
+            document.querySelector('input[name="XPercent"]').value = x;
+            document.querySelector('input[name="YPercent"]').value = y;
+            document.querySelector('input[name="WidthPercent"]').value = w;
+            document.querySelector('input[name="HeightPercent"]').value = h;
+
+            var modal = new bootstrap.Modal(document.getElementById('deviceModal'));
+            modal.show();
+        }
+        function DeleteScale(id, mapId) {
+            if (confirm("Bạn có chắc muốn xóa thiết bị này?")) {
+                $.ajax({
+                    url: '/FactoryMaps/DeleteDevice',
+                    type: 'POST',
+                    data: { Id: id, mapId: mapId },
+                    success: function () {
+                        location.reload();
+                    },
+                    error: function () {
+                        alert("Không thể xóa thiết bị.");
+                    }
+                });
+            }
+        }
+        function EditDevice(mapId, id) {
+
+            var device = $('select[name="device"]').val();
+            var ip = $('input[name="Ip"]').val();
+            $.ajax({
+                url: '/FactoryMaps/EditDevice',
+                type: 'POST',
+                data: {
+                    device: device,
+                    Ip: ip,
+                    mapId: mapId,
+                    Id: id
+                },
+                success: function (res) {
+
+                    var modal = bootstrap.Modal.getInstance(
+                        document.getElementById('deviceModal')
+                    );
+                    modal.hide();
+
+                    location.reload();
+                },
+                error: function () {
+                    alert("Không thể cập nhật thiết bị.");
+                }
+            });
+        }
+    </script>
+    <script>
+        $('.device-box').click(function () {
+            var id = $(this).data('id');
+            isDrawing = false;
+
+            $.ajax({
+                url: '/FactoryMaps/DetailDevice',
+                type: 'GET',
+                data: { Id: id },
+                success: function (response) {
+
+                    $('#modal-container').html(response);
+                    $('#detailModal').modal('show');
+                },
+                error: function () {
+                    alert("Không thể tải chi tiết thiết bị.");
+                }
+            });
+        });
+
+    </script>
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Sơ đồ thông tin @Model.Name</h3>
+                <div class="card-tools" style="display:flex">
+                    @using (Html.BeginForm("DeleteMap", "FactoryMaps", FormMethod.Post))
+                    {
+                        <input type="hidden" name="Id" value="@Model.ID" />
+                        <button type="submit" class="btn btn-danger btn-sm" data-toggle="modal">
+                            Xóa
+                        </button>
+                    }
+
+                    <button type="button" class="btn btn-warning btn-sm" data-toggle="modal" data-target="#editFactoryModal">
+                        Sửa
+                    </button>
+
+                </div>
+            </div>
+            <div class="card-body" style="text-align:center">
+                <div id="map-container" style="position:relative; display:inline-block;">
+                    <img id="factory-map"
+                         src="@Url.Content("~/Data/FactoryMaps/" + Model.Map)"
+                         style="display:block; max-width:100%; height:auto;" />
+
+                    @foreach (var device in ViewBag.MapDevice)
+                    {
+                        <div class="device-box"
+                             data-id="@device.ID"
+                             style="position:absolute;
+                                    left:@(device.XPercent * 100)%;
+                                    top:@(device.YPercent * 100)%;
+                                    width:@(device.WidthPercent * 100)%;
+                                    height:@(device.HeightPercent * 100)%;
+                                    background-image:url('@device.ImgDevice');
+                                    background-size:cover;
+                                    cursor:pointer;">
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="deviceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Thêm Thiết Bị Vào Map</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            @using (Html.BeginForm("CreateScale", "FactoryMaps", FormMethod.Post))
+            {
+                <div class="modal-body">
+
+                    <!-- Chọn Device -->
+                    <div class="mb-3">
+                        <label class="form-label">Thiết bị</label>
+                        <select name="DeviceID" class="form-control select2" required>
+                            <option value="">-- Chọn thiết bị --</option>
+                            @foreach (var d in ViewBag.Devices)
+                            {
+                                <option value="@d.ID">@d.Name</option>
+                            }
+                        </select>
+                    </div>
+
+                    <!-- IP -->
+                    <div class="mb-3">
+                        <label class="form-label">IP Address</label>
+                        <input type="text" name="IpAddress" class="form-control" />
+                    </div>
+
+                    <!-- Hidden tọa độ -->
+                    <input type="hidden" name="XPercent" />
+                    <input type="hidden" name="YPercent" />
+                    <input type="hidden" name="WidthPercent" />
+                    <input type="hidden" name="HeightPercent" />
+                    <input type="hidden" name="MapId" value="@Model.ID" />
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+<div id="modal-container"></div>
+<!-- Modal -->
+<div class="modal fade" id="editFactoryModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+        <form id="factoryForm" method="post" action="/FactoryMaps/EditMap" enctype="multipart/form-data">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Chỉnh sửa Factory</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" value="@Model.ID" name="ID" />
+                    <div class="form-group">
+                        <label>Tên Factory</label>
+                        <input type="text" name="Name" class="form-control" value="@Model.Name" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Hình ảnh</label>
+                        <input type="file" name="ImgMap" class="form-control" value="@Model.Map" accept="image/*" required />
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-success">Lưu</button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+</div>

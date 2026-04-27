@@ -1,0 +1,222 @@
+﻿@model Model.EF.DefectHandling
+@{
+    ViewBag.Title = "Edit";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+<style>
+    /* Màu cho từng option khi xổ xuống */
+    option[value="Opened"] {
+        color: #007bff;
+        font-weight: bold;
+    }
+    /* Blue */
+    option[value="Delayed"] {
+        color: #ffc107;
+        font-weight: bold;
+    }
+    /* Yellow/Orange */
+    option[value="Done"] {
+        color: #28a745;
+        font-weight: bold;
+    }
+    /* Green */
+    option[value="Dropped"] {
+        color: #dc3545;
+        font-weight: bold;
+    }
+    /* Red */
+
+    /* Lớp bổ trợ để đổi màu toàn bộ thẻ select */
+    .status-opened {
+        border-left: 5px solid #007bff;
+        color: #007bff;
+        font-weight: bold;
+    }
+
+    .status-delayed {
+        border-left: 5px solid #ffc107;
+        color: #997404;
+        font-weight: bold;
+    }
+
+    .status-done {
+        border-left: 5px solid #28a745;
+        color: #28a745;
+        font-weight: bold;
+    }
+
+    .status-dropped {
+        border-left: 5px solid #dc3545;
+        color: #dc3545;
+        font-weight: bold;
+    }
+</style>
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Thông tin ghi nhận Defect</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <label>Phân xưởng</label>
+                        <select class="form-control" name="Factory">
+                            <option value="">--- Chọn Phân Xưởng ---</option>
+                            <option value="Phân Xưởng 1" @(Model.Factory == "Phân Xưởng 1" ? "selected" : "")>
+                                Phân Xưởng 1
+                            </option>
+                            <option value="Phân Xưởng LH" @(Model.Factory == "Phân Xưởng LH" ? "selected" : "")>
+                                Phân Xưởng LH
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label>Thiết bị</label>
+                        <select class="form-control" name="DeviceID">
+                            <option value="">--- Chọn Thiết Bị ---</option>
+                            @foreach (var item in ViewBag.device)
+                            {
+                                <option value="@item.ID" @(Model.DeviceID.ToString() == item.ID ? "selected" : "" )>@item.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label>Loại defect</label>
+                        <select class="form-control" name="DefectType">
+                            <option value="">--- Chọn Loại defect ---</option>
+
+                            <option value="1" @(Model.DefectType == 1 ? "selected" : "")>
+                                Khiếm khuyết nhỏ (Minor defect)
+                            </option>
+
+                            <option value="2" @(Model.DefectType == 2 ? "selected" : "")>
+                                Thiếu điều kiện cơ bản (Lack of basic condition)
+                            </option>
+
+                            <option value="3" @(Model.DefectType == 3 ? "selected" : "")>
+                                Vùng khó tiếp cận (Hard to reach area)
+                            </option>
+
+                            <option value="4" @(Model.DefectType == 4 ? "selected" : "")>
+                                Nguồn gây bẩn (Source of contamination)
+                            </option>
+
+                            <option value="5" @(Model.DefectType == 5 ? "selected" : "")>
+                                Nguồn gây hư sản phẩm (Quality defect source)
+                            </option>
+
+                            <option value="6" @(Model.DefectType == 6 ? "selected" : "")>
+                                Hạng mục không cần thiết (Unnecessary items)
+                            </option>
+
+                            <option value="7" @(Model.DefectType == 7 ? "selected" : "")>
+                                Khiếm khuyết về an toàn (Unsafe condition)
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-8">
+                        <label>Mô tả defect</label>
+                        <textarea class="form-control" rows="@(Model.FixRequestID!=null ? 9 : 12)" name="Description">@Model.Description</textarea>
+                        @if (Model.FixRequestID != null)
+                        {
+                            
+                                <label> <span style="color:blue; font-style:italic">Phiếu YCSC</span></label>
+                                <a href="@Url.Action("Edit", "FixRequest", new { id = Model.FixRequestID })" class="btn btn-warning form-control">Phiếu yêu cầu sửa chữa</a>
+                            
+                        }
+                    </div>
+                    <div class="col-md-4">
+                        <label>Hình ảnh defect</label>
+                        <input type="text" class="form-control" name="ImageDefect" accept="image/*" disabled style="" value="@Model.ImageDefect" />
+
+                        <a href="@Url.Content("~/Data/DefectHandling/" + Model.ImageDefect)" target="_blank"><img id="preview" src="@Url.Content("~/Data/DefectHandling/" + Model.ImageDefect)" style="margin-top:10px; max-width:200px;" /></a>
+                    </div>
+                   
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">
+                    Xác nhận xử lý Defect
+                </h3>
+
+            </div>
+            <div class="card-body">
+                @using (Html.BeginForm("Edit", "DefectHandling", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                {
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label>Trang thái</label>
+                            <select class="form-control" id="Status" name="Status">
+                                <option value="Opened" @(Model.Status == "Opened" ? "selected" : "")>Opened</option>
+                                <option value="Delayed" @(Model.Status == "Delayed" ? "selected" : "")>Delayed</option>
+                                <option value="Done" @(Model.Status == "Done" ? "selected" : "")>Done</option>
+                                <option value="Dropped" @(Model.Status == "Dropped" ? "selected" : "")>Dropped</option>
+                            </select>
+
+                            <script>
+                                $(document).ready(function () {
+                                    function updateStatusColor() {
+                                        var select = $('#Status');
+                                        var val = select.val();
+
+                                        select.removeClass('status-opened status-delayed status-done status-dropped');
+
+                                        if (val === "Opened") select.addClass('status-opened');
+                                        else if (val === "Delayed") select.addClass('status-delayed');
+                                        else if (val === "Done") select.addClass('status-done');
+                                        else if (val === "Dropped") select.addClass('status-dropped');
+                                    }
+
+                                    updateStatusColor();
+                                    $('#Status').change(function () {
+                                        updateStatusColor();
+                                    });
+                                });
+                            </script>
+                        </div>
+
+                        <style>
+                            .link-input input {
+                                cursor: pointer;
+                                transition: all 0.2s ease;
+                            }
+
+                            .link-input:hover input {
+                                border-color: #0d6efd; 
+                                box-shadow: 0 0 5px rgba(13,110,253,0.5);
+                                background-color: #f0f8ff; 
+                            }
+                        </style>
+                        <div class="col-md-8">
+                            <label>Hình ảnh sao hoàn thành</label>
+                            @if (Model.ImageComplete != null)
+                            {
+                                <a href="@Url.Content("~/Data/DefectHandling/" + Model.ImageComplete)"class="link-input" target="_blank"><input class="form-control" readonly  value="@Model.ImageComplete" /></a>
+                            }
+                            else
+                            {
+                                <input type="file" class="form-control" name="fileComplete" accept="image/*" />
+                            }
+
+                        </div>
+                        <div class="col-md-12">
+                            <label>Biện pháp khác phục</label>
+                            <textarea class="form-control" name="SolutionDes" rows="5">@Model.SolutionDes</textarea>
+                        </div>
+                        <div class="col-md-12" style=" margin-top: 15px;">
+                            <button type="submit" class="btn btn-success form-control">Lưu Thông Tin</button>
+                        </div>
+                    </div>
+                }
+
+            </div>
+        </div>
+    </div>
+</div>
+

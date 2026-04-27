@@ -1,0 +1,132 @@
+﻿@model PagedList.IPagedList<Model.EF.M4MRequestIndexSendMail>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "IndexSendMail";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+@section jsFooter{
+    <script>
+        $(document).ready(function () {
+            $('.select2').select2()
+            initMethodSelect();
+
+        });
+    </script>
+    <script>
+        function initMethodSelect() {
+            const method = $('#listDep');
+
+            method.select2({
+                tags: true,
+                tokenSeparators: [','],
+                width: 'resolve',
+                closeOnSelect: false
+            });
+
+            method.on('change', function () {
+                let selected = method.select2('data');
+                let text = selected.map(item => item.id).join(', ');
+                $('#listDepString').val(text);
+
+            });
+        }
+    </script>
+    <script>
+        // Khi "chọn tất cả"
+        $('#checkAll').change(function () {
+            $('.checkItem').prop('checked', $(this).prop('checked'));
+        });
+
+        // Nếu bỏ chọn 1 ô trong body => bỏ chọn "tất cả"
+        $('.checkItem').change(function () {
+            if (!$(this).prop('checked')) {
+                $('#checkAll').prop('checked', false);
+            }
+            if ($('.checkItem:checked').length === $('.checkItem').length) {
+                $('#checkAll').prop('checked', true);
+            }
+        });
+
+    </script>
+}
+@using (Html.BeginForm("PublishList", "M4MRequest", FormMethod.Post))
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card card-success card-outline">
+                <div class="card-header">Chọn bộ phận <strong style="color: blue; font-style: italic">(nếu gửi all thì bỏ trống)</strong></div>
+                <div class="card-body">
+                    <select multiple class="select2 form-control" id="listDep">
+                        @foreach (var item in ViewBag.Group)
+                        {
+                            <option value="@item.Value">@item.Text</option>
+                        }
+                    </select>
+                    <input type="hidden" name="listDep" id="listDepString" value="" />
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <div class="card card-primary card-outline">
+                <div class="card-header">
+                    Danh sách 4M chờ thông báo
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered ">
+                            <thead>
+                                <tr>
+                                    <td>
+                                        <input type="checkbox" id="checkAll" />
+                                    </td>
+                                    <td>ID</td>
+                                    <td>Người tạo, ngày tạo</td>
+                                    <td>Mã sản phẩm</td>
+                                    <td>Khách hàng</td>
+                                    <td>Nội dung thay đổi</td>
+                                    <td>Ngày dự kiến áp dụng</td>
+                                    <td>Chi tiết</td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td><input type="checkbox" name="docsID" class="checkItem" value="@item.ID" data-id="@item.ID" /></td>
+                                        <td>@item.ID</td>
+                                        <td>
+                                            @item.CreateName
+                                            <div class="tooltipImage" style="background-image: url('@item.CreateImage');margin-top: 6px; background-size: 35px;">
+                                                <span>
+                                                    <img src="@item.CreateImage" style="width: 100px;">
+                                                    <p>@item.CreateBy</p>
+                                                </span>
+                                            </div>
+                                            <p style="margin:0">Created @item.CreateDate.ToString("dd/MM/yyyy")</p>
+                                        </td>
+                                        <td>@item.ItemID</td>
+                                        <td>@item.Customer</td>
+                                        <td>@item.Content</td>
+                                        <td>@item.ApplyDate.Value.ToString("dd/MM/yyyy")</td>
+                                        <td>
+                                            <a href="/M4MRequest/Detail/@item.ID"><img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/icon-viewmore.png" /></a>
+                                        </td>
+                                    </tr>
+                                }
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer clearfix">
+                    <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                        @Html.PagedListPager(Model, page => Url.Action("IndexSendMail", new { page, @searchString = @ViewBag.SearchString }))
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <button class="form-control btn btn-success" type="submit" style="font-size:24px">Gửi Thông Báo</button>
+        </div>
+    </div>
+}

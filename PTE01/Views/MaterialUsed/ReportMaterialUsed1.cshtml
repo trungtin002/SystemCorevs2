@@ -1,0 +1,156 @@
+﻿@model  Model.View.ListString
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+
+    List<Model.EF.UserAPI> listper = ViewBag.listper;
+    List<Model.EF.MaterialUsed> listmUsed = ViewBag.listmUsed;
+    //List<Model.EF.WarehouseDetail5> listmReceiver = ViewBag.listmReceiver;
+    List<Model.View.Dropdownlist2> listItem = ViewBag.listItem;
+    DateTime date1s = ViewBag.date1s;
+    DateTime date2s = ViewBag.date2s;
+    double sonhan = 0; double soxai = 0;
+}
+@section jsFooter
+{
+
+    <script src="/Assets/theme3/plugins/datepicker/js/bootstrap-datetimepicker.js"></script>
+    <script>
+        $(function () {
+            $('.form_datetime').datetimepicker({
+                format: 'mm/dd/yyyy hh:ii',
+                todayBtn: 1,
+                autoclose: 1,
+                todayHighlight: 1,
+            });
+            $('.select2').select2()
+        })
+    </script>
+    <script>
+        $(function () {
+            $("#date1s").datepicker();
+            $("#date2s").datepicker();
+        })
+    </script>
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<div class="card card-primary card-outline">
+    <div class="card-header">
+        <h3 class="card-title">Thống kê chênh lệch vật tư đã nhận và sử dụng</h3>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-7">
+                <label class="control-label">Personal</label><br>
+                <input class="form-control" id="group" name="group" value="@ViewBag.group"/>                            
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    <label>Start:</label>
+                    <div class="input-group date form_datetime" data-link-field="date1s">
+                        <input class="form-control" type="text" value='@date1s.ToString("MM/dd/yyyy HH:mm")' readonly>
+                        <span class="input-group-addon"><span class="glyphicon glyphicon-remove"></span></span>
+                        <span class="input-group-addon"><span class="glyphicon glyphicon-th"></span></span>
+                        <div class="input-group-prepend">
+                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                        </div>
+                    </div>
+                    <input id="date1s" name="date1s" class="form-control" type="hidden" value='@date1s.ToString("MM/dd/yyyy HH:mm")'>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    <label>End:</label>
+                    <div class="input-group date form_datetime" data-link-field="date2s">
+                        <input class="form-control" type="text" value='@date2s.ToString("MM/dd/yyyy HH:mm")' readonly>
+                        <span class="input-group-addon"><span class="glyphicon glyphicon-remove"></span></span>
+                        <span class="input-group-addon"><span class="glyphicon glyphicon-th"></span></span>
+                        <div class="input-group-prepend">
+                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                        </div>
+                    </div>
+                    <input id="date2s" name="date2s" class="form-control" type="hidden" value='@date2s.ToString("MM/dd/yyyy HH:mm")'>
+                </div>
+            </div>
+            <div class="col-md-1 text-center">
+                <label class="control-label">Search:</label>
+                <div class="form-group">
+                    <a class="btn btn-primary btn-outline" style="width: 100%; background: #fff;" id="inbaocao"><i class="fa fa-search" style="font-size: 22px; font-weight: bold;"></i></a>
+                </div>
+            </div>
+        </div>
+        <script>
+            $(document).ready(function () {
+
+                $("#inbaocao").click(function () {
+                    var group = $("#group").val();
+                    var start = $('#date1s').val();
+                    var end = $('#date2s').val();
+                    $('#inbaocao').attr("href", '/MaterialUsed/ReportMaterialUsed1?group=' + group + '&start=' + start + '&end=' + end); 
+                });
+            });
+        </script>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title"> Result</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    @if (listper != null)
+                    {
+                        foreach (var person in listper)
+                        {
+                            <h1>@person.Name @person.CodeID</h1>
+                            <div class="table-responsive">
+                                <table class="table table-striped table-bordered table-hover" style="width:100%;table-layout:fixed">
+                                    <thead>
+                                        <tr>
+                                            <th>Thông tin Vật Tư</th>
+                                            <th>Tổng SL Nhận</th>
+                                            <th>Tổng SL Sử dụng</th>
+                                            <th>Chênh Lệch</th>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (listItem != null)
+                                        {
+                                            foreach (var item in listItem)
+                                            {
+                                                {
+                                                    //sonhan = listmReceiver.Where(x => x.Receiver == person.Username && x.MaterialCode == item.ID).Sum(x => x.Amount);
+                                                    soxai = listmUsed.Where(x => x.CreateBy == person.Username && x.ItemCode == item.ID).Sum(x => x.Qty);
+                                                }
+                                                if (sonhan != 0 || soxai != 0)
+                                                {
+                                                <tr>
+                                                    <td>@item.ID - @item.Name</td>
+                                                    <td>@(sonhan *-1)</td>
+                                                    <td>@soxai</td>   
+                                                    <td>@(soxai- sonhan)</td>
+                                                </tr>
+                                                }
+                                                //{
+                                                //    sonhan = 0;
+                                                //    soxai = 0;
+                                                //}
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+
+                    }
+
+                </div>                   
+            </div>
+        </div>
+    </div>
+</div>

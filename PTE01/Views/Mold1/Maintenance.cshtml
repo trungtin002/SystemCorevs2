@@ -1,0 +1,150 @@
+﻿@model  PagedList.IPagedList<Model.EF.MoldMaintenance>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Maintenance";
+    Layout = ViewBag.IsPartial == true ? null : "~/Views/Shared/_Theme3.cshtml";
+    int stt = 1;
+}
+
+<script>
+    $(document).ready(function () {
+        $('.date').datepicker();
+    });
+    $(document).on("click", ".open-editM", function (e) {
+        e.preventDefault();
+        var id = $(this).data("id");
+        console.log(id)
+        $.get("/Mold1/DetailM/" + id, function (html) {
+            $("#editMoldForm").html(html);
+            console.log(html)
+            $("#editMModal").modal("show");
+
+            $("#editMoldForm").find("script").each(function () {
+                $.globalEval(this.text || this.textContent || this.innerHTML || '');
+            });
+        }).fail(function (xhr) {
+            alert("Không tải được chi tiết: " + xhr.responseText);
+        });
+    });
+    $(document).on("click", ".open-createM1", function (e) {
+        e.preventDefault();
+        var id = $(this).data("id");
+        console.log(id)
+        $.get("/Mold1/CreateM/", function (html) {
+            $("#createMaintenance").html(html);
+            $("#MoldID").val(id);
+            $("#createM1Modal").modal("show");
+
+            $("#createMaintenance").find("script").each(function () {
+                $.globalEval(this.text || this.textContent || this.innerHTML || '');
+            });
+        }).fail(function (xhr) {
+            alert("Không tải được chi tiết: " + xhr.responseText);
+        });
+    });
+    
+</script>
+
+
+
+
+
+<div class="card card-primary card-outline">
+    <div class="card-header">
+        <h3 class="card-title">Lịch sử bảo trì của Khuôn</h3>
+        <div class="card-tools">
+            <a href="" class="open-createM1" data-toggle="tooltip" data-id="@ViewBag.moldID" title="Thêm mới "><i class="fa fa-plus-circle" style="font-size: 32px; color: red"></i></a>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th width="2%">ID</th>
+                        <th>Ngày chuyển khuôn</th>
+                        <th>Ngày hoàn thành </th>
+                        <th style="width:6%">Trạng thái</th>
+                        <th style="width:5%">Checklist</th>
+                        <th style="width:5%">Chi tiết</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@stt</td>
+                            <td>@(item.DateMove != null ? item.DateMove.Value.ToShortDateString() : "")</td>
+                            <td>@(item.DateReceipt != null ? item.DateReceipt.Value.ToShortDateString() : "")</td>
+                            <td style="text-align:center">
+                                @if (item.ComfirmBy != null)
+                                {
+                                    <img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/icon-passed.png" />
+                                }
+                                else
+                                {
+                                    <img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/icon-time-re.png" />
+                                }
+                            </td>
+                            <td style="text-align:center">
+                                @if (!string.IsNullOrEmpty(item.TicketFinish))
+                                {
+                                    <a href="@Url.Content(item.TicketFinish)" target="_blank">
+                                        <img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/icon-pdf.png" />
+                                    </a>
+                                }
+                                else
+                                {
+                                    <img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/icon-cloud-upfile.png" />
+                                }
+                            </td>
+                            <td style="text-align:center"><a href="" data-id="@item.ID" class="open-editM"><img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/icon-viewmore.png" /></a></td>
+                        </tr>
+                        stt++;
+                    }
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer clearfix">
+        <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+            @Html.PagedListPager(Model, page => Url.Action("Maintenance", new { page, moldID = ViewBag.moldID }))
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="createM1Modal" tabindex="-1" role="dialog" aria-labelledby="createM1ModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createMModalLabel">Thêm mới bảo trì</h5>
+                <button type="button" class="close" data-dismiss="modal" style="width: 70px; font-size: 20px;"><i class="fa fa-2x fa-times-circle-o" style=" color: #dc3545;"></i></button>
+            </div>
+            <div class="modal-body">
+                <div id="createMaintenance">
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="editMModal" tabindex="-1" role="dialog" aria-labelledby="editMModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="eidtMModalLabel">Thêm mới bảo trì</h5>
+                <button type="button" class="close" data-dismiss="modal" style="width: 70px; font-size: 20px;"><i class="fa fa-2x fa-times-circle-o" style=" color: #dc3545;"></i></button>
+            </div>
+            <div class="modal-body">
+                <div id="editMoldForm">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+

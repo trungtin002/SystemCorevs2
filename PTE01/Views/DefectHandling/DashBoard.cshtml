@@ -1,0 +1,161 @@
+﻿@model List<Model.EF.DefectHandlingDashBoard>
+@{
+    //Layout = "~/Views/Shared/_Theme3.cshtml";
+    ViewBag.Title = "DashBoard";
+}
+<style>
+    .table-clean {
+        background-color: white;
+        border: 1px solid #dee2e6;
+    }
+        /* Header xám nhạt, chữ đậm */
+        .table-clean thead th {
+            background-color: #b5daff9e;
+            color: #333;
+            font-weight: 600;
+            border-bottom: 2px solid #dee2e6 !important;
+            padding: 12px;
+        }
+        /* Cột tiêu đề bên trái */
+        .table-clean tbody td:first-child {
+            text-align: left;
+            font-weight: 600;
+            background-color: #e5ffda;
+            width: 280px;
+        }
+    /* Font số chuyên dụng cho bảng dữ liệu */
+    .num-data {
+        font-family: 'Consolas', 'Monaco', monospace;
+        font-size: 1.05rem;
+        font-weight:bold;
+        font-style:italic
+    }
+    /* Màu sắc nhẹ nhàng cho các trạng thái */
+    .val-safety {
+        color: #0056b3;
+    }
+
+    .val-quality {
+        color: #6f42c1;
+    }
+
+    .val-warning {
+        color: #d68102;
+    }
+
+    .val-danger {
+        color: #bd2130;
+        font-weight: bold;
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Tổng quát Defect Handling</h3>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered table-clean text-center">
+                        <thead>
+                            <tr>
+                                <th>Chỉ số thống kê</th>
+                                @foreach (var item in Model)
+                                {
+                                    <th>@item.GroupName</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Defect tìm thấy</td>
+                                @foreach (var item in Model)
+                                {
+                                    <td class="num-data">@item.TotalDefects</td>
+                                }
+                            </tr>
+                            <tr>
+                                <td>Trung bình Defect / người</td>
+                                @foreach (var item in Model)
+                                {
+                                    <td class="num-data text-muted">@item.AvgDefectsPerPerson</td>
+                                }
+                            </tr>
+                            <tr>
+                                <td>Lỗi An toàn</td>
+                                @foreach (var item in Model)
+                                {
+                                    <td class="num-data val-safety">@item.SafetyDefects</td>
+                                }
+                            </tr>
+                            <tr>
+                                <td>Lỗi Chất lượng</td>
+                                @foreach (var item in Model)
+                                {
+                                    <td class="num-data val-quality">@item.QualityDefects</td>
+                                }
+                            </tr>
+                            <tr>
+                                <td>Tỉ lệ Open Defect (%)</td>
+                                @foreach (var item in Model)
+                                {
+                                    <td class="num-data val-warning">@item.OpenDefectRate%</td>
+                                }
+                            </tr>
+                            <tr>
+                                <td>Quá hạn > 30 ngày</td>
+                                @foreach (var item in Model)
+                                {
+                                    <td class="num-data @(item.OpenDefectOver30Days > 0 ? "val-danger" : "text-muted")">
+                                        @item.OpenDefectOver30Days
+                                    </td>
+                                }
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header text-center">
+                <strong style="color:blue; font-style:italic;font-size:24px">Chi tiết số defect tìm thấy trên người</strong>
+            </div>
+            <div class="card-body">
+                <canvas id="employeeChart" style="height:300px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var ctx = document.getElementById('employeeChart').getContext('2d');
+        var myChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(ViewBag.Labels), 
+                datasets: [{
+                    label: 'Số defect',
+                    data: @Html.Raw(ViewBag.Values), 
+                    backgroundColor: '#4d9de3',
+                    borderColor: '#e67e22',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, ticks: { stepSize: 2 } }
+                },
+                plugins: {
+                    legend: { display: false } 
+                }
+            }
+        });
+    });
+</script>

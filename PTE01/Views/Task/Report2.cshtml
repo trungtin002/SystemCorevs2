@@ -1,0 +1,341 @@
+﻿@{
+    ViewBag.Title = "Report";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+
+    Model.View.TaskFullBPView1 detail = ViewBag.detail;
+    List<Model.View.Dropdownlist2> listgroup = ViewBag.listgroup;
+    long idgroup = ViewBag.idgroup;
+    long nam = ViewBag.nam;
+    long thang = ViewBag.thang;
+    int namhientai = DateTime.Today.Year;
+
+    string ngaythangnam = "ReportMH" + DateTime.Now.ToUniversalTime();
+    int svalue1 = 0;
+    int svalue2 = 0;
+    int svalue3 = 0;
+    int svalue4 = 0;
+    int svalue5 = 0;
+    int svalue6 = 0;
+    int tongdiem = 0;
+    int tongtytrong = 0;
+    double diemtrungbinh = 0;
+    int tongnhiemvu = 0;
+
+}
+@section jsFooter
+{
+
+
+}
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-primary">
+            <div class="card-header">
+                <h3 class="card-title">SEARCH</h3>
+            </div>
+            <div class="card-body">
+                @using (Html.BeginForm("Report2", "Task", FormMethod.Get))
+                {
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="control-label" style="color: #FF5722;">Bộ Phận</label><br>
+                            <select class="form-control" value="" id="idgroup" name="idgroup" style=" background: #e5ffe6; font-weight: bold;">
+                                @foreach (var item in listgroup)
+                                {
+                                    <option value="@item.ID">@item.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="control-label" style="color: #FF5722;">Tháng</label><br>
+                            <select class="form-control" value="" id="thang" name="thang" style=" background: #e5ffe6; font-weight: bold;">
+                                @for (int i = 1; i <= 12; i++)
+                                {
+                                    <option value="@i">THÁNG @i</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="control-label" style="color: #FF5722;">Năm</label><br>
+                            <select class="form-control" value="" id="nam" name="nam" style=" background: #e5ffe6; font-weight: bold;">
+                                @for (int i = 2020; i <= namhientai; i++)
+                                {
+                                    <option value="@i">NĂM @i</option>
+                                }
+                            </select>
+                        </div>
+                        <script type="text/javascript">
+                            $(document).ready(() => {
+                                $("#idgroup option[value='@ViewBag.idgroup']").prop('selected', true);
+                                $("#idgroup").val('@ViewBag.idgroup');
+                                $("#thang option[value='@ViewBag.thang']").prop('selected', true);
+                                $("#thang").val('@ViewBag.thang');
+                                 $("#nam option[value='@ViewBag.nam']").prop('selected', true);
+                                $("#nam").val('@ViewBag.nam');
+                            });
+                        </script>
+
+                        <div class="col-md-4 text-center">
+                            <label class="control-label">Search:</label>
+                            <div class="form-group">
+                                <button class="btn btn-primary btn-outline" type="submit" style="width: 100%; background: #fff; ">  <i class="fa fa-search" style="font-size: 22px; font-weight: bold; color: #2196F3;"></i></button>
+                            </div>
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+        </div>
+
+
+
+
+    </div>
+</div>
+
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title"> <span id="sokq" style="color:red;font-weight:bold;"></span> REPORT</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-8">
+                        <div id="barchart" style="height:400px;"></div>
+                    </div>
+                    <div class="col-4">
+                        <div id="piechart" style="height:400px;"></div>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    @foreach (var nv in detail.listPer)
+                    {
+                        if (detail.listTask.Where(x => x.Owner == nv.UserName).ToList().Count() > 0)
+                        {
+                            { tongdiem = 0; tongtytrong = 0; diemtrungbinh = 0; tongnhiemvu = 0; }
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="card card-primary card-outline">
+                                        <div class="card-header">
+                                            <center><h3 class="card-title "><b>@nv.FullName</b></h3></center>
+                                        </div>
+
+                                        <div class="card-body box-profile">
+                                            <div class="text-center">
+                                                @if (nv.Image != null)
+                                                {<img class="profile-user-img img-fluid img-circle" src="@nv.Image" alt="link hình bị lỗi" style="width: 120px; height: 160px; border-radius: 0%;border:none">}
+                                                else
+                                                { <img class="profile-user-img img-fluid img-circle" src="/Assets/theme3/dist/img/user.png" alt="User profile picture">}
+                                            </div>
+                                            <h3 class="profile-username text-center">Mã NV: @nv.UserID</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- /.col -->
+                                <div class="col-md-9">
+                                    <div class="card card-primary card-outline">
+                                        <div class="card-header">
+                                            <h3 class="card-title">Tình trạng công việc</h3>
+                                            <div class="card-body p-0">
+                                                <div class="row">
+                                                    <div class="col-12">
+                                                        @*<div id="infor_@nv.UserID" style="width: 100%; "></div>*@
+                                                        <div id="barchart_@nv.UserID" style="width: 100%; height: 200px;"></div>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="card card-info card-outline collapsed-card">
+                                        <div class="card-header">
+                                            <h3 class="card-title">Chi tiết công việc</h3>
+                                            <div class="card-tools"><button type="button" class="btn btn-tool" data-widget="collapse"><i class="fa fa-level-down"></i></button></div>
+                                        </div>
+                                        <div class="card-body" style="display: none;">
+                                            <table class="table table-bordered" id="inputdata">
+                                                <thead>
+                                                    <tr>
+                                                        <th style="width:120px">Create by</th>
+                                                        @*<th style="width:90px">Start date</th>*@
+                                                        <th style="width:120px">Owner</th>
+                                                        <th style="width:90px">Deadline</th>
+                                                        <th>Tag</th>
+                                                        <th>Task Name</th>
+                                                        <th style="width:90px">Status</th>
+                                                        <th style="width:90px">FinishDate</th>
+                                                        <th style="width:90px">% Complete</th>
+                                                        <th>Đánh giá KQ</th>
+                                                        @*<th>Tỉ trọng</th>*@
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+
+                                                    @foreach (var item in detail.listTask)
+                                                    {
+                                                        if (nv.UserName == item.Owner)
+                                                        {
+                                                            <tr id="row_@item.ID">
+                                                                <td>@item.CreateBy</td>
+                                                                @*<td>@if (@item.CreateDate != null){<span> @item.CreateDate.Value.ToString("dd/MM/yyyy")</span>}</td>*@
+                                                                <td>@item.Owner</td>
+                                                                <td>@item.Deadline.ToString("dd/MM/yyyy")</td>
+                                                                <td>@item.listTag</td>
+                                                                <td><a href="~/Task/Edit/@item.ID" target="_blank"> @item.Subject</a></td>
+                                                                <td>
+                                                                    @if (item.Status < -2 || item.Status > 3)
+                                                                    {
+                                                                        <span>Error</span>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        switch (item.Status)
+                                                                        {
+                                                                            case 0: <span>Delay</span> { nv.value1 = nv.value1 + 1; svalue1 = svalue1 + 1; }; break;
+                                                                            case 1: <span>Open</span>{ nv.value2 = nv.value2 + 1; svalue2 = svalue2 + 1; }; break;
+                                                                            case 2: <span>Completed-Delay</span>{ nv.value3 = nv.value3 + 1; svalue3 = svalue3 + 1; }; break;
+                                                                            case 3: <span>Completed</span>{ nv.value4 = nv.value4 + 1; svalue4 = svalue4 + 1; }; break;
+                                                                            case -1: <span>Cancel</span>{ nv.value5 = nv.value5 + 1; svalue5 = svalue5 + 1; }; break;
+                                                                            case -2: <span>Refused </span>{ nv.value6 = nv.value6 + 1; svalue6 = svalue6 + 1; }; break;
+                                                                        }
+                                                                    }
+                                                                </td>
+                                                                <td>
+                                                                    @if (item.FinishDate != null)
+                                                                    {<span>@item.FinishDate.Value.ToString("dd/MM/yyyy")</span>}
+                                                                </td>
+                                                                <td>@item.Rate</td>
+                                                                <td>
+                                                                    @if (item.Imqualified < 1 || item.Status > 4)
+                                                                    {
+                                                                        <span>0</span>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        switch (item.Imqualified)
+                                                                        {
+                                                                            case 1: <span>(<span style="color:red">1đ</span>)Không đạt</span>; break;
+                                                                            case 2: <span>(<span style="color:red">2đ</span>)Cần cố gắng</span>; break;
+                                                                            case 3: <span>(<span style="color:red">3đ</span>)Đạt yêu cầu</span>; break;
+                                                                            case 4: <span>(<span style="color:red">4đ</span>)Vượt yêu cầu</span>; break;
+                                                                        }
+                                                                    }
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    }
+                                                    <script type="text/javascript">
+                                                    google.charts.load("current", { packages: ["corechart"] });
+                                                    google.charts.setOnLoadCallback(drawChart);
+                                                    function drawChart() {
+                                                        var data = google.visualization.arrayToDataTable([
+                                                          ["Loai", "SL", { role: "style" }],
+                                                            @{<text>['Delay', @(nv.value1), "#f3776e"],</text>}
+                                                            @{<text>['Open', @nv.value2, "#FFEB3B"],</text>}
+                                                            @{<text>['Completed-Delay', @nv.value3, "#03A9F4"],</text>}
+                                                            @{<text>['Completed', @nv.value4, "#4CAF50"],</text>}                                                         
+                                                        ]);
+                                                        var view = new google.visualization.DataView(data);
+                                                        view.setColumns([0, 1,
+                                                                         {
+                                                                             calc: "stringify",
+                                                                             sourceColumn: 1,
+                                                                             type: "string",
+                                                                             role: "annotation"
+                                                                         },
+                                                                         2]);
+                                                        var options = {
+                                                            bar: { groupWidth: "95%" },
+                                                            legend: { position: "none" },
+                                                        };
+                                                        var chart = new google.visualization.BarChart(document.getElementById("barchart_@nv.UserID"));
+                                                        chart.draw(view, options);
+                                                    }
+                                                    </script>
+                                                </tbody>
+                                            </table>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    google.charts.load('current', { 'packages': ['corechart'] });
+    google.charts.setOnLoadCallback(drawChart);
+
+    function drawChart() {
+
+        var data = google.visualization.arrayToDataTable([
+          ['Task Status', 'Rate'],
+
+               @{<text>['Delay', @svalue1],</text>}
+                @{<text>['Open', @svalue2],</text>}
+                 @{<text>['Completed-Delay', @svalue3],</text>}
+                 @{<text>['Completed', @svalue4],</text>}
+        ]);
+        var options = {
+            title: '',
+            colors: ['#f3776e', '#FFEB3B', '#03A9F4', '#4CAF50']
+        };
+        var chart = new google.visualization.PieChart(document.getElementById('piechart'));
+        chart.draw(data, options);
+    }
+</script>
+<script type="text/javascript">
+    google.charts.load('current', { 'packages': ['bar'] });
+    google.charts.setOnLoadCallback(drawChart);
+    function drawChart() {
+        var data = google.visualization.arrayToDataTable([
+            ['Nhân viên', 'Delay', 'Open', 'Completed-Delay', 'Completed'],
+          @foreach(var nv in detail.listPer)
+          {             
+                  <text>
+                             ['@nv.FullName.Replace("â", "a").Replace("á", "a").Replace("à", "a").Replace("ý", "y").Replace("ô", "o").Replace("ó", "o").Replace("ò", "o").Replace("í", "i").Replace("ì", "i").Replace("ê", "e").Replace("é", "e").Replace("É", "E").Replace("è", "e").Replace("ú", "u")', @nv.value1, @nv.value2, @nv.value3, @nv.value4],
+                 </text>              
+           }
+        ]);
+           var options = {
+               chart: {},
+               title: '',
+               bars: 'horizontal',
+               isStacked: true,
+               role: "annotation",
+               series: {
+                   0: { color: '#f3776e' }, // Màu cho 'Loại 1' (index 0)
+                   1: { color: '#FFEB3B' },  // Màu cho 'Loại 2' (index 1)
+                   2: { color: '#03A9F4' }, // Màu cho 'Loại 3' (index 2)
+                   3: { color: '#4CAF50' } // Màu cho 'Loại 3' (index 2)
+               },
+
+            };
+              var chart = new google.charts.Bar(document.getElementById('barchart'));
+              chart.draw(data, google.charts.Bar.convertOptions(options));
+    }
+</script>
+
+

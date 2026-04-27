@@ -1,0 +1,161 @@
+﻿@model Model.EF.MoldReport
+@{
+    ViewBag.Title = "Report";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    IEnumerable<SelectListItem> Cus = ViewBag.Cus;
+}
+@section jsFooter{
+    <script>
+        $(".date").datepicker();
+        $(".select2").select2();
+    </script>
+
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Report</h3>
+
+
+            </div>
+            <div class="card-body">
+                @using (Html.BeginForm("Report", "Mold1", FormMethod.Get))
+                {
+                    <div class="row">
+
+                        <div class="col-md-9">
+                            <label class="control-label">Chọn khách hàng</label><br>
+                            <select class="form-control select2" name="cusID">
+                                <option value="">Chọn khách hàng</option>
+                                @foreach (var item in Cus)
+                                {
+                                    <option value="@item.Value" @(ViewBag.cusID == item.Value ? "selected" : "")>@item.Text</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="control-label">Chọn ngày</label><br>
+                            <div class="form-group">
+                                <div class="input-group mb-3">
+                                    <input type="text" name="selectDate" class="date form-control"value="@(ViewBag.selectDate != null ? ((DateTime)ViewBag.selectDate).ToString("MM/dd/yyyy") : "")"
+ autocomplete="off" />
+                                    <div class="input-group-append">
+                                        <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                        <div class="col-md-1 text-center">
+                            <label class="control-label">Search:</label>
+                            <div class="form-group">
+                                <button class="btn btn-primary btn-outline" type="submit" style="width: 100%;"><i class="fa fa-search" style="font-size: 22px; font-weight: bold;"></i></button>
+                            </div>
+                        </div>
+
+
+                    </div>
+                }
+
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="row">
+
+                    <div class="col-md-12">
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th></th>
+                                        <th>Loại Khuôn</th>
+                                        <th>Số lượng</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>1</td>
+                                        <td>Số khuôn đang sản xuất bình thường</td>
+                                        <td>
+                                            <a href="@Url.Action("Index", "Mold1", new { searchString = "", type = 4, selectDate = ViewBag.selectDate })">
+                                                @Model.MoldNormal
+                                            </a>
+                                        </td>
+                                    </tr>
+
+                                    <tr style="background: #ff9494">
+                                        <td>2</td>
+                                        <td>Số khuôn quá hạn bảo trì</td>
+                                        <td>
+                                            <a href="@Url.Action("Index", "Mold1", new { searchString = "", type = 1, selectDate = ViewBag.selectDate })">
+                                                @Model.OverMain
+                                            </a>
+                                        </td>
+                                    </tr>
+
+                                    <tr style="background: var(--yellow)">
+                                        <td>3</td>
+                                        <td>Số khuôn gần quá hạn bảo trì</td>
+                                        <td>
+                                            <a href="@Url.Action("Index", "Mold1", new { searchString = "", type = 2, selectDate = ViewBag.selectDate })">
+                                                @Model.NearOverMain
+                                            </a>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>4</td>
+                                        <td>Số khuôn đang sửa chữa</td>
+                                        <td>
+                                            <a href="@Url.Action("Index", "Mold1", new { searchString = "", type = 5, selectDate = ViewBag.selectDate })">
+                                                @Model.RepairDoing
+                                            </a>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>5</td>
+                                        <td>Số khuôn đang bảo trì</td>
+                                        <td>
+                                            <a href="@Url.Action("Index", "Mold1", new { searchString = "", type = 3, selectDate = ViewBag.selectDate })">
+                                                @Model.MainDoing
+                                            </a>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>6</td>
+                                        <td>Số khuôn đã hoàn thành sửa chữa trong tháng</td>
+                                        <td>
+                                            <a href="@Url.Action("Index", "Mold", new { searchString = "", type = 6, selectDate = ViewBag.selectDate })">
+                                                @Model.TotalRepairMonth
+                                            </a>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>7</td>
+                                        <td>Số khuôn đã hoàn thành bảo trì trong tháng</td>
+                                        <td>
+                                            <a href="@Url.Action("Mold1", "Mold", new { searchString = "", type = 7, selectDate = ViewBag.selectDate })">
+                                                @Model.TotalMainMonth
+                                            </a>
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+

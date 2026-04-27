@@ -1,0 +1,84 @@
+﻿@model PagedList.IPagedList<Model.View.BOMIndex>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title"> @{Html.RenderAction("UMViewDetail", "UserManual", new { item = ViewBag.uManual }); }BOM</h3>
+                <div class="card-tools">
+                    <div class="btn-group" style="height:40px;margin-top:-20px">
+                        <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-toggle="dropdown">
+                            <i class="fa fa-filter"></i>
+                        </button>
+                        <div class="dropdown-menu float-right" role="menu">
+                            <a class="dropdown-item" href="/BOMItem/IndexE?type=D">Default</a>
+                            <a class="dropdown-item" href="/BOMItem/IndexE?type=E">Estimate</a>
+                            <a class="dropdown-item" href="/BOMItem/IndexE?type=J">Job</a>
+                        </div>
+                    </div>
+                    <a href="/BOMItem/CreateE" data-toggle="tooltip" title="Thêm mới "><i class="fa fa-plus-circle" style="font-size: 40px; color: red"></i></a>
+                    <div style="float:left">
+                        @using (Html.BeginForm("IndexE", "BOMItem", FormMethod.Get))
+                        {
+                            <div class="input-group " style="width: 150px;">
+                                <input type="text" value="@ViewBag.SearchString" name="searchString" class="form-control float-right" placeholder="tìm kiếm">
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Thông Tin SP</th>
+                                <th>Line / Máy</th>
+                                <th>Loại</th>
+                                <th>Công đoạn</th>
+                                <th>Thông tin chỉnh sửa</th>
+                                <th>Ghi Chú</th>
+                                <th>Duyệt</th>
+                                <th>Xem</th>
+                                <th>Copy</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@item.ID</td>
+                                    <td>
+                                        @item.IDItem <br />@item.ItemName
+                                    </td>
+                                    <td>@item.Machine</td>
+                                    <td>@item.TypeName</td>
+                                    <td>@item.Oper</td>
+                                    <td>@item.ModifyName - @item.ModifyDate.ToString("dd/MM/yyyy")</td>
+                                    <td>@item.Note</td>
+                                    <td>  @Html.Raw(item.Approved ? "<img src='/Assets/theme3/dist/img/icon-Approved2.png' style='width:64px;height:64px'/>" : "")</td>
+                                    <td> <a href="/BOMItem/Edit/@item.ID"><img src="~/Assets/theme3/dist/img/icon-viewmore.png"></a> </td>
+                                    <td><a href="/BOMItem/Copy/@item.ID"><img src="~/Assets/theme3/dist/img/icon-copy.png"></a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer clearfix">
+
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("Index", new { page, @searchString = @ViewBag.SearchString, type = @ViewBag.Type }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

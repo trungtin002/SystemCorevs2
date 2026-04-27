@@ -1,0 +1,142 @@
+﻿@model PagedList.IPagedList<Model.EF.ItemSimilarPending>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "ListRequestApprove";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+@section jsFooter{
+    <script>
+
+        $(document).on("change", ".approveCheck", function () {
+
+            var checkbox = $(this);
+            if (!confirm("Bạn có chắc muốn duyệt mục này không?")) {
+                checkbox.prop("checked", false);
+                return;
+            }
+
+
+            if (!checkbox.is(":checked")) return;
+
+            var id1 = checkbox.data("id1");
+            var id2 = checkbox.data("id2");
+            var types = checkbox.data("type");
+
+            $.ajax({
+                url: '/ItemSimilar/ApproveItemSimilar',
+                type: 'POST',
+                data: {
+                    id1: id1,
+                    id2: id2,
+                    types: types
+                },
+                success: function (res) {
+
+                    location.reload();
+
+                },
+                error: function () {
+                    alert("Approve failed");
+                    checkbox.prop("checked", false);
+                }
+            });
+
+        });
+
+    </script>
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+            @using (Html.BeginForm("ListRequestApprove", "ItemSimilar", FormMethod.Get))
+            {
+                <div class="card-header">
+                    <h3 class="card-title">Danh sách chờ duyệt</h3>
+
+                    <div class="card-tools" style="display:flex">
+
+                        <input type="text" class="form-control" name="searching" value="@ViewBag.SearchString" />
+                        <button class="btn btn-outline-success" type="submit">🔍</button>
+                        <div class="btn-group" style="height:40px">
+                            <a href="/ItemSimilar/Create" data-toggle="tooltip" title="Thêm mới "><i class="fa fa-plus-circle" style="font-size: 40px; color: red"></i></a>
+                        </div>
+                    </div>
+
+                </div>
+            }
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="table-responsive">
+                            <table class="table table-hover table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Người yêu cầu</th>
+                                        <th>Item1 (gốc)</th>
+                                        <th>Item2</th>
+                                        <th style="text-align:center; width:10%">Duyệt</th>
+                                        <th style="width: 4%;">Chi tiết</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr>
+
+                                            <td>
+                                                @item.ModifyByName -
+                                                @item.ModifyByGroup
+                                                <div class="tooltipImage" style="background-image: url('@item.ModifyByImage');margin-top: 6px; background-size: 35px;">
+                                                    <span>
+                                                        <img src="@item.ModifyByImage" style="width: 100px;">
+                                                        <p>@item.ModifyBy</p>
+                                                    </span>
+                                                </div>
+                                                <p style="margin:0">Created @item.ModifyDate.ToShortDateString() </p>
+                                            </td>
+                                            <td>@item.ItemID1</td>
+                                            <td>@item.ItemID2</td>
+                                            <td style="text-align:center">
+                                                @if (item.Status)
+                                                {
+                                                    <i class="fa fa-2x fa-check-circle" style="color: #007bff"></i>
+                                                    <br />
+                                                    if (item.ApproveDate != null)
+                                                    {
+                                                        <p>@item.ApproveBy - @item.ApproveDate.Value.ToShortDateString()</p>
+                                                    }
+
+                                                }
+                                                else
+                                                {
+                                                    <input type="checkbox" style="transform:scale(2.5)"
+                                                           class=" approveCheck"
+                                                           data-id1="@item.ItemID1"
+                                                           data-id2="@item.ItemID2"
+                                                           data-type="@item.TypeS" />
+                                                }
+                                            </td>
+                                            <td>
+                                                <a href="@Url.Action("Edit","ItemSimilar",
+                                                                new { item1 = item.ItemID1, item2 = item.ItemID2, type = item.TypeS })">
+                                                    <img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/icon-viewmore.png" />
+                                                </a>
+                                            </td>
+                                        </tr>
+
+                                    }
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer clearfix">
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("ListRequestApprove", new { page, searching = @ViewBag.SearchString }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

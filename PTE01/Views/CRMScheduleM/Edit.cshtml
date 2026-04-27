@@ -1,0 +1,408 @@
+﻿@model Model.EF.CRMScheduleM
+
+@{
+    ViewBag.Title = "Edit";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    var listU = (IEnumerable<Model.View.UserView2>)ViewBag.listUser;
+    var nguoinhan = new List<SelectListItem>();
+    nguoinhan.Add(new SelectListItem
+    {
+        Text = "Select PIC",
+        Value = "",
+        Selected = true
+    });
+    foreach (var item in listU)
+    {
+
+        nguoinhan.Add(new SelectListItem
+        {
+            Text = item.FullName,
+            Value = item.UserName,
+        });
+
+    }
+    var option = new List<SelectListItem>();
+    option.Add(new SelectListItem
+    {
+        Text = "Không",
+        Value = "1"
+    });
+    option.Add(new SelectListItem
+    {
+        Text = "PIC sắp xếp",
+        Value = "2"
+    });
+    option.Add(new SelectListItem
+    {
+        Text = "Marketing hỗ trợ",
+        Value = "3"
+    });
+}
+
+@section jsFooter
+{
+    <script src="/Assets/plugin/ckfinder/ckfinder.js"></script>
+    <script>
+        $(function () {
+            $('.select2').select2()
+            $(".date1").datepicker(
+                {
+                    dateFormat: 'mm/dd/yy',
+                    changeMonth: true,
+                    changeYear: true,
+                    numberOfYears: 1,
+                    numberOfMonths: 1,
+                    yearRange: "-90:+10",
+                    onSelect: function (selectedDate) {
+                        // we can write code here
+                    }
+                });
+        })
+    </script>
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <a href="~/Home/CRM"><img src="~/Assets/theme3/dist/img/home6.png" style="width: 48px; float: left; margin: -10px 10px -10px -10px; " /></a>   <h3 class="card-title">Schedule Meeting Info</h3>
+            </div>
+            <div class="card-body">
+                <div class="tab-content">
+
+                    @using (Html.BeginForm("Edit", "CRMScheduleM", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                    {
+                        @Html.AntiForgeryToken()
+
+                        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                    <div class="row">
+                        <div class="col-md-12">
+                            <label>Tiêu đề</label>
+                            @Html.TextBoxFor(model => model.Name, new { @class = "form-control" })
+                        </div>
+                        <div class="col-md-2">
+                            <label>Ngày</label>
+                            <div class="input-group mb-3">
+                                <input autocomplete="off" class="date1 form-control" id="Date1" name="Date1" type="text" value="@Model.Date1.ToString("MM/dd/yyyy")">
+                                <div class=" input-group-append">
+                                    <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class='col-md-2'>
+                            <div class="bootstrap-timepicker">
+                                <div class="form-group">
+                                    <label>Thời gian</label>
+                                    <div class="input-group">
+                                        @Html.TextBoxFor(model => model.Time, "{0: HH:mm}", new { @class = "time1 form-control", @autocomplete = "off", @required = "required" })
+                                        <div class="input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-clock-o"></i></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <label>Sales PIC</label>
+                            @Html.DropDownListFor(model => model.IDPIC, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })
+                        </div>
+                        <div class="col-md-3">
+                            <label>Địa điểm</label>
+                            @Html.TextBoxFor(model => model.Location, new { @class = "form-control" })
+                        </div>
+                        <div class="col-md-7">
+                            <label>Tên khách hàng</label>
+                            @Html.DropDownListFor(model => model.IDCon, null, new { @class = "form-control select2", @style = "width: 100%;" })
+                        </div>
+                        <div class="col-md-3">
+                            <label>Website</label>
+                            @Html.TextBoxFor(model => model.Website, new { @class = "form-control" })
+                        </div>
+                        <div class="col-md-2">
+                            <label>Tệp đính kèm</label>
+                            <div class='input-group'>
+                                @if (Model.LinkFile != null)
+                                {
+                                    <a href="@Url.Content(@Model.LinkFile)" style="width: 70%;" name="LinkFile" target="_blank"><input class="form-control" id="a1" readonly type="text" value="@Model.LinkFile" style="background: #f9d7d4;" /></a>
+
+                                }
+                                else
+                                {
+                                    <input class="form-control" id="a1" readonly type="text" value="" name="LinkFile" style="background: #f9d7d4;" />
+                                }
+                                <div class=" input-group-append">
+                                    <div class="input-group-text" style="padding:0">
+                                        <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                            <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
+                                            <input type='file' id="files1" accept="application/pdf" name="LinkFile">
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <script>
+                                $(document).ready(function () {
+
+                                    $("#files1").change(function () {
+
+                                        var data = new FormData();
+                                        var files = $("#files1").get(0).files;
+                                        for (i = 0; i < files.length; i++) {
+                                            data.append("files" + i, files[i]);
+                                        }
+
+                                        var namefile = files[0].name;
+                                        var typefile = namefile.split('.').pop();
+
+                                        document.getElementById("a1").value = namefile;
+
+
+
+                                    });
+
+                                });
+                            </script>
+                        </div>
+                        <div class="col-md-3">
+                            <label>Đưa đón khách</label>
+                            @Html.DropDownListFor(model => model.PCustomer, option, new { @class = "form-control ", @style = "width: 100%;" })
+                        </div>
+                        <div class="col-md-3">
+                            <label>Quà tặng</label>
+                            @Html.DropDownListFor(model => model.Gift, option, new { @class = "form-control ", @style = "width: 100%;" })
+                        </div>
+                        <div class="col-md-3">
+                            <label>Đặt nhà hàng</label>
+                            @Html.DropDownListFor(model => model.BookRes, option, new { @class = "form-control ", @style = "width: 100%;" })
+                        </div>
+                        <div class="col-md-3">
+                            <label>Đặt món trước</label>
+                            @Html.DropDownListFor(model => model.BookDish, option, new { @class = "form-control ", @style = "width: 100%;" })
+                        </div>
+                        <div class="col-md-12" style="margin-top:15px">
+                            <div class="card card-success card-outline">
+                                <div class="card-header">
+                                    <h3 class="card-title">Thành phần tham gia (Phía khách hàng)</h3>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered ">
+                                            <thead>
+                                                <tr>
+                                                    <th>Họ tên - Chức vụ</th>
+                                                    <th>Thông tin cần lưu ý</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>
+                                                        @Html.TextBoxFor(model => model.Customer1, new { @class = "form-control" })
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(model => model.Note1, new { @class = "form-control" })
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        @Html.TextBoxFor(model => model.Customer2, new { @class = "form-control" })
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(model => model.Note2, new { @class = "form-control" })
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        @Html.TextBoxFor(model => model.Customer3, new { @class = "form-control" })
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(model => model.Note3, new { @class = "form-control" })
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        @Html.TextBoxFor(model => model.Customer4, new { @class = "form-control" })
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(model => model.Note4, new { @class = "form-control" })
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <label>Nội dung</label>
+                            @Html.TextAreaFor(model => model.Note, new { @class = "form-control", @rows = "4", @style = "background:#fbf0cf" })
+                        </div>
+                        <div class="col-md-12" style="margin-top:15px">
+                            <div class="card card-success card-outline">
+                                <div class="card-header">
+                                    <h3 class="card-title">Thành phần tham gia PTE</h3>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered">
+                                            <thead>
+                                                <tr>
+                                                    <th width="50%">Họ tên</th>
+                                                    <th>Task chính</th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody>
+                                                <tr>
+                                                    <td>
+                                                        <select name="Employee1" id="Employee1" class="form-control select2" style="width:100%;">
+                                                            @foreach (var n in nguoinhan)
+                                                            {
+                                                                <option value="@n.Value" @(n.Value == Model.Employee1 ? "selected" : "")>@n.Text</option>
+                                                            }
+                                                        </select>
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(model => model.Task1, new { @class = "form-control" })
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <select name="Employee2" id="Employee2" class="form-control select2" style="width:100%;">
+                                                            @foreach (var n in nguoinhan)
+                                                            {
+                                                                <option value="@n.Value" @(n.Value == Model.Employee2 ? "selected" : "")>@n.Text</option>
+                                                            }
+                                                        </select>
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(model => model.Task2, new { @class = "form-control" })
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <select name="Employee3" id="Employee3" class="form-control select2" style="width:100%;">
+                                                            @foreach (var n in nguoinhan)
+                                                            {
+                                                                <option value="@n.Value" @(n.Value == Model.Employee3 ? "selected" : "")>@n.Text</option>
+                                                            }
+                                                        </select>
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(model => model.Task3, new { @class = "form-control" })
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <select name="Employee4" id="Employee4" class="form-control select2" style="width:100%;">
+                                                            @foreach (var n in nguoinhan)
+                                                            {
+                                                                <option value="@n.Value" @(n.Value == Model.Employee4 ? "selected" : "")>@n.Text</option>
+                                                            }
+                                                        </select>
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(model => model.Task4, new { @class = "form-control" })
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <select name="Employee5" id="Employee5" class="form-control select2" style="width:100%;">
+                                                            @foreach (var n in nguoinhan)
+                                                            {
+                                                                <option value="@n.Value" @(n.Value == Model.Employee5 ? "selected" : "")>@n.Text</option>
+                                                            }
+                                                        </select>
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(model => model.Task5, new { @class = "form-control" })
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <select name="Employee6" id="Employee6" class="form-control select2" style="width:100%;">
+                                                            @foreach (var n in nguoinhan)
+                                                            {
+                                                                <option value="@n.Value" @(n.Value == Model.Employee6 ? "selected" : "")>@n.Text</option>
+                                                            }
+                                                        </select>
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(model => model.Task6, new { @class = "form-control" })
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <select name="Employee7" id="Employee7" class="form-control select2" style="width:100%;">
+                                                            @foreach (var n in nguoinhan)
+                                                            {
+                                                                <option value="@n.Value" @(n.Value == Model.Employee7 ? "selected" : "")>@n.Text</option>
+                                                            }
+                                                        </select>
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(model => model.Task7, new { @class = "form-control" })
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <select name="Employee8" id="Employee8" class="form-control select2" style="width:100%;">
+                                                            @foreach (var n in nguoinhan)
+                                                            {
+                                                                <option value="@n.Value" @(n.Value == Model.Employee8 ? "selected" : "")>@n.Text</option>
+                                                            }
+                                                        </select>
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(model => model.Task8, new { @class = "form-control" })
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <select name="Employee9" id="Employee9" class="form-control select2" style="width:100%;">
+                                                            @foreach (var n in nguoinhan)
+                                                            {
+                                                                <option value="@n.Value" @(n.Value == Model.Employee9 ? "selected" : "")>@n.Text</option>
+                                                            }
+                                                        </select>
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(model => model.Task9, new { @class = "form-control" })
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <select name="Employee10" id="Employee10" class="form-control select2" style="width:100%;">
+                                                            @foreach (var n in nguoinhan)
+                                                            {
+                                                                <option value="@n.Value" @(n.Value == Model.Employee10 ? "selected" : "")>@n.Text</option>
+                                                            }
+                                                        </select>
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(model => model.Task10, new { @class = "form-control" })
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div style="padding-top:25px">
+                                <button type="submit" class="form-control nutsave btn btn-success" style="font-size:24px" onclick="openNav()">Lưu thông tin</button>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+

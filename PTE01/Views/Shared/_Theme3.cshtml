@@ -1,0 +1,138 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>CORE SYSTEM</title>
+    <link rel='icon' type="image/x-icon" href="~/favicon.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="~/Assets/theme3/plugins/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="~/Assets/theme3/plugins/iCheck/all.css">
+    <link rel="stylesheet" href="~/Assets/theme3/plugins/datepicker/css/bootstrap-datetimepicker.min.css">
+    <link rel="stylesheet" href="~/Assets/theme3/plugins/timepicker/bootstrap-timepicker.min.css">
+    <link rel="stylesheet" href="~/Assets/theme3/plugins/select2/select2.min.css" />
+    <link rel="stylesheet" href="~/Assets/theme3/dist/css/adminlte.min.css">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700" rel="stylesheet">
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    @*<link href="/Assets/theme3/dist/css/Style-runglac.css" rel="stylesheet" />*@
+
+</head>
+<body class="sidebar-mini sidebar-collapse">
+    <link href="~/Assets/theme3/dist/css/mystyle.css" rel="stylesheet" />
+    <style type="text/css" media="print">
+    </style>
+    <style>
+        .glyphicon-arrow-left {
+            content: url(../../Assets/theme3/dist/img/button-prev.png);
+        }
+
+        .glyphicon-arrow-right {
+            content: url(../../Assets/theme3/dist/img/button-next.png);
+        }
+
+        .ui-datepicker-prev {
+            content: url(../../Assets/theme3/dist/img/button-prev.png);
+        }
+
+        .ui-datepicker-next {
+            content: url(../../Assets/theme3/dist/img/button-next.png);
+        }
+    </style>
+    @{Html.RenderAction("Notification", "Home");}
+    <div class="wrapper">
+        <!------------------------------------------------ Topter------------------------------------------------->
+        @{  Html.RenderAction("Header3", "Home");}
+        <!------------------------------------------------ Topter - end ------------------------------------------------->
+        <!------------------------------------------------ Left Menu  ------------------------------------------------->
+        @*@RenderPage("LeftMenu.cshtml")*@
+        @{Html.RenderAction("LeftMenu3", "Home");}
+        <!------------------------------------------------ Left Menu - end ------------------------------------------------->
+        <!------------------------------------------------ Main Content ------------------------------------------------->
+        <div class="content-wrapper">
+            <section class="content">
+                <div class="container-fluid" style="padding:0;">
+                    @RenderBody()
+
+                    <div class="not-print" style="position:fixed; bottom:5px;right:5px;"><button type="button" data-toggle="modal" data-target="#myModaladdTask" style="background: url(/Assets/theme3/dist/img/robot001.png) center; background-size: cover; height: 70px; width: 70px; border: none; "><span class="fa fa-plus"></span></button></div>
+                </div>
+            </section>
+        </div>
+        <!------------------------------------------------ Main Content - end ------------------------------------------------->
+        <!------------------------------------------------ Footer  ------------------------------------------------->
+        <script>
+            function openNav() {
+                document.getElementById("myNav").style.width = "100%";
+            }
+
+            function closeNav() {
+                document.getElementById("myNav").style.width = "0%";
+            }
+        </script>
+        <div id="myNav" class="overlay">
+            <div class="overlay-content">
+                <center>
+                    <div class="loader"></div>
+                    <div>
+                        <p class="NavRate" style="color: white; font-size: 30px;"></p>
+                        <p style="color: white; font-size: 22px;"> đang xử lý thông tin, vui lòng chờ trong giây lát</p>
+                    </div>
+                </center>
+            </div>
+        </div>
+        <form id="myFormAddTask" method="post">
+            <div class="modal fade" id="myModaladdTask" role="dialog">
+                <div class="modal-dialog" style="max-width: 400px;">
+                    <div class="modal-content">
+                        <div class="modal-body">
+                            <ul class="todo-list">
+                                <li><a href="~/Planing/Create" style="font-size: 20px;"><i class="fa fa-plus-circle" style="font-size: 30px; color: red"></i> Tạo Job mới (KHSX)</a></li>
+                                <li><a href="~/ProposalToMaterial/Create" style="font-size: 20px;"><i class="fa fa-plus-circle" style="font-size: 30px; color: red"></i> Yêu cầu xuất vật tư</a></li>
+                                <li><a href="~/ProposalToBuy/Create1" style="font-size: 20px;"><i class="fa fa-plus-circle" style="font-size: 30px; color: red"></i> Yêu cầu mua vật tư</a></li>
+                                <li><a href="~/FixRequest/Create" style="font-size: 20px;"><i class="fa fa-plus-circle" style="font-size: 30px; color: red"></i> Yêu cầu sửa chữa</a></li>
+                                <li><a href="~/Meeting/Create" style="font-size: 20px;"><i class="fa fa-plus-circle" style="font-size: 30px; color: red"></i> Đặt lịch phòng họp</a></li>
+                                <li><a href="~/Task/Create" style="font-size: 20px;"><i class="fa fa-plus-circle" style="font-size: 30px; color: red"></i> Tạo nhiệm vụ</a></li>
+                                <li><a href="~/ProposalLeave/Create2" style="font-size: 20px;"><i class="fa fa-plus-circle" style="font-size: 30px; color: red"></i> Xin nghỉ phép</a></li>
+                                <li><a href="~/WarehouseTransaction/PhoneMR" style="font-size: 20px;"><i class="fa fa-plus-circle" style="font-size: 30px; color: red"></i> Tạo phiếu xuất Kho (Điện thoại)</a></li>
+                                <li><a href="~/Device/ScanQR" style="font-size: 20px;"><i class="fa fa-plus-circle" style="font-size: 30px; color: red"></i> Scan QR code thiết bị</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+        @*@{Html.RenderAction("AlertSession", "Home");}*@
+        <footer class="main-footer">
+            <img src="~/Assets/theme3/dist/img/CoreSystemLogo450x80.png" style="height: 40px; margin: -10px 0;" />
+            <strong>Version</strong> 25.0303
+
+            <div class="float-right">
+                <b>Designed by</b> hoangthangit
+            </div>
+        </footer>
+        <!------------------------------------------------ Footer - end ------------------------------------------------->
+
+    </div>
+    <script src="~/Assets/theme3/plugins/jquery/jquery.min.js"></script>
+    <script src="~/Assets/theme3/js/jquery-ui.min.js"></script>
+    <script>
+        $.widget.bridge('uibutton', $.ui.button)
+    </script>
+    <script src="~/Assets/theme3/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/Assets/theme3/js/moment.min.js"></script>
+    <script src="~/Assets/theme3/plugins/morris/morris.min.js"></script>
+    <script src="~/Assets/theme3/plugins/iCheck/icheck.min.js"></script>
+    <script src="~/Assets/theme3/dist/js/adminlte.js"></script>
+    <script src="~/Assets/theme3/plugins/select2/select2.full.min.js"></script>
+
+    @RenderSection("jsFooter", required: false)
+
+</body>
+</html>
+
+

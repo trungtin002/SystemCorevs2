@@ -1,0 +1,233 @@
+﻿@model Model.EF.ItemSimilar
+@{
+    ViewBag.Title = "Edit";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    IEnumerable<Model.View.Dropdownlist2> listI = ViewBag.listItem;
+    IEnumerable<Model.View.Dropdownlist2> listII = ViewBag.listItem2;
+    List<string> listItem2 = ViewBag.item2;
+
+    var listItem = new List<SelectListItem>();
+    var listItem1 = new List<SelectListItem>();
+
+
+    foreach (var item in listI)
+    {
+        listItem.Add(new SelectListItem
+        {
+            Value = item.ID,
+            Text = item.Name,
+        });
+    }
+    foreach (var item in listII)
+    {
+        listItem1.Add(new SelectListItem
+        {
+            Value = item.ID,
+            Text = item.Name,
+        });
+    }
+
+    #region listGroup
+    var listGroup = new List<SelectListItem>();
+    listGroup.Add(new SelectListItem
+    {
+        Value = "",
+        Text = "",
+        Selected = true
+    });
+    listGroup.Add(new SelectListItem
+    {
+        Value = "DocumentCore",
+        Text = "Tài liệu ban hành",
+    });
+
+    #endregion
+}
+@section jsFooter
+    {
+
+
+    <script>
+        $(function () {
+            $('.select2').select2();
+            initMethodSelect();
+        })
+        function initMethodSelect() {
+            const method = $('#ItemID2');
+
+            method.select2({
+                tags: true,
+                tokenSeparators: [','],
+                width: 'resolve',
+                closeOnSelect: false
+            });
+
+            method.on('change', function () {
+                let selected = method.select2('data');
+                let text = selected.map(item => item.id).join(', ');
+                $('#ItemID2String').val(text);
+
+            });
+        }
+        $(document).on("change", ".doc-checkbox", function () {
+            var allChecked = [];
+
+            $(".doc-checkbox:checked").each(function () {
+                allChecked.push($(this).data("id"));
+
+
+            });
+
+            $("#TypeSString").val(allChecked.join(","));
+        });
+
+        $(document).on("change", ".approveCheck", function () {
+
+            var checkbox = $('.approveCheck');
+
+            checkbox.change(function () {
+
+                var current = $(this);
+                var isChecked = current.is(":checked");
+
+                var message = isChecked
+                    ? "Bạn có chắc muốn DUYỆT mục này không?"
+                    : "Bạn có chắc muốn HỦY duyệt mục này không?";
+
+                if (!confirm(message)) {
+                    current.prop("checked", !isChecked);
+                    return;
+                }
+
+            });
+
+
+            var id1 = checkbox.data("id1");
+            var id2 = checkbox.data("id2");
+            var types = checkbox.data("type");
+
+            $.ajax({
+                url: '/ItemSimilar/ApproveItemSimilar',
+                type: 'POST',
+                data: {
+                    id1: id1,
+                    id2: id2,
+                    types: types
+                },
+                success: function (res) {
+
+                    location.reload();
+
+                },
+                error: function () {
+                    alert("Approve failed");
+                    checkbox.prop("checked", false);
+                }
+            });
+
+        });
+    </script>
+}
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script>
+    $(document).ready(function () {
+        handleFolderLoad();
+        $("#ItemID1").change(function () {
+            handleFolderLoad();
+        });
+
+        $("#TypeS").change(function () {
+            handleFolderLoad();
+        });
+    });
+
+    function handleFolderLoad() {
+        var typeS = $("#TypeS").val();
+        var itemId = $("#ItemID1").val();
+
+        if (typeS === "DocumentCore" && itemId) {
+            loadFolders(itemId);
+        } else {
+            $("#folderContainer").html("");
+        }
+    }
+
+    function loadFolders(itemId) {
+        $("#folderContainer").html("");
+        var folder = $("#ListFolder").val();
+        $.ajax({
+            url: '/ItemSimilar/FolderItem',
+            type: 'GET',
+            data: { itemId: itemId, folder: folder },
+            success: function (data) {
+                $("#folderContainer").html(data);
+            }
+        });
+    }
+</script>
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+
+            @using (Html.BeginForm("Edit", "ItemSimilar", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                <input type="hidden" id="ListFolder" value="@Model.DocGroupID" />
+                <div class="card-header">
+                    <h3 class="card-title">Chọn thư mục Item</h3>
+                    <div class="card-tools">
+                        <input type="checkbox" style="transform: scale(1.8); cursor: pointer;"
+                               class="form-control approveCheck"
+                               data-id1="@Model.ItemID1"
+                               data-id2="@Model.ItemID2"
+                               data-type="@Model.TypeS" @(Model.Status ? "checked" : "") />
+                        @if (Model.Status && Model.ApproveDate != null)
+                        {
+                            <div style="margin-top:8px;font-size:14px;color:#28a745;">
+                                ✔ Được duyệt bởi <b>@Model.ApproveBy</b> - @Model.ApproveDate.Value.ToString("dd/MM/yyyy")
+                            </div>
+                        }
+
+
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class='col-md-5'>
+                            <label class="control-label">Item gốc</label>
+                            @Html.DropDownListFor(model => model.ItemID1, listItem, new { @class = "form-control select2" })
+                        </div>
+                        <div class='col-md-2'>
+                            <label class="control-label">Giống về</label>
+                            @Html.DropDownListFor(model => model.TypeS, listGroup, new { @class = "form-control", @style = "background: #f9d7d4;" })
+                        </div>
+                        <div class='col-md-5'>
+                            <label class="control-label">Item con</label>
+                            <select class="form-control select2" id="ItemID2" required multiple="multiple" style="width: 100%; background: #b9ffbb">
+
+                                @foreach (var item in listItem1)
+                                {
+                                    var isSelected = listItem2.Contains(item.Value) ? "selected" : "";
+                                    <option value="@item.Value" @isSelected>@item.Text</option>
+                                }
+                            </select>
+                            <input type="hidden" name="ItemID2" id="ItemID2String" value="@Model.ItemID2" />
+
+                        </div>
+                        <input type="hidden" id="TypeSString" name="DocGroupID" value="@Model.DocGroupID" />
+                        <div class="col-md-12" id="folderContainer">
+
+                        </div>
+                    </div>
+
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-success" style="width:100%; font-size:24px" onclick="openNav()">Lưu thông tin</button>
+                </div>
+            }
+            
+        </div>
+    </div>
+</div>

@@ -1,0 +1,78 @@
+﻿
+<script>
+    $(document).ready(function () {
+        $('.date').datepicker();
+    });
+</script>
+@using (Html.BeginForm("CreateR", "Mold1", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    <input type="hidden" name="MoldID" id="MoldID1" value="" />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6" style="margin-bottom: 9px;">
+                        <label for="content" class="form-label">Vấn đề của khuôn</label>
+                        <input type="text" name="Problem" id="content" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6" style="margin-bottom: 9px;">
+                        <div class="form-group">
+                            <label>Ngày chuyển khuôn</label>
+                            <div class="input-group mb-3">
+                                <input class="date form-control" name="DateMove" autocomplete="off" style="background:#fffde7" required="required" />
+                                <div class="input-group-append">
+                                    <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-12" style="margin-bottom: 9px;">
+                        <label for="content" class="form-label">Phiếu yêu cầu</label>
+                        <div class='input-group'>
+                            <input class="form-control" id="a1" readonly type="text" value="" name="fileBase" style="background: #f9d7d4;" />
+                            <div class=" input-group-append">
+                                <div class="input-group-text" style="padding:0">
+                                    <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                        <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
+                                        <input type='file' accept="application/pdf" id="files" name="fileBase">
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <script>
+                            $(document).ready(function () {
+
+                                $("#files").change(function () {
+
+                                    var data = new FormData();
+                                    var files = $("#files").get(0).files;
+                                    for (i = 0; i < files.length; i++) {
+                                        data.append("files" + i, files[i]);
+                                    }
+                                    var namefile = files[0].name;
+                                    document.getElementById("a1").value = namefile;
+
+                                });
+
+                            });
+                        </script>
+                    </div>
+                    <div class="col-md-12" style="margin-bottom: 9px;">
+                        <label for="content" class="form-label">Nội dung cần sửa</label>
+                        <textarea type="text" name="Content" id="content" rows="3" class="form-control"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-12 mt-3 text-end">
+            <button type="submit" class="btn btn-success form-control">Lưu thông tin</button>
+        </div>
+    </div>
+
+}
+

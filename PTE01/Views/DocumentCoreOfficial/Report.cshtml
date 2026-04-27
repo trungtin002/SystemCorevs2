@@ -1,0 +1,258 @@
+﻿@model List<Model.EF.DocumentCoreOfficialReport>
+@{
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    ViewBag.Title = "Report";
+    IEnumerable<Model.EF.DocumentCoreOfficialReport> docOffcial = ViewBag.countDocOfficial;
+    IEnumerable<Model.EF.DocumentCoreOfficialReport> docDep = ViewBag.countDocDep;
+    IEnumerable<Model.EF.DocumentCoreOfficialReport> offDep = ViewBag.countOffDep;
+    IEnumerable<Model.EF.DocumentCoreOfficialReport> countTotal = ViewBag.countTotal;
+}
+@functions {
+    public static string NormalizeDep(string input)
+    {
+        if (string.IsNullOrEmpty(input)) return "UNKNOWN";
+
+        string normalized = input.Normalize(System.Text.NormalizationForm.FormD);
+        var chars = normalized.Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark);
+        string noAccent = new string(chars.ToArray());
+        noAccent = System.Text.RegularExpressions.Regex.Replace(noAccent.ToUpper(), @"[^\w]", "_");
+        return noAccent;
+    }
+}
+@section jsFooter{
+    <script>
+        $('.select2').select2()
+        $('.date').datepicker();
+    </script>
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            @using (Html.BeginForm("Report", "DocumentCoreOfficial", FormMethod.Get))
+            {
+                <div class="card-header">
+                    <h3 class="card-title">Report</h3>
+                    <div class="card-tools d-flex">
+                        <div class="input-group" style="width:150px;" data-toggle="tooltip">
+
+                            <select id="nam" name="year" class="form-control " style="background: blanchedalmond;">
+                                @for (int i = 2025; i <= DateTime.Now.Year + 5; i++)
+                                {
+                                    <option value="@i" @(i == ViewBag.Year ? "selected" : "")>@i</option>
+                                }
+                            </select>
+                            <div class="input-group-append">
+                                <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                            </div>
+
+
+
+
+                        </div>
+                    </div>
+                </div>
+            }
+            @if (Request["year"] != null)
+            {
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-12"><h2 style="font-weight:bold; font-style:italic; color:red; text-align:center">TỔNG CÔNG TY</h2></div>
+                        <div class="col-md-12">
+                            <div id="total_chart" style="width: 100%; height:100%;"></div>
+                            <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+                            <script type="text/javascript">
+                                google.charts.load('current', { packages: ['corechart'] });
+                                google.charts.setOnLoadCallback(drawStacked);
+
+                                function drawStacked() {
+                                    var data = google.visualization.arrayToDataTable([
+                                        ['Tháng', 'Đã ban hành', 'Chưa ban hành', { role: 'annotation' }],
+
+                                        @foreach (var item in countTotal)
+                                        {
+                                            <text>['Tháng @item.Month', @item.QtyPublic, @item.QtyRequest,''],</text>
+                                        }
+                                    ]);
+
+                                    var options = {
+                                        title: 'Thống kê tổng số theo tháng',
+                                        width: '100%',
+                                        height: 500,
+                                        legend: { position: 'right', maxLines: 3 },
+                                        bar: { groupWidth: '75%' },
+                                        isStacked: true,
+                                        colors: ['#FFA726', '#66BB6A', '#4FC3F7']
+                                    };
+
+                                    var chart = new google.visualization.ColumnChart(document.getElementById('total_chart'));
+                                    chart.draw(data, options);
+                                }
+
+                            </script>
+                        </div>
+                        <div class="col-md-6">
+
+                            <div id="stacked_chart" style="width: 100%; height:100%;"></div>
+                            <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+                            <script type="text/javascript">
+                                google.charts.load('current', { packages: ['corechart'] });
+                                google.charts.setOnLoadCallback(drawStacked);
+
+                                function drawStacked() {
+                                    var data = google.visualization.arrayToDataTable([
+                                        ['Tháng', 'Mới', 'Cập nhật', 'Ban hành lại', { role: 'annotation' }],
+
+                                        @foreach (var item in Model)
+                                        {
+                                            <text>['Tháng @item.Month', @item.QtyNew, @item.QtyUpdate, @item.QtyReissued,''],</text>
+                                        }
+                                    ]);
+
+                                    var options = {
+                                        title: 'Thống kê tổng số tài liệu yêu cầu ban hành theo tháng',
+                                        width: '100%',
+                                        height: 500,
+                                        legend: { position: 'right', maxLines: 3 },
+                                        bar: { groupWidth: '75%' },
+                                        isStacked: true,
+                                        colors: ['#FFA726', '#66BB6A', '#4FC3F7']
+                                    };
+
+                                    var chart = new google.visualization.ColumnChart(document.getElementById('stacked_chart'));
+                                    chart.draw(data, options);
+                                }
+
+                            </script>
+
+                        </div>
+                        <div class="col-md-6">
+                            <div id="official_chart" style="width: 100%; height:100%;"></div>
+                            <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+                            <script type="text/javascript">
+                                google.charts.load('current', { packages: ['corechart'] });
+                                google.charts.setOnLoadCallback(drawStacked);
+
+                                function drawStacked() {
+                                    var data = google.visualization.arrayToDataTable([
+                                        ['Tháng', 'Mới', 'Cập nhật', 'Ban hành lại', { role: 'annotation' }],
+
+                                        @foreach (var item in docOffcial)
+                                        {
+                                            <text>['Tháng @item.Month', @item.QtyNew, @item.QtyUpdate, @item.QtyReissued,''],</text>
+                                        }
+                                    ]);
+
+                                    var options = {
+                                        title: 'Thống kê tổng số tài liệu đã ban hành theo tháng',
+                                        width: '100%',
+                                        height: 500,
+                                        legend: { position: 'right', maxLines: 3 },
+                                        bar: { groupWidth: '75%' },
+                                        isStacked: true,
+                                        colors: ['#FFA726', '#66BB6A', '#4FC3F7']
+                                    };
+
+                                    var chart = new google.visualization.ColumnChart(document.getElementById('official_chart'));
+                                    chart.draw(data, options);
+                                }
+
+                            </script>
+                        </div>
+
+                        @foreach (var depGroup in docDep.GroupBy(x => x.Dep))
+                        {
+                            var safeDepId = NormalizeDep(depGroup.Key);
+                            var chartId = "chart_" + safeDepId;
+                            <div class="col-md-12">
+                                <div class="row">
+                                    <div class="col-md-12"><p style="font-weight:bold; ">BỘ PHẬN:<span style="font-style:italic; color:blue"> @depGroup.Key</span></p></div>
+                                    <div class="col-md-6" id="@chartId" style="width: 100%; height: 400px;"></div>
+                                    <div class="col-md-6" id="@chartId-offcial" style="width: 100%; height: 400px;"></div>
+                                </div>
+
+                            </div>
+                        }
+
+                        <script src="https://www.gstatic.com/charts/loader.js"></script>
+                        @*Thống kê yêu cầu của từng bộ phận*@
+                        <script>
+                            google.charts.load('current', { packages: ['corechart'] });
+                            google.charts.setOnLoadCallback(drawAllCharts);
+
+                            function drawAllCharts() {
+                                @foreach (var depGroup in docDep.GroupBy(x => x.Dep))
+                                {
+                                    var safeDepId = NormalizeDep(depGroup.Key);
+
+                                    var chartId = "chart_" + safeDepId;
+                                    <text>
+                                    var data_@(safeDepId) = google.visualization.arrayToDataTable([
+                                        ['Tháng', 'Mới', 'Cập nhật', 'Ban hành lại', { role: 'annotation' }],
+                                        @foreach (var item in depGroup.OrderBy(x => x.Month))
+                                        {
+                                            <text>['Tháng @item.Month', @item.QtyNew, @item.QtyUpdate, @item.QtyReissued, ''],</text>
+                                        }
+                                    ]);
+
+                                    var options_@(safeDepId) = {
+                                        title: 'Thống kê tổng số yêu cầu ban hành theo tháng của từng bộ phận',
+                                        width: '100%',
+                                        height: 400,
+                                        legend: { position: 'right', maxLines: 3 },
+                                        bar: { groupWidth: '75%' },
+                                        isStacked: true,
+                                        colors: ['#FFA726', '#66BB6A', '#4FC3F7']
+                                    };
+
+                                    var chart_@(safeDepId) = new google.visualization.ColumnChart(document.getElementById('@chartId'));
+                                    chart_@(safeDepId).draw(data_@(safeDepId), options_@(safeDepId));
+                                    </text>
+                                }
+                            }
+                        </script>
+
+                        @*Thống kê ban hành của từng bộ phận*@
+                        <script>
+                            google.charts.load('current', { packages: ['corechart'] });
+                            google.charts.setOnLoadCallback(drawAllCharts1);
+
+                            function drawAllCharts1() {
+                                @foreach (var depGroup in offDep.GroupBy(x => x.Dep))
+                                {
+                                    var safeDepId = NormalizeDep(depGroup.Key);
+
+                                    var chartId = "chart_" + safeDepId;
+                                    <text>
+                                    var data_@(safeDepId) = google.visualization.arrayToDataTable([
+                                        ['Tháng', 'Mới', 'Cập nhật', 'Ban hành lại', { role: 'annotation' }],
+                                        @foreach (var item in depGroup.OrderBy(x => x.Month))
+                                        {
+                                            <text>['Tháng @item.Month', @item.QtyNew, @item.QtyUpdate, @item.QtyReissued, ''],</text>
+                                        }
+                                    ]);
+
+                                    var options_@(safeDepId) = {
+                                        title: 'Thống kê tổng số tài liệu ban hành theo tháng của từng bộ phận',
+                                        width: '100%',
+                                        height: 400,
+                                        legend: { position: 'right', maxLines: 3 },
+                                        bar: { groupWidth: '75%' },
+                                        isStacked: true,
+                                        colors: ['#FFA726', '#66BB6A', '#4FC3F7']
+                                    };
+
+                                    var chart_@(safeDepId) = new google.visualization.ColumnChart(document.getElementById('@chartId-offcial'));
+                                    chart_@(safeDepId).draw(data_@(safeDepId), options_@(safeDepId));
+                                    </text>
+                                }
+                            }
+                        </script>
+
+                        <div class="col-md-6"></div>
+                    </div>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,246 @@
+﻿@model Model.EF.CRMVisitCus1
+@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+
+    var PerTG = new List<SelectListItem>();
+    foreach (var item in ViewBag.emp)
+    {
+        PerTG.Add(new SelectListItem
+        {
+            Text = item.FullName,
+            Value = item.UserName,
+        });
+    }
+    var PerTG1 = new List<SelectListItem>();
+    PerTG1.Add(new SelectListItem
+    {
+        Text = "----- Chọn người tiếp nhận -----",
+        Value = "none",
+        Selected = true
+    });
+    foreach (var item in ViewBag.emp)
+    {
+        PerTG1.Add(new SelectListItem
+        {
+            Text = item.FullName,
+            Value = item.UserName,
+        });
+    }
+    List<SelectListItem> items = new List<SelectListItem>();
+    items.Add(new SelectListItem
+    {
+        Text = "Nhóm mua hàng",
+        Value = "Nhóm mua hàng",
+    });
+    items.Add(new SelectListItem
+    {
+        Text = "Nhóm kỹ thuật",
+        Value = "Nhóm kỹ thuật",
+    });
+    items.Add(new SelectListItem
+    {
+        Text = "Nhóm QL chất lượng",
+        Value = "Nhóm QL chất lượng",
+    });
+    items.Add(new SelectListItem
+    {
+        Text = "BOD",
+        Value = "BOD",
+    });
+    items.Add(new SelectListItem
+    {
+        Text = "Khác",
+        Value = "Khác",
+    });
+}
+@section jsFooter{
+    <script src="/Assets/theme3/plugins/timepicker/bootstrap-timepicker.min.js"></script>
+    <script>
+        $(document).ready(function () {
+
+            initMethodSelect();
+
+            $('#CustomerID').change(function () {
+                var selectedId = $(this).val();
+
+                $.ajax({
+                    url: '/CRMVisitCus/FindFullNameCus',
+                    type: 'POST',
+                    data: { id: selectedId },
+                    success: function (response) {
+                        console.log(response);
+
+                        var lankanListArray = response.status; 
+
+                        $("#InfoCus").empty(); 
+
+                        $.each(lankanListArray, function (index, value) {
+                            $("#InfoCus").append($("<option></option>").val(value.ID).text(value.Name));
+                        });
+
+                        $("#InfoCus").trigger('change'); 
+                    }
+                });
+            });
+
+        });
+
+    </script>
+    <script>
+        $(function () {
+
+            $('.select2').select2()
+            $('.time1').timepicker({
+                showInputs: false,
+                showMeridian: false
+            })
+            $('.time2').timepicker({
+                showInputs: false,
+                showMeridian: false
+            })
+            $(".date").datepicker();
+        })
+        function initMethodSelect() {
+            const method = $('#AttendVisit');
+            const method1 = $('#InfoCus');
+
+            method.select2({
+                tags: true,
+                tokenSeparators: [','],
+                width: 'resolve',
+                closeOnSelect: false
+            });
+            method1.select2({
+                tags: true,
+                tokenSeparators: [','],
+                width: 'resolve',
+                closeOnSelect: false
+            });
+            method.on('change', function () {
+                let selected = method.select2('data');
+                let text = selected.map(item => item.id).join(', ');
+                $('#AttendVisitString').val(text);
+              
+            });
+            method1.on('change', function () {
+                let selected = method1.select2('data');
+                let text = selected.map(item => item.id).join(', ');
+                $('#InfoCusString').val(text);
+
+            });
+        }
+    </script>
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-primary">
+            <div class="card-header">
+                <h3 class="card-title">TẠO KẾ HOẠCH THĂM VIẾNG KHÁCH HÀNG </h3>
+            </div>
+            @using (Html.BeginForm("Create", "CRMVisitCus", FormMethod.Post))
+            {
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label>Tên công ty</label>
+                            @Html.DropDownListFor(model => model.CustomerID, (IEnumerable<SelectListItem>)ViewBag.Cus, new { @class = "form-control select2", @id = "CustomerID", @style = "width: 100%; background: #b9ffbb" })
+                        </div>
+                        <div class="col-md-2">
+                            <label>Ngày</label>
+                            <div style="display: flex;">
+                                @Html.TextBoxFor(model => model.VisitTime, new { @class = "date form-control", @autocomplete = "off", @required = "required", @readonly = "readonly", @Value = DateTime.Now.ToString("MM/dd/yyyy") })
+                                <div class=" input-group-append">
+                                    <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class='col-md-1'>
+                            <div class="bootstrap-timepicker">
+                                <div class="form-group">
+                                    <label>Từ:</label>
+                                    <div class="input-group">
+                                        @Html.TextBoxFor(model => model.TimeFrom, new { @class = "time1 form-control", @autocomplete = "off", @required = "required" })
+                                        <div class="input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-clock-o"></i></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class='col-md-1'>
+                            <div class="bootstrap-timepicker">
+                                <div class="form-group">
+                                    <label>Đến:</label>
+                                    <div class="input-group">
+                                        @Html.TextBoxFor(model => model.TimeTo, new { @class = "time2 form-control", @autocomplete = "off", @required = "required" })
+                                        <div class="input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-clock-o"></i></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label>Địa điểm</label>
+                            @Html.TextBoxFor(model => model.Location, new { @class = "form-control" })
+                        </div>
+
+
+                        <div class="col-md-4">
+
+                            <label>PIC</label>
+                            @Html.DropDownListFor(model => model.PIC, ViewBag.PerTG1 as SelectList, new { @class = "form-control select2", @style = "width: 100%;background: #b9ffbb" })
+                        </div>
+                        <div class="col-md-2">
+                            <label>Nhóm đối tượng</label>
+                            @Html.DropDownListFor(model => model.OrientedGroup, items, new { @class = "form-control select2", @style = "width: 100%;background: #b9ffbb" })
+                        </div>
+
+                        <div class="col-md-2">
+                            <label>Tần suất gặp (số lần/năm)</label>
+                            @Html.TextBoxFor(model => model.Frequency, new { @class = "form-control", @type = "number" })
+                        </div>
+                        <div class="col-md-3">
+                            <label>Loại quà</label>
+                            @Html.TextBoxFor(model => model.TypeGift, new { @class = "form-control" })
+                        </div>
+                        <div class="col-md-1">
+                            <label>Số lượng</label>
+                            @Html.TextBoxFor(model => model.QuantityGift, new { @class = "form-control", @type = "number" })
+                        </div>
+                        <div class="col-md-12">
+                            <label>Tên - chức vụ người gặp</label>
+                            <select class="form-control select2" id="InfoCus" required multiple="multiple" style="width: 100%; background: #b9ffbb">
+                            </select>
+                            <input type="hidden" name="InfoCus" id="InfoCusString" />
+                        </div>
+                        <div class="col-md-12">
+                            <label>Thành phần tham gia</label>
+                            <select class="form-control select2" id="AttendVisit" required multiple="multiple" style="width: 100%; background: #b9ffbb">
+                                @foreach (var item in PerTG)
+                                {
+                                    <option value="@item.Value">@item.Text</option>
+                                }
+                            </select>
+                            <input type="hidden" name="AttendVisit" id="AttendVisitString" />
+                        </div>
+                        <div class="col-md-12">
+                            <label>Mục đích & Nội dung chi tiết</label>
+                            @Html.TextAreaFor(model => model.ContentVisit, new { @class = "form-control", @rows = "7" })
+                        </div>
+                        <div class="col-md-12">
+                            <label>Chú ý (nếu có)</label>
+                            @Html.TextAreaFor(model => model.Note, new { @class = "form-control", @rows = "5" })
+                        </div>
+                        <div class="col-md-12" style="margin-top:10px">
+                            <button type="submit" class="btn btn-success form-control" onclick="openNav()" style="font-size: 24px;">Lưu thông tin</button>
+                        </div>
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    </div>
+</div>

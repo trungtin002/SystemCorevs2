@@ -1,0 +1,178 @@
+﻿
+@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+@section jsFooter{
+
+    <script>
+        function FixRequest() {
+            var fixRequestDiv = document.getElementById("fixRequest");
+            if (fixRequestDiv.style.display === "none") {
+                fixRequestDiv.style.display = "block";
+
+            } else {
+                fixRequestDiv.style.display = "none";
+                document.getElementById("Receiver").value = "";
+            }
+        }
+        $(function () {
+
+            $('.select2').select2()
+            $(".date").datepicker();
+        })
+        $('#DeviceID').change(function () {
+            var selectedText = $("#DeviceID option:selected").text();
+            $('#DeviceName').val(selectedText);
+        });
+        $('#Description').on('input', function () {
+            $('#DeviceStatus').val($(this).val());
+        });
+    </script>
+}
+@using (Html.BeginForm("Create", "DefectHandling", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card card-primary card-outline">
+                <div class="card-header">
+                    <h3 class="card-title">Ghi nhận Defect</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-2">
+                            <label>Phân xưởng</label>
+                            <select class="form-control" name="Factory">
+                                <option value="">--- Chọn Phân Xưởng ---</option>
+                                <option value="Phân Xưởng 1">Phân Xưởng 1</option>
+                                <option value="Phân Xưởng LH">Phân Xưởng LH</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label>Thiết bị</label>
+                            <select class="form-control select2" name="DeviceID" id="DeviceID">
+                                <option value="">--- Chọn Thiết Bị ---</option>
+                                @foreach (var item in ViewBag.device)
+                                {
+                                    <option value="@item.ID">@item.Name</option>
+                                }
+
+                            </select>
+                            <input name="DeviceName" id="DeviceName" type="hidden" value="" />
+
+                        </div>
+                        <div class="col-md-4">
+                            <label>Loại defect</label>
+                            <select class="form-control" name="DefectType">
+                                <option value="">--- Chọn Loại defect ---</option>
+                                <option value="1">Khiếm khuyết nhỏ (Minor defect)</option>
+                                <option value="2">Thiếu điều kiện cơ bản (Lack of basic condition)</option>
+                                <option value="3">Vùng khó tiếp cận (Hard to reach area)</option>
+                                <option value="4">Nguồn gây bẩn (Source of contamination)</option>
+                                <option value="5">Nguồn gây hư sản phẩm (Quality defect source)</option>
+                                <option value="6">Hạng mục không cần thiết (Unnecessary items)</option>
+                                <option value="7">Khiếm khuyết về an toàn (Unsafe condition)</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label>Hình ảnh defect</label>
+                            <input type="file" class="form-control" name="fileName" accept="image/*" onchange="previewImage(event)" />
+                            <img id="preview" src="" style="margin-top:10px; max-width:200px; display:none;" />
+
+                            <script>
+                                function previewImage(event) {
+                                    var file = event.target.files[0];
+                                    if (!file) return;
+
+                                    var reader = new FileReader();
+
+                                    reader.onload = function (e) {
+                                        console.log(e.target);
+
+                                        document.getElementById("preview").src = e.target.result;
+                                    };
+                                }
+                            </script>
+
+                        </div>
+                        <div class="col-md-12">
+                            <label>Mô tả defect</label>
+                            <textarea class="form-control" name="Description" id="Description"></textarea>
+                            <input type="hidden" name="DeviceStatus" id="DeviceStatus" />
+                        </div>
+                        <div class="col-md-2" style="margin-bottom:30px">
+                            <label>Tạo phiếu YCSC <span style="color:blue; font-style:italic">( nếu có )</span></label>
+                            <a class="btn btn-warning form-control" onclick="FixRequest()">Tạo phiếu ycsc</a>
+                        </div>
+                        <div class="col-md-12" id="fixRequest" style="display:none">
+                            <div class="card card-primary card-outline">
+                                <div class="card-header">
+                                    <h3 class="card-title">Nhập thông tin YCSC</h3>
+                                </div>
+                                <div class="card-body">
+
+                                    <div class="row">
+                                        <div class="col-md-2">
+                                            <label>Deadline:</label>
+                                            <div class=" input-group-append">
+                                                <input class="date form-control" style="width:90%" type="text" autocomplete="off" name="Deadline" readonly="readonly" />
+                                                <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="control-label">Người Nhận Yêu Cầu</label>
+                                            <select class="form-control" id="Receiver" name="Receiver" placeholder="tên thiết bị">
+                                                <option value="">--- Chọn người nhận yêu cầu ---</option>
+                                                <option value="lon.nguyen">Nguyễn Văn Lơn</option>
+                                                <option value="phuc.nguyen">Nguyễn Văn Phúc</option>
+                                                <option value="sang.dang">Đặng Thanh Sang</option>
+                                                <option value="tai.do">Đỗ Thành Tài</option>
+                                                <option value="van.th">Trương Hữu Văn</option>
+                                            </select>
+                                            <span class="field-validation-valid text-danger" data-valmsg-for="Receiver" data-valmsg-replace="true"></span>
+                                        </div>
+                                        <div class="col-md-2 col-6">
+                                            <label class="control-label">Loại Yêu Cầu</label>
+                                            <select class="form-control" id="Type" name="Type" placeholder="tên thiết bị">
+                                                <option selected="selected" value="Sửa Chữa">Sửa Chữa</option>
+                                                <option value="Cài đặt mới">Cài đặt mới</option>
+                                                <option value="Nâng Cấp">Nâng Cấp</option>
+                                                <option value="Bảo Trì">Bảo Trì</option>
+                                            </select>
+                                            <span class="field-validation-valid text-danger" data-valmsg-for="Type" data-valmsg-replace="true"></span>
+                                        </div>
+                                        <div class="col-md-2 col-6">
+                                            <label class="control-label">Cấp Độ Yêu Cầu</label>
+                                            <select class="form-control" id="EmergencyLevel" name="EmergencyLevel" placeholder="tên thiết bị">
+                                                <option selected="selected" value="Bình Thường">Bình Thường</option>
+                                                <option value="Khẩn Cấp">Khẩn Cấp</option>
+                                            </select>
+
+                                        </div>
+                                        <div class="col-md-2 col-6">
+                                            <label class="control-label">CPK lúc chưa sửa:</label>
+                                            <input class="form-control" data-val="true" data-val-number="The field CPK1 must be a number." id="CPK1" name="CPK1" type="number" value="">
+                                        </div>
+                                        <div class="col-md-2 col-6">
+                                            <label class="control-label">PPK lúc chưa sửa:</label>
+                                            <input class="form-control" data-val="true" data-val-number="The field PPK1 must be a number." id="PPK1" name="PPK1" type="number" value="">
+                                        </div>
+                                    </div>
+
+
+
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="col-md-12">
+                            <button type="submit" class=" btn btn-success  form-control" style="font-size:24px">Lưu Thông Tín</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+

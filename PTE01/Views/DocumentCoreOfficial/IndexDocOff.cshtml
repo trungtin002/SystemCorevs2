@@ -1,0 +1,112 @@
+﻿@model PagedList.IPagedList<Model.View.ItemIndexDoc>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    List<Model.EF.ItemGroup> listgroup = ViewBag.listgroup;
+}
+
+<style>
+    .table td {
+        padding: 4px;
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">
+                    Tài liệu Sản Phẩm
+                </h3>
+                <div class="card-tools">
+                    <div style="float:left">
+                        @using (Html.BeginForm("IndexDocOff", "DocumentCoreOfficial", FormMethod.Get))
+                        {
+                            <div class="input-group " style="width: 350px;" data-toggle="tooltip" title="Tìm bằng ...">
+                                <input type="text" value="@ViewBag.SearchString" name="searchString" class="form-control float-right" placeholder="search by ....">
+                                <select class="form-control" value="" name="loaitk" id="loaitk" style=" background: #e5ffe6;">
+                                    <option value="">tất cả loại</option>
+                                    @foreach (var item in listgroup)
+                                    {
+                                        <option value="@item.ID">@item.Name</option>
+                                    }
+                                </select>
+
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                                </div>
+                                <script type="text/javascript">
+                                       $(document).ready(() => {
+                                           $("#loaitk option[value='@ViewBag.loaitk']").prop('selected', true);
+                                           $("#loaitk").val('@ViewBag.loaitk');
+                                       });
+                                </script>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th style="min-width:100px">Image</th>
+                                <th>Mã và tên ERP (Nội bộ)</th>
+                                <th>Mã và tên Khách dùng</th>
+                                <th style="min-width:70px">Group</th>
+                                <th style="min-width:70px">SL Doc</th>
+                                <th style="min-width:70px">Status</th>
+                                <th style="width:82px">View Doc</th>
+                                <th style="width: 70px">Tài liệu </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr style="border-left: 6px solid green;">
+
+                                    <td>
+                                        @if (item.Img != null && item.Img.Length > 2)
+                                        {
+                                            <div class="tooltipImage" style="background: url('@item.Img');background-size: 80px;height: 60px;width:80px;border-radius:0;">
+                                                <span style="width:280px !important; height:auto">
+                                                    <img src="@item.Img" style="width: 250px;">
+                                                </span>
+                                            </div>
+                                        }
+
+                                    </td>
+                                    <td>@item.ItemId - @item.ItemName</td>
+                                    <td>@item.ItemId2 - @item.ItemName2</td>
+                                    <td>@item.Group</td>
+                                    <td>@item.SLDoc / @item.SLDocMD</td>
+                                    @if (item.Status == "True")
+                                    {
+                                        <td style="background: #a3f9a3;">đang sử dụng</td>
+                                    }
+                                    else
+                                    {
+                                        <td style="background: #f0aeb5;">ngưng sử dụng </td>
+                                    }
+                                    <td style="text-align:center">
+                                        <a href="/DocumentCoreOfficial/IndexItem?itemid=@item.ItemId"><img src="/Assets/theme3/dist/img/icon-viewmore.png"></a>
+                                    </td>
+                                    <td style="text-align:center">
+                                        <a href="/DocumentCoreOfficial/IndexItemDoc?itemid=@item.ItemId"><img style="width:45px" src="/Assets/theme3/dist/img/icon-cloud-newfolder.png"></a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer clearfix">
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("IndexDocOff", new { page, @searchString = @ViewBag.SearchString, @loaitk = @ViewBag.loaitk }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,336 @@
+﻿@model PagedList.IPagedList<Model.View.TaskView1>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+
+    List<Model.EF.TodoListB> listtodo = ViewBag.listToDo;
+    string itMe = (string)ViewBag.itMe;
+    IEnumerable<Model.View.UserView2> lInferior = ViewBag.lInferior;
+    IEnumerable<Model.View.TaskView1> modelDelay = ViewBag.modelDelay;
+    IEnumerable<Model.View.TaskView1> modelNotGood = ViewBag.modelNotGood;
+    IEnumerable<Model.View.TaskView1> modelOpen = ViewBag.modelOpen;
+    IEnumerable<Model.View.TaskView1> modelDone = ViewBag.modelDone;
+
+    List<Model.View.TaskView1> tasks = new List<Model.View.TaskView1>();
+    tasks.AddRange(modelDelay);tasks.AddRange(modelNotGood);tasks.AddRange(modelOpen);
+    DateTime now = DateTime.Now;
+
+    var filtered = tasks.Where(t => !t.Finish && !t.Canceled && !t.Refuse && t.Owner==itMe);
+
+    var ranked = filtered.Select(t =>
+    {
+        double score = 0;
+
+        // Deadline factor (ưu tiên cao nhất)
+        var hoursLeft = (t.Deadline - now).TotalHours;
+
+        if (hoursLeft < 0)
+        {
+            // quá hạn → ưu tiên cực cao
+            score += 100;
+        }
+        else
+        {
+            // càng gần deadline càng nhiều điểm
+            if (hoursLeft <= 24) score += 50;          // dưới 1 ngày
+            else if (hoursLeft <= 72) score += 30;     // 1-3 ngày
+            else if (hoursLeft <= 168) score += 10;    // trong 1 tuần
+            else score += 1;                           // xa hơn 1 tuần
+        }
+
+        // Proportion (quan trọng/gấp) → phụ
+        if (t.Proportion == 3) score += 5;
+        else if (t.Proportion == 2) score += 3;
+        else score += 1;
+
+        // Nếu cần làm lại → cộng thêm
+        if (t.Imqualified == 1) score += 2;
+
+        // Nếu đang tạm dừng → giảm nhẹ
+        if (t.Paused) score -= 1;
+
+        return new { Task = t, Score = score };
+    });
+
+    var top10 = ranked
+        .OrderByDescending(r => r.Score)
+        .ThenBy(r => r.Task.Deadline) // cùng điểm thì ưu tiên deadline sớm
+        .Take(10)
+        .Select(r => r.Task)
+        .ToList();
+
+
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script>
+    $(document).ready(function () {
+                @if (String.IsNullOrEmpty(ViewBag.SearchString)==false || String.IsNullOrEmpty(ViewBag.Status)==false)
+                {
+                  <text>
+                     $('#tab_all').addClass("active");
+        $('#taball').addClass("active");
+        $('#tabdelay').removeClass("active");
+        $('#tab_delay').removeClass("active");
+                   </text>
+                }                
+            });
+</script>
+
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">
+                    Task
+                </h3>
+                <div class="card-tools">
+
+                    <a href="/Task/Create" data-toggle="tooltip" title="Thêm mới công việc" style="float: left; padding: 0 5px;"><img src="/Assets/theme3/dist/img/icon-createplus.png" style="width: 36px;"></a>
+                    <a href="/Task/CreateFast" data-toggle="tooltip" title="Ghi nhận công việc đã thực hiện" style="float: left; padding: 0;"><img src="/Assets/theme3/dist/img/icon-createfast.png" style="width: 36px;"></a>
+                    <a class="nav-link" data-toggle="tooltip" title="TodoList cá nhân" style="float: left; padding: 0 5px;" data-widget="control-sidebar" data-slide="true" href="#"><img src="/Assets/theme3/dist/img/icon-slide-todo.png" style="width: 36px;"></a>
+                    <a href="/Task/Report2" data-toggle="tooltip" title="Report" style="float: left; padding: 0;"><img src="/Assets/theme3/dist/img/icon-report2.png" style="width: 36px;"></a>
+
+                </div>
+            </div>
+
+
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header d-flex p-0" style="background: #4CAF50;">
+
+                                <ul class="nav nav-pills ml-auto p-2" style="padding: 0 !important;">
+                                    <li class="nav-item"><a style="color:#ffffff" id="tabdelay" class="nav-link active" href="#tab_suggest" data-toggle="tab">Suggest</a></li>
+                                    <li class="nav-item"><a style="color:#ffffff" id="tabdelay" class="nav-link" href="#tab_delay" data-toggle="tab">Delay</a></li>
+                                    <li class="nav-item"><a style="color:#ffffff" id="tabwarning" class="nav-link" href="#tab_warning" data-toggle="tab">Not-Good</a></li>
+                                    <li class="nav-item"><a style="color:#ffffff" id="tabopen" class="nav-link" href="#tab_open" data-toggle="tab">Open</a></li>
+                                    <li class="nav-item"><a style="color:#ffffff" id="tabdone" class="nav-link" href="#tab_done" data-toggle="tab">Done</a></li>
+                                    <li class="nav-item"><a style="color:#ffffff" id="taball" class="nav-link" href="#tab_all" data-toggle="tab">Search All</a></li>
+
+                                </ul>
+                            </div>
+                            <div class="card-body">
+                                <div class="tab-content">
+                                    <div class="tab-pane active" id="tab_suggest">
+                                        <ul class="todo-list">
+                                            <li style="text-align: center; font-style: italic;">
+                                                <span>Top 10 công việc của mình ưu tiên hệ thống gợi ý cần làm trước dựa vào thông tin deadline và Tỷ trọng (độ ưu tiên) của công việc</span>
+                                            </li>
+                                            @foreach (var item in top10)
+                                            {
+                                                @MyHelper.ViewTaskinTask(item, null)
+                                            }
+                                        </ul>
+                                    </div>
+
+                                    <div class="tab-pane" id="tab_delay">
+                                        <ul class="todo-list">
+                                            <li style="text-align: center; font-style: italic;">
+                                                <span>Danh sách tất cả công việc chưa hoàn thành và trễ deadline</span>
+                                            </li>
+                                            @foreach (var item in modelDelay)
+                                            {
+                                                @MyHelper.ViewTaskinTask(item, null)
+                                            }
+                                        </ul>
+                                    </div>
+                                    <!-- /.tab-pane -->
+                                    <div class="tab-pane" id="tab_warning">
+                                        <ul class="todo-list">
+                                            <li style="text-align: center; font-style: italic;">
+                                                <span>Danh sách TOP 20 công việc đã hoàn thành nhưng được đánh giá kết quả là KHÔNG ĐẠT</span>
+                                            </li>
+                                            @foreach (var item in modelNotGood)
+                                            {
+                                                @MyHelper.ViewTaskinTask(item, null)
+                                            }
+                                        </ul>
+                                    </div>
+                                    <div class="tab-pane" id="tab_open">
+                                        <ul class="todo-list">
+                                            <li style="text-align: center; font-style: italic;">
+                                                <span>Danh sách TOP 20 công việc chưa hoàn thành nhưng chưa trễ deadline </span>
+                                            </li>
+                                            @foreach (var item in modelOpen)
+                                            {
+                                                @MyHelper.ViewTaskinTask(item, null)
+                                            }
+                                        </ul>
+                                    </div>
+                                    <!-- /.tab-pane -->
+                                    <div class="tab-pane" id="tab_done">
+                                        <ul class="todo-list">
+                                            <li style="text-align: center; font-style: italic;">
+                                                <span>Danh sách TOP 20 công việc đã hoàn thành </span>
+                                            </li>
+                                            @foreach (var item in modelDone)
+                                            {
+                                                @MyHelper.ViewTaskinTask(item, null)
+                                            }
+                                        </ul>
+                                    </div>
+                                    <div class="tab-pane" id="tab_all">
+                                        <div class="row">
+                                            @using (Html.BeginForm("Index", "Task", FormMethod.Get, new { @style = "width: 100%;" }))
+                                            {
+                                                <div class="input-group ">
+                                                    <input type="text" value="@ViewBag.SearchString" name="searchString" class="form-control float-right" placeholder="tìm theo chủ đề" style="background: #fff8b6;">
+                                                    <select class="form-control" value="" name="Status" id="Status" style=" background: #fff8b6; width: 100px">
+                                                        <option value="filterCA">tất cả tình trạng</option>
+                                                        <option value="filterC0">Chưa xong + trễ Deadline</option>
+                                                        <option value="filterC1">Chưa xong + chưa đến Deadline</option>
+                                                        <option value="filterC-3">Kết quả chưa đạt</option>
+                                                        <option value="filterC2">Đã xong + trễ Deadline</option>
+                                                        <option value="filterC3">Đã xong + đúng Deadline</option>
+                                                        <option value="filterC-1">Nhiện vụ bị hủy</option>
+                                                        <option value="filterC-2">Nhiện vụ bị từ chối</option>
+                                                        <option value="filterC-4">Nhiện vụ bị tạm dừng</option>
+                                                    </select>
+                                                    <div class="input-group-append">
+                                                        <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                                                    </div>
+                                                    <script type="text/javascript">
+                                                        $(document).ready(() => {
+
+                                                            $("#Status option[value='@ViewBag.Status']").prop('selected', true);
+                                                            $("#Status").val('@ViewBag.Status');
+                                                        });
+                                                    </script>
+                                                </div>
+
+                                            }
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-12">
+                                                <ul class="todo-list">
+                                                    <li style="text-align: center; font-style: italic;">
+                                                        <span>Danh sách TOP 50 công việc tìm kiếm theo chủ đề và trạng thái </span>
+                                                    </li>
+                                                    @if (Model != null)
+                                                    {
+                                                        foreach (var item in Model)
+                                                        {
+                                                            @MyHelper.ViewTaskinTask(item, null)
+                                                        }
+                                                    }
+                                                </ul>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-12">
+                                                @if (Model != null)
+                                                {
+                                                    @Html.PagedListPager(Model, page => Url.Action("Index", new { page, @searchString = @ViewBag.SearchString, @status = @ViewBag.Status }))
+                                                }
+                                            </div>
+
+                                        </div>
+
+
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<script src="~/Scripts/TodoList.js"></script>
+<style>
+    .control-sidebar, .control-sidebar:before {
+        width: 450px;
+        right: -450px;
+        bottom: 0;
+        top: 0;
+        transition: right .3s ease-in-out;
+    }
+</style>
+<script>
+    function closeslidebar() {
+        $("body").removeClass("control-sidebar-slide-open");
+    }
+    function closesmodalto() {
+        $('#todoModal').hide();
+        $("body").removeClass("modal-open");
+    }
+
+</script>
+<aside class="control-sidebar control-sidebar-light">
+    <div class="col-12" style="margin-top: -60px;">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fa fa-close" style="font-size: 30px; color: #495057; padding-right: 10px;" onclick="closeslidebar()"></i>  ToDoList</h3>
+            <div class="card-tools">
+                <div class="btn-group" style="height:37px">
+                    <a href="" data-toggle="modal" data-target="#todoModal"><i class="fa fa-plus-circle" style="font-size: 30px; color: red; padding-top: 5px;"></i></a>
+                </div>
+            </div>
+        </div>
+        <table class="table" style="margin-bottom: 0px; background: #e9fffb;">
+            <tbody>
+                @foreach (var item in listtodo)
+                {
+                    <tr id="Task_@item.ID">
+                        <td style="width:30px; max-width:30px" onclick="Done(@item.ID)" id="done_@item.ID">
+                            @if (item.Done)
+                            {<i class="fa fa-check-square-o" style="font-size: 24px; color: #28a745"></i>}
+                            else
+                            { <i class="fa fa-square-o" style="font-size: 24px; color: #28a745"></i>}
+                        </td>
+                        <td data-toggle="modal" data-target="#EditModal" onclick="EditTask(@item.ID)" style="min-width:300px">
+                            <span class="badge badge-light">@item.CreateDate.ToString("dd/MM/yy")</span>
+                            @if (item.Done)
+                            {<del class="text">@item.Name </del>}
+                        else
+                        { <label class="text">@item.Name </label>}
+                            <br />
+                            <span class="text">@item.Description </span>
+                        </td>
+                        <td style="width: 40px; max-width: 40px">
+                            <a href="~/Task/CreateFromToDo/@item.ID">  <i class="fa fa-bullseye" style="font-size: 30px; color: #04c" data-toggle="tooltip" title="Chuyển thành Task có Owner và Deadline cụ thể"></i></a>
+                        </td>
+                        <td style="width: 40px; max-width: 40px" onclick="Hidden(@item.ID,1)" id="hidden_@item.ID">
+                            <i class="fa fa-trash-o" style="font-size: 30px; color: #dc3545"></i>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+    </div>
+</aside>
+
+<div id="todoModal" class="modal" role="dialog" style="z-index:9999">
+    <div class="modal-dialog">
+        <!-- Modal content-->
+        <div class="modal-content">
+            @using (Html.BeginForm("CreateFastToDo", "Task", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                <div class="modal-header">
+                    <h4 class="modal-title">New ToDoList</h4><span onclick="closesmodalto()"><i class="fa fa-2x fa-times-circle-o" style=" color: #dc3545;"></i></span>
+                </div>
+                <div class="modal-body">
+                    <div class="col-12">
+                        <label class="control-label col-md-12">Title</label>
+                        <input class="form-control" id="Name" name="Name" type="text" value="">
+                    </div>
+                    <div class="col-12">
+                        <label class="control-label col-md-12">Description</label>
+                        <textarea class="form-control" id="Description" name="Description" rows="4"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success" style="width:100%; font-size:18px">Lưu thông tin</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

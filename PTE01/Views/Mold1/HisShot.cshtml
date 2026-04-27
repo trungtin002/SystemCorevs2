@@ -1,0 +1,40 @@
+﻿@model IEnumerable<Model.EF.MoldHisShotIndex>
+@{
+    ViewBag.Title = "HisShot";
+    Layout = ViewBag.IsPartial == true ? null : "~/Views/Shared/_Theme3.cshtml";
+    int stt = 1;
+}
+<div class="card card-primary card-outline">
+    <div class="card-header">
+        <h3 class="card-title">Lịch sử số Shot</h3>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th width="2%">ID</th>
+                        <th>Sản phẩm</th>
+                        <th width="20%" style="text-align:center">Trong khoảng thời gian</th>
+                        <th width="5%" style="text-align:center">Số lượng</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@stt</td>
+                            <td>@item.ItemID</td>
+                            <td style="text-align:center">@item.DateFrom.ToShortDateString() - @item.DateTo.ToShortDateString()</td>
+                            <td style="text-align:center">@item.Quantity</td>
+                        </tr>
+                        stt++;
+                    }
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer"></div>
+</div>

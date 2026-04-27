@@ -1,0 +1,321 @@
+﻿@helper ViewTask(Model.View.TaskView4 item2, long? idtem)
+{
+
+    <li id="dong_@item2.ID">
+
+        <div class="tooltipImage" style="background: url('@item2.ImageC');background-size: 35px;">
+            <span>
+                <img src="@item2.ImageC" style="width: 100px;">
+                <p>@item2.CreateBy tạo ngày: @item2.CreateDate</p>
+            </span>
+        </div>
+        <span class="badge badge-info"><i class="fa fa-clock-o"></i>@item2.Deadline.ToString("dd/MM/yyyy")</span>
+        @if (!String.IsNullOrEmpty(item2.LogDL))
+        {
+            <span class="badge badge-danger" data-bs-toggle="tooltip" title="@item2.LogDL"><i class="fa fa-clock-o"></i>Deadline Changed</span>
+        }
+        <a href="/Task/Edit/@item2.ID">@item2.Subject</a>
+        @if (item2.IDPar > 0)
+        {<a href="/Task/Edit/@item2.IDPar"><span class="badge badge-dark"><i class="fa fa-chain"></i>@item2.IDPar</span></a>}
+        <span class="float-right" data-toggle="tooltip" id="themnvc_@item2.ID" data-idnv="@item2.ID" data-idnvb="@idtem" title="Thêm nhiệm vụ con">
+            <i class="fa fa-plus-circle" style="font-size: 20px; color: red;" data-toggle="modal" data-target="#toolModal"></i>
+        </span>
+        <a class="float-right" href="/Task/Copy/@item2.ID" target="_blank" id="themnvc_@item2.ID" data-toggle="tooltip" title="Copy nhiệm vụ">
+            <i class="fa fa-copy" style="font-size: 20px;color: #3F51B5;"></i>
+        </a>
+        <div class="progress progress-sm float-right" style="width: 100px; margin-top: 5px; margin-right: 10px;">
+            @*<span class="badge bg-warning">@item2.Rate%</span>*@
+            <div class="progress-bar bg-primary progress-bar-striped" role="progressbar"
+                 aria-valuenow="@item2.Rate" aria-valuemin="0" aria-valuemax="100" style="width: @item2.Rate%">
+            </div>
+        </div>
+
+        <div class="tooltipImage float-right" style="background: url('@item2.ImageO');background-size: 35px;">
+            <span>
+                <img src="@item2.ImageO" style="width: 100px;">
+                <p>Owner: @item2.Owner</p>
+            </span>
+        </div>
+        @if (item2.FinishDate != null)
+        {<span class="badge float-right" style="background-color: #000000; color: #ffffff">@item2.FinishDate.Value.ToString("dd/MM/yyy")</span>}
+        @switch (item2.Status)
+        {
+            case 0:<span class="badge float-right" style="background-color: #dc3545; color:#ffffff">chưa xong-trễ</span>break;
+
+            case 2: <span class="badge float-right" style="background-color: #17a2b8; color: #ffffff">xong-trễ</span>break;
+            case 3: <span class="badge float-right" style="background-color: #28a745; color: #ffffff">xong</span>break;
+        }
+        @if (item2.Canceled)
+        {<span class="badge badge-success float-right" style="background-color: #495057">bị hủy</span>}
+        @if (item2.Paused)
+        {<span class="badge badge-success float-right" style="background-color: #495057">bị tạm ngưng</span>}
+        @if (item2.Refuse)
+        {<span class="badge badge-success float-right" style="background-color: #495057">bị từ chối</span>}
+        @if (item2.Imqualified == 1)
+        {<span class="badge badge-success float-right" style="background-color: #dc3545">kết quả không đạt</span>}
+    </li>
+    <script>
+    $(document).ready(function () {
+        switch (@item2.Status) {
+                case 0:
+                    $('#dong_@item2.ID').css({ "background-color": "#fdb49d" ,});
+                    break;
+                case 1:
+                    $('#dong_@item2.ID').css({ "background-color": "#f4f4f5" });
+                    break;
+                case 2:
+                    $('#dong_@item2.ID').css({ "background-color": "#d6f7b1" });
+                    break;
+                case 3:
+                    $('#dong_@item2.ID').css({ "background-color": "#d6f7b1" });
+                    break;
+            }
+
+            $("#themnvc_@item2.ID").click(function () {
+            var abc = $(this).attr("data-idnv");
+            var bcd = $(this).attr("data-idnvb");
+            $('#IDKey').val(bcd);
+            $('#IDPar').val(abc);
+        });
+    });
+    </script>
+}
+@helper ViewTaskinTask(Model.View.TaskView1 item2, long? idtem)
+{
+
+    <li id="dong_@item2.ID">
+        <div class="tooltipImage" style="background: url('@item2.ImageC');background-size: 35px;">
+            <span>
+                <img src="@item2.ImageC" style="width: 100px;">
+                <p>@item2.CreateBy tạo ngày: @item2.CreateDate</p>
+            </span>
+        </div>
+        <span class="badge badge-info"><i class="fa fa-clock-o"></i> @item2.Deadline.ToString("dd/MM/yyyy")</span>
+        @if (!String.IsNullOrEmpty(item2.LogDL))
+        {
+            <span class="badge badge-danger" data-bs-toggle="tooltip" title="@item2.LogDL"><i class="fa fa-clock-o"></i>Deadline Changed</span>
+        }
+        <a href="/Task/Edit/@item2.ID">@item2.Subject</a><br />
+        <a class="float-right" href="/Task/Copy/@item2.ID" target="_blank" id="themnvc_@item2.ID" data-toggle="tooltip" title="Copy nhiệm vụ">
+            <i class="fa fa-copy" style="font-size: 20px;color: #3F51B5;"></i>
+        </a>
+        <div class="progress progress-sm float-right" style="width: 100px; margin-top: 5px; margin-right: 10px;">
+            <div class="progress-bar bg-primary progress-bar-striped" role="progressbar"
+                 aria-valuenow="@item2.Rate" aria-valuemin="0" aria-valuemax="100" style="width: @item2.Rate%">
+            </div>
+        </div>
+        <div class="tooltipImage float-right" style="background: url('@item2.ImageO');background-size: 35px;">
+            <span>
+                <img src="@item2.ImageO" style="width: 100px;">
+                <p>Owner: @item2.Owner</p>
+            </span>
+        </div>
+        @if (!string.IsNullOrEmpty(item2.listTag))
+        {
+            foreach (var tag in item2.listTag.Split(',').ToList())
+            {
+                try
+                {
+                    //var itemTag = ListTag.Where(x => x.Name == tag).FirstOrDefault();
+                    if (tag != null)
+                    {
+                        <button style="font-size: 10px; border: 2px solid black; border-radius: 10px; background-color: white;  ">
+                            <i class="fa fa-tag"></i> @tag
+                        </button>
+                    }
+                }
+                catch { }
+            }
+        }
+        @if (item2.FinishDate != null)
+        {<span class="badge float-right" style="background-color: #000000; color: #ffffff">@item2.FinishDate.Value.ToString("dd/MM/yyy")</span>}
+
+        @switch (item2.Status)
+        {
+            case 0:<span class="badge float-right" style="background-color: #dc3545; color:#ffffff">chưa xong-trễ</span>break;
+            case 2: <span class="badge float-right" style="background-color: #17a2b8; color: #ffffff">xong-trễ</span>break;
+            case 3: <span class="badge float-right" style="background-color: #28a745; color: #ffffff">xong</span>break;
+        }
+        @if (item2.Canceled)
+        {<span class="badge badge-success float-right" style="background-color: #495057">bị hủy</span>}
+        @if (item2.Paused)
+        {<span class="badge badge-success float-right" style="background-color: #495057">bị tạm ngưng</span>}
+        @if (item2.Refuse)
+        {<span class="badge badge-success float-right" style="background-color: #495057">bị từ chối</span>}
+        @if (item2.Imqualified == 1)
+        {<span class="badge badge-success float-right" style="background-color: #dc3545">kết quả không đạt</span>}
+        <br />
+
+    </li>
+    <script>
+        $(document).ready(function () {
+            switch (@item2.Status) {
+                case 0:
+                    $('#dong_@item2.ID').css({ "background-color": "#fdb49d" ,});
+                    break;
+                case 1:
+                    $('#dong_@item2.ID').css({ "background-color": "#f4f4f5" });
+                    break;
+                case 2:
+                    $('#dong_@item2.ID').css({ "background-color": "#d6f7b1" });
+                    break;
+                case 3:
+                    $('#dong_@item2.ID').css({ "background-color": "#d6f7b1" });
+                    break;
+
+            }
+        });
+    </script>
+}
+@helper ViewTaskinTask2(Model.View.TaskView1 item2, long? idtem)
+{
+
+    <li id="dong_@item2.ID">
+        <div class="tooltipImage" style="background: url('@item2.ImageC');background-size: 35px;">
+            <span>
+                <img src="@item2.ImageC" style="width: 100px;">
+                <p>@item2.CreateBy tạo ngày: @item2.CreateDate</p>
+            </span>
+        </div>
+        <span class="badge badge-info"><i class="fa fa-clock-o"></i> @item2.Deadline.ToString("dd/MM/yyyy")</span>
+        @if (!String.IsNullOrEmpty(item2.LogDL))
+        {
+            <span class="badge badge-danger" data-bs-toggle="tooltip" title="@item2.LogDL"><i class="fa fa-clock-o"></i>Deadline Changed</span>
+        }
+        <a href="/Task/Edit/@item2.ID">@item2.Subject</a><br />
+        <a class="float-right" href="/Task/Copy/@item2.ID" target="_blank" id="themnvc_@item2.ID" data-toggle="tooltip" title="Copy nhiệm vụ">
+            <i class="fa fa-copy" style="font-size: 20px;color: #3F51B5;"></i>
+        </a>
+        <div class="progress progress-sm float-right" style="width: 100px; margin-top: 5px; margin-right: 10px;">
+            <div class="progress-bar bg-primary progress-bar-striped" role="progressbar"
+                 aria-valuenow="@item2.Rate" aria-valuemin="0" aria-valuemax="100" style="width: @item2.Rate%">
+            </div>
+        </div>
+        <div class="tooltipImage float-right" style="background: url('@item2.ImageO');background-size: 35px;">
+            <span>
+                <img src="@item2.ImageO" style="width: 100px;">
+                <p>Owner: @item2.Owner</p>
+            </span>
+        </div>
+        @if (!string.IsNullOrEmpty(item2.listTag))
+        {
+            foreach (var tag in item2.listTag.Split(',').ToList())
+            {
+                try
+                {
+                    //var itemTag = ListTag.Where(x => x.Name == tag).FirstOrDefault();
+                    if (tag != null)
+                    {
+                        <button style="font-size: 10px; border: 2px solid black; border-radius: 10px; background-color: white;  ">
+                            <i class="fa fa-tag"></i> @tag
+                        </button>
+                    }
+                }
+                catch { }
+            }
+        }
+        @if (item2.FinishDate != null)
+        {<span class="badge float-right" style="background-color: #000000; color: #ffffff">@item2.FinishDate.Value.ToString("dd/MM/yyy")</span>}
+
+        @switch (item2.Status)
+        {
+            case 0:<span class="badge float-right" style="background-color: #dc3545; color:#ffffff">chưa xong-trễ</span>break;
+            case 2: <span class="badge float-right" style="background-color: #17a2b8; color: #ffffff">xong-trễ</span>break;
+            case 3: <span class="badge float-right" style="background-color: #28a745; color: #ffffff">xong</span>break;
+        }
+        @if (item2.Canceled)
+        {<span class="badge badge-success float-right" style="background-color: #495057">bị hủy</span>}
+        @if (item2.Paused)
+        {<span class="badge badge-success float-right" style="background-color: #495057">bị tạm ngưng</span>}
+        @if (item2.Refuse)
+        {<span class="badge badge-success float-right" style="background-color: #495057">bị từ chối</span>}
+        @if (item2.Imqualified == 1)
+        {<span class="badge badge-success float-right" style="background-color: #dc3545">kết quả không đạt</span>}
+        @if (item2.Imqualified == 3)
+        {<span class="badge badge-success float-right" style="background-color: #00bdff ">đạt</span>}
+        <br />
+
+    </li>
+    <script>
+        $(document).ready(function () {
+            switch (@item2.Status) {
+                case 0:
+                    $('#dong_@item2.ID').css({ "background-color": "#fdb49d" ,});
+                    break;
+                case 1:
+                    $('#dong_@item2.ID').css({ "background-color": "#f4f4f5" });
+                    break;
+                case 2:
+                    $('#dong_@item2.ID').css({ "background-color": "#d6f7b1" });
+                    break;
+                case 3:
+                    $('#dong_@item2.ID').css({ "background-color": "#d6f7b1" });
+                    break;
+
+            }
+        });
+    </script>
+}
+
+@helper ViewChartTask(Model.View.TaskView4 item, string temp)
+{
+    string mausac = "#9e9e9e";
+    switch (@item.Status)
+    {
+        case 0:
+            mausac = "f53f06";
+            break;
+        case 1:
+            mausac = "f5dc03";
+            break;
+        case 2:
+            mausac = "03A9F4";
+            break;
+        case 3:
+            mausac = "4CAF50";
+            break;
+        case -1:
+            mausac = "9e9e9e";
+            break;
+        case -2:
+            mausac = "795548";
+            break;
+        case -3:
+            mausac = "edc2f9";
+            break;
+
+    }
+    <text>
+        g.AddTaskItem(new JSGantt.TaskItem(@item.ID, '@temp @item.Subject', '@item.StartDate.Value.ToString("MM/dd/yyyy")', '@item.Deadline.ToString("MM/dd/yyyy")', '@mausac', '/Task/Edit/@item.ID', 0, '@item.Owner', @item.Rate,0,@item.IDPar, 1 ));
+    </text>
+
+
+}
+@helper ViewChartTask1(Model.View.TaskView4 item)
+{
+    switch (@item.Status)
+    {
+        case 0:
+            <text>
+                g.AddTaskItem(new JSGantt.TaskItem(@item.ID, '@item.Subject', '@item.StartDate.Value.ToString("MM/dd/yyyy")', '@item.Deadline.ToString("MM/dd/yyyy")', 'f53f06', '/Task/Edit/@item.ID', 0, '@item.Owner', @item.Rate,0,@item.IDPar, 1 ));
+            </text>
+            break;
+        case 1:
+            <text>
+                g.AddTaskItem(new JSGantt.TaskItem(@item.ID, '@item.Subject', '@item.StartDate.Value.ToString("MM/dd/yyyy")', '@item.Deadline.ToString("MM/dd/yyyy")', 'f5dc03', '/Task/Edit/@item.ID', 0, '@item.Owner', @item.Rate,0,@item.IDPar, 1 ));
+            </text>
+            break;
+        case 2:
+            <text>
+                g.AddTaskItem(new JSGantt.TaskItem(@item.ID, '@item.Subject', '@item.StartDate.Value.ToString("MM/dd/yyyy")', '@item.Deadline.ToString("MM/dd/yyyy")', '03A9F4', '/Task/Edit/@item.ID', 0, '@item.Owner', @item.Rate,0,@item.IDPar, 1 ));
+            </text>
+            break;
+        case 3:
+            <text>
+                g.AddTaskItem(new JSGantt.TaskItem(@item.ID, '@item.Subject', '@item.StartDate.Value.ToString("MM/dd/yyyy")', '@item.Deadline.ToString("MM/dd/yyyy")', '4CAF50', '/Task/Edit/@item.ID', 0, '@item.Owner', @item.Rate,0,@item.IDPar, 1 ));
+            </text>
+            break;
+    }
+
+}
+

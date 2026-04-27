@@ -1,0 +1,62 @@
+﻿@{
+    ViewBag.Title = "Xác thực khuôn mặt";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-4 text-center">
+            <h5>Ảnh gốc (Target)</h5>
+            <img id="imgTarget" src="~/Content/Images/nhan-vien-mau.jpg" class="img-thumbnail" style="height: 240px;" />
+        </div>
+        <div class="col-md-4 text-center">
+            <h5>Camera Laptop</h5>
+            <video id="webcam" autoplay playsinline class="border rounded w-100" style="height: 240px; background: #000;"></video>
+            <canvas id="canvas" class="d-none"></canvas>
+            <button id="btnVerify" class="btn btn-primary mt-2 w-100">So sánh ngay</button>
+        </div>
+        <div class="col-md-4">
+            <h5>Kết quả xác thực</h5>
+            <div id="resultBox" class="alert alert-secondary h-100">
+                Chưa có dữ liệu...
+            </div>
+        </div>
+    </div>
+</div>
+@section jsFooter {
+    <script>
+        const video = document.getElementById('webcam');
+        const canvas = document.getElementById('canvas');
+        navigator.mediaDevices.getUserMedia({ video: true }).then(s => video.srcObject = s);
+        document.getElementById('btnVerify').addEventListener('click', async () => {
+            const context = canvas.getContext('2d');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0);
+
+            const base64Camera = canvas.toDataURL('image/jpeg');
+            const targetPath = document.getElementById('imgTarget').src; 
+
+            document.getElementById('resultBox').innerHTML = "Đang kiểm tra...";
+
+            $.ajax({
+                url: '@Url.Action("VerifyFace", "FactoryMaps")',
+                type: 'POST',
+                data: {
+                    base64Camera: base64Camera,
+                    targetUrl: targetPath
+                },
+                success: function (res) {
+                    if (res.success) {
+                        let color = res.isIdentical ? "alert-success" : "alert-danger";
+                        let text = res.isIdentical ? "KHỚP" : "KHÔNG KHỚP";
+                        document.getElementById('resultBox').innerHTML =
+                            `<div class='alert ${color}'><h4>${text}</h4>Độ tin cậy: ${(res.confidence * 100).toFixed(2)}%</div>`;
+                    } else {
+                        alert("Lỗi: " + res.message);
+                    }
+                }
+            });
+        });
+    </script>
+}

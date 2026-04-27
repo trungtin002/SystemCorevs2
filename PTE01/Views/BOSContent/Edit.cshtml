@@ -1,0 +1,190 @@
+﻿@model Model.EF.BOSContent
+
+@{
+    ViewBag.Title = "Edit";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    var ListSelDept = (List<Model.EF.BOSDept>)ViewBag.ListSelDept;
+    var ListDept = (List<Model.EF.BOSDept>)ViewBag.ListDept;
+    var ListFac = new List<SelectListItem>();
+    ListFac.Add(new SelectListItem
+    {
+        Text = "Xưởng 1",
+        Value = "X1",
+        Selected = true
+    });
+
+    ListFac.Add(new SelectListItem
+    {
+        Text = "Xưởng 2",
+        Value = "X2",
+
+    });
+    ListFac.Add(new SelectListItem
+    {
+        Text = "Xưởng 3",
+        Value = "X3",
+    });
+    ListFac.Add(new SelectListItem
+    {
+        Text = "Xưởng Khuôn",
+        Value = "XK",
+    });
+    ListFac.Add(new SelectListItem
+    {
+        Text = "Xưởng Long Hậu",
+        Value = "XLH",
+    });
+    var Dept = new List<SelectListItem>();
+    foreach (var item in ListSelDept)
+    {
+        Dept.Add(new SelectListItem
+        {
+            Text = item.Name,
+            Value = item.ID.ToString(),
+        });
+    }
+    var Type = new List<SelectListItem>();
+    Type.Add(new SelectListItem
+    {
+        Text = "5S",
+        Value = "5S",
+    });
+    Type.Add(new SelectListItem
+    {
+        Text = "SAFETY",
+        Value = "SAFETY",
+    });
+    Type.Add(new SelectListItem
+    {
+        Text = "QUALITY",
+        Value = "QUALITY",
+    });
+}
+@section jsFooter
+{
+    <script src="/Assets/plugin/ckfinder/ckfinder.js"></script>
+}
+<script src="~/Scripts/BOSContent.js"></script>
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<script src="https://cdn.rawgit.com/harvesthq/chosen/gh-pages/chosen.jquery.min.js"></script>
+<link href="https://cdn.rawgit.com/harvesthq/chosen/gh-pages/chosen.min.css" rel="stylesheet" />
+<div class="card card-primary">
+    <div class="card-header">
+        <h3 class="card-title">Edit BOS Content</h3>
+    </div>
+    @using (Html.BeginForm("Edit", "BOSContent", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="row" style="background: #f6fcfd; padding-bottom: 15px;">
+                        <div class="col-md-5">
+                            <div class="form-group">
+                                <label class="control-label col-md-12">Type</label>
+                                <input type="hidden" id="ID" value="@Model.ID" />
+                                <select class="form-control" name="Type" id="Name">
+                                    @foreach (var item in Type)
+                                    {
+                                        if (item.Value == Model.Type)
+                                        {
+                                            <option value="@item.Value" selected>@item.Text</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@item.Value">@item.Text</option>
+                                        }
+                                    }
+
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label class="control-label col-md-12">Xưởng</label>
+                                <select class="form-control" name="Factory" id="Factory">
+                                    @foreach (var item in ListFac)
+                                    {
+                                        if (item.Value == Model.Factory)
+                                        {
+                                            <option value="@item.Value" selected>@item.Text</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@item.Value">@item.Text</option>
+                                        }
+
+                                    }
+
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="control-label col-md-12">Bộ phận</label>
+                                <input name="ListDept" id="ListDept" type="hidden" />
+                                <select multiple id="Dept" class="chosen-select form-control" onchange="Change()">
+                                    @foreach (var item in Dept)
+                                    {
+                                        <option value="@item.Value">@item.Text</option>
+                                    }
+                                </select>
+                            </div>
+                            <script type="text/javascript">
+                                $(".chosen-select").chosen({
+                                    no_results_text: "Không tìm thấy:"
+                                });
+                                function Change() {
+                                    document.getElementById("ListDept").value = $("#Dept").val().toString();
+                                }
+                            </script>
+                        </div>
+                        <div class="col-md-1" style="text-align:center">
+                            <label class="control-label col-md-12">Trạng thái</label>
+                            <input class="form-control" type="checkbox" name="Status" id="Stauts" @(Model.Status ? "checked" : "") style="width:30px; height:30px; margin:auto" />
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label class="control-label col-md-12">Tên</label>
+                                @Html.TextBoxFor(model => model.Description, new { @ID = "Note", @class = "form-control" })
+                            </div>
+                        </div>
+                        @if (ListDept != null)
+                        {
+                            <div class="col-12">
+                                <table class="table table-hover table-striped table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:100px">ID</th>
+                                            <th>Name</th>
+                                            <th style="width:100px">Del</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in ListDept)
+                                        {
+                                            <tr id="row_@item.ID">
+                                                <td>@item.ID</td>
+                                                <td>@item.Name</td>
+                                                <td onclick="DeleteDept(@item.ID)"><i class="fa fa-remove" style="color:red"></i></td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <div class="col-md-4">
+                <input type="submit" value="Sửa" class="btn btn-primary" onclick="Check()" />
+            </div>
+        </div>
+    }
+</div>
+
+
+

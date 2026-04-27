@@ -1,0 +1,81 @@
+﻿@{
+    ViewBag.Title = "Unfinish";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Thông báo phiếu nợ</h3>
+                
+            </div>
+            <div class="card-body">
+                @using (Html.BeginForm("SendNotification", "DocumentCore", FormMethod.Post))
+                {
+                    <div class="form-group">
+                        <select id="selectTagP3" class="form-control select2" multiple="multiple" data-placeholder="Chọn nhân viên" style="width: 100%; ">
+                            @foreach (var item in ViewBag.listUser)
+                            {
+                                <option value="@item.UserName">@item.FullName</option>
+
+                            }
+
+                        </select>
+                        <input type="hidden" id="Ids" name="Ids" />
+                        <input type="hidden" id="Permission3" name="users" value="" />
+                    </div>
+                    <button type="submit" class="form-control btn btn-success">Gửi thông báo</button>
+                }
+
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Danh sách Phiếu nợ</h3>
+                <div class="card-tools">
+                    @using (Html.BeginForm("unfinished", "DocumentCore", FormMethod.Get))
+                    {
+                        <input type="hidden" name="" />
+                        <div class="input-group">
+                            <select class=" form-control" name="DepID">
+                                <option value="">Chọn tất cả</option>
+                                @foreach (var item in ViewBag.listGroup)
+                                {
+                                    <option value="@item.Name" @(ViewBag.DepId == item.Name ? "selected" : "")>@item.Name</option>
+                                }
+
+                            </select>
+                            <select class=" form-control" name="type">
+                                <option value="">Chọn tất cả</option>
+                                <option value="QA" @(ViewBag.type == 1 ? "selected" : "")>QA chưa phản hồi</option>
+                                <option value="TBP" @(ViewBag.type == 1 ? "selected" : "")>TBP chưa phản hồi</option>
+                                <option value="RD" @(ViewBag.type == 2 ? "selected" : "")>RD chưa phản hồi</option>
+                                <option value="BOD" @(ViewBag.type == 3 ? "selected" : "")>BOD chưa phản hồi</option>
+                            </select>
+                            <div class="input-group-prepend">
+                                <button type="submit" class="input-group-text" id="inbaocao" style="font-size: 16px;">🔍</button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

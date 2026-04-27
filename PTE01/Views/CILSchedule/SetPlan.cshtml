@@ -1,0 +1,130 @@
+﻿@model IEnumerable<Model.EF.CILSchedule1>
+@{
+    ViewBag.Title = "SetPlan";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+
+}
+@functions   {
+    public List<int> GetDaysInMonth(string freq, int year, int month)
+    {
+        int daysInMonth = DateTime.DaysInMonth(year, month);
+        List<int> result = new List<int>();
+
+        switch (freq)
+        {
+            case "D":
+                for (int d = 1; d <= daysInMonth; d++) result.Add(d);
+                break;
+
+            case "W":
+                for (int d = 1; d <= daysInMonth; d++)
+                    if (new DateTime(year, month, d).DayOfWeek == DayOfWeek.Monday)
+                        result.Add(d);
+                break;
+
+            case "BW":
+                for (int week = 0; week < 5; week += 2)
+                {
+                    int day = 1 + (week * 7);
+                    if (day <= daysInMonth) result.Add(day);
+                }
+                break;
+
+            case "M":
+                result.Add(1);
+                break;
+        }
+
+        return result;
+    }
+}
+@section jsFooter{
+    <script>
+        function UpdatePlan(type, setId, month, year) {
+            $.ajax({
+                url: "/CILSchedule/UpdatePlan",
+                data: { setId: setId, type: type, month: month, year: year },
+                dataType: "json",
+                type: "POST",
+                success: function (response) {
+                    location.reload();
+                }
+            });
+        }
+        function UpdateSchedule(setId, actionDate) {
+            $.ajax({
+                url: "/CILSchedule/UpdateSchedule",
+                data: { setId: setId, actionDate: actionDate },
+                dataType: "json",
+                type: "POST",
+                success: function (response) {
+                    location.reload();
+                }
+            });
+        }
+    </script>
+
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+               
+                   <h3 class="card-title">Kế hoạch hạng mục CIL tháng @ViewBag.Month/@ViewBag.Year </h3>
+                   <a class="btn btn-success card-tools" href="/CILSetUp/SetupCIL/@ViewBag.DeviceId" style="padding: 8px,border:none; cursor:pointer">Back</a>
+               
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class=" table table-striped table-bordered table-hover" style="text-align:center">
+                        <thead>
+                            <tr style="border-width:0 !important">
+                                <th>Insp point</th>
+                                <th>Component</th>
+                                <th>Time</th>
+                                <th>Freq</th>
+                                <th>Run/Stop</th>
+                                @for (int day = 1; day <= DateTime.DaysInMonth(ViewBag.Year, ViewBag.Month); day++)
+                                {
+                                    <th style="width:2.3%">@day</th>
+                                }
+                                <th style=" width: 120px;">Điều chỉnh</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                var daysInMonth = DateTime.DaysInMonth(ViewBag.Year, ViewBag.Month);
+                                var activeDays = item.ActionDate.Select(d => d.Day).ToList();
+                                <tr style="border-left: 6px solid green; border-bottom-width: 0 ; border-top-width: 0">
+                                    <td>@item.CILPoint</td>
+                                    <td>@item.Component</td>
+                                    <td>@item.Time</td>
+                                    <td>@item.Freq</td>
+                                    <td>@item.Status</td>
+                                    @for (int day = 1; day <= daysInMonth; day++)
+                                    {
+                                        if (activeDays.Contains(day))
+                                        {
+                                            <td style="text-align:center" onclick="UpdateSchedule(@item.SetId,'@ViewBag.Year-@ViewBag.Month-@day')">💠</td>
+                                        }
+                                        else
+                                        {
+                                            <td onclick="UpdateSchedule(@item.SetId,'@ViewBag.Year-@ViewBag.Month-@day')"></td>
+                                        }
+                                    }
+                                    <td>
+                                        <button onclick="UpdatePlan(1,@item.SetId,@ViewBag.Month,@ViewBag.Year)" style="background:none; border:none; cursor:pointer">◀️</button>
+                                        <button onclick="UpdatePlan(2,@item.SetId,@ViewBag.Month,@ViewBag.Year)" style="background: none; border: none; cursor: pointer">▶️</button>
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+               
+            </div>
+        </div>
+    </div>
+</div>

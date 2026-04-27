@@ -1,0 +1,504 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\packages\EntityFramework.6.5.0\build\build\net6.0\EntityFramework.props" Condition="Exists('..\packages\EntityFramework.6.5.0\build\build\net6.0\EntityFramework.props')" />
+  <Import Project="..\packages\EntityFramework.6.5.0\build\build\EntityFramework.props" Condition="Exists('..\packages\EntityFramework.6.5.0\build\build\EntityFramework.props')" />
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{D5D8FA6D-182A-4E61-883C-E7DC3D2782D0}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Model</RootNamespace>
+    <AssemblyName>Model</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <TargetFrameworkProfile />
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="BouncyCastle.Crypto, Version=1.8.9.0, Culture=neutral, PublicKeyToken=0e99375e54769942">
+      <HintPath>..\packages\BouncyCastle.1.8.9\lib\BouncyCastle.Crypto.dll</HintPath>
+    </Reference>
+    <Reference Include="BouncyCastle.Cryptography, Version=2.0.0.0, Culture=neutral, PublicKeyToken=072edcf4a5328938, processorArchitecture=MSIL">
+      <HintPath>..\packages\BouncyCastle.Cryptography.2.4.0\lib\net461\BouncyCastle.Cryptography.dll</HintPath>
+    </Reference>
+    <Reference Include="Emgu.CV.UI, Version=4.2.0.3636, Culture=neutral, PublicKeyToken=7281126722ab4438, processorArchitecture=MSIL">
+      <HintPath>..\packages\Emgu.CV.runtime.windows.4.2.0.3636\lib\net461\Emgu.CV.UI.dll</HintPath>
+    </Reference>
+    <Reference Include="Emgu.CV.World.NetStandard, Version=1.0.0.0, Culture=neutral, PublicKeyToken=7281126722ab4438, processorArchitecture=MSIL">
+      <HintPath>..\packages\Emgu.CV.4.2.0.3636\lib\netstandard2.0\Emgu.CV.World.NetStandard.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.5.0\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.5.0\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="EPPlus, Version=6.0.3.0, Culture=neutral, PublicKeyToken=ea159fdaa78159a1, processorArchitecture=MSIL">
+      <HintPath>..\packages\EPPlus.6.0.3\lib\net452\EPPlus.dll</HintPath>
+    </Reference>
+    <Reference Include="EPPlus.Interfaces, Version=6.0.0.0, Culture=neutral, PublicKeyToken=a694d7f3b0907a61, processorArchitecture=MSIL">
+      <HintPath>..\packages\EPPlus.Interfaces.6.0.0\lib\net452\EPPlus.Interfaces.dll</HintPath>
+    </Reference>
+    <Reference Include="EPPlus.System.Drawing, Version=6.0.0.0, Culture=neutral, PublicKeyToken=2308d35469c9bac0, processorArchitecture=MSIL">
+      <HintPath>..\packages\EPPlus.System.Drawing.6.0.0\lib\net452\EPPlus.System.Drawing.dll</HintPath>
+    </Reference>
+    <Reference Include="itextsharp, Version=5.5.13.4, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>..\packages\iTextSharp.5.5.13.4\lib\net461\itextsharp.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.IO.RecyclableMemoryStream, Version=1.4.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.IO.RecyclableMemoryStream.1.4.1\lib\net46\Microsoft.IO.RecyclableMemoryStream.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=9.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.9.0.1\lib\net40\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="PagedList">
+      <HintPath>..\..\ShopOnline1\ShopOnline1\bin\PagedList.dll</HintPath>
+    </Reference>
+    <Reference Include="PagedList.Mvc">
+      <HintPath>..\..\ShopOnline1\ShopOnline1\bin\PagedList.Mvc.dll</HintPath>
+    </Reference>
+    <Reference Include="PresentationCore" />
+    <Reference Include="Renci.SshNet, Version=2020.0.2.0, Culture=neutral, PublicKeyToken=1cee9f8bde3db106, processorArchitecture=MSIL">
+      <HintPath>..\packages\SSH.NET.2020.0.2\lib\net40\Renci.SshNet.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Net" />
+    <Reference Include="System.Net.Http">
+      <HintPath>C:\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.5\System.Net.Http.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Threading.Tasks" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Xml" />
+    <Reference Include="Tesseract, Version=5.2.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Tesseract.5.2.0\lib\net48\Tesseract.dll</HintPath>
+    </Reference>
+    <Reference Include="ZedGraph, Version=5.1.7.430, Culture=neutral, PublicKeyToken=02a83cbd123fcd60, processorArchitecture=MSIL">
+      <HintPath>..\packages\ZedGraph.5.1.7\lib\net35-Client\ZedGraph.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Code\AuthorizeAttribute.cs" />
+    <Compile Include="Code\CallExec.cs" />
+    <Compile Include="Code\CommonConstants.cs" />
+    <Compile Include="Code\DropDownSys.cs" />
+    <Compile Include="Code\Encryptor.cs" />
+    <Compile Include="Code\LoginModels.cs" />
+    <Compile Include="Code\OpenCvOcrHelper.cs" />
+    <Compile Include="Code\SendEmail.cs" />
+    <Compile Include="Code\SFTPHelper.cs" />
+    <Compile Include="Code\StringHelper.cs" />
+    <Compile Include="Code\Tam.cs" />
+    <Compile Include="Code\UserLogin.cs" />
+    <Compile Include="Code\UserSession.cs" />
+    <Compile Include="Code\WriteLog.cs" />
+    <Compile Include="Dao\BOMApproveDao.cs" />
+    <Compile Include="Dao\BOMItemDao.cs" />
+    <Compile Include="Dao\BOMItemDetailDao.cs" />
+    <Compile Include="Dao\BOSActionDao.cs" />
+    <Compile Include="Dao\BOSContentDao.cs" />
+    <Compile Include="Dao\BOSDao.cs" />
+    <Compile Include="Dao\BOSDeptDao.cs" />
+    <Compile Include="Dao\CILDeviceDao.cs" />
+    <Compile Include="Dao\CILScheduleDao.cs" />
+    <Compile Include="Dao\CILSetUpDao.cs" />
+    <Compile Include="Dao\CRMCustomerNDADao.cs" />
+    <Compile Include="Dao\DefectHandlingDao.cs" />
+    <Compile Include="Dao\DetailPTBDao.cs" />
+    <Compile Include="Dao\FactoryMapsDao.cs" />
+    <Compile Include="Dao\CommentAllDao.cs" />
+    <Compile Include="Dao\ContractSignDao.cs" />
+    <Compile Include="Dao\CRMContactDao.cs" />
+    <Compile Include="Dao\CRMCustomerDao.cs" />
+    <Compile Include="Dao\CRMQuotationDetailDao.cs" />
+    <Compile Include="Dao\CRMScheduleMDao.cs" />
+    <Compile Include="Dao\CRMVisitCusDao.cs" />
+    <Compile Include="Dao\DetailPInOutCusDao.cs" />
+    <Compile Include="Dao\DetailPInOutDao.cs" />
+    <Compile Include="Dao\DocumentCoreOfficialDao.cs" />
+    <Compile Include="Dao\DocumentCoreCommentDao.cs" />
+    <Compile Include="Dao\DocumentCoreGroupDao.cs" />
+    <Compile Include="Dao\DocumentCoreDao.cs" />
+    <Compile Include="Dao\DocumentCoreOfficialItemDao.cs" />
+    <Compile Include="Dao\FactoryDao.cs" />
+    <Compile Include="Dao\FixRequestDao.cs" />
+    <Compile Include="Dao\ItemImageDao.cs" />
+    <Compile Include="Dao\ItemGroupDao.cs" />
+    <Compile Include="Dao\InfoComDao.cs" />
+    <Compile Include="Dao\CityDao.cs" />
+    <Compile Include="Dao\DepartmentDao.cs" />
+    <Compile Include="Dao\ItemDao.cs" />
+    <Compile Include="Dao\ConfigDao.cs" />
+    <Compile Include="Dao\ItemSimilarDao.cs" />
+    <Compile Include="Dao\jobmatl_mstDao.cs" />
+    <Compile Include="Dao\jobroute_mstDao.cs" />
+    <Compile Include="Dao\job_mstDao.cs" />
+    <Compile Include="Dao\job_sch_mstDao.cs" />
+    <Compile Include="Dao\LogHistoryDao.cs" />
+    <Compile Include="Dao\M4MCheckDao.cs" />
+    <Compile Include="Dao\M4MProposeDao.cs" />
+    <Compile Include="Dao\M4MQuestionDao.cs" />
+    <Compile Include="Dao\M4MRequestDao.cs" />
+    <Compile Include="Dao\MapDeviceDao.cs" />
+    <Compile Include="Dao\MaterialUsedDao.cs" />
+    <Compile Include="Dao\MenuIconDao.cs" />
+    <Compile Include="Dao\MoldAndProductDao.cs" />
+    <Compile Include="Dao\Mold1Dao.cs" />
+    <Compile Include="Dao\MoldHisShotDao.cs" />
+    <Compile Include="Dao\MoldMaintenanceDao.cs" />
+    <Compile Include="Dao\MoldRepairDao.cs" />
+    <Compile Include="Dao\NotificationDao.cs" />
+    <Compile Include="Dao\PermissionDao.cs" />
+    <Compile Include="Dao\PersonalDao.cs" />
+    <Compile Include="Dao\PersonalGroupDao.cs" />
+    <Compile Include="Dao\PInOutCustomerDao.cs" />
+    <Compile Include="Dao\PInOutDao.cs" />
+    <Compile Include="Dao\PositionDao.cs" />
+    <Compile Include="Dao\ProjectDao.cs" />
+    <Compile Include="Dao\ProjectFileDao.cs" />
+    <Compile Include="Dao\ProjectMemberDao.cs" />
+    <Compile Include="Dao\ProjectProductDao.cs" />
+    <Compile Include="Dao\ProposalToBuyDao.cs" />
+    <Compile Include="Dao\SFTPDao.cs" />
+    <Compile Include="Dao\SFTPPermissionDao.cs" />
+    <Compile Include="Dao\TagsDao.cs" />
+    <Compile Include="Dao\TaskDao.cs" />
+    <Compile Include="Dao\TicketITDao.cs" />
+    <Compile Include="Dao\TodoListDao.cs" />
+    <Compile Include="Dao\UserDao.cs" />
+    <Compile Include="Dao\wc_mstDao.cs" />
+    <Compile Include="Dao\WorkCenterDao.cs" />
+    <Compile Include="EF\BOMApprove.cs" />
+    <Compile Include="EF\BOS.cs" />
+    <Compile Include="EF\BOSAction.cs" />
+    <Compile Include="EF\BOSContent.cs" />
+    <Compile Include="EF\BOSDept.cs" />
+    <Compile Include="EF\CenterLineRecord.cs" />
+    <Compile Include="EF\CenterLineDetail.cs" />
+    <Compile Include="EF\CheckINOUT.cs" />
+    <Compile Include="EF\CheckIn.cs" />
+    <Compile Include="EF\CILDevice.cs" />
+    <Compile Include="EF\CILSchedule.cs" />
+    <Compile Include="EF\CILSetUp.cs" />
+    <Compile Include="EF\ContractSign.cs" />
+    <Compile Include="EF\CRMCustomerNDA.cs" />
+    <Compile Include="EF\CRMVisitCus.cs" />
+    <Compile Include="EF\DefectHandling.cs" />
+    <Compile Include="EF\DetailPInOutCus.cs" />
+    <Compile Include="EF\DocumentCoreOfficial.cs" />
+    <Compile Include="EF\DocumentCoreOfficialItem.cs" />
+    <Compile Include="EF\Factory.cs" />
+    <Compile Include="EF\FactoryMaps.cs" />
+    <Compile Include="EF\ItemSimilar.cs" />
+    <Compile Include="EF\LogHistory.cs" />
+    <Compile Include="EF\M4MCheck.cs" />
+    <Compile Include="EF\M4MPropose.cs" />
+    <Compile Include="EF\M4MQuestion.cs" />
+    <Compile Include="EF\M4MRequest.cs" />
+    <Compile Include="EF\MapDevice.cs" />
+    <Compile Include="EF\MoldAndProduct.cs" />
+    <Compile Include="EF\MoldHisShot.cs" />
+    <Compile Include="EF\MoldMaintenance.cs" />
+    <Compile Include="EF\Mold1.cs" />
+    <Compile Include="EF\MoldRepair.cs" />
+    <Compile Include="EF\Notification03.cs" />
+    <Compile Include="EF\NotificationAccess.cs" />
+    <Compile Include="EF\PInOutCustomer.cs" />
+    <Compile Include="EF\ProjectProduct.cs" />
+    <Compile Include="EF\PTE_baocom.cs" />
+    <Compile Include="EF\TimeSheet2.cs" />
+    <Compile Include="EF\Visit.cs" />
+    <Compile Include="EF\DetailCO.cs" />
+    <Compile Include="EF\DocumentCoreComment.cs" />
+    <Compile Include="EF\DocumentCoreGroup.cs" />
+    <Compile Include="EF\DocumentCore.cs" />
+    <Compile Include="EF\MoldInfo.cs" />
+    <Compile Include="EF\DDS_Target.cs" />
+    <Compile Include="EF\DocumentSign.cs" />
+    <Compile Include="EF\CenterLineHeader.cs" />
+    <Compile Include="EF\PDF.cs" />
+    <Compile Include="EF\DocumentSign_Pos.cs" />
+    <Compile Include="EF\PDF_Approve.cs" />
+    <Compile Include="EF\DocumentSign_Role.cs" />
+    <Compile Include="EF\PDF_Role.cs" />
+    <Compile Include="EF\DocumentSign_Sign.cs" />
+    <Compile Include="EF\PDF_Signature.cs" />
+    <Compile Include="EF\PersonalTranfer.cs" />
+    <Compile Include="EF\PersonalKPI.cs" />
+    <Compile Include="EF\ExamAchievement.cs" />
+    <Compile Include="EF\Exam.cs" />
+    <Compile Include="EF\ExamAction.cs" />
+    <Compile Include="EF\ExamAnswer.cs" />
+    <Compile Include="EF\ExamQuestion.cs" />
+    <Compile Include="EF\ExamSet.cs" />
+    <Compile Include="EF\FolderImageItem.cs" />
+    <Compile Include="EF\GRNCost.cs" />
+    <Compile Include="EF\ItemImage.cs" />
+    <Compile Include="EF\MaterialUsed.cs" />
+    <Compile Include="EF\ItemTechDocument.cs" />
+    <Compile Include="EF\CRMQuotationOper.cs" />
+    <Compile Include="EF\AccountOther.cs" />
+    <Compile Include="EF\DetailGRN.cs" />
+    <Compile Include="EF\DetailPO.cs" />
+    <Compile Include="EF\ItemType.cs" />
+    <Compile Include="EF\ItemRequest.cs" />
+    <Compile Include="EF\ItemStockMinMax.cs" />
+    <Compile Include="EF\GRN.cs" />
+    <Compile Include="EF\CRMQuotationFile.cs" />
+    <Compile Include="EF\FolderImage.cs" />
+    <Compile Include="EF\P5SCheck.cs" />
+    <Compile Include="EF\P5SDefect.cs" />
+    <Compile Include="EF\P5SPoint.cs" />
+    <Compile Include="EF\ProposalBusinessTrip.cs" />
+    <Compile Include="EF\Processing_EN_QC.cs" />
+    <Compile Include="EF\Processing_EN_SX.cs" />
+    <Compile Include="EF\Processing_EN_TK.cs" />
+    <Compile Include="EF\Processing_KH_QC.cs" />
+    <Compile Include="EF\Processing_KH_SX.cs" />
+    <Compile Include="EF\Processing_KH_TK.cs" />
+    <Compile Include="EF\Processing_SN_QC.cs" />
+    <Compile Include="EF\Processing_SN_SX.cs" />
+    <Compile Include="EF\Processing_SN_TK.cs" />
+    <Compile Include="EF\Processing_XI_QC.cs" />
+    <Compile Include="EF\Processing_XI_SX.cs" />
+    <Compile Include="EF\Processing_XI_TK.cs" />
+    <Compile Include="EF\ProcessItemCustomer.cs" />
+    <Compile Include="EF\ProcessOperation.cs" />
+    <Compile Include="EF\ProcessOpeTask.cs" />
+    <Compile Include="EF\ProcessPermission.cs" />
+    <Compile Include="EF\ProcessRequest.cs" />
+    <Compile Include="EF\ProcessRequestForm.cs" />
+    <Compile Include="EF\PTE_baocom2.cs" />
+    <Compile Include="EF\CustomerOrder.cs" />
+    <Compile Include="EF\RecordMaterialP.cs" />
+    <Compile Include="EF\SFTP.cs" />
+    <Compile Include="EF\SFTPLog.cs" />
+    <Compile Include="EF\SFTPPermission.cs" />
+    <Compile Include="EF\P5SArea.cs" />
+    <Compile Include="EF\P5SZone.cs" />
+    <Compile Include="EF\P5SDefectType.cs" />
+    <Compile Include="EF\TicketIT.cs" />
+    <Compile Include="EF\TimeSheet.cs" />
+    <Compile Include="EF\CommentAll.cs" />
+    <Compile Include="EF\CRMQuotation2.cs" />
+    <Compile Include="EF\DDS_Alignment.cs" />
+    <Compile Include="EF\DDS_Detail.cs" />
+    <Compile Include="EF\DDS_DMS.cs" />
+    <Compile Include="EF\DDS_Factory.cs" />
+    <Compile Include="EF\DDS_Line.cs" />
+    <Compile Include="EF\DDS_Measurse.cs" />
+    <Compile Include="EF\DDS_Problem.cs" />
+    <Compile Include="EF\DDS_SetFactory.cs" />
+    <Compile Include="EF\CRMQuotationDetail.cs" />
+    <Compile Include="EF\MindMap.cs" />
+    <Compile Include="EF\JobConfirm.cs" />
+    <Compile Include="EF\MenuIcon.cs" />
+    <Compile Include="EF\ItemGroup.cs" />
+    <Compile Include="EF\Note.cs" />
+    <Compile Include="EF\ProposalLeaveType.cs" />
+    <Compile Include="EF\RecordMaterial.cs" />
+    <Compile Include="EF\Tag.cs" />
+    <Compile Include="EF\TodoList.cs" />
+    <Compile Include="EF\UnitofMeasure.cs" />
+    <Compile Include="EF\ProductCode.cs" />
+    <Compile Include="EF\CMMSCategory.cs" />
+    <Compile Include="EF\CMMSItem.cs" />
+    <Compile Include="EF\CMMSPerform.cs" />
+    <Compile Include="EF\CMMSPlan.cs" />
+    <Compile Include="EF\RFOperation.cs" />
+    <Compile Include="EF\DetailRFQ.cs" />
+    <Compile Include="EF\Notification.cs" />
+    <Compile Include="EF\CRMScheduleM.cs" />
+    <Compile Include="EF\CRMRevenue.cs" />
+    <Compile Include="EF\CRMHisExchange.cs" />
+    <Compile Include="EF\CRMCustomer.cs" />
+    <Compile Include="EF\CRMRestaurant.cs" />
+    <Compile Include="EF\CRMContact.cs" />
+    <Compile Include="EF\InfoCom.cs" />
+    <Compile Include="EF\DeviceFix.cs" />
+    <Compile Include="EF\DeviceTypeError.cs" />
+    <Compile Include="EF\Problem.cs" />
+    <Compile Include="EF\CostCenter.cs" />
+    <Compile Include="EF\CostElement.cs" />
+    <Compile Include="EF\TaskItem.cs" />
+    <Compile Include="EF\DeviceType.cs" />
+    <Compile Include="EF\Device.cs" />
+    <Compile Include="EF\DetailPInOut.cs" />
+    <Compile Include="EF\DetailPTM.cs" />
+    <Compile Include="EF\DetailPTMAuto.cs" />
+    <Compile Include="EF\DeviceHandover.cs" />
+    <Compile Include="EF\Disciplined.cs" />
+    <Compile Include="EF\DocumentPosition.cs" />
+    <Compile Include="EF\DocumentPersonal.cs" />
+    <Compile Include="EF\ItemPacking.cs" />
+    <Compile Include="EF\ItemPriceKH.cs" />
+    <Compile Include="EF\NGMode.cs" />
+    <Compile Include="EF\Config.cs" />
+    <Compile Include="EF\PInOut.cs" />
+    <Compile Include="EF\Planing.cs" />
+    <Compile Include="EF\Project.cs" />
+    <Compile Include="EF\ProjectFile.cs" />
+    <Compile Include="EF\ProjectMember.cs" />
+    <Compile Include="EF\ProposalSCar.cs" />
+    <Compile Include="EF\ProposalToMaterial.cs" />
+    <Compile Include="EF\PurchaseOrder.cs" />
+    <Compile Include="EF\RecordProduction.cs" />
+    <Compile Include="EF\RecordProductionNG.cs" />
+    <Compile Include="EF\Resignation.cs" />
+    <Compile Include="EF\CRMQuotation.cs" />
+    <Compile Include="EF\ServiceCar.cs" />
+    <Compile Include="EF\SiteMap.cs" />
+    <Compile Include="EF\StepProduction.cs" />
+    <Compile Include="EF\T5SArea.cs" />
+    <Compile Include="EF\T5SDefect.cs" />
+    <Compile Include="EF\T5SZone.cs" />
+    <Compile Include="EF\AcademicLevel.cs" />
+    <Compile Include="EF\AllRate.cs" />
+    <Compile Include="EF\BOMItem.cs" />
+    <Compile Include="EF\BOMItemDetail.cs" />
+    <Compile Include="EF\Candidate.cs" />
+    <Compile Include="EF\CategoryDocument.cs" />
+    <Compile Include="EF\CategoryQuestion.cs" />
+    <Compile Include="EF\ChecklistForm.cs" />
+    <Compile Include="EF\ChecklistItem.cs" />
+    <Compile Include="EF\ChecklistQuestion.cs" />
+    <Compile Include="EF\City.cs" />
+    <Compile Include="EF\Comment.cs" />
+    <Compile Include="EF\Competence.cs" />
+    <Compile Include="EF\Customer.cs" />
+    <Compile Include="EF\DataAccess.cs" />
+    <Compile Include="EF\Department.cs" />
+    <Compile Include="EF\DetailDoTestQuestion.cs" />
+    <Compile Include="EF\DetailMeeting.cs" />
+    <Compile Include="EF\DetailMinutesMeeting.cs" />
+    <Compile Include="EF\DetailOT.cs" />
+    <Compile Include="EF\DetailPTB.cs" />
+    <Compile Include="EF\DetailQuestion.cs" />
+    <Compile Include="EF\DetailTestQuestion.cs" />
+    <Compile Include="EF\DetailTraining.cs" />
+    <Compile Include="EF\Dictionary.cs" />
+    <Compile Include="EF\Document.cs" />
+    <Compile Include="EF\DoTestQuestion.cs" />
+    <Compile Include="EF\Education.cs" />
+    <Compile Include="EF\FixRequest.cs" />
+    <Compile Include="EF\HDLD.cs" />
+    <Compile Include="EF\Item.cs" />
+    <Compile Include="EF\ItemPrice.cs" />
+    <Compile Include="EF\JobDesc.cs" />
+    <Compile Include="EF\Material.cs" />
+    <Compile Include="EF\MatrixCompetence.cs" />
+    <Compile Include="EF\Meeting.cs" />
+    <Compile Include="EF\MeetingRoom.cs" />
+    <Compile Include="EF\MinutesMeeting.cs" />
+    <Compile Include="EF\MMRate.cs" />
+    <Compile Include="EF\OverTime.cs" />
+    <Compile Include="EF\Permission.cs" />
+    <Compile Include="EF\Personal.cs" />
+    <Compile Include="EF\PersonalCompetence.cs" />
+    <Compile Include="EF\PersonalGroup.cs" />
+    <Compile Include="EF\PersonalTool.cs" />
+    <Compile Include="EF\Position.cs" />
+    <Compile Include="EF\Product.cs" />
+    <Compile Include="EF\ProductType.cs" />
+    <Compile Include="EF\ProposalLeave.cs" />
+    <Compile Include="EF\ProposalRecruitment.cs" />
+    <Compile Include="EF\ProposalToBuy.cs" />
+    <Compile Include="EF\Question.cs" />
+    <Compile Include="EF\Task.cs" />
+    <Compile Include="EF\TestQuestion.cs" />
+    <Compile Include="EF\Training.cs" />
+    <Compile Include="EF\TrainingPlan.cs" />
+    <Compile Include="EF\TrainingSubject.cs" />
+    <Compile Include="EF\User.cs" />
+    <Compile Include="EF\Vendor.cs" />
+    <Compile Include="EF\WordSynonym.cs" />
+    <Compile Include="EF\WorkCenter.cs" />
+    <Compile Include="EF\WorkGroup.cs" />
+    <Compile Include="EF\WorkPlan.cs" />
+    <Compile Include="ERP\DataAccessERP.cs" />
+    <Compile Include="ERP\eItemDao.cs" />
+    <Compile Include="ERP\item_mst.cs" />
+    <Compile Include="ERP\jobmatl_mst.cs" />
+    <Compile Include="ERP\jobroute_mst.cs" />
+    <Compile Include="ERP\job_mst.cs" />
+    <Compile Include="ERP\job_sch_mst.cs" />
+    <Compile Include="ERP\wc_mst.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="View\BaseView.cs" />
+    <Compile Include="View\FixRequestView.cs" />
+    <Compile Include="View\ItemIndexDoc.cs" />
+    <Compile Include="View\ItemView.cs" />
+    <Compile Include="View\PersonalView.cs" />
+    <Compile Include="View\ProjectView.cs" />
+    <Compile Include="View\ProposalToBuyView.cs" />
+    <Compile Include="View\TaskView.cs" />
+    <Compile Include="View\UserView.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <WCFMetadata Include="Connected Services\" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
+    <None Include="Model.csproj" />
+    <None Include="packages.config" />
+    <Content Include="tessdata\eng.traineddata" />
+    <Content Include="tessdata\vie.traineddata" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="License-LGPL.txt" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\EntityFramework.6.5.0\build\build\EntityFramework.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.5.0\build\build\EntityFramework.props'))" />
+    <Error Condition="!Exists('..\packages\EntityFramework.6.5.0\build\build\EntityFramework.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.5.0\build\build\EntityFramework.targets'))" />
+    <Error Condition="!Exists('..\packages\EntityFramework.6.5.0\build\build\net6.0\EntityFramework.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.5.0\build\build\net6.0\EntityFramework.props'))" />
+    <Error Condition="!Exists('..\packages\EntityFramework.6.5.0\build\build\net6.0\EntityFramework.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.5.0\build\build\net6.0\EntityFramework.targets'))" />
+    <Error Condition="!Exists('..\packages\Emgu.CV.runtime.windows.4.2.0.3636\build\Emgu.CV.runtime.windows.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Emgu.CV.runtime.windows.4.2.0.3636\build\Emgu.CV.runtime.windows.targets'))" />
+    <Error Condition="!Exists('..\packages\Tesseract.5.2.0\build\Tesseract.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Tesseract.5.2.0\build\Tesseract.targets'))" />
+  </Target>
+  <Import Project="..\packages\EntityFramework.6.5.0\build\build\EntityFramework.targets" Condition="Exists('..\packages\EntityFramework.6.5.0\build\build\EntityFramework.targets')" />
+  <Import Project="..\packages\EntityFramework.6.5.0\build\build\net6.0\EntityFramework.targets" Condition="Exists('..\packages\EntityFramework.6.5.0\build\build\net6.0\EntityFramework.targets')" />
+  <Import Project="..\packages\Emgu.CV.runtime.windows.4.2.0.3636\build\Emgu.CV.runtime.windows.targets" Condition="Exists('..\packages\Emgu.CV.runtime.windows.4.2.0.3636\build\Emgu.CV.runtime.windows.targets')" />
+  <Import Project="..\packages\Tesseract.5.2.0\build\Tesseract.targets" Condition="Exists('..\packages\Tesseract.5.2.0\build\Tesseract.targets')" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

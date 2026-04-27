@@ -1,0 +1,75 @@
+﻿@model List<Model.EF.M4MCountPending>
+@{
+    ViewBag.Title = "ListTBPsPending";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+<div class="row">
+    <div class="col-md-12">
+
+        <div class="card card-success card-outline">
+            <div class="card-header"><h3 class="card-title">Danh sách Pending của các TBP</h3></div>
+            <div class="card-body">
+                <div class="row">
+                    @foreach (var item in Model)
+                    {
+                        <div class="col-md-4">
+                            <a>
+                                <div class="card card-widget widget-user">
+                                    <div class="widget-user-header bg-info-active" style="background-color: #cddbeb;">
+                                        <h3 class="widget-user-username"
+                                            style="font-weight:bold;color:#0d6421;font-size:22px;">
+                                            @item.Name
+                                        </h3>
+                                        <h3 class="widget-user-username">
+                                            @item.DepPer
+                                        </h3>
+                                    </div>
+
+                                    <div class="widget-user-image" style="top:75px;">
+                                        <img class="img-circle elevation-2"
+                                             src="@item.ImgPer"
+                                             alt="Avatar error"
+                                             style="border-radius:0;height:120px;">
+                                    </div>
+
+                                    <div class="card-footer" style="padding-top:10px;color:black;">
+                                        <div class="row">
+                                            <div class="col-6 ">
+                                                <a class="description-block" href="/M4MRequest/Index?pendingTBP=@item.TbpCode">
+                                                    <span class="description-text">Chưa duyệt</span>
+                                                    <h5 class="description-header"
+                                                        style="color:#04c;font-size:14px">
+                                                        @item.TotalPending
+                                                    </h5>
+                                                </a>
+                                            </div>
+
+
+
+                                            <div class="col-6">
+                                                <a class="description-block" href="/M4MRequest/Index?pendingTBPC=@item.TbpCode">
+                                                    <span class="description-text">Chưa xem xét</span>
+                                                    <h5 class="description-header"
+                                                        style="color:#04c;font-size:12px">
+                                                        @item.TotalPendingComment
+                                                    </h5>
+                                                </a>
+
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </a>
+                        </div>
+                    }
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+

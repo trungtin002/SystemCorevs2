@@ -1,0 +1,79 @@
+﻿@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    List<Model.EF.MenuIcon> lmenuiconnew = ViewBag.lmenuiconnew;
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header" style="background-image: url('/Assets/theme3/dist/img/wms-system.jpg'); background-size: cover;height:200px">
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    @if (lmenuiconnew != null && lmenuiconnew.Count > 0)
+                    {
+                        foreach (var item in lmenuiconnew)
+                        {
+                            <div class="col-md-2 col-6">
+                                <a href="@item.Link">
+                                    <div style="background: #ffffff; height: 120px; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000;">
+                                        <img src="@item.Icon" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                        <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">@item.Name</p>
+                                    </div>
+                                </a>
+                            </div>
+                        }
+                    }
+                    <div class="col-md-2 col-6">
+                        <a href="/warehouseTransaction/CreateNoQR3">
+                            <div style="background: #ffffff; height: 120px; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="/Assets/theme3/dist/img/icon-nhapkho.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Phiếu Nhập Kho Nội Bộ</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="/warehouseTransaction/CreateNoQR2">
+                            <div style="background: #ffffff; height: 120px; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="/Assets/theme3/dist/img/icon-xuatkho.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Phiếu Xuất Kho Nội Bộ</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="/warehouseTransaction/CreateNoQR2B">
+                            <div style="background: #ffffff; height: 120px; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="/Assets/theme3/dist/img/icon-xuatkho.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Phiếu Xuất Kho Bán Hàng</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="/warehouseTransaction/CreateChuyenKho">
+                            <div style="background: #ffffff; height: 120px; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="/Assets/theme3/dist/img/icon-xuatkho.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Phiếu Chuyển Kho/Vị trí Nội Bộ</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="/warehouseTransaction/ViewAmountTransLot">
+                            <div style="background: #ffffff; height: 120px; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="/Assets/theme3/dist/img/icon-tonkho-lot.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Check Tồn Kho theo Lô-Lot</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <a href="/warehouseTransaction/ViewAllTrans">
+                            <div style="background: #ffffff; height: 120px; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000;">
+                                <img src="/Assets/theme3/dist/img/icon-warehouse-all.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                                <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Tất cả phiếu nhập/xuất Kho (dành cho Kế toán)</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

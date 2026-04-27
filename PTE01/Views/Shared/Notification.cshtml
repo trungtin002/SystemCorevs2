@@ -1,0 +1,87 @@
+﻿<link href="~/Assets/dist/css/mystyle.css" rel="stylesheet" />
+<script src="https://code.jquery.com/jquery-3.6.0.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+@{
+    var noti = (TempData["Message"] != null) ? TempData["Message"].ToString() : "";
+    var check = "";
+    try
+    {
+        check = noti.Split(':')[0];
+        noti = noti.Split(':')[1];
+    }
+    catch
+    {
+    }
+}
+<div class="toast">
+    <div class="toast-content">
+        <i class="fa fa-2x fa-remove" style="color:red" id="NotiColor"></i>
+        <div class="message">
+            <span class="text text-1" style="color:red" id="NotifTitle">Thông báo</span>
+            <span class="text text-2" id="NotifDes"></span>
+        </div>
+    </div>
+    <i class=" fa fa-close close"></i>
+    <div class="progress active"></div>
+</div>
+
+<button id="showalert" style="display:none">Show Toast</button>
+<script>
+    $(document).ready(function () {
+        if ("@noti" != "") {
+            if ("@check" == 0) {
+                showNew("fa-remove", "#dc3545", "Lỗi", "@noti"); // Erro
+            } else if ("@check" == 1) {
+                showNew("fa-check", "#007bff", "Thành công", "@noti"); // Success
+            }
+            else {
+                showNew("fa-bell-o", "#ffc107", "Thông báo", "@noti"); //Notification
+            }
+        }
+    })
+    function showNew(icon, color, title, noti) {
+        
+        document.getElementById("NotiColor").className = "fa fa-2x " + icon;
+        document.getElementById("NotiColor").style.color = color;
+        document.getElementById("NotifTitle").style.color = color;
+        document.getElementById("NotifTitle").innerHTML = title;
+        document.getElementById("NotifDes").innerHTML = noti;
+        document.getElementById("showalert").click();
+    }
+    // showNew("fa-floppy-o", "#007bff", "Thành công", "Lưu thành công") :Save
+
+    const buttonNoti = document.getElementById("showalert"),
+        NotiColor = document.getElementById("NotiColor"),
+        NotifTitle = document.getElementById("NotifTitle"),
+        NotifDes = document.getElementById("NotifDes"),
+        toast = document.querySelector(".toast");
+    (closeIcon = document.querySelector(".close")),
+        (progress = document.querySelector(".progress"));
+
+    let timer1, timer2;
+
+    buttonNoti.addEventListener("click", () => {
+        toast.classList.add("active");
+        progress.classList.add("active");
+
+        timer1 = setTimeout(() => {
+            toast.classList.remove("active");
+        }, 5000); //1s = 1000 milliseconds
+
+        timer2 = setTimeout(() => {
+            progress.classList.remove("active");
+        }, 5300);
+    });
+
+    closeIcon.addEventListener("click", () => {
+        toast.classList.remove("active");
+
+        setTimeout(() => {
+            progress.classList.remove("active");
+        }, 300);
+
+        clearTimeout(timer1);
+        clearTimeout(timer2);
+    });
+</script>
+

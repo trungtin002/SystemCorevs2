@@ -1,0 +1,494 @@
+﻿@{
+    Layout = null;
+    var ListApp = (List<Model.EF.PDF_Approve1>)ViewBag.ListApp;
+    var ListRole = (Model.EF.PDF_RoleName)ViewBag.ListRole;
+    List<SelectListItem> Role = new List<SelectListItem>();
+
+    Role.Add(new SelectListItem
+    {
+        Text = "Chọn",
+        Value = ""
+    });
+    if (!string.IsNullOrEmpty(ListRole.Level1))
+    {
+        Role.Add(new SelectListItem
+        {
+            Text = ListRole.Name1,
+            Value = ListRole.Level1
+        });
+    }
+    if (!string.IsNullOrEmpty(ListRole.Level2))
+    {
+        Role.Add(new SelectListItem
+        {
+            Text = ListRole.Name2,
+            Value = ListRole.Level2
+        });
+    }
+    if (!string.IsNullOrEmpty(ListRole.Level3))
+    {
+        Role.Add(new SelectListItem
+        {
+            Text = ListRole.Name3,
+            Value = ListRole.Level3
+        });
+    }
+    if (!string.IsNullOrEmpty(ListRole.Level4))
+    {
+        Role.Add(new SelectListItem
+        {
+            Text = ListRole.Name4,
+            Value = ListRole.Level4
+        });
+    }
+    if (!string.IsNullOrEmpty(ListRole.Level5))
+    {
+        Role.Add(new SelectListItem
+        {
+            Text = ListRole.Name5,
+            Value = ListRole.Level5
+        });
+    }
+    if (!string.IsNullOrEmpty(ListRole.Level6))
+    {
+        Role.Add(new SelectListItem
+        {
+            Text = ListRole.Name6,
+            Value = ListRole.Level6
+        });
+    }
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>PTE SYSTEM</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/Assets/theme3/plugins/font-awesome/css/font-awesome.min.css">
+
+    <!-- iCheck for checkboxes and radio inputs -->
+    <link rel="stylesheet" href="/Assets/theme3/plugins/iCheck/all.css">
+
+    <link rel="stylesheet" href="/Assets/theme3/plugins/datepicker/css/bootstrap-datetimepicker.min.css">
+    <link rel="stylesheet" href="/Assets/theme3/plugins/timepicker/bootstrap-timepicker.min.css">
+    <link rel="stylesheet" href="/Assets/theme3/plugins/select2/select2.min.css" />
+    <link rel="stylesheet" href="/Assets/theme3/dist/css/adminlte.min.css">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700" rel="stylesheet">
+
+</head>
+<body class="sidebar-mini sidebar-collapse">
+    <div class="wrapper">
+        <!------------------------------------------------ Topter------------------------------------------------->
+        <nav class="main-header navbar navbar-expand bg-white navbar-light border-bottom">
+            <!-- Left navbar links -->
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" data-widget="pushmenu" href="#"><i class="fa fa-bars"></i></a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="../../../"><strong>Trang Chủ</strong></a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="../../../Document?searchString=HDSD%20WEB%20NỘI%20BỘ"><strong style="color: #dc3545; }">HDSD</strong></a>
+                </li>
+            </ul>
+            <ul class="navbar-nav ml-auto">
+                <li class="nav-item">
+                    @Html.ActionLink("Thoát", "Logout", "Login") <i class="fa fa-sign-out" aria-hidden="true"></i>
+                </li>
+            </ul>
+        </nav>
+        <!------------------------------------------------ Topter - end ------------------------------------------------->
+        <!------------------------------------------------ Left Menu  ------------------------------------------------->
+        @*@RenderPage("LeftMenu.cshtml")*@
+        @{Html.RenderAction("LeftMenu3", "Home");}
+        <!------------------------------------------------ Left Menu - end ------------------------------------------------->
+        <!------------------------------------------------ Main Content ------------------------------------------------->
+        <div class="content-wrapper">
+            <section class="content">
+                <div class="container-fluid">
+                    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+                    <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.5/js/bootstrap.min.js"></script>
+                    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.0.943/pdf.min.js"></script>
+                    <script src="https://cdnjs.cloudflare.com/ajax/libs/interact.js/1.2.9/interact.min.js"></script>
+                    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.0.943/pdf.worker.min.js"></script>
+                    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.5/css/bootstrap.min.css" />
+                    <script src="https://unpkg.com/pdf-lib@1.4.0"></script>
+                    <script src="https://unpkg.com/downloadjs@1.4.7"></script>
+                    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.3.2/jspdf.debug.js"></script>
+                    <script src="~/Scripts/PDFApprove.js"></script>
+                    <script>
+                        $(function () {
+                            $('.select2').select2()
+                        })
+                    </script>
+                    <style>
+                        #messageContainer {
+                            display: none;
+                        }
+
+                        #outer-dropzone {
+                            height: 140px;
+                            touch-action: none;
+                        }
+
+                        #inner-dropzone {
+                            height: 80px;
+                        }
+
+                        .dropzone {
+                            background-color: #ccc;
+                            border: dashed 4px transparent;
+                            border-radius: 4px;
+                            margin: 10px auto 30px;
+                            padding: 10px;
+                            width: 100%;
+                            transition: background-color 0.3s;
+                        }
+
+                        .drop-active {
+                            border-color: #aaa;
+                        }
+
+                        .drop-target {
+                            background-color: #29e;
+                            border-color: #fff;
+                            border-style: solid;
+                        }
+
+                        .drag-drop {
+                            display: inline-block;
+                            position: absolute;
+                            z-index: 999;
+                            min-width: 40px;
+                            padding: 0em 0.5em;
+                            padding-left: 0;
+                            color: #fff;
+                            background-color: #29e;
+                            border: none;
+                            -webkit-transform: translate(0px, 0px);
+                            transform: translate(0px, 0px);
+                            transition: background-color 0.3s;
+                            line-height: 10px;
+                            padding-right: 0 !important;
+                            padding-left: 5px !important;
+                        }
+
+                            .drag-drop.can-drop {
+                                color: #000;
+                                background-color: transparent;
+                                opacity: 0.9;
+                                /* IE 8 */
+                                -ms-filter: "progid:DXImageTransform.Microsoft.Alpha(Opacity=90)";
+                                /* IE 5-7 */
+                                filter: alpha(opacity=90);
+                                /* Netscape */
+                                -moz-opacity: 0.9;
+                                /* Safari 1.x */
+                                -khtml-opacity: 0.9;
+                            }
+
+                        .nopadding {
+                            padding: 0 !important;
+                            margin: 0 !important;
+                        }
+
+                        .circle {
+                            width: 10px;
+                            height: 10px;
+                            -webkit-border-radius: 5px;
+                            -moz-border-radius: 5px;
+                            border-radius: 5px;
+                            background: #323c3c;
+                            float: left;
+                            display: inline-block;
+                            margin-top: 1px;
+                            margin-right: 2px;
+                        }
+
+                        .dropped-out {
+                            display: block;
+                            padding: .75rem 1.25rem;
+                            margin-bottom: -1px;
+                            background-color: #fff;
+                            border: 1px solid rgba(0,0,0,.125);
+                            width: 200px;
+                            color: black;
+                        }
+
+                        .col-fixed-240 {
+                            width: 240px;
+                            height: 100%;
+                            z-index: 1;
+                        }
+
+                        .col-fixed-605 {
+                            margin-left: 240px;
+                            width: 605px;
+                            height: 100%;
+                            z-index: 1;
+                        }
+
+                        .page-item {
+                            cursor: pointer;
+                        }
+
+                        .pager {
+                            margin-bottom: 30px !important;
+                            margin-top: 0px !important;
+                            margin-bottom: -31px !important;
+                        }
+
+                        .drag-drop.dropped-out .descrizione {
+                            font-size: 12px !important;
+                        }
+                    </style>
+
+                    <div class="row">
+                        <div class="col-md-2 col-2">
+                            <div style="position:fixed; z-index:99;width:16%">
+                                <input id="IDTarget" type="hidden" />
+                                <input id="IDEmpOld" type="hidden" />
+                                <div id="property" class="row" style="width:90%; margin:auto; display:none">
+                                    <div class="col-12">
+                                        <label class="control-label">Edit</label>
+                                    </div>
+                                    <div class="col-6">
+                                        <button class="btn btn-primary btn-block" onClick="ReSize(0)"><i class="fa fa-2x fa-minus-circle" style="color: #28a745"></i></button>
+                                    </div>
+                                    <div class="col-6"><button class="btn btn-primary btn-block" onClick="ReSize(1)"><i class="fa fa-2x fa-plus-circle" style="color:darkorange"></i></button></div>
+                                    <div class="col-12" style="padding-top:20px">
+                                        <select class="form-control select2" id="slSign" style="width:100%" disabled>
+                                            @foreach (var item in Role)
+                                            {
+                                                <option value="@item.Value">@item.Text</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-12" style="padding-top:20px" id="toolsign">
+                                        <button style="margin:auto; float:left" class="btn btn-success" onClick="AP(0)"><i class="fa fa-2x fa-pencil-square-o" style="color: #ffc107">Sign</i></button>
+                                        <button style="margin:auto; float:right" class="btn btn-success" onClick="AP(1)"><i class="fa fa-2x fa-check-circle" style="color: #ed7e22"></i>Sign All</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-10" id="pdfManager1">
+                            <div class="col-12" style="padding-bottom:10px">
+                                <label>Name</label><br />
+                                <input class="form-control" id="NamePDF" value="@ViewBag.Name" readonly />
+                                <input type="hidden" class="form-control" id="IDPDF" value="@ViewBag.id" />
+                            </div>
+                        </div>
+                        <div class="col-2">
+
+                        </div>
+                        <div class="col-10" id="pdfManager">
+                            <div class="row" id="selectorContainer">
+                                <div class="col-md-3" id="parametriContainer">
+                                </div>
+                                <div class="col-md-12 ">
+                                    <div id="pageContainer" class="pdfViewer" style="background-color:transparent">
+                                        <canvas id="the-canvas" style="border:1px  solid black; display:none"></canvas>
+                                    </div>
+                                    <div id="editor"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Below the pdf base 64 rapresentation -->
+                    <input id="pdfBase64" type="hidden" value="@ViewBag.Vale" />
+                    <script>
+                        var pdfData = window.atob($('#pdfBase64').val());
+                        var offsetY = 7;
+                        var currPage = 1; //Pages are 1-based not 0-based
+                        var numPages = 0;
+                        var thePDF = null;
+                        var w = window.innerWidth * 0.8;
+                        'use strict';
+                        pdfjsLib.GlobalWorkerOptions.workerSrc =
+                            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.10.377/pdf.worker.js';
+                        var loadingTask = pdfjsLib.getDocument({ data: pdfData });
+                        loadingTask.promise.then(function (pdf) {
+                            //Set PDFJS global object (so we can easily access in our page functions
+                            thePDF = pdf;
+                            //How many pages it has
+                            numPages = pdf.numPages;
+                            //
+                            // Fetch the first page
+                            //
+                            pdf.getPage(1).then(handlePages);
+                        });
+                        function handlePages(page) {
+                            //This gives us the page's dimensions at full scale
+                            var canvas = document.createElement("canvas");
+                            canvas.width = w;
+                            var viewport = page.getViewport(canvas.width / page.getViewport(1).width);
+                            var a = viewport.height / viewport.width;
+                            var h = w * a;
+                            //We'll create a canvas for each page to draw it on
+
+                            var context = canvas.getContext('2d', { willReadFrequently: true });
+
+                            canvas.height = h;
+
+                            //Draw it on the canvas
+                            page.render({ canvasContext: context, viewport: viewport });
+
+                            //Add it to the web page
+                            document.getElementById("pageContainer").appendChild(canvas);
+                            //Move to next page
+                            currPage++;
+                            if (thePDF !== null && currPage <= numPages) {
+                                thePDF.getPage(currPage).then(handlePages);
+                            }
+                            return complete = page.pageIndex + 1;
+                        }
+
+                        /* The dragging code for '.draggable' from the demo above
+                         * applies to this demo as well so it doesn't have to be repeated. */
+
+                        // enable draggables to be dropped into this
+                        interact('.dropzone').dropzone({
+                            // only accept elements matching this CSS selector
+                            accept: '.drag-drop',
+                            // Require a 100% element overlap for a drop to be possible
+                            overlap: 1,
+
+                            // listen for drop related events:
+
+                            ondropactivate: function (event) {
+                                // add active dropzone feedback
+                                event.target.classList.add('drop-active');
+                            },
+                            ondragenter: function (event) {
+                                var draggableElement = event.relatedTarget,
+                                    dropzoneElement = event.target;
+
+                                // feedback the possibility of a drop
+                                dropzoneElement.classList.add('drop-target');
+                                draggableElement.classList.add('can-drop');
+                                draggableElement.classList.remove('dropped-out');
+                                //draggableElement.textContent = 'Dragged in';
+                            },
+                            ondragleave: function (event) {
+                                // remove the drop feedback style
+                                event.target.classList.remove('drop-target');
+                                event.relatedTarget.classList.remove('can-drop');
+                                event.relatedTarget.classList.add('dropped-out');
+                                //event.relatedTarget.textContent = 'Dragged out';
+                            },
+                            ondrop: function (event) {
+                                //event.relatedTarget.textContent = 'Dropped';
+                            },
+                            ondropdeactivate: function (event) {
+                                // remove active dropzone feedback
+                                event.target.classList.remove('drop-active');
+                                event.target.classList.remove('drop-target');
+                            }
+                        });
+
+                        interact('.drag-drop')
+                            .draggable({
+                                inertia: true,
+                                restrict: {
+                                    restriction: "#selectorContainer",
+                                    endOnly: true,
+                                    elementRect: { top: 0, left: 0, bottom: 1, right: 1 }
+                                },
+                                autoScroll: true,
+                                // dragMoveListener from the dragging demo above
+                                onmove: dragMoveListener,
+                            });
+
+                        // this is used later in the resizing demo
+                        window.dragMoveListener = dragMoveListener;
+
+                    </script>
+
+                    <div class="not-print" style="position:fixed; bottom:30px;right:30px;"><button type="button" data-toggle="modal" data-target="#myModaladdTask" style="color: #fff; font-size: 20px; width: 50px; height: 50px; border-radius: 50%; background: red;"><span class="fa fa-plus"></span></button></div>
+                </div>
+            </section>
+        </div>
+
+        <!------------------------------------------------ Main Content - end ------------------------------------------------->
+        <!------------------------------------------------ Footer  ------------------------------------------------->
+        <script>
+            function openNav() {
+                document.getElementById("myNav").style.width = "100%";
+            }
+
+            function closeNav() {
+                document.getElementById("myNav").style.width = "0%";
+            }
+        </script>
+        <div id="myNav" class="overlay">
+            <div class="overlay-content">
+                <center>
+                    <div class="loader"></div>
+                    <div><p style="color: white; font-size: 22px;"> đang xử lý thông tin, vui lòng chờ trong giây lát</p></div>
+                </center>
+            </div>
+        </div>
+        <form id="myFormAddTask" method="post">
+            <div class="modal fade" id="myModaladdTask" role="dialog">
+                <div class="modal-dialog" style="max-width: 400px;">
+                    <div class="modal-content">
+                        <div class="modal-body">
+                            <ul class="todo-list">
+                                <li><a href="~/ProposalToMaterial/Create" style="font-size: 20px;"><i class="fa fa-plus-circle" style="font-size: 30px; color: red"></i> Yêu cầu xuất vật tư</a></li>
+                                <li><a href="~/ProposalToBuy/Create1" style="font-size: 20px;"><i class="fa fa-plus-circle" style="font-size: 30px; color: red"></i> Yêu cầu mua vật tư</a></li>
+                                <li><a href="~/FixRequest/Create" style="font-size: 20px;"><i class="fa fa-plus-circle" style="font-size: 30px; color: red"></i> Yêu cầu sửa chữa</a></li>
+                                <li><a href="~/Meeting/Create" style="font-size: 20px;"><i class="fa fa-plus-circle" style="font-size: 30px; color: red"></i> Đặt lịch phòng họp</a></li>
+                                <li><a href="~/Task/Create" style="font-size: 20px;"><i class="fa fa-plus-circle" style="font-size: 30px; color: red"></i> Tạo nhiệm vụ</a></li>
+                                <li><a href="~/ProposalLeave/Create" style="font-size: 20px;"><i class="fa fa-plus-circle" style="font-size: 30px; color: red"></i> Xin nghỉ phép</a></li>
+                                <li><a href="~/OverTime/index" style="font-size: 20px;"><i class="fa fa-plus-circle" style="font-size: 30px; color: red"></i> Đăng ký tăng ca</a></li>
+                                <li><a href="~/T5SDefect/Create" style="font-size: 20px;"><i class="fa fa-plus-circle" style="font-size: 30px; color: red"></i> Tạo mới Defect 5S</a></li>
+
+                            </ul>
+                        </div>
+
+
+                    </div>
+
+                </div>
+            </div>
+
+        </form>
+
+        <footer class="main-footer">
+            <strong>Copyright &copy; 2019 <a href="http://www.pte.vn">PTE</a>.</strong>
+            All rights reserved.
+            <div class="float-right d-none d-sm-inline-block">
+                <b>Version</b> 20200702
+            </div>
+        </footer>
+        <!------------------------------------------------ Footer - end ------------------------------------------------->
+        <aside class="control-sidebar control-sidebar-dark"></aside>
+    </div>
+    <script src="/Assets/theme3/plugins/jquery/jquery.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+    <script>
+        $.widget.bridge('uibutton', $.ui.button)
+    </script>
+    <script src="/Assets/theme3/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <!-- date-range-picker -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.10.2/moment.min.js"></script>
+
+    <script src="/Assets/theme3/plugins/morris/morris.min.js"></script>
+    <script src="/Assets/theme3/plugins/input-mask/jquery.inputmask.js"></script>
+    <script src="/Assets/theme3/plugins/input-mask/jquery.inputmask.date.extensions.js"></script>
+    <script src="/Assets/theme3/plugins/input-mask/jquery.inputmask.extensions.js"></script>
+    @*<script src="/Assets/theme3/plugins/datepicker/js/bootstrap-datetimepicker.js"></script>
+        <script src="/Assets/theme3/plugins/datepicker/js/locales/bootstrap-datetimepicker.fr.js" charset="UTF-8"></script>*@
+    @*<script src="/Assets/theme3/plugins/timepicker/bootstrap-timepicker.min.js"></script>*@
+    <script src="/Assets/theme3/plugins/fastclick/fastclick.js"></script>
+    <!-- iCheck 1.0.1 -->
+    <script src="/Assets/theme3/plugins/iCheck/icheck.min.js"></script>
+    <script src="/Assets/theme3/dist/js/adminlte.js"></script>
+    <script src="/Assets/theme3/plugins/select2/select2.full.min.js"></script>
+
+
+
+</body>
+</html>

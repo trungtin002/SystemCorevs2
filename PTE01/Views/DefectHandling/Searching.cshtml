@@ -1,0 +1,337 @@
+﻿@model PagedList.IPagedList<Model.EF.DefectHandlingIndex>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Searching";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+
+@section jsFooter{
+
+    <script>
+        $('.select2').select2()
+    </script>
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Tìm kiếm nâng cao</h3>
+                <div class="card-tools">
+                    <a href="/DefectHandling/Create" data-toggle="tooltip" title="Thêm mới "><i class="fa fa-plus-circle" style="font-size: 40px; color: red; margin-left:5px"></i></a>
+
+                </div>
+            </div>
+            <div class="card-body">
+                @using (Html.BeginForm("Searching", "DefectHandling", FormMethod.Get))
+                {
+                    <div class="row">
+                        <div class="col-md-9">
+                            <div class="row">
+                              
+                                <div class="col-md-12 card" style="border-left: 5px solid #0e7889">
+                                    <div class="card-body">
+                                        <label style="color:red">Tìm kiếm</label>
+                                        <input name="searching" value="@ViewBag.searching" class="form-control" placeholder="Tìm kiếm theo mã số" />
+                                    </div>
+                                </div>
+                                <div class="col-md-4 card" style="border-left: 5px solid #0e7889">
+                                    <div class="card-body">
+                                        <label style="color:red">Bộ phận</label>
+                                        <select class="form-control select2" name="boPhan">
+                                            <option value="">-- Chọn bộ phận --</option>
+                                            @if (ViewBag.department != null)
+                                            {
+                                                foreach (var item in ViewBag.department)
+                                                {
+                                                    <option value="@item.ID">@item.Name</option>
+                                                }
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 card" style="border-left: 5px solid #0e7889">
+                                    <div class="card-body">
+                                        <label style="color:red">Phân xưởng</label>
+                                        <select class="form-control " name="phanXuong">
+                                            <option value="">--- Chọn Phân Xưởng ---</option>
+                                            <option value="Phân Xưởng 1" @(ViewBag.phanXuong == "Phân Xưởng 1" ? "selected" : "")>Phân Xưởng 1</option>
+                                            <option value="Phân Xưởng LH" @(ViewBag.phanXuong == "Phân Xưởng LH" ? "selected" : "")>Phân Xưởng LH</option>
+                                        </select>
+                                    </div>
+                             
+                                </div>
+
+                                <div class="col-md-4 card" style="border-left: 5px solid #0e7889">
+                                    <div class="card-body">
+                                        <label style="color:red">Thiết bị</label>
+                                        <select class="form-control select2" name="thietBi">
+                                            <option value="">-- Chọn thiết bị --</option>
+                                            @if (ViewBag.device != null)
+                                            {
+                                                foreach (var item in ViewBag.device)
+                                                {
+                                                    <option value="@item.ID">@item.Name</option>
+                                                }
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3 card" style="border-left: 5px solid #0e7889">
+                                    <div class="card-body">
+                                        <label style="color:red">Loại</label>
+                                        <select class="form-control" name="loaiDefect">
+                                            <option value="">--- Chọn Loại defect ---</option>
+                                            <option value="1">Khiếm khuyết nhỏ (Minor defect)</option>
+                                            <option value="2">Thiếu điều kiện cơ bản (Lack of basic condition)</option>
+                                            <option value="3">Vùng khó tiếp cận (Hard to reach area)</option>
+                                            <option value="4">Nguồn gây bẩn (Source of contamination)</option>
+                                            <option value="5">Nguồn gây hư sản phẩm (Quality defect source)</option>
+                                            <option value="6">Hạng mục không cần thiết (Unnecessary items)</option>
+                                            <option value="7">Khiếm khuyết về an toàn (Unsafe condition)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3 card" style="border-left: 5px solid #0e7889">
+                                    <div class="card-body">
+                                        <label style="color:red">Người phát hiện</label>
+                                        <select class="form-control select2" name="nguoiPhatHien">
+                                            <option value="">-- Chọn --</option>
+                                            @if (ViewBag.emp != null)
+                                            {
+                                                foreach (var item in ViewBag.emp)
+                                                {
+                                                    <option value="@item.ID">@item.Name - @item.GroupName</option>
+                                                }
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3 card" style="border-left: 5px solid #0e7889">
+                                    <div class="card-body">
+                                        <label style="color:red">Người khắc phục</label>
+                                        <select class="form-control select2" name="nguoiKhacPhuc">
+                                            <option value="">-- Chọn --</option>
+                                            @if (ViewBag.emp != null)
+                                            {
+                                                foreach (var item in ViewBag.emp)
+                                                {
+                                                    <option value="@item.ID">@item.Name - @item.GroupName</option>
+                                                }
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3 card" style="border-left: 5px solid #0e7889">
+                                    <div class="card-body">
+                                        <label style="color:red">Trạng thái</label>
+                                        <select class="form-control " name="trangThai">
+                                            <option value="">-- Tất cả --</option>
+                                            <option value="2" @(ViewBag.trangThai == 2 ? "selected" : "")>Đã hoàn thành</option>
+                                            <option value="1" @(ViewBag.trangThai == 1 ? "selected" : "")>Chưa hoàn thành</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3" style="display:flex;align-items:center">
+                            <div class="col-md-12 card" style="border-left: 5px solid #0e7889">
+                                <div class="card-header"><label class="card-title" style="color: red;font-size: 17px;">Ngày thực hiện</label></div>
+                                <div class="card-body">
+                                    <label>Từ:</label>
+                                    <div class="input-group">
+                                        <input class="date form-control" type="date" name="tuNgay" value="@ViewBag.tuNgay" />
+                                    </div>
+                                    <label class="mt-2">Đến:</label>
+                                    <div class="input-group">
+                                        <input class="date form-control" type="date" name="denNgay" value="@ViewBag.denNgay" />
+                                    </div>
+                                </div>
+                                <div class="card-footer"></div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <button type="submit" class="form-control btn btn-success">Tìm kiếm</button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card card-success card-outline">
+                <div class="card-header">
+                    <h3 class="card-title">Tổng quát Defect Handling</h3>
+                </div>
+                <div class="card-body">
+                    <ul class="nav nav-tabs" id="myTab">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-toggle="tab" href="#list">Danh sách</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#dashboard">Report</a>
+                        </li>
+                    </ul>
+                    <div class="tab-content mt-2">
+
+                        <!-- TAB 1 -->
+                        <div class="tab-pane fade show active" id="list">
+                            <div id="listContent">
+                                <ul class="todo-list">
+                                    @foreach (var item in Model)
+                                    {
+                                        string bgColor = "#f4f4f4";
+                                        string statusTag = "";
+
+                                        DateTime endDate = item.ModifyDate.HasValue ? item.ModifyDate.Value : DateTime.Now;
+                                        TimeSpan diff = endDate - item.CreateDate;
+
+                                        bool isCompleted = item.ModifyBy != null && item.ModifyDate.HasValue;
+
+                                        if (isCompleted)
+                                        {
+                                            if (diff.TotalDays <= 30)
+                                            {
+                                                bgColor = "#d6f7b1";
+                                                statusTag = "<span class='badge badge-success'>xong</span>";
+
+                                            }
+                                            else
+                                            {
+                                                bgColor = "#d6f7b1";
+                                                statusTag = "<span class='badge badge-info'>xong-trễ</span>";
+                                            }
+                                        }
+                                        else
+                                        {
+                                            if (diff.TotalDays > 30)
+                                            {
+
+                                                bgColor = "#fdb49d";
+                                                statusTag = "<span class='badge badge-danger'>Trễ hạn</span>";
+                                            }
+
+                                        }
+
+                                        <li style="background:@bgColor">
+                                            <a href="@Url.Action("Edit", "DefectHandling", new { id = item.ID })">
+                                                <span class="text">
+                                                    @item.CreateName -
+                                                    @(    item.DefectType == 1 ? "Khiếm khuyết nhỏ (Minor defect)" :
+                                                          item.DefectType == 2 ? "Thiếu điều kiện cơ bản (Lack of basic condition)" :
+                                                          item.DefectType == 3 ? "Vùng khó tiếp cận (Hard to reach area)" :
+                                                          item.DefectType == 4 ? "Nguồn gây bẩn (Source of contamination)" :
+                                                          item.DefectType == 5 ? "Nguồn gây hư sản phẩm (Quality defect source)" :
+                                                          item.DefectType == 6 ? "Hạng mục không cần thiết (Unnecessary items)" :
+                                                          item.DefectType == 7 ? "Khiếm khuyết về an toàn (Unsafe condition)" :
+                                                          ""
+                                                    )
+                                                </span>
+                                            </a>
+                                            <br>
+                                            <div class="row">
+                                                <div class="col-6">
+                                                    <span style="float:left">
+                                                        <div class="tooltipImage" style="background: url('@item.CreateImage');background-size: 35px;">
+                                                            <span>
+                                                                <img src="@item.CreateImage" style="width: 100px;">
+                                                                <p>@item.CreateBy</p>
+                                                            </span>
+                                                        </div>
+                                                        <strong style="font-style: italic; color: red">( Số Defect: @item.ID )</strong>
+
+                                                    </span>
+
+                                                    <span class="badge badge-secondary"><i class="fa fa-archive" aria-hidden="true"></i> @item.DeviceName</span>
+                                                    <span class="badge badge-warning"><i class="fa fa-industry" aria-hidden="true"></i> @item.Factory</span>
+                                                    <span class="badge badge-info">
+                                                        <i class="fa fa-calendar" aria-hidden="true"></i>
+                                                        Tạo ngày: @item.CreateDate.ToString("dd/MM/yyyy")
+                                                    </span>
+                                                </div>
+                                                <div class="col-2">
+                                                    @if (item.FixRequestID != null)
+                                                    {
+                                                        <a class="btn btn-warning" href="@Url.Action("Edit", "FixRequest", new { id = item.FixRequestID })">Số phiếu ycsc: @item.FixRequestID</a>
+                                                    }
+                                                </div>
+
+                                                <div class="col-md-4" style=" text-align: end">
+                                                    @Html.Raw(statusTag)
+                                                    @if (item.ModifyBy != null)
+                                                    {
+                                                        <span class="badge badge-dark"> <i class="fa fa-calendar" aria-hidden="true"></i>@item.ModifyDate.Value.ToShortDateString()</span>
+                                                        <span style="float:right">
+                                                            <div class="tooltipImage" style="background: url('@item.ModifyImage');background-size: 35px;">
+                                                                <span>
+                                                                    <img src="@item.ModifyImage" style="width: 100px;">
+                                                                    <p>@item.ModifyBy</p>
+                                                                </span>
+                                                            </div>
+
+                                                        </span>
+                                                    }
+                                                </div>
+
+
+                                            </div>
+                                        </li>
+                                    }
+
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- TAB 2 -->
+                        <div class="tab-pane fade" id="dashboard">
+                            <div id="dashboardContent">
+                                @{ Html.RenderAction("DashBoard", "DefectHandling", new
+                                    {
+                                        boPhan = ViewBag.boPhan,
+                                        phanXuong = ViewBag.phanXuong,
+                                        thietBi = ViewBag.thietBi,
+                                        loaiDefect = ViewBag.loaiDefect,
+                                        nguoiPhatHien = ViewBag.nguoiPhatHien,
+                                        nguoiKhacPhuc = ViewBag.nguoiKhacPhuc,
+                                        trangThai = ViewBag.trangThai,
+                                        tuNgay = ViewBag.tuNgay,
+                                        denNgay = ViewBag.denNgay
+                                    }); }
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+                <div class="card-footer clearfix">
+                    <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                        @Html.PagedListPager(Model, page => Url.Action("Searching", new
+                        {
+                            page,
+                            boPhan = ViewBag.boPhan,
+                            phanXuong = ViewBag.phanXuong,
+                            thietBi = ViewBag.thietBi,
+                            loaiDefect = ViewBag.loaiDefect,
+                            nguoiPhatHien = ViewBag.nguoiPhatHien,
+                            nguoiKhacPhuc = ViewBag.nguoiKhacPhuc,
+                            trangThai = ViewBag.trangThai,
+                            tuNgay = ViewBag.tuNgay,
+                            denNgay = ViewBag.denNgay
+                        }))
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+

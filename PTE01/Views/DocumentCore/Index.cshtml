@@ -1,0 +1,258 @@
+﻿@model PagedList.IPagedList<Model.EF.DocumentCoreIndex>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+
+
+}
+@section jsFooter
+{
+    @*<script src="/Scripts/DocumentCore.js"></script>*@
+}
+<script src="~/Scripts/jquery-1.9.1.min.js"></script>
+<script>
+    function ChangeApprove1(id, type) {
+        $.ajax({
+            url: "/DocumentCore/Approve1Change",
+            data: { id: id, type: type },
+            dataType: "json",
+            type: "POST",
+            success: function (response) {
+                location.reload();
+            }
+        });
+    }
+    function ChangeApprove2(id, type) {
+        $.ajax({
+            url: "/DocumentCore/Approve2Change",
+            data: { id: id, type: type },
+            dataType: "json",
+            type: "POST",
+            success: function (response) {
+                location.reload();
+            }
+        });
+    }
+    function ChangeApprove3(id, type) {
+        $.ajax({
+            url: "/DocumentCore/Approve3Change",
+            data: { id: id, type: type },
+            dataType: "json",
+            type: "POST",
+            success: function (response) {
+                location.reload();
+            }
+        });
+    }
+    function CreaterCancel(id) {
+        if (!confirm("Bạn có chắc muốn xóa phiếu này không?")) {
+            return;
+        }
+        openNav();
+        $.ajax({
+            url: "/DocumentCore/Cancel",
+            data: { id: id },
+            dataType: "json",
+            type: "POST",
+            success: function (response) {
+                window.location.href = "/DocumentCore/Index";
+               
+            }
+        });
+    }
+</script>
+<div class="card card-primary card-outline">
+    <div class="card-header">
+        <h3 class="card-title">Yêu cầu Ban Hành Tài Liệu</h3>
+        <div class="card-tools">
+            <div class="btn-group" style="height: 40px; margin-top: -20px; margin-left: 5px;">
+                <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-toggle="dropdown">
+                    <i class="fa fa-filter" style="font-size: 22px;"></i>
+                </button>
+                <div class="dropdown-menu float-right" role="menu">
+                    <a class="dropdown-item" href="/DocumentCore/Index2?owner=false">My Ticket (@ViewBag.CountOwn)</a>
+                    <a class="dropdown-item" href="/DocumentCore/Index2?myTask=false">My Task (@ViewBag.CountMyTask)</a>
+                    <a class="dropdown-item" href="/DocumentCore/Index2?tbpchuaduyet=false">TBP chưa phản hồi (@ViewBag.CountTPB)</a>
+                    <a class="dropdown-item" href="/DocumentCore/Index2?qmschuaduyet=false">QMS chưa phản hồi (@ViewBag.CountQMS)</a>
+                    <a class="dropdown-item" href="/DocumentCore/Index2?bplienquanchuaduyet=tatcaowner">BP liên quan chưa phản hồi</a>
+                    <a class="dropdown-item" href="/DocumentCore/Index2?bodchuaduyet=false">BOD chưa phản hồi (@ViewBag.CountBOD)</a>
+                    <a class="dropdown-item" href="/DocumentCore/Index2?chuabanhanh=false">Tài liệu chưa BAN HÀNH (@ViewBag.CountOfficial)</a>
+                </div>
+            </div>
+            <a href="/DocumentCore/Create" data-toggle="tooltip" title="Thêm mới "><i class="fa fa-plus-circle" style="font-size: 40px; color: red"></i></a>
+            <a href="/DocumentCoreOfficial/index2" data-toggle="tooltip" title="Danh sách đã ban hành"><i class="fa fa-book" aria-hidden="true"style="font-size: 40px; color:  cadetblue"></i></a>
+            <div style="float:left">
+                @using (Html.BeginForm("Index", "DocumentCore", FormMethod.Get))
+                {
+                    <div class="input-group " style="width: 150px;">
+                        <input type="text" value="@ViewBag.SearchString" name="searchString" class="form-control float-right" placeholder="tìm kiếm">
+                        <div class="input-group-append">
+                            <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered table-hover">
+                <thead>
+                    <tr>
+                        <th style="width:50px">ID</th>
+                        <th style="width:50px;">TBP</th>
+                        <th style="width:50px;">QMS</th>
+                        <th style="width:50px;">BPLQ</th>
+                        <th style="width:50px;">BOD</th>
+                        <th style="width:50px;">Detail</th>
+                        <th style="width:100px;">Người tạo</th>
+                        <th>Bộ phận</th>
+                        <th>Loại</th>
+                        <th>Diễn giải</th>
+                        <th>Lý do yêu cầu</th>
+                        <th>Xóa</th>
+                        <th style="width:50px;">Official</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.ID</td>
+                            <td>
+                                @if (item.Approve1 == null)
+                                {
+                                    <div class="btn-group">
+                                        <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                            <img style="width:48px" src='/Assets/theme3/dist/img/icon-wait2.png' />
+                                        </button>
+                                        <div class="dropdown-menu float-right" role="menu">
+                                            <a class="dropdown-item" onclick="ChangeApprove1(@item.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                            <a class="dropdown-item" onclick="ChangeApprove1(@item.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    if (item.Approve1 == true)
+                                    {
+                                        <img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' />
+                                    }
+                                    else
+                                    {
+                                        <img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                    }
+                                }
+                            </td>
+                            <td>
+                                @if (item.Approve2 == null)
+                                {
+                                    <div class="btn-group">
+                                        <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                            <img style="width:48px" src='/Assets/theme3/dist/img/icon-wait2.png' />
+                                        </button>
+                                        <div class="dropdown-menu float-right" role="menu">
+                                            <a class="dropdown-item" onclick="ChangeApprove2(@item.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                            <a class="dropdown-item" onclick="ChangeApprove2(@item.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    if (item.Approve2 == true)
+                                    {
+                                        <img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' />
+                                    }
+                                    else
+                                    {
+                                        <img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                    }
+                                }
+                            </td>
+                            <td>
+                                @if (item.ApproveBPLQ == 3)
+                                {
+                                    <img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' />
+                                }
+                                else if (item.ApproveBPLQ == 1)
+                                {
+                                    <img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                }
+                                else if (item.ApproveBPLQ == 2)
+                                {
+                                    <img style="width:48px" src='/Assets/theme3/dist/img/icon-wait2.png' />
+                                }
+                                else if (item.ApproveBPLQ == 0)
+                                {
+                                    <img style="width:48px" src='/Assets/theme3/dist/img/na.png' />
+                                }
+                            </td>
+
+                            <td>
+                                @if (item.Approve3 == null)
+                                {
+                                    <div class="btn-group">
+                                        <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                            <img style="width:48px" src='/Assets/theme3/dist/img/icon-wait2.png' />
+                                        </button>
+                                        <div class="dropdown-menu float-right" role="menu">
+                                            <a class="dropdown-item" onclick="ChangeApprove3(@item.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                            <a class="dropdown-item" onclick="ChangeApprove3(@item.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    if (item.Approve3 == true)
+                                    {
+                                        <img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' />
+                                    }
+                                    else
+                                    {
+                                        <img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                    }
+                                }
+                            </td>
+                            <td><a href="~/DocumentCore/Edit/@item.ID"><img src="/Assets/theme3/dist/img/icon-viewmore.png"></a></td>
+                            <td>@item.CreateBy <br />@item.CreateDate.ToString("dd/MM/yy")</td>
+                            <td>@item.CreateGroupName</td>
+                            <td>
+                                @if (item.ReasonType == "N")
+                                {<span>Tạo Mới</span>}
+                                @if (item.ReasonType == "U")
+                                {<span>Cập Nhật</span>}
+                                @if (item.ReasonType == "BHL")
+                                {<span>Ban Hành Lại</span>}
+                            </td>
+                            <td>@item.Desc</td>
+                            <td>@item.ReasonDesc</td>
+                            <td>
+
+                                <span onclick="CreaterCancel(@item.ID)" style=" margin-right: 12px;"><img src="/Assets/theme3/dist/img/icon-remove.png" style="height:32px;"></span>
+                            </td>
+                            <td>
+
+                                <a href="~/DocumentCoreOfficial/CreateFromCore?idcore=@item.ID"> <img style="width:48px" src='/Assets/theme3/dist/img/icon-move.png' /></a>
+                            </td>
+                        </tr>
+                    }
+
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer clearfix">
+        @*<a class="btn btn-sm btn-info float-left" href="/Personal/Create"><i class="fa fa-plus"></i> Thêm mới</a>*@
+        <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+            @Html.PagedListPager(Model, page => Url.Action("Index", new { page, @searchString = @ViewBag.SearchString }))
+        </div>
+    </div>
+
+</div>
+
+
+
+
+

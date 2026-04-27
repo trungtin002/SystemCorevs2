@@ -1,0 +1,378 @@
+﻿
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    List<Model.EF.TicketITReport1> report1 = ViewBag.report1;
+    List<string> danhmuc = null;
+    List<string> bophan = null;
+    List<string> nguoihotro = null;
+    if (report1 != null)
+    {
+        danhmuc = report1.Select(x => x.RequestType).Distinct().ToList();
+        bophan = report1.Select(x => x.CreateDeptName).Distinct().ToList();
+        nguoihotro = report1.Select(x => x.Supporter).Distinct().ToList();
+    }
+
+}
+
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Report Ticket</h3>
+                <div class="card-tools">
+                    <div style="float:left">
+                        @using (Html.BeginForm("Report1", "TicketIT", FormMethod.Get))
+                        {
+                            <div class="input-group " style="width: 300px;">
+                                @if (ViewBag.thang != null && ViewBag.nam != null)
+                                {
+                                    <input type="number" value="@ViewBag.thang" name="thang" max="12" min="0" step="1" class="form-control float-right" style="background: #e6c5c8; font-weight: bold;">
+                                    <input type="number" value="@ViewBag.nam" name="nam" max="@DateTime.Now.Year" min="2025" step="1" class="form-control float-right" style="background: #e6c5c8; font-weight: bold;">
+                                }
+                                else
+                                {
+                                    <input type="number" value="1" name="thang" max="12" min="0" step="1" class="form-control float-right" style="background: #e6c5c8; font-weight: bold;">
+                                    <input type="number" value="2024" name="nam" max="@DateTime.Now.Year" min="2024" step="1" class="form-control float-right" style="background: #e6c5c8; font-weight: bold;">
+                                }
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+                @if (report1 != null)
+                {
+                    <div class="row">
+                        <div class="col-3" style=" background: #b9def1; padding: 8px 12px;">
+                            <span style="font-weight: bold; color: #04c; font-size: 20px;">
+                                SỐ LẦN HỖ TRỢ: @report1.Count() (lần)
+                            </span>
+                        </div>
+                        <div class="col-3"></div>
+                        <div class="col-3" style=" background: #b9def1; padding: 8px 12px;">
+                            <span style="font-weight: bold; color: #04c; font-size: 20px;">
+                                THỜI GIAN HỖ TRỢ: @report1.Select(x => x.SupportTime).Sum() (phút)
+                            </span>
+                        </div>
+                    </div>
+                    }
+                <div class="row">
+                    <div class="col-12" style=" background: #bde78c; padding: 8px 12px;">
+                        <span style="font-weight:bold">REPORT DANH MỤC SỰ CỐ</span>
+                    </div>
+                    <div class="col-md-8">
+
+                        <script type="text/javascript">
+                            google.charts.load('current', { 'packages': ['bar'] });
+                            google.charts.setOnLoadCallback(drawStuff);
+
+                            function drawStuff() {
+
+                                var data = new google.visualization.arrayToDataTable([
+                                    ['DanhMuc', 'Count', 'SumTime'],
+
+                                        @if (danhmuc != null)
+                                        {
+                                            foreach (var item in danhmuc)
+                                            {
+                                                var tamthoi = item.Replace("â", "a").Replace("á", "a").Replace("à", "a").Replace("ý", "y").Replace("ô", "o").Replace("ó", "o").Replace("ò", "o").Replace("í", "i").Replace("ì", "i").Replace("ê", "e").Replace("é", "e").Replace("É", "E").Replace("è", "e");
+
+                                               <text>
+                                                      ['@tamthoi', @report1.Where(x => x.RequestType == item).Count(),@report1.Where(x => x.RequestType == item).Select(x => x.SupportTime).Sum()],
+                                             </text>
+
+                                             }
+                                        }
+                                     ]);
+
+                                var options = {
+                                    vAxis: {
+                                        title: 'Tháng',
+                                        textStyle: {
+                                            fontName: 'Arial',
+                                            fontSize: 32,
+                                            bold: true,
+                                            italic: false,
+                                            color: '#333'
+                                        }
+                                    },
+                                    bars: 'horizontal', // Required for Material Bar Charts.
+                                    series: {
+                                        0: { axis: 'distance' }, // Bind series 0 to an axis named 'distance'.
+                                        1: { axis: 'brightness' } // Bind series 1 to an axis named 'brightness'.
+                                    },
+                                    axes: {
+                                        x: {
+                                            distance: { label: 'Tổng số lần hỗ trợ' }, // Bottom x-axis.
+                                            brightness: { side: 'top', label: 'tổng thời gian hỗ trợ (phút)' } // Top x-axis.
+                                        }
+                                    }
+                                };
+
+                                var chart = new google.charts.Bar(document.getElementById('dual_x_div1'));
+                                chart.draw(data, options);
+                            };
+                        </script>
+                        <div id="dual_x_div1" style="width: 100%; height: 500px;"></div>
+                    </div>
+                    <div class="col-md-4">
+
+                        <div class="table-responsive">
+                            <table class="table table-striped table-bordered table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Danh Mục</th>
+                                        <th>Số lượng</th>
+                                        <th>Tổng thời gian (phút)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (danhmuc != null)
+                                    {
+                                        foreach (var item in danhmuc)
+                                        {
+                                            <tr>
+                                                <td>@item</td>
+                                                <td>@report1.Where(x => x.RequestType == item).Count()</td>
+                                                <td>@report1.Where(x => x.RequestType == item).Select(x => x.SupportTime).Sum()</td>
+                                            </tr>
+
+                                        }
+
+                                    }
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12" style=" background: #bde78c; padding: 8px 12px;">
+                        <span style="font-weight:bold">REPORT SỰ CỐ PHÒNG BAN</span>
+                    </div>
+                    <div class="col-md-8">
+                        <script type="text/javascript">
+                            google.charts.load('current', { 'packages': ['bar'] });
+                            google.charts.setOnLoadCallback(drawStuff);
+
+                            function drawStuff() {
+
+                                var data = new google.visualization.arrayToDataTable([
+                                    ['DanhMuc', 'Count', 'SumTime'],
+
+                                        @if (bophan != null)
+                                        {
+                                            foreach (var item in bophan)
+                                            {
+                                                var tamthoi = item.Replace("â", "a").Replace("á", "a").Replace("à", "a").Replace("ý", "y").Replace("ô", "o").Replace("ó", "o").Replace("ò", "o").Replace("í", "i").Replace("ì", "i").Replace("ê", "e").Replace("é", "e").Replace("É", "E").Replace("è", "e");
+
+                                               <text>
+                                                      ['@tamthoi', @report1.Where(x => x.CreateDeptName == item).Count(),@report1.Where(x => x.CreateDeptName == item).Select(x => x.SupportTime).Sum()],
+                                             </text>
+
+                                             }
+                                        }
+                                     ]);
+
+                                var options = {
+                                    vAxis: {
+                                        title: 'Tháng',
+                                        textStyle: {
+                                            fontName: 'Arial',
+                                            fontSize: 32,
+                                            bold: true,
+                                            italic: false,
+                                            color: '#333'
+                                        }
+                                    },
+                                    bars: 'horizontal', // Required for Material Bar Charts.
+                                    series: {
+                                        0: { axis: 'distance' }, // Bind series 0 to an axis named 'distance'.
+                                        1: { axis: 'brightness' } // Bind series 1 to an axis named 'brightness'.
+                                    },
+                                    axes: {
+                                        x: {
+                                            distance: { label: 'Tổng số lần hỗ trợ' }, // Bottom x-axis.
+                                            brightness: { side: 'top', label: 'tổng thời gian hỗ trợ (phút)' } // Top x-axis.
+                                        }
+                                    }
+                                };
+
+                                var chart = new google.charts.Bar(document.getElementById('dual_x_div2'));
+                                chart.draw(data, options);
+                            };
+                        </script>
+                        <div id="dual_x_div2" style="width: 100%; height: 1000px;"></div>
+                    </div>
+                    <div class="col-md-4">
+
+                        <div class="table-responsive">
+                            <table class="table table-striped table-bordered table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Bộ phận</th>
+                                        <th>Số lượng</th>
+                                        <th>Tổng thời gian (phút)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (bophan != null)
+                                    {
+                                        foreach (var item in bophan)
+                                        {
+                                            <tr>
+                                                <td>@item</td>
+                                                <td>@report1.Where(x => x.CreateDeptName == item).Count()</td>
+                                                <td>@report1.Where(x => x.CreateDeptName == item).Select(x => x.SupportTime).Sum()</td>
+                                            </tr>
+
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-8">
+                        <script type="text/javascript">
+                                 google.charts.load('current', { 'packages': ['bar'] });
+                                 google.charts.setOnLoadCallback(drawStuff);
+
+                                 function drawStuff() {
+
+                                     var data = new google.visualization.arrayToDataTable([
+                                         ['DanhMuc', 'Count', 'SumTime'],
+
+                                             @if (nguoihotro != null)
+                                             {
+                                                 foreach (var item in nguoihotro)
+                                                 {
+                                                     var tamthoi = item.Replace("â", "a").Replace("á", "a").Replace("à", "a").Replace("ý", "y").Replace("ô", "o").Replace("ó", "o").Replace("ò", "o").Replace("í", "i").Replace("ì", "i").Replace("ê", "e").Replace("é", "e").Replace("É", "E").Replace("è", "e");
+
+                                                    <text>
+                                                           ['@tamthoi', @report1.Where(x => x.Supporter == item).Count(),@report1.Where(x => x.Supporter == item).Select(x => x.SupportTime).Sum()],
+                                                  </text>
+
+                                                  }
+                                             }
+                                          ]);
+
+                                     var options = {
+                                         vAxis: {
+                                             title: 'Tháng',
+                                             textStyle: {
+                                                 fontName: 'Arial',
+                                                 fontSize: 32,
+                                                 bold: true,
+                                                 italic: false,
+                                                 color: '#333'
+                                             }
+                                         },
+                                         bars: 'horizontal', // Required for Material Bar Charts.
+                                         series: {
+                                             0: { axis: 'distance' }, // Bind series 0 to an axis named 'distance'.
+                                             1: { axis: 'brightness' } // Bind series 1 to an axis named 'brightness'.
+                                         },
+                                         axes: {
+                                             x: {
+                                                 distance: { label: 'Tổng số lần hỗ trợ' }, // Bottom x-axis.
+                                                 brightness: { side: 'top', label: 'tổng thời gian hỗ trợ (phút)' } // Top x-axis.
+                                             }
+                                         }
+                                     };
+
+                                     var chart = new google.charts.Bar(document.getElementById('dual_x_div3'));
+                                     chart.draw(data, options);
+                                 };
+                        </script>
+                        <div id="dual_x_div3" style="width: 100%; height: 300px;"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="row" style=" background: #bde78c; padding: 8px 12px;">
+                            <span style="font-weight:bold">REPORT SUPPORTER</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-striped table-bordered table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Supporter</th>
+                                        <th>Số lượng</th>
+                                        <th>Tổng thời gian (phút)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (danhmuc != null)
+                                    {
+                                        foreach (var item in nguoihotro)
+                                        {
+                                            <tr>
+                                                <td>@item</td>
+                                                <td>@report1.Where(x => x.Supporter == item).Count()</td>
+                                                <td>@report1.Where(x => x.Supporter == item).Select(x => x.SupportTime).Sum()</td>
+                                            </tr>
+
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <center><h1> DANH SÁCH CHI TIẾT</h1></center>
+
+
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Người tạo</th>
+                                <th>Ngày tạo</th>
+                                <th>Bộ phận</th>
+                                <th>Danh mục</th>
+                                <th>Người hỗ trợ</th>
+                                <th>Thời gian hỗ trợ (phút)</th>
+                                <th>Diễn giải</th>
+                                <th>Feedback</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (report1 != null)
+                            {
+                                foreach (var item in report1)
+                                {
+                                    <tr>
+                                        <td>@item.ID</td>
+                                        <td>@item.CreateBy</td>
+                                        <td>@item.CreateDate.ToString("MM/dd/yyyy")</td>
+                                        <td>@item.CreateDeptName</td>
+                                        <td>@item.RequestType</td>
+                                        <td>@item.Supporter</td>
+                                        <td>@item.SupportTime</td>
+                                        <td>@item.Decription</td>
+                                        <td>@item.Feedback</td>
+                                    </tr>
+
+                                }
+                            }
+                        </tbody>
+                    </table>
+
+                </div>
+
+
+            </div>
+            </div>
+    </div>
+</div>
+
+
+

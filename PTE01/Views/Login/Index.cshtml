@@ -1,0 +1,91 @@
+﻿@{
+    Layout = null;
+    Model.EF.InfoCom infocom = ViewBag.infoCom;
+}
+@model Model.Code.LoginModels
+@*@{Html.RenderAction("Notification", "Home");}*@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>CORE SYSTEM</title>
+    <!-- Bootstrap Core CSS -->
+    <link href="/Assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <!-- MetisMenu CSS -->
+    <link href="/Assets/vendor/metisMenu/metisMenu.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="/Assets/dist/css/sb-admin-2.css" rel="stylesheet">
+
+    <link href="/Assets/vendor/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css">
+    <style>
+    </style>
+    <link href="/Assets/dist/css/mystyle.css" rel="stylesheet">
+</head>
+<body>
+
+    <div><img class="bg-image" style="background: url(@infocom.Background1) left top/cover no-repeat;position: fixed;width: 100%; height: 100%;  " /></div>
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 col-md-offset-4">
+                <div class="login-panel panel panel-default" style="margin-top: 50px;">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">@infocom.FullName</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="text-center">
+                            <img src="@infocom.Logo1" style="width:180px">
+                        </div>
+                        @using (Html.BeginForm("Login", "Login", FormMethod.Post))
+                        {
+                            @Html.AntiForgeryToken()
+                            @Html.ValidationSummary(true, null, new { @class = "alert alert-danger" })
+                            <fieldset>
+                                <div class="form-group">
+                                    @Html.TextBoxFor(model => model.UserName, new { @class = "form-control", @placeholder = "UserName", @autofocus = "autofocus" })
+                                </div>
+                                <div class="form-group">
+                                    @Html.TextBoxFor(model => model.Password, new { @class = "form-control", @placeholder = "Password", @type = "password" })
+                                </div>
+                                @*<div class="checkbox">
+                                        <div style="float:left">Nhớ thông tin đăng nhập</div>
+                                        <div style="float:left">    @Html.CheckBoxFor(model => model.RememberMe)</div>
+
+
+                                    </div>*@
+                                <!-- Change this to a button or input when using this as a form -->
+                                <button type="submit" class="btn btn-lg btn-success btn-block">Login</button>
+
+                            </fieldset>
+                        }
+
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 col-md-offset-4">
+
+                <div class="text-center">
+                    <div>
+                        <a href="/Login/Index2" style="background: aliceblue; padding: 8px;font-size: 14px; border-radius: 4px;"><i class="fa fa-credit-card" aria-hidden="true" style="font-size: 22px;"></i>Login with employee card</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- jQuery -->
+    <script src="/Assets/vendor/jquery/jquery.min.js"></script>
+    <!-- Bootstrap Core JavaScript -->
+    <script src="/Assets/vendor/bootstrap/js/bootstrap.min.js"></script>
+    <!-- Metis Menu Plugin JavaScript -->
+    <script src="/Assets/vendor/metisMenu/metisMenu.min.js"></script>
+    <!-- Custom Theme JavaScript -->
+    <script src="/Assets/dist/js/sb-admin-2.js"></script>
+</body>
+</html>

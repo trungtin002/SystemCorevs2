@@ -1,0 +1,113 @@
+﻿@model Model.EF.CILSchedule2
+
+
+<div class="row">
+    <div class="col-md-12">
+
+        <div class="row">
+            <div class="col-6">
+                <h4>
+                    @Model.InsStandard
+                </h4>
+            </div>
+            <div class="col-6 d-flex justify-content-end">
+                
+                @if (Model.FileOPL == null)
+                {
+                    <p style="font-size:13px">Chưa có file</p>
+                }
+                else
+                {
+                    <a href="@Url.Content("~/Uploads/" + Model.FileOPL)" style=" margin-left: 40%;" target="_blank">
+                        <img style="width: 48px; border-radius: 2%;" src="/Assets/theme3/dist/img/Picture5.png">
+                    </a>
+                }
+            </div>
+            <div class="col-6">
+                <h6>
+                    <p>@Model.ActionDate.ToString("dd/MM/yyyy") </p>
+                </h6>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead>
+
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <th>CIL Point</th>
+                        <td>@Model.CILPoint</td>
+                    </tr>
+                    <tr>
+                        <th>Run/Stop</th>
+                        <td>@Model.IsStatus</td>
+                    </tr>
+                    <tr>
+                        <th>TCKT</th>
+                        <td>@Model.InsItem </td>
+                    </tr>
+                    <tr>
+                        <th>Method</th>
+                        <td>@Model.Method</td>
+                    </tr>
+                    <tr>
+                        <th>Tool</th>
+                        <td>@Model.Tool</td>
+                    </tr>
+                    <tr>
+                        <th>EST Time</th>
+                        <td>@Model.Time</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="row">
+            <div class="col-md-6 col-6" style="text-align:center" id="start-time-@Model.Id">
+                @if (Model.StartTime != null)
+                {
+                    <p>@Model.StartTime.Value.ToString("HH:mm")</p>
+                }
+                else
+                {
+                    <button onclick="StartTime(@Model.Id)" style="  height: 70px;" class="btn btn-success">Bắt Đầu</button>
+                }
+            </div>
+
+            <div class="col-md-6 col-6 " style="text-align:center" id="end-time-@Model.Id">
+                @if (Model.EndTime != null)
+                {
+                    <p>@Model.EndTime.Value.ToString("HH:mm")</p>
+                }
+                else
+                {
+                    <button onclick="EndTime(@Model.Id)" style="height: 70px;" class="btn btn-danger">Kết Thúc</button>
+                }
+
+            </div>
+
+            <div class="col-md-12" style="margin:15px 0">
+
+                <div id="formContainer_@Model.Id">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="DeviceId" value="@Model.DevcieId" />
+                    <input type="hidden" name="actionDate" value="@Model.ActionDate" />
+
+                    <select class="form-control" id="resultSelect_@Model.Id" name="result" style="background: #bde78c">
+                        <option value="D">Đạt</option>
+                        <option value="KD">Không Đạt</option>
+                        <option value="XC">Có xuống cấp nhẹ</option>
+                        <option value="Defect">Có Defect</option>
+                    </select>
+
+                    <button style="margin-top:25px" class="form-control btn btn-success" onclick="saveResult(@Model.Id)">Lưu thông tin</button>
+                </div>
+
+
+            </div>
+        </div>
+    </div>  
+
+</div>
+

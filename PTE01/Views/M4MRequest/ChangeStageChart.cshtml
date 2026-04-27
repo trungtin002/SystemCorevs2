@@ -1,0 +1,108 @@
+﻿@model List<Model.EF.M4MRequestMailReport2>
+@{
+    ViewBag.Title = "ChangeStageChart";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+
+    var reports = ViewBag.StageReports as List<Model.EF.M4MRequestMailReport1>;
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+
+            @using (Html.BeginForm("ChangeStageChart", "M4MRequest", FormMethod.Get))
+            {
+                <div class="card-header" >
+                   <h3 class="card-title">Report</h3>
+                   <div class="card-tools">
+                       <div class="input-group" style="width:150px;" data-toggle="tooltip" title="Tìm bằng mã phiếu, người lập">
+                           <select id="nam" name="year" class="form-control "style="background: blanchedalmond;" >
+                               @for (int i = 2025; i <= DateTime.Now.Year + 5; i++)
+                               {
+                                   <option value="@i" @(i == ViewBag.Year ? "selected" : "")>@i</option>
+                               }
+                           </select>
+                           <div class="input-group-append">
+                               <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                           </div>
+
+                       </div>
+                   </div>
+                </div>
+            }
+
+
+            @if (Request["year"] != null)
+            {
+
+                <div id="stacked_chart" style="width: 100%; height:100%;"></div>
+                <div id="columnchart_material" style="width: 100%; height: 100%;"></div>
+
+                <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+                <script type="text/javascript">
+                  google.charts.load('current', { packages: ['corechart'] });
+                  google.charts.setOnLoadCallback(drawStacked);
+
+                    function drawStacked() {
+                        var data = google.visualization.arrayToDataTable([
+                            ['Tháng', 'Ép', 'Khuôn', 'Xi', 'Sơn', { role: 'annotation' }],
+                            @foreach (var item in reports)
+                            {
+                                <text>['Tháng @item.Month', @item.Ep, @item.Khuon, @item.Xi, @item.Son, ''],</text>
+                            }
+                        ]);
+
+                        var options = {
+                            title: 'Số Phiếu Theo Công Đoạn Ép – Khuôn – Xi – Sơn Trong Năm',
+                            width: '100%',
+                            height: 500,
+                            legend: { position: 'right', maxLines: 3 },
+                            bar: { groupWidth: '75%' },
+                            isStacked: true,
+                            colors: ['#FFA726', '#66BB6A', '#4FC3F7', '#5C6BC0']
+                        };
+
+                        var chart = new google.visualization.ColumnChart(document.getElementById('stacked_chart'));
+                        chart.draw(data, options);
+                    }
+                 google.charts.load('current', { packages: ['corechart', 'bar'] });
+                 google.charts.setOnLoadCallback(drawChart);
+
+                 function drawChart() {
+                     var data = google.visualization.arrayToDataTable([
+                         ['Tháng', 'Tổng Phiếu', 'Finish', 'Inprocess','Done'],
+                         @foreach (var item in Model)
+                         {
+                             <text>['Tháng @item.Month', @item.Total, @item.Finish, @item.Improcess, @item.Done],</text>
+                         }
+                     ]);
+
+                     var options = {
+                         title: 'Số phiếu theo tháng của năm',
+                         chart: {
+                             title: 'Số Phiếu Theo Tháng Trong Năm',
+                             subtitle: 'Tổng Phiếu, Finish, Improcess và Done',
+                         },
+                         bars: 'vertical',
+                         colors: ['#4fc3f7', '#66bb6a', '#ffa726', '#5C6BC0'],
+                         vAxis: {
+                             title: 'Số Lượng',
+                             minValue: 0
+                         },
+                         hAxis: {
+                             title: 'Tháng'
+                         },
+                          height: 500,
+                     };
+
+                     var chart = new google.visualization.ColumnChart(document.getElementById('columnchart_material'));
+                     chart.draw(data, options);
+
+
+                 }
+                </script>
+
+            }
+        </div>
+
+    </div>
+</div>

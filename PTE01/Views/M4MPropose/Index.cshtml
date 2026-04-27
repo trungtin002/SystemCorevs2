@@ -1,0 +1,505 @@
+﻿@model IEnumerable<Model.EF.M4MProposeIndex>
+
+@{
+    ViewBag.Title = "Index";
+    Layout = ViewBag.IsPartial == true ? null : "~/Views/Shared/_Theme3.cshtml";
+    IEnumerable<Model.View.UserView2> Users = ViewBag.Users;
+    Model.EF.M4MRequest request = ViewBag.Request;
+    int index = 1;
+}
+
+<script>
+    $(document).ready(function () {
+        $('.select2').select2({
+
+        });
+    });
+
+    $(document).on("click", ".openT", function (e) {
+        e.preventDefault();
+        var id = $(this).find("#proposed").val();
+        var propose = $(this).find("#ContentPropose").val();
+        $("#createTaskModal").modal("show");
+        $("#ProposeId").val(id);
+        $("#content").val(propose);
+    });
+
+    $('#createTaskModal').on('shown.bs.modal', function () {
+
+        if ($('#Owner8').hasClass("select2-hidden-accessible")) {
+            $('#Owner8').select2('destroy');
+        }
+
+        $('#Owner8').select2({
+            dropdownParent: $('#createTaskModal'),
+            width: '100%'
+        });
+        $(".date").datepicker();
+    });
+
+</script>
+<script>
+
+    function CreatePropose() {
+        $('#createPModal').modal("show");
+    }
+    function DeleteTask(id) {
+
+        $.ajax({
+            url: '/M4MPropose/DeleteTask',
+            type: 'POST',
+            data: {
+                taskId: id
+            },
+            success: function () {
+                location.reload();
+            }
+        });
+    }
+    function Approve3(id, type) {
+        $.ajax({
+            url: '/M4MRequest/Approve3',
+            type: 'POST',
+            data: { id: id, type: type },
+            success: function () {
+                location.reload();
+            }
+        });
+    }
+    function DeletePropose1(id) {
+        $.ajax({
+            url: '/M4MPropose/DeletePropose1',
+            type: 'POST',
+            data: { id: id },
+            success: function () {
+                location.reload();
+            }
+        });
+    }
+    function AcceptQA(checkbox) {
+        var isChecked = checkbox.checked;
+        var id = $(checkbox).data("id");
+
+        $.ajax({
+            url: '/M4MPropose/UpdateAcceptQA',
+            type: 'POST',
+            data: {
+                id: id,
+                acceptQA: isChecked
+            },
+            success: function () {
+
+            }
+
+        });
+    }
+</script>
+<style>
+    .ui-datepicker {
+        z-index: 9999 !important;
+    }
+    .modal {
+        z-index: 1050;
+    }
+
+    .select2-container {
+        z-index: 99999 !important;
+        position: relative;
+    }
+
+    .select2-dropdown {
+        z-index: 9999 !important;
+    }
+
+    .select2-results__options {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    .modal-body {
+        position: relative;
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h3 class="card-title"> Tổng kết đề xuất</h3>
+                <div class="card-tools">
+                    <a onclick="CreatePropose()" title="Thêm mới">
+                        <input type="hidden" id="QuestionId" value="" />
+                        <i class="fa fa-plus-circle" style="font-size: 33px; color: red"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered text-center align-middle">
+                        <thead>
+                            <tr>
+                                <th style="width:50px">STT</th>
+                                <th style="width:10%">PB/BP</th>
+                                <th style="width:200px">Người đề xuất</th>
+                                <th>Nội dung đề xuất</th>
+                                <th style="width:83px">Xác nhận của QA</th>
+                                <th>Nội dung thực hiện</th>
+                                <th>Người thực hiện</th>
+                                <th>Ngày thực hiện</th>
+                                <th>Deadline</th>
+                                @if (request.Approve3 == null)
+                                {
+                                    <th style="width:60px">Del</th>
+                                }
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+
+                                var taskCount = item.Tasks != null ? item.Tasks.Count : 0;
+                                int rowSpan = taskCount > 0 ? taskCount + 1 : 2;
+
+                                if (taskCount > 0)
+                                {
+                                    for (int i = 0; i < taskCount; i++)
+                                    {
+                                        var task = item.Tasks[i];
+                                        <tr>
+                                            @if (i == 0)
+                                            {
+                                                <td rowspan="@rowSpan">@index</td>
+                                                <td rowspan="@rowSpan">@item.GroupName</td>
+                                                <td rowspan="@rowSpan">
+                                                    <strong style="color: #c00;">@item.CreateName</strong><br />
+                                                    <small><i>proposed @item.CreateDate.ToString("dd/MM/yyyy")</i></small>
+                                                </td>
+                                                <td rowspan="@rowSpan">@item.ContentPropose</td>
+                                                <td rowspan="@rowSpan"><input type="checkbox" name="AcceptQA" data-id="@item.ID " style="transform: scale(2.5); margin-right: 5px;cursor:pointer" @(item.AcceptQA == true ? "checked" : "") onclick="AcceptQA(this)" /></td>
+                                            }
+
+                                            <td>@task.Content</td>
+                                            <td>@task.Owner</td>
+                                            <td>@task.ExecuteDate.Value.ToString("dd/MM/yyyy")</td>
+                                            <td>@task.Deadline.Value.ToString("dd/MM/yyyy")</td>
+                                            @if (request.Approve3 == null)
+                                            {
+                                                <td>
+                                                    <img onclick="DeleteTask(@task.Id)" src="~/Assets/theme3/dist/img/icon-remove.png" style="width: 24px;cursor:pointer" />
+                                                </td>
+                                            }
+                                        </tr>
+
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td rowspan="@rowSpan">@index</td>
+                                        <td rowspan="@rowSpan">@item.GroupName</td>
+                                        <td rowspan="@rowSpan">
+                                            <strong style="color: #c00;">@item.CreateName</strong><br />
+                                            <small><i>proposed @item.CreateDate.ToString("dd/MM/yyyy")</i></small>
+                                        </td>
+                                        <td rowspan="@rowSpan">@item.ContentPropose</td>
+                                        <td rowspan="@rowSpan"><input type="checkbox" name="AcceptQA" style="transform: scale(2.5); margin-right: 5px; cursor: pointer" data-id="@item.ID" @(item.AcceptQA == true ? "checked" : "") onclick="AcceptQA(this)" /></td>
+
+                                        <!-- Các cột nhiệm vụ rỗng -->
+                                        <td colspan="5" style="color: #888;">(Chưa có nhiệm vụ)</td>
+                                    </tr>
+                                }
+
+                                <!-- Dòng thêm -->
+                                <tr>
+                                    <td colspan="5" style="text-align:end; padding-top:0; padding-bottom:0">
+                                        <a class="openT" data-toggle="tooltip" title="Thêm mới ">
+                                            <input type="hidden" id="proposed" value="@item.ID" />
+                                            <input type="hidden" id="ContentPropose" value="@item.ContentPropose" />
+                                            <i class="fa fa-plus-circle" style="font-size: 33px; color: red"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                index++;
+                            }
+
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="col-md-12">
+    <div class="card card-success" style="text-align:center">
+        <div class="card-header" style="background: #9cf148;"><h3 class="card-title" style="color:black">KÝ DUYỆT</h3></div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr style=" background: #d8ffe1;">
+                            <th>QA</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="background: #cdf2d6;">
+                            <td>
+                                @if (request.Approve3 == true)
+                                {
+
+                                    <div class="btn-group">
+                                        <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                            <img style="width: 48px; text-align: center; cursor: pointer" src="~/Assets/theme3/dist/img/icon-like2.png" />
+                                        </button>
+                                        <div class="dropdown-menu float-right" role="menu">
+                                            <a class="dropdown-item" onclick="Approve3(@request.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                            <a class="dropdown-item" onclick="Approve3(@request.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                        </div>
+                                    </div>
+
+                                }
+                                else if (request.Approve3 == false)
+                                {
+                                    <div class="btn-group">
+                                        <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                            <img style="width: 48px; text-align: center; cursor: pointer" src="~/Assets/theme3/dist/img/icon-dislike2.png" />
+                                        </button>
+                                        <div class="dropdown-menu float-right" role="menu">
+                                            <a class="dropdown-item" onclick="Approve3(@request.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                            <a class="dropdown-item" onclick="Approve3(@request.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                        </div>
+                                    </div>
+                                }
+                                else 
+                                {
+                                    <div class="btn-group">
+                                        <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                            <img style="width: 48px; text-align: center; cursor: pointer" src="~/Assets/theme3/dist/img/icon-wait2.png" />
+                                        </button>
+                                        <div class="dropdown-menu float-right" role="menu">
+                                            <a class="dropdown-item" onclick="Approve3(@request.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                            <a class="dropdown-item" onclick="Approve3(@request.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                        </div>
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                        @{
+                            DateTime? appDate = request.Approve3Date;
+                        }
+                        <tr style=" background: #d8ffe1;">
+                            @if (appDate != null)
+                            {
+                                <td>@request.Approve3By @appDate.Value.ToString("dd/MM/yyyy")</td>
+                            }
+                            else
+                            {
+                                <td></td>
+                            }
+                        </tr>
+                        <tr style="background: #cdf2d6;">
+                            <td>
+                                @using (Html.BeginForm("NoteApprove3", "M4MRequest", FormMethod.Post, new { style = "margin-top:10px;" }))
+                                {
+                                    <input type="hidden" name="id" value="@request.ID" />
+                                    <textarea name="note" class="form-control" style="margin-top:10px;" placeholder="Ghi chú ...">@request.Note3</textarea>
+                                    <button type="submit" class="btn btn-info form-control" style="margin-top:10px">Gửi</button>
+                                }
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        <div class=" card card-primary card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Cần tổ chức cuộc họp( nếu có )</h3>
+            </div>
+            <div class="card-body">
+                <div class="col-md-12">
+                    @using (Html.BeginForm("FileMeeting", "M4MRequest", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                    {
+                        <input type="hidden" name="id" value="@request.ID" />
+                        <div class='col-md-12' style="margin-bottom: 15px">
+                            <div class='input-group'>
+                                @if (request.FileMeeting != null)
+                                {
+                                    <a href="@Url.Content(request.FileMeeting)" class="form-control" target="_blank"><input class="form-control" id="a1" readonly type="text" value="@request.FileMeeting" style="background: #f9d7d4;cursor:pointer" /></a>
+
+                                }
+                                else
+                                {
+                                    <input class="form-control" id="a1" readonly type="text" value="" style="background: #f9d7d4;" />
+                                }
+
+                                <div class=" input-group-append">
+                                    <div class="input-group-text" style="padding:0">
+                                        <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                            <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
+                                            <input type='file' accept="application/pdf" id="files" name="FileMeeting">
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <script>
+                                $(document).ready(function () {
+
+                                    $("#files").change(function () {
+
+                                        var data = new FormData();
+                                        var files = $("#files").get(0).files;
+                                        for (i = 0; i < files.length; i++) {
+                                            data.append("files" + i, files[i]);
+                                        }
+                                        var namefile = files[0].name;
+                                        document.getElementById("a1").value = namefile;
+
+                                    });
+                                    $(".removefile").click(function () {
+                                        document.getElementById("a1").value = "";
+                                    });
+                                });
+                            </script>
+                        </div>
+                        <div class="col-md-12" style="margin-bottom: 15px">
+                            <button class="btn btn-success form-control">Lưu</button>
+                        </div>
+                    }
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<div class="modal fade" id="createTaskModal" role="dialog" aria-labelledby="createModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" style=" width: 100%;" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createModalLabel">Thêm mới nhiệm vụ</h5>
+                <button type="button" class="close" data-dismiss="modal" style="width: 70px; font-size: 20px;"><i class="fa fa-2x fa-times-circle-o" style=" color: #dc3545;"></i></button>
+            </div>
+            <div class="modal-body">
+                @using (Html.BeginForm("CreateTask", "M4MPropose", FormMethod.Post))
+                {
+                    <input type="hidden" name="proposeId" id="ProposeId" />
+                    <input type="hidden" name="requestId" value="@request.ID" />
+                    <div class="row">
+                        <div class="col-md-6" style="margin-bottom: 9px;">
+                            <label for="content" class="form-label">Tên công việc</label>
+                            <input type="text" name="Subject" id="content" class="form-control" />
+                        </div>
+                        <div class="col-md-6 col-6">
+                            <label class="control-label">Tỷ trọng</label>
+                            <select class="form-control" id="Proportion" name="Proportion">
+                                <option value="1">(1 điểm)không Quan trọng và không gấp</option>
+                                <option value="2">(2 điểm)Quan trọng hoặc Cần gấp</option>
+                                <option value="3">(3 điểm)Quan trọng và Cần gấp</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="control-label">Owner</label>
+                            <select class="form-control select2" id="Owner8" name="Owner" style="width: 100%; background: #b9ffbb">
+
+                                @foreach (var item in Users)
+                                {
+                                    <option value="@item.UserName">@item.FullName</option>
+                                }
+                            </select>
+
+                        </div>
+                        <div class="col-md-6">
+                            <label class="control-label">Lặp định kỳ</label>
+                            <select class="form-control" id="LogDL" name="LogDL">
+                                <option value="0">không lặp lại</option>
+                                <option value="D30">lặp lại 30 ngày</option>
+                                <option value="W04">lặp lại 4 tuần</option>
+                                <option value="M12">lặp lại 12 tháng</option>
+                            </select>
+
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Bắt đầu:</label>
+                                <div class="input-group mb-3">
+                                    <input autocomplete="off" class="date form-control " data-val="true" data-val-date="The field StartDate must be a date." id="StartDate" name="StartDate" type="text" value="">
+                                    <div class=" input-group-append">
+                                        <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Deadline<span style="font-weight:bold;color:red">*</span></label>
+                                <div class="input-group mb-3">
+                                    <input autocomplete="off" class="date form-control " data-val="true" data-val-date="The field Deadline must be a date." data-val-required="The Deadline field is required." id="Deadline" name="Deadline" type="text" value="">
+                                    <div class=" input-group-append">
+                                        <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <script>
+                            $(function () {
+                                $(".date").datepicker();
+                            });
+                        </script>
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label class="control-label col-md-12">Diễn giải chi tiết</label>
+                                <textarea class="form-control" cols="20" id="Description" name="Description" placeholder="Định nghĩa công việc
+Định nghĩa hoàn thành công việc là như thế nào?" rows="8"></textarea>
+                            </div>
+                        </div>
+                        <div class="col-md-12 mt-3 ">
+                            <button type="submit" class="btn btn-success form-control">Lưu thông tin</button>
+                        </div>
+                    </div>
+
+                }
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="createPModal" tabindex="-1" role="dialog" aria-labelledby="createModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" style=" width: 20%;" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createModalLabel">Thêm mới nội dung đề xuất</h5>
+                <button type="button" class="close" data-dismiss="modal" style="width: 70px; font-size: 20px;"><i class="fa fa-2x fa-times-circle-o" style=" color: #dc3545;"></i></button>
+            </div>
+            <div class="modal-body">
+                @using (Html.BeginForm("CreatePropose", "M4MPropose", FormMethod.Post))
+                {
+                    <input type="hidden" name="requestId" value="@request.ID" /> 
+                    <input type="hidden" name="perGroup2" value="@ViewBag.Dep" />
+                    <div class="row">
+                        <div class="col-md-12" style="margin-bottom: 9px;">
+                            <label for="content" class="form-label">Nội dung đề xuất</label>
+                            <input type="text" name="contentPropose" id="content" class="form-control" />
+                        </div>
+                        <div class="col-md-12 mt-3 text-end">
+                            <button type="submit" class="btn btn-success form-control">Lưu thông tin</button>
+                        </div>
+                    </div>
+                }
+
+            </div>
+        </div>
+    </div>
+</div>
+
+

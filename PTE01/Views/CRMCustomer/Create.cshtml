@@ -1,0 +1,108 @@
+﻿@model Model.EF.CRMCustomer
+
+@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+ 
+}
+@section jsFooter
+{
+    <script src="/Assets/plugin/ckfinder/ckfinder.js"></script>
+
+}
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+
+<div class="row">
+
+    <!-- /.col -->
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <a href="~/Home/CRM"><img src="~/Assets/theme3/dist/img/home6.png" style="width: 48px; float: left; margin: -10px 10px -10px -10px; " /></a>   <h3 class="card-title">Customer Info</h3>
+            </div>
+            <div class="card-body">
+                <div class="tab-content">
+
+                    <div class="row">
+                        @using (Html.BeginForm("Create", "CRMCustomer", FormMethod.Post))
+                        {
+                            @Html.AntiForgeryToken()
+
+                            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                            <div class="col-md-12">
+                                <div class="row">
+                                    <div class='col-md-2'>
+                                        <label class="control-label">Name</label>
+                                        @Html.TextBoxFor(model => model.Name, new { @class = "form-control" })
+                                    </div>                               
+                                    <div class='col-md-8'>
+                                        <label class="control-label">Full Name</label>
+                                        @Html.TextBoxFor(model => model.FullName, new { @class = "form-control" })
+                                    </div>
+                                    <div class='col-md-2'>
+                                        <label class="control-label">Code ERP</label>
+                                        @Html.TextBoxFor(model => model.CodeERP, new { @class = "form-control" })
+                                    </div>
+                                    <div class='col-md-2'>
+                                        <label class="control-label">Taxcode</label>
+                                        @Html.TextBoxFor(model => model.TaxCode, new { @class = "form-control data-mask" })
+                                    </div>
+                                    <div class='col-md-2'>
+                                        <label class="control-label">Email</label>
+                                        @Html.TextBoxFor(model => model.Email, new { @class = "form-control" })
+                                    </div>
+                                    <div class='col-md-5'>
+                                        <label class="control-label">Address</label>
+                                        @Html.TextBoxFor(model => model.Address, new { @class = "form-control" })
+                                    </div>
+                                    <div class='col-md-3'>
+                                        <label class="control-label">Logo</label>
+                                        <div class='input-group'>
+                                            @Html.TextBoxFor(model => model.Logo, new { @class = "form-control", @style = "background: #f9d7d4;" })
+                                            <div class=" input-group-append">
+                                                <span class="input-group-text">
+                                                    <a id="btnSelectImage" href="#"><span class="fa fa-paperclip"></span></a>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                   
+
+                                    <script>
+                                        $('#btnSelectImage').on('click', function (e) {
+                                            e.preventDefault();
+                                            var finder = new CKFinder();
+                                            finder.selectActionFunction = function (url) {
+                                                $('#Logo').val(url);
+                                                $('#btnViewFile').attr("href", $('#Image').val());
+                                            };
+                                            finder.popup();
+                                        })
+                                    </script>
+                                </div>
+                                
+                            </div>
+
+
+                            <div class="row">
+                                <div class="col-6">
+                                    <button type="submit" class="nutsave btn btn-primary" onclick="openNav()">Lưu thông tin</button>
+                                </div>
+
+                            </div>
+                        }
+                    </div>
+                    <!-- /.post -->
+
+
+                </div>
+            </div><!-- /.card-body -->
+        </div>
+    </div>
+
+</div>
+

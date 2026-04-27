@@ -1,0 +1,788 @@
+﻿@model List<Model.EF.ProjectTask>
+@{
+    ViewBag.Title = "IndexKD";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    int STT = 1;
+    List<Model.View.Dropdownlist2> emp = ViewBag.Emp;
+    List<Model.View.TaskView4> listTask = ViewBag.listTask;
+    List<Model.EF.Project> listKey = ViewBag.listKey;
+}
+<link href="~/CSS/Project.css?v=@DateTime.Now.Ticks" rel="stylesheet" />
+
+<script src="~/Scripts/Project.js?v=@DateTime.Now.Ticks""></script>
+
+@section jsFooter
+    {
+    <script>
+
+        $(document).ready(function () {
+            $('.select2').select2();
+            $(".date").datepicker();
+        });
+        $(document).on("change", ".date", function () {
+            let el = $(this);
+            console.log("datesrg selected:" + el);
+            updateField(el);
+
+
+        });
+        let timeout = null;
+        $(document).on("focusout", ".no-border-input", function () {
+            let el = $(this);
+            updateField(el);
+        });
+        $(document).on("change", "select.select2", function () {
+            let el = $(this);
+            updateField(el);
+        });
+
+        function calculateDuration() {
+            const rows = document.querySelectorAll('#taskTable tr:not(.key-header):not(.add-child-row):not(.add-parent-row)');
+
+            rows.forEach(row => {
+                const startDateInput = row.querySelector('.start-date');
+                const endDateInput = row.querySelector('.end-date');
+                const durationCell = row.querySelector('.duration');
+
+                if (startDateInput && endDateInput && durationCell) {
+                    const startStr = startDateInput.value;
+                    const endStr = endDateInput.value;
+
+                    if (startStr && endStr) {
+                        const start = new Date(startStr);
+                        const end = new Date(endStr);
+                        if (!isNaN(start) && !isNaN(end)) {
+                            const diffTime = end - start;
+                            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+
+                            if (diffDays >= 0) {
+                                durationCell.textContent = diffDays + "d";
+                            } else {
+                                durationCell.textContent = "0d";
+                                durationCell.style.color = "red";
+                            }
+                        } else {
+                            durationCell.textContent = "-";
+                        }
+                    } else {
+                        durationCell.textContent = "-";
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', calculateDuration);
+        document.addEventListener('change', function (e) {
+            if (e.target.classList.contains('start-date') || e.target.classList.contains('end-date')) {
+                calculateDuration();
+            }
+        });
+
+    </script>
+    <script>
+        function showSuccess() {
+            let msg = document.getElementById("successMessage");
+
+            msg.classList.add("show");
+
+            setTimeout(() => {
+                msg.classList.remove("show");
+            }, 3000);
+        }
+        function checkjquery() {
+            $('.select2').select2();
+            $(".date").datepicker();
+        }
+        function updateField(el) {
+            let id = el.data("id");
+            let field = el.data("field");
+
+            let row = el.closest("tr");
+            $.ajax({
+                url: '/Project/UpdateField',
+                type: 'POST',
+                data: {
+                    id: id,
+                    field: field,
+                    value: el.val(),
+                },
+                success: function () {
+
+                },
+                error: function () {
+
+                }
+            });
+        }
+        function CreaterCancel(id) {
+            if (!confirm("Bạn có chắc muốn xóa mục này?")) return;
+
+            $.ajax({
+                url: '/Project/DeleteTask',
+                type: 'POST',
+                data: { id: id },
+                success: function (res) {
+                    console.log(res.success);
+
+                    if (res.success) {
+
+                        let row = document.querySelector(`tr[data-id='${id}']`);
+                        if (!row) return;
+
+                        // 👉 nếu là CHILD → xóa luôn
+                        if (row.classList.contains("child-row")) {
+                            row.remove();
+                            return;
+                        }
+
+                        // 👉 nếu là PARENT → xóa cả block
+                        let next = row.nextElementSibling;
+
+                        while (next && !next.classList.contains("add-child-row")) {
+                            let temp = next;
+                            next = next.nextElementSibling;
+                            temp.remove();
+                        }
+
+                        // xóa dòng "add child"
+                        if (next && next.classList.contains("add-child-row")) {
+                            next.remove();
+                        }
+
+                        // xóa parent
+                        row.remove();
+                    } else {
+                        alert("Xóa thất bại!");
+                    }
+                },
+                error: function () {
+                    alert("Đã xảy ra lỗi khi xóa!");
+                }
+            });
+        }
+        function toggleSidebar() {
+            var sidebar = document.getElementById("sidebar1");
+            sidebar.classList.toggle("active");
+            var main = document.getElementById("mainContent");
+
+            if (sidebar.style.display === "none") {
+                sidebar.style.display = "block";
+                main.classList.remove("col-md-12");
+                main.classList.add("col-md-8");
+            } else {
+                sidebar.style.display = "none";
+                main.classList.remove("col-md-8");
+                main.classList.add("col-md-12");
+            }
+        }
+        let parentCount = 1;
+        function renderEmpOptions(selectedId) {
+             let html = '';
+
+             @if (emp != null)
+             {
+                 foreach (var item in emp)
+                 {
+                     <text>
+                         html += `<option value="@item.ID" ${selectedId == '@item.ID' ? 'selected' : ''}>@item.Name</option>`;
+                     </text>
+                 }
+             }
+
+             return html;
+         }
+        function addParent(keyId, keyIndex) {
+            event.preventDefault();
+            let projectId = '@ViewBag.id';
+            let table = document.getElementById("taskTable");
+            let addParentBtnRow = event.target.closest("tr");
+            let parentIndex = 1;
+            let currentRow = addParentBtnRow.previousElementSibling;
+            while (currentRow && !currentRow.classList.contains("key-header")) {
+                if (currentRow.hasAttribute("data-id") && !currentRow.classList.contains("child-row")) {
+                    parentIndex++;
+                }
+                currentRow = currentRow.previousElementSibling;
+            }
+
+            $.ajax({
+                url: '/Project/CreateParent',
+                type: 'POST',
+                data: { id: projectId, keyId: keyId },
+                success: function (res) {
+                    if (res.success) {
+                        let task = res.data;
+                        let stt = keyIndex + "." + parentIndex;
+
+                        let htmlParent = `
+                        <tr data-id="${task.id}">
+                            <td style="padding-left: 15px; font-weight: 500;">${stt}</td>
+                            <td>
+                                <input type="text" value="${task.taskName || ''}"
+                                       class="form-control no-border-input"
+                                       data-id="${task.id}" data-field="TaskName" placeholder="Tên nhiệm vụ chính..." />
+                            </td>
+                            <td>
+                                <select class="form-control no-border-input select2" data-id="${task.id}" data-field="Assigned">
+                                    ${renderEmpOptions(task.assigned)}
+                                </select>
+                            </td>
+                            <td>
+                                <input type="text" name="StartDate" class="date form-control start-date no-border-input"
+                                       data-id="${task.id}" data-field="StartDate" autocomplete="off" style="text-align: center;" />
+                            </td>
+                            <td>
+                                <input type="text" name="Deadline" class="date form-control end-date no-border-input"
+                                       data-id="${task.id}" data-field="Deadline" autocomplete="off" style="text-align: center;" />
+                            </td>
+                            <td></td>
+                            <td>Open</td>
+                            <td>
+                                <span onclick="CreaterCancel(${task.id})" style="cursor:pointer"><img src="/Assets/theme3/dist/img/icon-remove.png" style="height:25px;"></span>
+                            </td>
+                            <td style="text-align:center">
+                                <span onclick="openSidebar(${task.id})" class="fa fa-cogs" style="font-size: 20px; cursor:pointer;"></span>
+                            </td>
+                        </tr>
+                        <tr class="add-child-row" style="text-align: justify">
+                            <td colspan="9" style="font-size:13px">
+                                <span style="margin-left: 3%;">
+                                    <a href="#" onclick="addChild(this,${keyId})">+ Thêm việc chi tiết</a>
+                                </span>
+                            </td>
+                        </tr>`;
+
+                        addParentBtnRow.insertAdjacentHTML("beforebegin", htmlParent);
+
+                        // Re-init plugins cho dòng mới
+                        checkjquery();
+                        // Focus vào input mới
+                        table.querySelector(`tr[data-id='${task.id}'] input`).focus();
+                    }
+                }
+            });
+}
+
+        function addChild(el, idKey) {
+            event.preventDefault();
+            let idPro = '@ViewBag.id';
+            let addRow = el.closest("tr");
+
+            // 1. Tìm dòng Parent gần nhất phía trên
+            let parentRow = addRow.previousElementSibling;
+            while (parentRow && parentRow.classList.contains("child-row")) {
+                parentRow = parentRow.previousElementSibling;
+            }
+
+            if (!parentRow) return;
+
+            let parentId = parentRow.getAttribute("data-id");
+            // Lấy STT của cha (ví dụ "1.1") từ ô đầu tiên của dòng cha
+            let parentSTT = parentRow.cells[0].innerText.trim();
+
+            // 2. Đếm số lượng con hiện có để tính index tiếp theo
+            let childCount = 0;
+            let checkRow = parentRow.nextElementSibling;
+            while (checkRow && checkRow.classList.contains("child-row")) {
+                childCount++;
+                checkRow = checkRow.nextElementSibling;
+            }
+            let currentChildSTT = parentSTT + "." + (childCount + 1);
+
+            $.ajax({
+                url: '/Project/CreateChild',
+                type: 'POST',
+                data: { parentId: parentId, idKey: idKey, idPro: idPro },
+                success: function (res) {
+                    if (res.success) {
+                        let task = res.data;
+
+                        let html = `
+                <tr class="child-row" data-id="${task.id}">
+                    <td style="padding-left:30px; font-size: 0.9em; color: #666;">${currentChildSTT}</td>
+                    <td>
+                        <input type="text" value="${task.taskName || ''}"
+                               class="form-control no-border-input"
+                               data-id="${task.id}" data-field="TaskName" placeholder="Tên việc chi tiết..." />
+                    </td>
+                    <td>
+                        <select class="form-control no-border-input select2" data-id="${task.id}" data-field="Assigned">
+                            ${renderEmpOptions(task.assigned)}
+                        </select>
+                    </td>
+                    <td>
+                        <input type="text" name="StartDate" class="date form-control no-border-input start-date"
+                               data-id="${task.id}" data-field="StartDate" autocomplete="off" style="text-align: center;" />
+                    </td>
+                    <td>
+                        <input type="text" name="Deadline" class="date form-control no-border-input end-date"
+                               data-id="${task.id}" data-field="Deadline" autocomplete="off" style="text-align: center;" />
+                    </td>
+                    <td></td>
+                    <td>Open</td>
+                    <td style="text-align:center">
+                        <span onclick="CreaterCancel(${task.id})" style="cursor:pointer"><img src="/Assets/theme3/dist/img/icon-remove.png" style="height:25px;"></span>
+                    </td>
+                    <td style="text-align:center">
+                        <span onclick="openSidebar(${task.id})" class="fa fa-cogs" style="font-size: 18px; cursor:pointer;"></span>
+                    </td>
+                </tr>`;
+
+                        addRow.insertAdjacentHTML("beforebegin", html);
+                        checkjquery(); // Re-init select2/datepicker
+                    }
+                }
+            });
+        }
+        function initPlugins() {
+            // Chỉ khởi tạo những select2 chưa có class 'select2-hidden-accessible'
+            $('.select2:not(.select2-hidden-accessible)').select2({ width: '100%' });
+
+            // Tương tự với Datepicker (hủy cái cũ nếu nó đã tồn tại để tránh lỗi bộ nhớ)
+            $(".date").datepicker("destroy");
+            $(".date").datepicker({ autoclose: true });
+        }
+        function openSidebar(taskId, title) {
+
+                let main = document.getElementById("mainContent");
+                let sidebar = document.getElementById("sidebar1");
+
+                // đổi layout 12 -> 8
+                main.classList.remove("col-md-12");
+                main.classList.add("col-md-8");
+
+                // hiện sidebar
+                sidebar.style.display = "block";
+
+                // loading
+                document.getElementById("sidebarContent").innerHTML =
+                    "<div class='text-center'><i class='fa fa-spinner fa-spin'></i> Đang tải...</div>";
+
+                // gọi server
+                fetch('/Project/GetTask?id=' + taskId)
+                    .then(res => res.text())
+                    .then(html => {
+
+                        document.getElementById("sidebarContent").innerHTML = html;
+                        document.getElementById("TitleTask").innerText = title;
+                        checkjquery()
+                    })
+                    .catch(() => {
+                        document.getElementById("sidebarContent").innerHTML = "Lỗi load dữ liệu";
+                    });
+            }
+
+        function closeSidebar() {
+
+                let main = document.getElementById("mainContent");
+                let sidebar = document.getElementById("sidebar1");
+
+                // trả lại 8 -> 12
+                main.classList.remove("col-md-8");
+                main.classList.add("col-md-12");
+
+                // ẩn sidebar
+                sidebar.style.display = "none";
+        }
+        function dependTask(taskId, el) {
+            var selectedId = el.value;
+
+            console.log("Task hiện tại:", taskId);
+            console.log("Task phụ thuộc:", selectedId);
+
+            if (selectedId) {
+                // gọi ajax nếu cần
+                $.ajax({
+                    url: '/Project/DependTask',
+                    type: 'POST',
+                    data: {
+                        id: taskId,
+                        codeTask: selectedId
+                    },
+                    success: function (res) {
+                        console.log("OK", res);
+                        showSuccess();
+                    }
+                });
+            }
+        }
+
+    </script>
+
+}
+<div id="successMessage" class="toast-success">
+    Cập nhật thành công!
+</div>
+<div class="row">
+    <!-- TABLE -->
+    <div id="mainContent" class="col-md-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Detail List</h3>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered " style="text-align:center">
+                        <thead>
+                            <tr>
+
+                                <th style="width:50px"></th>
+                                <th style="width:50%">
+                                    Task Name
+                                    <span class="filter-btn " data-col="1">⏷</span>
+
+                                    <div class="filter-dropdown" data-col="1" style="display:none"></div>
+                                </th>
+                                <th style="width:15%; position:relative;">
+                                    Assigne
+                                    <span class="filter-btn" data-col="2">⏷</span>
+
+                                    <div class="filter-dropdown" data-col="2" style="display:none"></div>
+                                </th>
+                                <th style="width: 8%;">
+                                    Start date
+                                </th>
+                                <th style="width: 8%;">
+                                    End date
+                                </th>
+                                <th style="width: 50px;">Duration</th>
+                                <th style="width: 10%;">
+                                    Status
+                                    <span class="filter-btn" data-col="6">⏷</span>
+
+                                    <div class="filter-dropdown" data-col="6" style="display:none"></div>
+                                </th>
+                                <th style="text-align: center; width: 50px;">Del</th>
+                                <th style="text-align: center; width: 50px;">Config</th>
+                            </tr>
+                        </thead>
+                        <tbody id="taskTable">
+                            @{
+                                int keyIndex = 1;
+                                // Tạo map để tìm số thứ tự dựa trên ID task nhanh chóng
+                                var taskIndexMap = new Dictionary<long, string>();
+                                int tempKeyIdx = 1;
+                                foreach (var k in listKey)
+                                {
+                                    var ps = listTask.Where(x => x.IDKey == k.ID && x.IDPar == null).ToList();
+                                    int tempPIdx = 1;
+                                    foreach (var p in ps)
+                                    {
+                                        taskIndexMap[p.ID] = tempKeyIdx + "." + tempPIdx;
+                                        var cs = listTask.Where(x => x.IDPar == p.ID).ToList();
+                                        int tempCIdx = 1;
+                                        foreach (var c in cs)
+                                        {
+                                            taskIndexMap[c.ID] = tempKeyIdx + "." + tempPIdx + "." + tempCIdx;
+                                            tempCIdx++;
+                                        }
+                                        tempPIdx++;
+                                    }
+                                    tempKeyIdx++;
+                                }
+                            }
+                            @foreach (var key in listKey)
+                            {
+
+                                <tr class="key-header" style="background-color: #b8ffa5; font-weight: bold;">
+                                    <td style="color: #007bff;">@keyIndex</td>
+                                    <td colspan="8" style="text-align: justify;">
+                                        @key.Name @if (key.StartDate != null && key.EndDate != null)
+                                        {<span style="color:red ; font-style:italic">(@key.StartDate.ToShortDateString() - @key.EndDate.ToShortDateString())</span>}
+                                    </td>
+                                </tr>
+                                var parentTasks = listTask.Where(x => x.IDKey == key.ID && x.IDPar == null).ToList();
+                                int parentIndex = 1;
+                                foreach (var parent in parentTasks)
+                                {
+                                    var isCheck = parent.LinkType == "KDK" ? "#e1ff0061" : "";
+                                    <tr data-id="@parent.ID" class="parent-row" style="background:@isCheck">
+                                        <td style="padding-left: 15px; font-weight: 500;">
+                                            @(keyIndex + "." + parentIndex)
+                                            <div style="display: flex; align-items: center; gap: 5px;">
+
+                                               
+                                            </div>
+                                        </td>
+                                        <td class="d-flex align-content-center">
+                                            <input type="text" value="@parent.Subject"
+                                                   class="form-control no-border-input"
+                                                   data-id="@parent.ID"
+                                                   data-field="TaskName" />
+                                            
+                                            <div style="display: flex; align-items: center; gap: 5px;">
+
+                                                @if (parent.IDDep != null && taskIndexMap.ContainsKey(parent.IDDep.Value))
+                                                {
+                                                    <span class="badge badge-warning" style="font-size: 10px; cursor: help; display: flex; align-items: center;" title="Phụ thuộc vào task @taskIndexMap[parent.IDDep.Value]">
+                                                        <i class="fa fa-link"></i> @taskIndexMap[parent.IDDep.Value]
+                                                    </span>
+                                                }
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <select class="form-control no-border-input select2" data-id="@parent.ID" data-field="Owner">
+
+                                                @if (emp != null)
+                                                {
+                                                    foreach (var item in emp)
+                                                    {
+                                                        <option value="@item.ID" @(parent.Owner == item.ID ? "selected" : "")>@item.Name</option>
+                                                    }
+                                                }
+                                            </select>
+                                        </td>
+
+                                        <td>
+                                            <input type="text"
+                                                   name="StartDate"
+                                                   value="@(parent.StartDate.HasValue ? parent.StartDate.Value.ToString("MM/dd/yyyy") : "")"
+                                                   class="date form-control start-date no-border-input"
+                                                   data-id="@parent.ID"
+                                                   data-field="StartDate"
+                                                   autocomplete="off"
+                                                   style=" text-align: center;" />
+                                        </td>
+
+                                        <td>
+                                            <input type="text"
+                                                   name="Deadline"
+                                                   value="@(parent.Deadline.ToString("MM/dd/yyyy") )"
+                                                   class="date form-control end-date no-border-input"
+                                                   data-id="@parent.ID"
+                                                   data-field="Deadline"
+                                                   autocomplete="off"
+                                                   style=" text-align: center;" />
+                                        </td>
+                                        <td style="text-align: center" class="duration"></td>
+                                        <td style="text-align: center; vertical-align: middle;">
+                                            <div style="display: flex; flex-wrap: wrap; gap: 3px; justify-content: center;">
+                                                @* 1. Kiểm tra Trễ: Deadline < Hiện tại và chưa Finish *@
+                                                @if ( parent.Deadline < DateTime.Now.Date)
+                                                {
+                                                    <span class="badge badge-danger" style="background-color: #dc3545; color: white; padding: 2px 5px; border-radius: 4px; font-size: 11px;">Trễ</span>
+                                                }
+
+                                                @* 2. Kiểm tra Từ chối (Refuse) *@
+                                                @if (parent.Refuse)
+                                                {
+                                                    <span class="badge badge-secondary" style="background-color: #6c757d; color: white; padding: 2px 5px; border-radius: 4px; font-size: 11px;">Refuse</span>
+                                                }
+
+                                                @* 3. Kiểm tra Hoàn thành (Finish) *@
+                                                @if (parent.Finish)
+                                                {
+                                                    <span class="badge badge-success" style="background-color: #28a745; color: white; padding: 2px 5px; border-radius: 4px; font-size: 11px;">Xong</span>
+                                                }
+
+                                                @* 4. Kiểm tra Tạm dừng (Paused) *@
+                                                @if (parent.Paused)
+                                                {
+                                                    <span class="badge badge-warning" style="background-color: #ffc107; color: black; padding: 2px 5px; border-radius: 4px; font-size: 11px;">Pause</span>
+                                                }
+
+                                                @* 5. Kiểm tra Hủy (Canceled) *@
+                                                @if (parent.Canceled)
+                                                {
+                                                    <span class="badge badge-dark" style="background-color: #343a40; color: white; padding: 2px 5px; border-radius: 4px; font-size: 11px;">Hủy</span>
+                                                }
+
+                                                @* Trạng thái mặc định nếu không có gì *@
+                                                @if (!parent.Finish && !parent.Refuse && !parent.Paused && !parent.Canceled && parent.Deadline >= DateTime.Now.Date)
+                                                {
+                                                    <span style="color: #007bff; font-size: 12px;">Open</span>
+                                                }
+                                            </div>
+                                        </td>
+                                        <td>
+
+                                            <span onclick="CreaterCancel(@parent.ID)"><img src="/Assets/theme3/dist/img/icon-remove.png" style="height:25px;"></span>
+                                        </td>
+                                        <td style="text-align:center">
+                                            <span onclick="openSidebar(@parent.ID, @Html.Raw(Json.Encode(parent.Subject)))" class="fa fa-cogs" style="font-size: 20px; cursor:pointer;"></span>
+                                        </td>
+                                    </tr>
+
+                                    var childs = listTask.Where(x => x.IDPar == parent.ID).ToList();
+                                    int index = 1;
+
+                                    foreach (var child in childs)
+                                    {
+                                        var isCheckC = child.LinkType == "KDK" ? "#e1ff0061" : "";
+                                        <tr class="child-row" style="background:@isCheckC" data-id="@child.ID">
+                                            <td style="padding-left: 30px; font-size: 0.9em; color: #666;">
+                                                @(keyIndex + "." + parentIndex + "." + index)
+                                                
+                                            </td>
+                                            <td>
+                                                <input type="text"
+                                                       value="@child.Subject"
+                                                       class="form-control no-border-input"
+                                                       data-id="@child.ID"
+                                                       data-field="TaskName" />
+                                                <div style="display: flex; align-items: center; gap: 5px;">
+
+                                                    @if (child.IDDep != null && taskIndexMap.ContainsKey(child.IDDep.Value))
+                                                    {
+                                                        <span class="badge badge-warning" style="font-size: 10px; cursor: help; display: flex; align-items: center;" title="Phụ thuộc vào task @taskIndexMap[child.IDDep.Value]">
+                                                            <i class="fa fa-link"></i> @taskIndexMap[child.IDDep.Value]
+                                                        </span>
+                                                    }
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <select class="form-control no-border-input select2" data-id="@child.ID" data-field="Assigned">
+                                                    @if (emp != null)
+                                                    {
+                                                        foreach (var item in emp)
+                                                        {
+                                                            <option value="@item.ID" @(child.Owner == item.ID ? "selected" : "")>@item.Name</option>
+                                                        }
+                                                    }
+                                                </select>
+
+                                            </td>
+
+                                            <td>
+                                                <input type="text"
+                                                       name="StartDate"
+                                                       value="@(child.StartDate.HasValue ? child.StartDate.Value.ToString("MM/dd/yyyy") : "")"
+                                                       class="date form-control no-border-input start-date"
+                                                       data-id="@child.ID"
+                                                       data-field="StartDate"
+                                                       autocomplete="off"
+                                                       style=" text-align: center;" />
+                                            </td>
+                                            <td>
+
+                                                <input type="text"
+                                                       name="Deadline"
+                                                       value="@child.Deadline.ToString("MM/dd/yyyy") "
+                                                       class="date form-control no-border-input end-date"
+                                                       data-id="@child.ID"
+                                                       data-field="Deadline"
+                                                       autocomplete="off"
+                                                       style=" text-align: center;" />
+                                            </td>
+                                            <td style="text-align: center" class="duration"></td>
+                                            <td style="text-align: center; vertical-align: middle;">
+                                                <div style="display: flex; flex-wrap: wrap; gap: 3px; justify-content: center;">
+                                                    @* 1. Kiểm tra Trễ: Deadline < Hiện tại và chưa Finish *@
+                                                    @if ( child.Deadline < DateTime.Now.Date)
+                                                    {
+                                                        <span class="badge badge-danger" style="background-color: #dc3545; color: white; padding: 2px 5px; border-radius: 4px; font-size: 11px;">Trễ</span>
+                                                    }
+
+                                                    @* 2. Kiểm tra Từ chối (Refuse) *@
+                                                    @if (child.Refuse)
+                                                    {
+                                                        <span class="badge badge-secondary" style="background-color: #6c757d; color: white; padding: 2px 5px; border-radius: 4px; font-size: 11px;">Refuse</span>
+                                                    }
+
+                                                    @* 3. Kiểm tra Hoàn thành (Finish) *@
+                                                    @if (child.Finish)
+                                                    {
+                                                        <span class="badge badge-success" style="background-color: #28a745; color: white; padding: 2px 5px; border-radius: 4px; font-size: 11px;">Xong</span>
+                                                    }
+
+                                                    @* 4. Kiểm tra Tạm dừng (Paused) *@
+                                                    @if (child.Paused)
+                                                    {
+                                                        <span class="badge badge-warning" style="background-color: #ffc107; color: black; padding: 2px 5px; border-radius: 4px; font-size: 11px;">Pause</span>
+                                                    }
+
+                                                    @* 5. Kiểm tra Hủy (Canceled) *@
+                                                    @if (child.Canceled)
+                                                    {
+                                                        <span class="badge badge-dark" style="background-color: #343a40; color: white; padding: 2px 5px; border-radius: 4px; font-size: 11px;">Hủy</span>
+                                                    }
+
+                                                    @* Trạng thái mặc định nếu không có gì *@
+                                                    @if (!child.Finish && !child.Refuse && !child.Paused && !child.Canceled && child.Deadline >= DateTime.Now.Date)
+                                                    {
+                                                        <span style="color: #007bff; font-size: 12px;">Open</span>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td style="text-align:center">
+                                                <span onclick="CreaterCancel(@child.ID)"><img src="/Assets/theme3/dist/img/icon-remove.png" style="height:25px;"></span>
+                                            </td>
+                                            <td style="text-align:center">
+                                                <span onclick="openSidebar(@child.ID, @Html.Raw(Json.Encode(child.Subject)))" class="fa fa-cogs" style="font-size: 20px; cursor:pointer;"></span>
+                                            </td>
+                                        </tr>
+
+                                        index++;
+                                    }
+                                    parentIndex++;
+                                    <!-- ADD MỤC TASK CON -->
+                                    <tr class="add-child-row" style="text-align: justify">
+                                        <td colspan="9" style="font-size:13px">
+                                            <span style="margin-left: 3%;">
+                                                <a href="#" onclick="addChild(this,@key.ID)">+ Thêm việc chi tiết</a>
+                                            </span>
+                                        </td>
+                                    </tr>
+
+                                }
+                                <!-- ADD MỤC TASK LỚN -->
+                                <tr class="add-parent-row" style="text-align: justify">
+                                    <td colspan="9" style="font-size:13px">
+                                        <span style="margin-left: 2%;">
+                                            <a href="#" onclick="addParent(@key.ID, @keyIndex)">+ Thêm nhiệm vụ chính</a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                keyIndex++;
+                            }
+                            <!-- ADD MỤC MILESTONE -->
+                            <tr style="text-align: justify">
+                                <td colspan="9">
+                                    <a href="#" onclick="">+ Thêm giai đoạn mới</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div id="sidebar1" class="col-md-4" style="display:none; width:100%">
+
+        <div class="card-header">
+            <h3 class="card-title" id="TitleTask"></h3>
+
+            <!-- nút đóng -->
+            <div class="card-tools " style="float:right">
+                <i class="fa fa-times" onclick="closeSidebar()" style="cursor:pointer"></i>
+            </div>
+
+        </div>
+        <div class="card-body">
+            <div id="sidebarContent">
+                <!-- Nội dung task sẽ load vào đây -->
+            </div>
+        </div>
+
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

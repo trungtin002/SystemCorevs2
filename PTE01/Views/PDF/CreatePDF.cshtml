@@ -1,0 +1,102 @@
+﻿@{
+    ViewBag.Title = "CreatePDF";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    var ListRole = (List<Model.EF.PDF_Role>)ViewBag.ListRole;
+    List<SelectListItem> Role = new List<SelectListItem>();
+
+    Role.Add(new SelectListItem
+    {
+        Text = "Chọn",
+        Value = ""
+    });
+    foreach (var item in ListRole)
+    {
+        Role.Add(new SelectListItem
+        {
+            Text = item.ID + " : " + item.Name,
+            Value = item.ID.ToString()
+        });
+    }
+}
+<div class="card card-primary">
+    <div class="card-header">
+        <a href="~/PDF/Index"><img src="~/Assets/theme3/dist/img/home6.png" style="width: 48px; float: left; margin: -10px 10px -10px -10px; " /></a>   <h3 class="card-title">Upload file</h3>
+    </div>
+    @using (Html.BeginForm("CreatePDF", "PDF", FormMethod.Post))
+    {
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-8">
+                    <label>Tên file</label><br />
+                    <input class="form-control" name="Name" id="Name" />
+                </div>
+                <div class="col-md-4">
+                    <label>Quy trình</label><br />
+                    <select class="form-control select2" id="IDRole" name="IDRole">
+                        @foreach (var item in Role)
+                        {
+                            <option value="@item.Value">@item.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-12">
+                    <label>Chọn file</label><br />
+                    <input id="files" type="file" onchange="Upload()" />
+                    <input name="Data" id="Data" type="hidden" />
+                </div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <button class="btn btn-success" id="upload" onclick="Check()">Lưu</button>
+        </div>
+    }
+</div>
+<script type='text/javascript'>
+    function Check() {
+        var name = document.getElementById("Name").value;
+        var role = document.getElementById("IDRole").value;
+        if (name == "" || role == "") {
+            alert("Chưa nhập đủ thông tin");
+            event.preventDefault();        }
+    }
+   function Upload() {
+       var name = document.getElementById("Name").value;
+       var role = document.getElementById("IDRole").value;
+       var Data = document.getElementById("files").value;
+
+       if (name == "" || Data == "" || role == "") {
+            event.preventDefault();
+            alert("Chưa nhập đủ thông tin")
+        }
+        else {
+            if ($("#files").val().substring(12, 400) != "") {
+                    var data = new FormData();
+                var files = $("#files").get(0).files;
+                    for (i = 0; i < files.length; i++) {
+                        data.append("files" + i, files[i]);
+                }
+                    if (files.length > 0) {
+                        $.ajax({
+                            type: 'POST',
+                            url: "@Url.Action("Upload")",
+                            data: data,
+                            contentType: false,
+                            processData: false,
+                            success: function (data) {
+                                if (data == "") {
+                                    alert("File không phù hợp");
+                                }
+                                else {
+                                    document.getElementById("Data").value = data;
+                                }
+                            }
+                        });
+                    } else {
+                        alert("Chưa chọn file");
+                    }
+                }
+        }
+    }
+
+
+</script>

@@ -1,0 +1,11 @@
+﻿@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+
+<h2>Create</h2>
+<form action="/Notification/create" method="post">
+    <input type="hidden" value="A3061" name="UserID" />
+    <input type="text" value="" name="Message" />
+    <button type="submit">Gửi</button>
+</form>

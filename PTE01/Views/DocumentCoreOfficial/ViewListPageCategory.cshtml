@@ -1,0 +1,170 @@
+﻿@model PagedList.IPagedList<Model.EF.DocumentCoreOfficialList>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "ViewListPageCategory";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    List<Model.EF.DocumentCoreGroup> listgroup = ViewBag.listgroup; 
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            @using (Html.BeginForm("ViewListPageCategory", "DocumentCoreOfficial", FormMethod.Get))
+            {
+                <div class="card-header">
+                    <h3 class="card-title">Danh mục tài liệu</h3>
+                </div>
+                <div class="card-body" style="margin-bottom:15px">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label>Tìm kiếm:</label>
+                            <input type="text" class="form-control" name="searchString" value="@ViewBag.searchString" />
+                        </div>
+                        <div class="col-md-3">
+                            <label>Chọn loại tài liệu:</label>
+                            <select class="form-control" value="" name="type" style=" background: #e5ffe6;">
+                                <option value="">tất cả loại</option>
+                                @foreach (var item in listgroup)
+                                {
+                                    <option value="@item.ID" @(ViewBag.type == item.ID.ToString() ? "selected" : "")>@item.Name</option>
+
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label>Trạng thái:</label>
+                            <select class="form-control" value="" name="status" style=" background: #e5ffe6;">
+                                <option value="">tất cả loại</option>
+                                <option value="1" @(ViewBag.status == 1 ? "selected": "")>Đang sử dụng</option>
+                                <option value="2" @(ViewBag.status == 2 ? "selected": "")>Hết hạn</option>
+                                <option value="3" @(ViewBag.status == 3 ? "selected": "")>Ngưng sử dụng</option>
+
+                            </select>
+                        </div>
+                        <div class="col-md-1">
+                            <label>Chọn tháng:</label>
+                            <select name="month" class="form-control">
+                                <option value=""></option>
+                                @for (int i = 1; i <= 12; i++)
+                                {
+                                    <option value="@i" @(ViewBag.Month == i ? "selected" : "")>@i</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-1">
+                            <label>Chọn năm:</label>
+                            <select name="year" class="form-control">
+                                <option value=""></option>
+                                @for (int i = 2024; i <= DateTime.Now.Year; i++)
+                                {
+                                    <option value="@i" @(ViewBag.Year == i ? "selected" : "")>@i</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-1">
+                            <label>Tìm:</label>
+                            <button type="submit" class="btn form-control btn-success">🔍</button>
+                        </div>
+                    </div>
+                </div>
+            }
+            <div class="card card-primary card-outline">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+
+                            <div class="card card-success">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <strong>@ViewBag.CountUsing</strong><br />
+                                        Tài liệu đang sử dụng
+                                    </h3>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="col-md-4">
+
+                            <div class="card card-danger">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <strong>@ViewBag.CountExpried</strong><br />
+                                        Tài liệu hết hạn
+                                    </h3>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="col-md-4">
+
+                            <div class="card card-danger">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <strong>@ViewBag.CountStop</strong><br />
+                                        Tài liệu ngưng sử dụng
+                                    </h3>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="col-md-12">
+                            <div class="table-responsive">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Mã số phiếu</th>
+                                            <th>Lý do yêu cầu</th>
+                                            <th>Tên tài liệu</th>
+                                            <th>Mã số tài liệu</th>
+                                            <th>Lần ban hành</th>
+                                            <th>Ngày ban hành</th>
+                                            <th>Ngày hết hạn</th>
+                                            <th>Bộ phận</th>
+                                            <th>Chi tiết</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+
+
+                                        @foreach (var item in Model)
+                                        {
+                                            <tr>
+                                                <td>@item.ID</td>
+                                                <td>@item.ReasonDes</td>
+                                                <td>@item.Desciption</td>
+                                                <td>@item.DocCode</td>
+                                                <td>@item.Version</td>
+                                                <td>@item.PromulgateDate.ToShortDateString()</td>
+                                                <td>@(item.ExpriedDate != null ? item.ExpriedDate.Value.ToShortDateString() : "Vô hạn")</td>
+                                                <td>@item.CreateDep</td>
+                                                <td>
+                                                    @if (item.ExpriedDate < DateTime.Now && ViewBag.check == true && item.Status != "D" )
+                                                    {
+                                                        <a href="~/DocumentCore/Create/@item.DID"><img src="/Assets/theme3/dist/img/icon-viewmore.png"></a>
+                                                    }
+                                                    else
+                                                    {
+                                                        <a href="~/DocumentCoreOfficial/edit/@item.ID"><img src="/Assets/theme3/dist/img/icon-viewmore.png"></a>
+
+                                                    }
+                                                </td>
+                                                </tr>
+
+                                        }
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer clearfix">
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("ViewListPageCategory", new { page,@status = ViewBag.status, @type = ViewBag.type, @searchString = @ViewBag.searchString, @month = ViewBag.Month, @year = ViewBag.Year }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

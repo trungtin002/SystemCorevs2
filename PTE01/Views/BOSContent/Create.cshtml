@@ -1,0 +1,147 @@
+﻿@model Model.EF.BOSContent
+
+@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    var ListSelDept = (List<Model.EF.BOSDept>)ViewBag.ListSelDept;
+    var ListFac = new List<SelectListItem>();
+    ListFac.Add(new SelectListItem
+    {
+        Text = "Xưởng 1",
+        Value = "X1",
+        Selected = true
+    });
+
+    ListFac.Add(new SelectListItem
+    {
+        Text = "Xưởng 2",
+        Value = "X2",
+
+    });
+    ListFac.Add(new SelectListItem
+    {
+        Text = "Xưởng 3",
+        Value = "X3",
+    });
+    ListFac.Add(new SelectListItem
+    {
+        Text = "Xưởng Khuôn",
+        Value = "XK",
+    });
+    ListFac.Add(new SelectListItem
+    {
+        Text = "Xưởng Long Hậu",
+        Value = "XLH",
+    });
+    var Dept = new List<SelectListItem>();
+    var Type = new List<SelectListItem>();
+    Type.Add(new SelectListItem
+    {
+        Text = "5S",
+        Value = "5S",
+    });
+    Type.Add(new SelectListItem
+    {
+        Text = "SAFETY",
+        Value = "SAFETY",
+    });
+    Type.Add(new SelectListItem
+    {
+        Text = "QUALITY",
+        Value = "QUALITY",
+    });
+    foreach (var item in ListSelDept)
+    {
+        Dept.Add(new SelectListItem
+        {
+            Text = item.Name,
+            Value = item.ID.ToString(),
+        });
+    }
+
+}
+@section jsFooter
+{
+    <script src="/Assets/plugin/ckfinder/ckfinder.js"></script>
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<script src="https://cdn.rawgit.com/harvesthq/chosen/gh-pages/chosen.jquery.min.js"></script>
+<link href="https://cdn.rawgit.com/harvesthq/chosen/gh-pages/chosen.min.css" rel="stylesheet" />
+<div class="card card-primary">
+    <div class="card-header">
+        <h3 class="card-title">Tạo BOS Content</h3>
+    </div>
+    @using (Html.BeginForm("Create", "BOSContent", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="row" style="background: #f6fcfd; padding-bottom: 15px;">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label class="control-label col-md-12">Loại</label>
+                                <select class="form-control" name="Type" id="Name">
+                                    @foreach (var item in Type)
+                                    {
+                                        <option value="@item.Value">@item.Text</option>
+                                    }
+
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="control-label col-md-12">Xưởng</label>
+                                <select class="form-control" name="Factory" id="Factory">
+                                    @foreach (var item in ListFac)
+                                    {
+                                        <option value="@item.Value">@item.Text</option>
+                                    }
+
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="control-label col-md-12">Tên</label>
+                                @Html.TextBoxFor(model => model.Description, new { @ID = "Note", @class = "form-control" })
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="control-label col-md-12">Bộ phận</label>
+                                <input name="ListDept" id="ListDept" type="hidden" />
+                                <select multiple id="Dept" class="chosen-select form-control" onchange="Change()">
+                                    @foreach (var item in Dept)
+                                    {
+                                        <option value="@item.Value">@item.Text</option>
+                                    }
+                                </select>
+                            </div>
+                            <script type="text/javascript">
+                                $(".chosen-select").chosen({
+                                    no_results_text: "Không tìm thấy:"
+                                });
+                                function Change() {
+                                    document.getElementById("ListDept").value = $("#Dept").val().toString();
+                                }
+                            </script>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <div class="col-md-4">
+                <input type="submit" value="Tạo mới" class="btn btn-primary" onclick="Check()" />
+            </div>
+        </div>
+    }
+</div>
+
+
+

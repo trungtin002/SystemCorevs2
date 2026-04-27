@@ -1,0 +1,106 @@
+﻿@{
+    ViewBag.Title = "Import";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+@section jsFooter
+{
+    <script src="/Assets/theme3/plugins/timepicker/bootstrap-timepicker.min.js"></script>
+    <script>
+        $("#StartDate").datepicker();
+    </script>
+}
+<div class="card card-success card-outline">
+    <div class="card-header">
+        <h3 class="card-title">Import BOS</h3>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-7">
+                <label class="control-label">File</label><br />
+                <input type='file' id="files" name="file" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <label class="control-label" style="color: #FF5722;">Ngày bắt đầu</label><br>
+                <div class="bootstrap-timepicker">
+                    <div class="form-group">
+                        <div class="input-group">
+                            <input type="text" id="StartDate" name="StartTime" class="form-control" readonly="readonly"><br>
+                            <div class="input-group-append">
+                                <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label class="control-label">Số tuần</label><br />
+                <input type='number' id="countWeek" min="1" class="form-control" />
+            </div>
+
+
+
+            <div class="datcom col-md-1">
+                <label>Upload</label><br />
+                <button type="submit" id="upload" class="btn btn-info form-control">Upload & Show</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+        $body = $("body");
+        $(document).on({
+            ajaxStart: function () { $body.addClass("loading"); },
+            ajaxStop: function () { $body.removeClass("loading"); }
+        });
+
+        $(document).ready(function () {
+            $("#upload").click(function () {
+                if ($("#files").val() != "" && $("#StartDate").val()!="") {
+                    var stringDate = $("#StartDate").val();
+                    var countWeek = $("#countWeek").val();
+                    $.ajax({
+                        url: "/BOS/CheckImport",
+                        data: {
+                            stringDate: stringDate,
+                        },
+                        dataType: "json",
+                        type: "POST",
+                        success: function (response) {
+                            var data = new FormData();
+                            var files = $("#files").get(0).files;
+                            for (i = 0; i < files.length; i++) {
+                                data.append("files" + i, files[i]);
+                            }
+                            data.append("Date", stringDate+"");
+                            data.append("countWeek", countWeek +"");
+                            if (files.length > 0) {
+                                $.ajax({
+                                    type: 'POST',
+                                    url: "@Url.Action("Upload")",
+                                    data:  data,
+                                    contentType: false,
+                                    processData: false,
+                                    success: function (data) {
+                                        var linktext = "/BOS";
+                                        window.location.href = linktext;
+                                    },
+                                    error: function () {
+                                        var linktext = "/BOS";
+                                        window.location.href = linktext;
+                                    },
+                                });
+                            }
+
+                        }
+                    });
+                } else {
+                    alert("Chưa nhập đủ thông tin");
+                }
+
+            });
+        });
+</script>
+
+

@@ -1,0 +1,111 @@
+﻿@model IEnumerable<Model.View.ProjectFile1>
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    long idProject = ViewBag.idProject;
+
+    bool edited = false;
+}
+@section jsFooter
+{
+    <script src="/Scripts/ChangeReadedProjectFile.js"></script>
+
+}
+<script src="~/Scripts/jquery-1.9.1.min.js"></script>
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Hồ Sơ</h3>
+                <div class="card-tools">
+                    <a href="/ProjectFile/CreatePro/@idProject" data-toggle="tooltip" title="Thêm mới "><i class="fa fa-plus-circle" style="font-size: 40px; color: red"></i></a>
+
+                </div>
+            </div>
+            <!-- /.panel-heading -->
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Tên hồ sơ</th>
+                                <th>Dự Án</th>
+                                <th>Người tạo</th>
+                                <th>Ngày áp dụng</th>
+                                <th>Loại</th>
+                                <th>Version</th>
+                                @*<th style="width:100px;">Hồ sơ liên quan</th>*@
+                                <th style="width:50px;">File</th>
+                                <th style="width:50px;">Edit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+
+                                <tr>
+                                    @{edited = false; }
+
+                                    <td>@item.ID</td>
+                                    <td>@item.Name</td>
+                                    <td>@item.ProjectName @if (item.Customer != "" && item.Customer != null)
+                                    {<span>(@item.Customer)</span> }</td>
+                                    <td>@item.CreateBy</td>
+                                    <td>@item.ApplyDate.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        @switch (@item.Type)
+                                        {
+                                            case "YCBG": <span>Yêu Cầu Báo Giá</span> ; break;
+                                            case "YCBG2": <span>Thông tin Dự án Báo Giá</span> ; break;
+                                            case "YCBG3": <span>Bản vẽ 2D,3D + Specification+ tiêu chuẩn test</span> ; break;
+                                            case "YCBG4": <span>BOM</span> ; break;
+
+                                            case "BGKT": <span>Báo giá chi phí của Kế Toán</span> ; break;
+                                            case "BGKT2": <span>Báo giá chi phí của Khuôn</span> ; break;
+                                            case "BGKT3": <span>Báo giá bao bì của R&D</span> ; break;
+                                            case "PANA": <span>Phân Tích Giá</span> ; break;
+                                            case "BGKD": <span>Báo Giá Final Gửi Khách Hàng</span> ; break;
+                                            case "HDKD": <span>Hợp Đồng</span> ; break;
+                                            case "HDKD2": <span>PO Khuôn</span> ; break;
+                                            case "KHAC": <span>Khác</span> ; break;
+                                        }
+
+                                    </td>
+                                    <td>
+
+                                        @switch (@item.Status)
+                                        {
+                                            case 0: <span>Hủy</span> ; break;
+                                            case 1: <span>Chính thức</span> ; break;
+                                            case 2: <span>Tạm thời</span> ; break;
+                                            case 3: <span>Final</span> ; break;
+                                            case 4: <span>Khác</span> ; break;
+                                        }
+                                        @if (item.Verion != "" && item.Verion != null)
+                                        {<span>(version: @item.Verion)</span> }
+                                    </td>
+                                    @*<td>
+                                        <a href="/ProjectFile?searchString=@item.IDPro"><img src="~/Assets/theme3/dist/img/icon-library.png" /></a>
+                                    </td>*@
+                                    <td>
+                                        @if (item.FileName == "NO")
+                                        { <span>no permission</span>}
+                                        @if (item.FileName != null && item.FileName.Length > 10)
+                                        {<a href="@item.FileName" target="_blank"><img src="~/Assets/theme3/dist/img/icon-pdf.png" /></a>}
+                                    </td>
+                                    <td>
+
+                                        <a href="/ProjectFile/Edit/@item.ID"><img src="~/Assets/theme3/dist/img/icon-editer.png" /></a>
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,55 @@
+﻿@model List<Model.EF.BOSAction1>
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fa fa-clipboard"></i>Thông tin chấm BOS: @Model.FirstOrDefault().TypeName -Xưởng: @Model.FirstOrDefault().FacID -Bộ phận: @Model.FirstOrDefault().DeptName</h3>
+                <div class="card-tools">
+                    <div class="btn-group" style="height:40px;">
+                        <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-toggle="dropdown">
+                            <i class="fa fa-filter"></i>
+                        </button>
+                        <div class="dropdown-menu float-right" role="menu">
+                            <a href="/BOS/ViewByEmp" style="color:black;" class="dropdown-item">Lịch chấm BOS</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive" style="overflow:inherit">
+                    <table class="table table-hover table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th style="width:50px">ID</th>
+                                <th>Nội dung</th>
+                                <th style="width:50px">OK</th>
+                                <th style="width:50px">NG</th>
+                                <th>Ghi chú</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr style="border-left: 6px solid green;">
+                                    <td>@item.ID</td>
+                                    <td>@item.ContentName</td>
+                                    <td>@item.PointOK</td>
+                                    <td>@item.PointNG</td>
+                                    <td>@item.Note</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="col-12">
+                    <a href="~/BOS/Index" class="btn btn-primary" style=" width: 100%; font-size: 18px; height: 50px;">Xem lịch chấm BOS Cá nhân</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

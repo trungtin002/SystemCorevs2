@@ -1,0 +1,435 @@
+﻿@model Model.ERP.FullBOMApprove
+@{
+    ViewBag.Title = "ViewRequestVersion";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    Model.ERP.item_mst Item = ViewBag.Item;
+    Model.ERP.item_mst ItemP = ViewBag.ItemP;
+    Model.EF.BOMApprove BOM = ViewBag.BOMApp;
+
+
+    bool isVer = Model.BOM.suffix > 0 ? true : false;
+    var previous = ViewBag.Previous as Model.ERP.FullBOMApprove;
+    var BOMPhase = Model.BOM.Uf_BOMPhase == "M" ? "Mass" : Model.BOM.Uf_BOMPhase == "D" ? "Draft" : "Không xác định";
+    var BOMPhaseP = Model.BOMP != null ? Model.BOMP.Uf_BOMPhase == "M" ? "Mass" : Model.BOMP.Uf_BOMPhase == "D" ? "Draft" : "Không xác định" : BOMPhase;
+
+}
+@functions {
+    public static IHtmlString CompareValue(object oldValue, object newValue, bool isVer)
+    {
+        if (isVer)
+        {
+            if ((oldValue == null && newValue != null) ||
+            (oldValue != null && !oldValue.Equals(newValue)))
+            {
+                string oldText = oldValue != null ? oldValue.ToString() : "N/A";
+                string newText = newValue.ToString();
+
+                string result = string.Format(
+                    "<span style='color:red;font-weight:bold'>{0}<span style='font-weight:bold;color:blue'>→</span></span><span style='color:green;font-weight:bold'>{1}</span>",
+                    oldText, newText);
+                return new HtmlString(result);
+            }
+        }
+        return new HtmlString(newValue != null ? newValue.ToString() : "");
+    }
+
+}
+@section jsFooter
+        {
+    <script src="/Assets/theme3/plugins/timepicker/bootstrap-timepicker.min.js"></script>
+    <script>
+        $(".date").datepicker();
+    </script>
+    <script src="/Assets/plugin/ckfinder/ckfinder.js"></script>
+    <script>
+        function RDApprove() {
+            document.getElementById("noteRDA").value = document.getElementById("RDnote").value;
+            document.getElementById("ExpiryRDApp").value = document.getElementById("RDExpiry").value;
+        }
+        function RDRej() {
+            document.getElementById("noteRDR").value = document.getElementById("RDnote").value;
+        }
+        function BODApprove() {
+            document.getElementById("noteBODA").value = document.getElementById("BODnote").value;
+        }
+        function BODRej() {
+            document.getElementById("noteBODR").value = document.getElementById("BODnote").value;
+        }
+
+    </script>
+    <script>
+        function ApproveRD(id, type) {
+            var note = $('#NoteRD').val();
+            $.ajax({
+                url: '/BOMItem/ApproveRD',
+                type: 'POST',
+                data: { ID: id, type: type, note: note },
+                success: function () {
+                    location.reload();
+                }
+            });
+        }
+        function ApproveBOD(id, type) {
+            var note = $('#NoteBOD').val();
+            var startDate = $('#StartDate').val();
+            var endDate = $('#EndDate').val();
+            $.ajax({
+                url: '/BOMItem/ApproveBOD',
+                type: 'POST',
+                data: { ID: id, type: type, note: note, startDate: startDate, endDate: endDate },
+                success: function () {
+                    location.reload();
+                }
+            })
+        }
+    </script>
+}
+@using PagedList.Mvc;
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<link href="~/Assets/dist/css/mystyle.css" rel="stylesheet" />
+<div class="card card-primary ">
+    <div class="card-header">
+        @if (ViewBag.IsApprove)
+        {
+            //hiện số lần gia hạn
+            <h3 class="card-title">Yêu cầu gia hạn BOM: @Model.BOM.job --- Version: @Model.BOM.suffix <span style="color: #10ff10; font-weight:bold"> lần thứ @ViewBag.CountExtend</span></h3>
+        }
+        else
+        {
+            <h3 class="card-title">Yêu cầu duyệt BOM: @Model.BOM.job --- Version: @Model.BOM.suffix</h3>
+        }
+
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12" style="text-align:left">
+                <h3><span style="color: #dc3545;">(@Model.BOM.item)</span><span style="color: #007bff; ">@ViewBag.ItemSys.Name</span></h3>
+                @if (ViewBag.IsApprove)
+                {
+                    <h5 style="font-weight:bold; color:blue">Thời gian hiệu lực(Trước gia hạn):<span style="color:orangered">@ViewBag.Time.start_date.ToShortDateString() đến @ViewBag.Time.end_date.ToShortDateString()</span></h5>
+
+                }
+                else
+                {
+                    <h5 style="font-weight:bold; color:blue">Thời gian hiệu lực:<span style="color:orangered">@ViewBag.Time.start_date.ToShortDateString() đến @ViewBag.Time.end_date.ToShortDateString()</span></h5>
+                }
+            </div>
+            <div class="col-md-4"> <h5> <b>Mã khuôn:</b> @CompareValue(ItemP != null ? ItemP.Uf_Mold : "N/A", Item.Uf_Mold, isVer)</h5> </div>
+            <div class="col-md-4"> <h5> <b>Tên khuôn:</b> @CompareValue(ViewBag.Mold != null ? ViewBag.NameMoldP : "N/A", (ViewBag.Mold.Uf_Mold == null ? "" : ViewBag.Mold.description), isVer)</h5> </div>
+            <div class="col-md-4"> <h5> <b>Màu sắc:</b> @CompareValue(ItemP != null ? ItemP.Uf_Color : "N/A", Item.Uf_Color, isVer)</h5> </div>
+            <div class="col-md-4"> <h5> <b>KL Sản phẩm:</b> @CompareValue(ItemP != null ? ItemP.unit_weight : 0, Item.unit_weight, isVer) : @CompareValue(ItemP != null ? ItemP.weight_units : "N/A", Item.weight_units, isVer)</h5></div>
+            <div class="col-md-4"> <h5> <b>KL Đuôi keo:</b> @CompareValue(ItemP != null ? ItemP.Uf_RunnerWeight : 0, Item.Uf_RunnerWeight, isVer): @CompareValue(ItemP != null ? ItemP.weight_units : "N/A", Item.weight_units, isVer)</h5></div>
+            <div class="col-md-4">
+                <h5>
+                    <b>Loại BOM:</b>
+                    @CompareValue(BOMPhaseP, BOMPhase, isVer)
+                </h5>
+            </div>
+
+
+
+            <div class="col-12">
+                <h3 class="text-center">THÔNG TIN CÔNG ĐOẠN</h3>
+                <table class="table table-striped table-hover table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Công đoạn</th>
+                            <th>Work center</th>
+                            <th>Lực ép</th>
+                            <th>Chu kỳ</th>
+                            <th>Cavity</th>
+                            <th>Số shot</th>
+                            <th>Tỉ lệ NG</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.BOMOperation)
+                        {
+                            var oldOp = previous.BOMOperation.FirstOrDefault(x => x.oper_num == item.oper_num);
+                            var rowStyle = oldOp == null && Model.BOM.suffix > 0 ? "color:green;font-weight:bold;" : "";
+
+                            <tr style="@rowStyle">
+                                <td>@item.oper_num</td>
+                                <td>@CompareValue(oldOp != null ? oldOp.wc : null, item.wc, isVer)</td>
+                                @if (item.oper_num == 10)
+                                {
+                                    <td>@CompareValue(ViewBag.wcP, ViewBag.wc, isVer)</td>
+                                }
+                                else
+                                {
+                                    <td></td>
+                                }
+                                <td>@CompareValue(oldOp != null ? oldOp.Uf_Cycle : null, item.Uf_Cycle, isVer)</td>
+                                <td>@CompareValue(oldOp != null ? oldOp.Uf_Cavity : null, item.Uf_Cavity, isVer)</td>
+                                <td>@CompareValue(oldOp != null ? oldOp.Uf_Trial : null, item.Uf_Trial, isVer)</td>
+                                <td>@CompareValue(oldOp != null ? oldOp.UfNGPercent : null, item.UfNGPercent, isVer)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-12">
+                <h3 class="text-center">THÔNG TIN VẬT TƯ</h3>
+                <table class="table table-striped table-hover table-bordered">
+                    <thead>
+                        <tr>
+                            <th style="width:50px">STT</th>
+                            <th>Công đoạn</th>
+                            <th>Work Center</th>
+                            <th style="width:200px">Item</th>
+                            <th>Tên</th>
+                            @*thay đổi kích thước thành màu sắc*@
+                            <th>Màu sắc</th>
+                            <th>Số lượng</th>
+                            <th>Unit</th>
+                            <th>Unit/Lot</th>
+                            <th>Tỉ lệ phối trộn</th>
+                            <th>Tẩy nòng</th>
+                            <th>Thử máy</th>
+                            <th>Scrap Factor</th>
+                        </tr>
+                    </thead>
+                    @foreach (var ope in Model.BOMOperation)
+                    {
+                        var stt = 0;
+                        var listMat = Model.BOMMaterial.Where(x => x.oper_num == ope.oper_num);
+
+                        <tbody>
+                            @foreach (var mat in listMat)
+                            {
+
+                                stt++;
+                                var oldMat = previous.BOMMaterial.FirstOrDefault(x => x.item == mat.item && x.units == mat.units);
+
+                                var style = oldMat == null && Model.BOM.suffix > 0 ? "color:green;font-weight:bold;" : "";
+
+
+                                <tr style="@style">
+                                    <td>@stt</td>
+                                    <td>@ope.oper_num</td>
+                                    <td>@ope.wc</td>
+                                    <td>@mat.item</td>
+                                    <td>
+                                        @(oldMat == null
+                                            ? mat.description
+                                            : CompareValue(oldMat.description, mat.description, isVer).ToString())
+                                    </td>
+                                    @*thay đổi kích thước thành màu sắc*@
+                                    <td>
+                                        @(oldMat == null
+                                             ? mat.Uf_Color
+                                             : CompareValue(oldMat.Uf_Color, mat.Uf_Color, isVer).ToString())
+                                    </td>
+                                    <td>
+                                        @CompareValue(oldMat != null ? oldMat.matl_qty_conv : null, mat.matl_qty_conv, isVer)
+                                    </td>
+                                    <td>
+                                        @(oldMat == null
+                                             ? new HtmlString(mat.u_m ?? "")
+                                             : CompareValue(oldMat.u_m, mat.u_m, isVer))
+                                    </td>
+                                    <td>@mat.units</td>
+                                    <td>
+                                        @CompareValue(oldMat != null ? oldMat.Uf_MixingQty : null, mat.Uf_MixingQty, isVer)
+                                    </td>
+                                    <td>
+                                        @CompareValue(oldMat != null ? oldMat.Uf_BarrelCleaningQty : null, mat.Uf_BarrelCleaningQty, isVer)
+                                    </td>
+                                    <td>
+                                        @CompareValue(oldMat != null ? oldMat.Uf_TrialQty : null, mat.Uf_TrialQty, isVer)
+
+                                    </td>
+                                    <td>
+                                        @CompareValue(oldMat != null ? oldMat.scrap_fact : null, mat.scrap_fact, isVer)
+                                    </td>
+                                </tr>
+                            }
+                            @if (previous != null)
+                            {
+                                var oldOnly = previous.BOMMaterial
+                                .Where(x => x.oper_num == ope.oper_num && !Model.BOMMaterial.Any(m => m.item == x.item && m.units == x.units));
+
+                                foreach (var mat in oldOnly)
+                                {
+                                    <tr style="color:red;text-decoration:line-through;">
+                                        <td></td>
+                                        <td>@ope.oper_num</td>
+                                        <td>@ope.wc</td>
+                                        <td>@mat.item</td>
+                                        <td>@mat.description</td>
+                                        <td>@mat.Uf_Size</td>
+                                        <td>@mat.matl_qty_conv</td>
+                                        <td>@mat.u_m</td>
+                                        <td>@mat.units</td>
+                                        <td>@mat.Uf_MixingQty</td>
+                                        <td>@mat.Uf_BarrelCleaningQty</td>
+                                        <td>@mat.Uf_TrialQty</td>
+                                        <td>@mat.scrap_fact</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    }
+                </table>
+                <label class="form-label">Ghi chú</label>
+                <textarea class="form-control" rows="4" readonly>@Model.BOM.Uf_Note</textarea>
+            </div>
+            @*Thêm file gia công hàng mẫu*@
+            <div class="col-12" style="margin-top:15px">
+                <label class="control-label" style="color: red;">File kết quả gia công hàng mẫu</label><br />
+                <div class='input-group'>
+                    @if (ViewBag.BOMApp.FileResult != null)
+                    {
+                        <a href="@Url.Content(ViewBag.BOMApp.FileResult)" target="_blank" style="padding:0" class="form-control"><input class="form-control" id="a1" readonly type="text" value="@ViewBag.BOMApp.FileResult" style="background: #f9d7d4; cursor:pointer" /></a>
+                    }
+                    else
+                    {
+                        <input class="form-control" id="a1" readonly type="text" value="" style="background: #f9d7d4;" />
+                    }
+                    <div class=" input-group-append">
+                        <div class="input-group-text" style="padding:0">
+                            <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
+                                <input type='file' id="files1" accept="application/pdf" name="fileResult">
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col col-12" style="margin-bottom:10px">
+                <label class="control-label" style="color:red">@(ViewBag.IsApprove ? "Lý do gia hạn" : "Lý do duyệt BOM")</label><br />
+                @if (ViewBag.BOMApp != null)
+                {
+                    <textarea class="form-control" name="reason" style="background: #aed9ff;" rows="4" readonly id="reason">@ViewBag.BOMApp.RequestNote</textarea>
+                }
+                else
+                {
+                    <textarea class="form-control" name="reason" style="background: #aed9ff;" rows="4" readonly id="reason"></textarea>
+                }
+            </div>
+            <div class="col col-6">
+                <div class="bootstrap-timepicker">
+                    <label class=" control-label" style="color: #FF5722;width:100%;text-align:center">Ngày bắt đầu:</label><br />
+                    <div class="form-group">
+                        <div class="input-group" style="width: 250px; margin:auto">
+                            <input name="EndDate" type="text" id="StartDate" class="date form-control" readonly value="@ViewBag.BOMApp.StartDate.ToShortDateString()"><br>
+                            <div class="input-group-append">
+                                <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col col-6">
+                <div class="bootstrap-timepicker">
+                    <label class="form-group control-label" style="color: #FF5722; width: 100%; text-align: center ">@(ViewBag.IsApprove ? "Ngày kết thúc(gia hạn thêm):" : "Ngày kết thúc:")</label><br />
+                    <div class="form-group">
+                        <div class="input-group" style="width: 250px; margin:auto">
+                            <input name="EndDate" type="text" id="EndDate" class="date form-control" readonly value="@ViewBag.BOMApp.EndDate.ToShortDateString()"><br>
+                            <div class="input-group-append">
+                                <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col col-12">
+                <div class="card">
+                    <div class="card-header" style="background: #9cf148;">
+                        <h3 class="card-title" style="text-align: center; font-weight: bold ; color:black">Ký duyệt</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered" style="text-align:center;">
+                                <thead>
+                                    <tr style="background: #d8ffe1;">
+                                        <th>R&D</th>
+                                        <th>BOD</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr style=" background: #aef3ae;">
+                                        <td>
+                                            <div class="btn-group">
+
+                                                <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                    @if (ViewBag.BOMApp.RDApprove == true)
+                                                    {
+                                                        <img style="width: 48px;" src='/Assets/theme3/dist/img/icon-like2.png' />
+                                                    }
+                                                    else if (ViewBag.BOMApp.RDApprove == false)
+                                                    {
+                                                        <img style="width: 48px;" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                                    }
+                                                    else
+                                                    {
+                                                        <img style="width: 48px;" src='/Assets/theme3/dist/img/icon-wait2.png' />
+                                                    }
+                                                </button>
+                                                <div class="dropdown-menu float-right" role="menu">
+                                                    <a class="dropdown-item" onclick="ApproveRD(@ViewBag.BOMApp.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                    <a class="dropdown-item" onclick="ApproveRD(@ViewBag.BOMApp.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                                </div>
+
+                                            </div>
+                                            @if (ViewBag.BOMApp.RDApproveUser != null && ViewBag.BOMApp.RDApproveDate != null)
+                                            {
+                                                <p style="margin-bottom:0">
+                                                    @ViewBag.BOMApp.RDApproveUser đã duyệt vào @ViewBag.BOMApp.RDApproveDate.ToShortDateString()
+                                                </p>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div class="btn-group">
+                                                <button type="button" class="btn btn-sm" data-toggle="dropdown" style="padding: 0; background: transparent;">
+                                                    @if (ViewBag.BOMApp.BODApprove == true)
+                                                    {
+                                                        <img style="width: 48px;" src='/Assets/theme3/dist/img/icon-like2.png' />
+                                                    }
+                                                    else if (ViewBag.BOMApp.BODApprove == false)
+                                                    {
+                                                        <img style="width: 48px;" src='/Assets/theme3/dist/img/icon-dislike2.png' />
+                                                    }
+                                                    else
+                                                    {
+                                                        <img style="width: 48px;" src='/Assets/theme3/dist/img/icon-wait2.png' />
+                                                    }
+                                                </button>
+                                                <div class="dropdown-menu float-right" role="menu">
+                                                    <a class="dropdown-item" onclick="ApproveBOD(@ViewBag.BOMApp.ID,1)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-like2.png' /> Duyệt</a>
+                                                    <a class="dropdown-item" onclick="ApproveBOD(@ViewBag.BOMApp.ID,0)"><img style="width:48px" src='/Assets/theme3/dist/img/icon-dislike2.png' /> Từ chối</a>
+                                                </div>
+
+                                            </div>
+                                            @if (ViewBag.BOMApp.BODApproveUser != null && ViewBag.BOMApp.BODApproveDate != null)
+                                            {
+                                                <p style="margin-bottom:0">
+                                                    @ViewBag.BOMApp.BODApproveUser đã duyệt vào @ViewBag.BOMApp.BODApproveDate.ToShortDateString()
+                                                </p>
+                                            }
+                                        </td>
+                                    </tr>
+                                    <tr style="background: #d8ffe1;">
+                                        <td>
+                                            <label>Lý do từ chối( nếu có )</label>
+                                            <textarea class="form-control" name="note1" id="NoteRD" style="background: #faebd7;">@(ViewBag.BOMApp.RDAppoveNote ?? "")</textarea>
+                                        </td>
+                                        <td>
+                                            <label>Lý do từ chối( nếu có )</label>
+                                            <textarea class="form-control" name="note1" id="NoteBOD" style="background: #faebd7;">@(ViewBag.BOMApp.BODApproveNote ?? "")</textarea>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+    </div>
+</div>

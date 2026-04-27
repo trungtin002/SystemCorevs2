@@ -1,0 +1,33 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>SYSTEM 4.0</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/Assets/theme3/plugins/font-awesome/css/font-awesome.min.css">
+    <link rel="stylesheet" href="/Assets/theme3/dist/css/adminlte.min.css">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700" rel="stylesheet">
+</head>
+<body class="sidebar-mini sidebar-collapse">
+    <div class="wrapper">
+           <div class="content-wrapper" style=" margin-left: 0 !important;">
+            <section class="content">
+                <div class="container-fluid" style="padding:0;">
+                    @RenderBody()
+                   
+                </div>
+            </section>
+        </div>
+    </div>
+
+
+    @RenderSection("jsFooter", required: false)
+
+</body>
+</html>
+
+

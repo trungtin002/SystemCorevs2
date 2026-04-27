@@ -1,0 +1,307 @@
+﻿
+@{
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    Model.EF.ContractSign detail = ViewBag.detail;
+    Model.EF.CRMCustomer cusInfo = ViewBag.cusInfo;
+    Model.EF.Personal perInfo = ViewBag.perInfo;
+    Model.EF.InfoCom comInfo = ViewBag.comInfo;
+    string perName1 = ViewBag.perName1;
+    string perName2 = ViewBag.perName2;
+    string perName3 = ViewBag.perName3;
+    string perName4 = ViewBag.perName4;
+
+    #region nhóm SelectList
+    List<SelectListItem> loaitien = new List<SelectListItem>();
+    loaitien.Add(new SelectListItem
+    {
+        Text = "VNĐ",
+        Value = "VND",
+    });
+    loaitien.Add(new SelectListItem
+    {
+        Text = "USD",
+        Value = "USD",
+    });
+
+    List<SelectListItem> listA1 = new List<SelectListItem>();
+    listA1.Add(new SelectListItem
+    {
+        Text = "Phạm Thanh Hương",
+        Value = "huong.pt",
+    });
+    listA1.Add(new SelectListItem
+    {
+        Text = "Dương Thanh Hân",
+        Value = "han.duong",
+    });
+    List<SelectListItem> listA2 = new List<SelectListItem>();
+    listA2.Add(new SelectListItem
+    {
+        Text = "Trần Trung Hiếu",
+        Value = "hieu.tran",
+    });
+    List<SelectListItem> listA3 = new List<SelectListItem>();
+    listA3.Add(new SelectListItem
+    {
+        Text = "Trần Hoàng Thắng",
+        Value = "thang.tran",
+    });
+    listA3.Add(new SelectListItem
+    {
+        Text = "Không chọn",
+        Value = "n/a",
+    });
+    List<SelectListItem> listA4 = new List<SelectListItem>();
+    listA4.Add(new SelectListItem
+    {
+        Text = "Đỗ Vũ Anh Thùy",
+        Value = "thuy.do",
+    });
+    #endregion
+
+}
+
+@section jsFooter
+{
+    <script>
+     $(document).ready(function () {
+         $('input[type="radio"]').prop('disabled', true);
+         $('input[type="radio"]#ContractForm[value="@detail.ContractForm"]').prop('checked', true);
+         $('input[type="radio"]#ContractType[value="@detail.ContractType"]').prop('checked', true);
+         $('input[type="radio"]#RiskLevel[value="@detail.RiskLevel"]').prop('checked', true);
+         $('input[type="radio"]#ChangeContract[value="@detail.ChangeContract"]').prop('checked', true);
+
+         $('input[type="radio"]#ContractForm[value="@detail.ContractForm"]').prop('disabled', false);
+         $('input[type="radio"]#ContractType[value="@detail.ContractType"]').prop('disabled', false);
+         $('input[type="radio"]#RiskLevel[value="@detail.RiskLevel"]').prop('disabled', false);
+         $('input[type="radio"]#ChangeContract[value="@detail.ChangeContract"]').prop('disabled', false);
+
+      });
+    </script>
+}
+
+<style>
+    body {
+        font-family: 'Times New Roman';
+        padding-left: 5px;
+    }
+
+    tr {
+        height: 40px;
+    }
+
+    p {
+        font-size: 20px;
+        margin-bottom: 0.2rem;
+        padding: 5px 10px;
+    }
+
+    b {
+        padding: 10px;
+    }
+    p {
+        padding-top: 10px;
+        font-size: 18px;
+        color: #0b2de7;
+        font-style: italic;
+        font-weight: bold;
+    }
+
+    span.myradio {
+        padding-right: 20px;
+    }
+
+    input[type="radio"] {
+        width: 20px;
+        height: 20px;
+    }
+</style>
+<div class="row">
+    <div id="printarea" style="width: 940px; background: #ffffff; margin-bottom: 30px; padding: 20px 20px 50px 50px">
+        <div class="row">
+            <div class="col-md-12">
+                <table align="left" border="0" cellpadding="0" cellspacing="0" style="font-size:18px;">
+                    <tbody>
+                        <tr class="printhd">
+                            <td style="height:21px; width:270px">
+                                <div class="text-center">
+                                    <img src="@comInfo.Logo1" style="width:180px">
+                                </div>
+                            </td>
+                            <td style="height:21px; width:670px">
+                                <h2 style="padding: 30px 0;"><strong>ĐƠN TRÌNH KÝ HỢP ĐỒNG</strong></h2>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div> <div class="col-md-12">
+            <table align="left" border="2" cellpadding="0" cellspacing="0" style="margin-bottom:20px;">
+                <tbody>
+                    <tr><td style="width:200px"><b>Doanh nghiệp:</b></td><td style="width:740px"><p> @comInfo.Name</p></td></tr>
+                    <tr><td style="width:200px"><b>Tên khách hàng:</b></td><td style="width:740px"><p> @cusInfo.FullName</p></td></tr>
+                    <tr>
+                        <td style="width:200px"><b>Form hợp đồng:</b></td>
+                        <td style="width:740px">
+                            <p class="myradio">
+                                <span class="myradio"> <input id="ContractForm" name="ContractForm" type="radio" value="1">PTE </span>
+                                <span class="myradio"> <input id="ContractForm" name="ContractForm" type="radio" value="0">Khách Hàng</span>
+                            </p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="width:200px"><b>Loại hợp đồng:</b></td>
+                        <td style="width:740px">
+                            <p class="myradio">
+                                <span class="myradio"> <input id="ContractType" name="ContractType" type="radio" value="1">Nguyên tắc </span>
+                                <span class="myradio"> <input id="ContractType" name="ContractType" type="radio" value="2">Mua bán</span>
+                                <span class="myradio"> <input id="ContractType" name="ContractType" type="radio" value="3">Khuôn</span>
+                                <span class="myradio"> <input id="ContractType" name="ContractType" type="radio" value="4">Khác</span>
+                            </p>
+                        </td>
+                    </tr>
+                    @if (detail.DetailOther != null)
+                    {
+                        <tr>
+                            <td style="width:940px" colspan="2">
+                                <b>Thông tin ghi chú nếu là loại "Khác":</b>
+                                <p> @Html.Raw(detail.DetailOther.Replace("\n", "<br />"))</p>
+                            </td>
+                        </tr>
+                    }
+                    @if (detail.DetailTransation != null)
+                    {
+                        <tr>
+                            <td style="width:940px" colspan="2">
+                                <b>Chi tiết giao dịch (ví dụ sản phẩm cung cấp, sản lượng …):</b>
+                                <p> @Html.Raw(detail.DetailTransation.Replace("\n", "<br />"))</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <h5 style="font-style: italic;">CHI TIẾT HỢP ĐỒNG</h5>
+            <table align="left" border="2" cellpadding="0" cellspacing="0" style="margin-bottom:20px;">
+                <tbody>
+                    <tr>
+                        <td style="width:200px"><b>Ngày bắt đầu hiệu lực của hợp đồng:</b></td>
+                        <td style="width:340px"><p> @detail.StartDate.ToString("dd/MM/yyyy")</p></td>
+                        <td style="width:200px"><b>Ngày hết hạn hiệu lực hợp đồng:</b></td>
+                        <td style="width:200px"><p>  @detail.EndDate.ToString("dd/MM/yyyy")</p></td>
+                    </tr>
+                    <tr>
+                        <td style="width:200px"><b>Mức độ rủi ro/lưu ý:</b></td>
+                        <td style="width:340px">
+                            <p class="myradio">
+                                <span class="myradio"> <input id="RiskLevel" name="RiskLevel" type="radio" value="1">Thấp </span>
+                                <span class="myradio"> <input id="RiskLevel" name="RiskLevel" type="radio" value="2">Vừa</span>
+                                <span class="myradio"> <input id="RiskLevel" name="RiskLevel" type="radio" value="2">Cao</span>
+                            </p>
+                        </td>
+                        <td style="width:200px"><b>Thời hạn hiệu lực:</b></td>
+                        <td style="width:200px"><p> @detail.DurationYear (năm)</p></td>
+                    </tr>
+                    <tr>
+                        <td style="width:200px"><b>Giá trị Hợp đồng :</b></td>
+                        <td style="width:340px"><p> @detail.ContractValue.ToString("N0")</p></td>
+                        <td style="width:200px"><b>Loại tiền tệ:</b></td>
+                        <td style="width:200px"><p>  @detail.MonetaryUnit</p></td>
+                    </tr>
+                    <tr>
+                        <td style="width:200px"><b>Hợp đồng ký mới hay ký tiếp? :</b></td>
+                        <td style="width:340px">
+                            <p class="myradio">
+                                <span class="myradio"> <input id="ChangeContract" name="ChangeContract" type="radio" value="True"> Mới </span>
+                                <span class="myradio"> <input id="ChangeContract" name="ChangeContract" type="radio" value="False"> Ký tiếp</span>
+                            </p>
+                        </td>
+                        <td style="width:200px"><b>Số hợp đồng cũ (nếu ký tiếp):</b></td>
+                        <td style="width:200px"><p>  @detail.NumberOld</p></td>
+                    </tr>
+                    <tr>
+                        <td style="width:200px"><b>Điều kiện thanh toán :</b></td>
+                        <td style="width:740px" colspan="3"> <p>@detail.PaymentCondition</p></td>
+                    </tr>
+                    @if (@detail.DetailOld != null)
+                    {
+                        <tr>
+                            <td style="width:940px" colspan="4">
+                                <b>Các thay đổi so với Hợp đồng cũ nếu là “Ký tiếp”: </b>
+                                <p>@Html.Raw(detail.DetailOld.Replace("\n", "<br />"))</p>
+                            </td>
+                        </tr>
+                    }
+
+                    @if (detail.ContractTerms != null)
+                    {
+                        <tr>
+                            <td style="width:940px" colspan="4">
+                                <b>Các Điều Khoản và Thuộc Tính Chính (Các yếu tố chính và có lợi cho Doanh nghiệp):  </b>
+                                <p>@Html.Raw(detail.ContractTerms.Replace("\n", "<br />"))</p>
+                            </td>
+                        </tr>
+                    }
+                    @if (detail.MainRisks != null)
+                    {
+                        <tr>
+                            <td style="width:940px" colspan="4">
+                                <b>Các Rủi Ro Chính và Biện Pháp Giảm Thiểu (Các rủi ro đối với Doanh nghiệp liên quan đến giao dịch này cần lưu ý và cách giảm thiểu chúng nếu có):   </b>
+                                <p>@Html.Raw(detail.MainRisks.Replace("\n", "<br />"))</p>
+                            </td>
+                        </tr>
+                    }
+
+
+                </tbody>
+            </table>
+
+            <h5 style="font-style: italic;">KÝ DUYỆT ĐÃ XEM XÉT</h5>
+            <table align="left" border="2" cellpadding="0" cellspacing="0">
+                <tbody>
+                    <tr>
+                        <td style="width:320px"><b>CHỨC VỤ</b></td>
+                        <td style="width:370px"><b>HỌ TÊN</b></td>
+                        <td style="width:250px"><b>CHỮ KÝ</b></td>
+                    </tr>
+                    <tr>
+                        <td style="width:320px"><b>Nhân viên Kinh Doanh phụ trách:</b></td>
+                        <td style="width:370px"><p> @perInfo.Name - @perInfo.ID</p></td>
+                        <td style="width:250px"><p>ĐÃ KÝ DUYỆT</p></td>
+                    </tr>
+                    <tr>
+                        <td style="width:320px"><b>Trưởng/Phó phòng Kinh Doanh:</b></td>
+                        <td style="width:370px"><p> @perName1</p></td>
+                        <td style="width:250px"><p>@(detail.Approve1==true?"ĐÃ KÝ DUYỆT":"")</p></td>
+                    </tr>
+                    <tr>
+                        <td style="width:320px"><b>Giám Đốc Kinh Doanh :</b></td>
+                        <td style="width:370px"><p> @perName2 </p></td>
+                        <td style="width:250px"><p>@(detail.Approve2==true?"ĐÃ KÝ DUYỆT":"")</p></td>
+                    </tr>
+                    @if (detail.Approve3Name != null)
+                    {
+                        <tr>
+                            <td style="width:320px"><b>Giám Đốc Tài Chính:</b></td>
+                            <td style="width:370px"><p> @perName3</p></td>
+                            <td style="width:250px"><p>@(detail.Approve3==true?"ĐÃ KÝ DUYỆT":"")</p></td>
+                        </tr>
+                    }
+                    @if (detail.Approve4Name != null)
+                    {
+                        <tr>
+                            <td style="width:320px"><b>Giám Đốc Chất Lượng/SNO:</b></td>
+                            <td style="width:370px"><p>@perName4</p></td>
+                            <td style="width:250px"><p>@(detail.Approve4==true?"ĐÃ KÝ DUYỆT":"")</p></td>
+                        </tr>
+                    }
+
+
+                </tbody>
+            </table>
+            <center> <img src="/Data/InfoCom/files/CoreSystemLogo450x80.png" style=" height: 48px; padding-top:10px;"></center>
+
+        </div>
+
+    </div>
+
+</div>

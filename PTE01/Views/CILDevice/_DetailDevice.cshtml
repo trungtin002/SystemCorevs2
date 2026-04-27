@@ -1,0 +1,110 @@
+﻿
+@model Model.EF.CILDevice
+@{
+
+
+    List<SelectListItem> line = new List<SelectListItem>();
+    line.Add(new SelectListItem
+    {
+        Text = "Injection X1",
+        Value = "Injection X1",
+    });
+    line.Add(new SelectListItem
+    {
+        Text = "Injection LH",
+        Value = "Injection LH",
+    });
+    line.Add(new SelectListItem
+    {
+        Text = "Line 1.1",
+        Value = "Line 1.1",
+    });
+    line.Add(new SelectListItem
+    {
+        Text = "Sơn in",
+        Value = "Sơn in",
+    });
+    List<SelectListItem> fatory = new List<SelectListItem>();
+    fatory.Add(new SelectListItem
+    {
+        Text = "Phân xưởng 1",
+        Value = "Phân Xưởng 1",
+    });
+}
+
+@using (Html.BeginForm("Edit", "CILDevice", FormMethod.Post, new { enctype = "multipart/form-data" })) {
+    <div class="row">
+        <input type="hidden" name="Id" value="@Model.Id" />
+        <div class="col-md-12" style="margin-bottom: 9px;">
+            <label for="DeviceName" class="form-label">Tên thiết bị<span style="font-weight:bold;color:red">*</span></label>
+            <input type="text" value="@Model.DeviceName" name="DeviceName" id="DeviceName" required class="form-control" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Xưởng<span style="font-weight:bold;color:red">*</span></label>
+            <select class="form-control select2" name="Factory" id="Factory"required style="background: #b4f3c3">
+                @foreach (var item in fatory)
+                {
+                    <option value="@item.Value" @(item.Value == Model.Factory ? "selected" : "")>
+                        @item.Text
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-md-6" style="margin-bottom: 9px;">
+            <label class="form-label">Line<span style="font-weight:bold;color:red">*</span></label>
+           
+            <select class="form-control select2" name="Line" id="Line"required style="background: #b4f3c3">
+                @foreach (var item in line)
+                {
+                    <option value="@item.Value" @(item.Value == Model.Line ? "selected" : "")>
+                        @item.Text
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-md-12">
+            <label class="control-label">Sơ Đồ CIL</label>
+            <div class='input-group'>
+                <input class="form-control" id="a2" readonly type="text" value="@Model.FileCIL" style="background: #f9d7d4;">
+                <div class=" input-group-append">
+                    <div class="input-group-text" style="padding:0">
+                        <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                            <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
+                            <input type='file' id="files2" accept="application/pdf" name="FileCIL">
+                        </div>
+                       
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:none"> <input id="LinkFile2" name="FileCIL" type="text" value="@Model.FileCIL" />  </div>
+            <script>
+                $(document).ready(function () {
+
+                    $("#files2").change(function () {
+                        console.log("File changed!");
+
+                        var files = $("#files2").get(0).files;
+                        if (files.length > 0) {
+                            var namefile = files[0].name;
+                            console.log("New file name:", namefile);
+
+                            document.getElementById("a2").value = namefile;
+                            document.getElementById("LinkFile2").value = namefile;
+                        }
+                    });
+                    $(".removefile").click(function () {
+                        document.getElementById("LinkFile2").value = "";
+                        document.getElementById("a2").value = "";
+                        document.getElementById("files2").value = "";
+                    });
+                });
+            </script>
+
+        </div>
+        <div class="col-md-12 mt-3 text-end">
+            <button type="submit" class="btn btn-success form-control">Lưu thông tin</button>
+        </div>
+
+    </div>
+ }

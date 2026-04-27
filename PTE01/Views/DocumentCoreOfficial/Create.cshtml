@@ -1,0 +1,199 @@
+﻿@model Model.EF.DocumentCoreOfficial
+    @{
+        ViewBag.Title = "Create";
+        Layout = "~/Views/Shared/_Theme3.cshtml";
+        List<string> mTag = new List<string>() { "Ép nhựa", "Xi mạ", "Sơn In", "Ôtô", "Xe máy", "Gia dụng" };
+        Model.EF.DocumentCore docCore = ViewBag.docCore;
+        List<Model.View.Dropdownlist2> listproduct = ViewBag.listproduct;
+        List<Model.EF.DocumentCoreGroup> listgroup = ViewBag.listgroup;
+        List<SelectListItem> lproducts = new List<SelectListItem>();
+        lproducts.Add(new SelectListItem
+        {
+            Text = "Chưa chọn sản phẩm",
+            Value = null,
+        });
+        foreach (var item in listproduct)
+        {
+            if (item.ID == docCore.ItemID)
+            {
+                lproducts.Add(new SelectListItem
+                {
+                    Text = item.Name,
+                    Value = item.ID,
+                    Selected = true,
+                });
+            }
+            else
+            {
+                lproducts.Add(new SelectListItem
+                {
+                    Text = item.Name,
+                    Value = item.ID,
+                });
+            }
+        }
+        List<SelectListItem> lgroups = new List<SelectListItem>();
+        foreach (var item in listgroup)
+        {
+            if (item.ID == docCore.GroupID)
+            {
+                lgroups.Add(new SelectListItem
+                {
+                    Text = item.Group1 + item.Group2 + item.Group3 + "-" + item.Name,
+                    Value = item.ID.ToString(),
+                    Selected=true,
+                });
+            }
+            else
+            {
+                lgroups.Add(new SelectListItem
+                {
+                    Text = item.Group1 + item.Group2 + item.Group3 + "-" + item.Name,
+                    Value = item.ID.ToString(),
+                });
+            }
+
+        }
+        List<SelectListItem> lorigin = new List<SelectListItem>();
+
+        lorigin.Add(new SelectListItem
+        {
+            Text = "NỘI BỘ",
+            Value = "NB",
+        });
+        lorigin.Add(new SelectListItem
+        {
+            Text = "KHÁCH HÀNG",
+            Value = "KH",
+        });
+        lorigin.Add(new SelectListItem
+        {
+            Text = "KHÁC",
+            Value = "OT",
+        });
+        List<SelectListItem> ltype = new List<SelectListItem>();
+
+        ltype.Add(new SelectListItem
+        {
+            Text = "TẠO MỚI",
+            Value = "N",
+        });
+        ltype.Add(new SelectListItem
+        {
+            Text = "CẬP NHẬT",
+            Value = "U",
+        });
+
+
+
+    }
+    @section jsFooter
+{
+        <script src="/Assets/plugin/ckfinder/ckfinder.js"></script>
+        <script>
+            $('.select2').select2()
+            function groupchange() {
+                var grptext = $("#Group :selected").text();
+                var temp = grptext.substr(0, 2);
+                if (temp != "PR") { $("#Code1").attr("disabled", "disabled"); $("#Code1").val(""); }
+                else { $("#Code1").removeAttr("disabled"); }
+
+            }
+            $("#selectTag").change(function () {
+                $('#Tag').val($("#selectTag").val());
+            });
+
+        </script>
+    }
+    <script src="~/Scripts/jquery-3.4.1.min.js"></script>
+    <link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+    <style>
+        .select2-container--default .select2-selection--single, .select2-selection .select2-selection--single {
+            background: #f9d7d4;
+        }
+    </style>
+    <div class="card card-primary">
+        <div class="card-header">
+            <h3 class="card-title">Thông tin tài liệu</h3>
+        </div>
+        @using (Html.BeginForm("CreateFormCore", "DocumentCoreOfficial", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+
+            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+            <div class="card-body">
+                <div class="row" style="background: #f6fcfd; padding-bottom: 15px;">
+                    <div><input id="CoreID" name="CoreID"  value="@docCore.ID"></div>
+                    <div class='col-md-2'>
+                        <label>Version</label>
+                        @Html.TextBoxFor(model => model.Version, new { @class = "form-control" })
+                    </div>
+                    <div class='col-md-2'>
+                        <label>Loại</label>
+                        @Html.DropDownListFor(model => model.ReasonType, ltype, new { @class = "form-control", @style = "background: #f9d7d4;" })
+                    </div>
+                    <div class='col-md-8'>
+                        <label>Loại tài liệu</label>
+                        @Html.DropDownListFor(model => model.GroupID, lgroups, new { @class = "form-control select2", @onchange = "groupchange()" })
+                    </div>
+                    <div class='col-md-4'>
+                        <label>Mã Sản Phẩm</label>
+                        @Html.DropDownListFor(model => model.ItemID, lproducts, new { @class = "form-control select2" })
+                    </div>
+                    <div class='col-md-2'>
+                        <label class="control-label">File PDF đính kèm </label>
+                        <div class='input-group'>
+                            @Html.TextBoxFor(model => model.LinkFile, new { @class = "form-control", @style = "background: #f9d7d4;", @placeholder = "upload file PDF" })
+                            <div class=" input-group-append">
+                                <span class="input-group-text">
+                                    <a id="btnViewFile" href="#"><span class="fa fa-paperclip"></span></a>
+                                </span>
+                            </div>
+                        </div>
+                        <script>
+                            $('#btnViewFile').on('click', function (e) {
+                                e.preventDefault();
+                                var finder = new CKFinder();
+                                finder.selectActionFunction = function (url) {
+                                    $('#LinkFile').val(url);
+                                    $('#btnViewFile').attr("href", $('#LinkFile').val());
+                                };
+                                finder.popup();
+                            })
+                        </script>
+
+                    </div>
+                    <div class='col-md-6'>
+                        <label>Gắn Tag - key word</label>
+                        <select id="selectTag" class="form-control select2" multiple="multiple" data-placeholder="Empty" style="width: 100%; ">
+                            @foreach (var item in mTag)
+                            {
+                                <option value="@item">@item</option>
+                            }
+                        </select>
+                        <input type="hidden" id="Tag" name="Tag" value="" />
+                    </div>
+                    <div class='col-md-12'>
+                        <label>Diễn giải</label>
+                        @Html.TextBoxFor(model => model.Description, new { @class = "form-control" })
+                    </div>
+                    <div class='col-md-3'>
+                        <label>PHÒNG BAN được XEM</label>
+                        @Html.TextBoxFor(model => model.Permission1, new { @class = "form-control" })
+                    </div>
+                    <div class='col-md-3'>
+                        <label>CHỨC VỤ được XEM</label>
+                        @Html.TextBoxFor(model => model.Permission2, new { @class = "form-control" })
+                    </div>
+                    <div class='col-md-3'>
+                        <label>NHÂN VIÊN được XEM</label>
+                        @Html.TextBoxFor(model => model.Permission3, new { @class = "form-control" })
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <button type="submit" class="btn btn-success" style="width:100%; font-size:24px;" onclick="openNav()">Lưu thông tin</button>
+            </div>
+        }
+    </div>

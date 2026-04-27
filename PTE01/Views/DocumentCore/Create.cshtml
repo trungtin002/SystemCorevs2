@@ -1,0 +1,610 @@
+﻿@model Model.EF.DocumentCore
+
+@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    //List<Model.View.Dropdownlist1> listcustomer = ViewBag.listcustomer;
+    //List<Model.View.Dropdownlist2> listproduct = ViewBag.listproduct;
+    List<Model.EF.DocumentCoreGroup> listgroup = ViewBag.listgroup;
+    Model.EF.DocumentCore doc = ViewBag.doc;
+    string typefile = ViewBag.typefile;
+    List<SelectListItem> lproducts = new List<SelectListItem>();
+    List<SelectListItem> lgroups = new List<SelectListItem>();
+    List<string> mTag = new List<string>();
+
+    List<string> mTagListDefault = new List<string>() { "Ép nhựa", "Xi mạ", "Sơn In", "Ôtô", "Xe máy", "Gia dụng", "Lắp ráp", "Hot stamping", "Hàn siêu âm", "Insert mold", "Hairline" };
+    if (doc != null)
+    {
+
+        if (!string.IsNullOrEmpty(Model.Tag)) { mTag = Model.Tag.Split(',').ToList(); }
+
+        lproducts = ViewBag.Products as List<SelectListItem>;
+    }
+
+
+    foreach (var item in listgroup)
+    {
+        lgroups.Add(new SelectListItem
+        {
+            Text = item.Group1 + item.Group2 + item.Group3 + "-" + item.Name,
+            Value = item.ID.ToString(),
+        });
+    }
+    List<SelectListItem> lorigin = new List<SelectListItem>();
+
+    lorigin.Add(new SelectListItem
+    {
+        Text = "NỘI BỘ",
+        Value = "NB",
+    });
+    lorigin.Add(new SelectListItem
+    {
+        Text = "KHÁCH HÀNG",
+        Value = "KH",
+    });
+    lorigin.Add(new SelectListItem
+    {
+        Text = "KHÁC",
+        Value = "OT",
+    });
+    List<SelectListItem> ltype = new List<SelectListItem>();
+
+    if (ViewBag.type != null)
+    {
+        ltype.Add(new SelectListItem
+        {
+            Text = "HỦY",
+            Value = "H",
+            Selected = true
+        });
+    }
+    else
+    {
+        ltype.Add(new SelectListItem
+        {
+            Text = "TẠO MỚI",
+            Value = "N",
+        });
+        ltype.Add(new SelectListItem
+        {
+            Text = "CẬP NHẬT",
+            Value = "U",
+        });
+        ltype.Add(new SelectListItem
+        {
+            Text = "BAN HÀNH LẠI",
+            Value = "BHL",
+        });
+        ltype.Add(new SelectListItem
+        {
+            Text = "HỦY",
+            Value = "H",
+        });
+    }
+    List<SelectListItem> typeDrawing = new List<SelectListItem>();
+
+    typeDrawing.Add(new SelectListItem
+    {
+        Text = "2D",
+        Value = "2D",
+    });
+    typeDrawing.Add(new SelectListItem
+    {
+        Text = "3D",
+        Value = "3D",
+    });
+    Model.EF.DocumentCoreOfficial docOfficial = ViewBag.docOfficial;
+    var linkFile = ViewBag.type != null
+? docOfficial.LinkFile2
+: (doc != null ? Model.LinkFile : "");
+
+
+}
+@section jsFooter
+{
+    <script src="~/Scripts/FindNameVTDocCore.js"></script>
+    <script src="/Assets/plugin/ckfinder/ckfinder.js"></script>
+
+    <script>
+        var VT = null;
+        var CD = null;
+        var ID2 = null;
+        var Name = null;
+        var CDItem = null;
+        var CDItem2 = null;
+        var VD = null;
+        $('.select2').select2()
+        //lỗi Enter
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Enter") {
+                if (event.target.form && event.target.type === "submit") {
+                    event.preventDefault();
+                }
+            }
+        });
+
+        $(document).ready(function () {
+            var approve2Date = $('#Approve2Date').val();
+
+            if (approve2Date === undefined || approve2Date === "") {
+                groupchange();
+                FindDocGroup();
+                $('.btnFindVT').off('click').on('click', function (e) {
+                    e.preventDefault();
+
+                    FindItem();
+                });
+                $('#ItemID').change(function () {
+                    var itemId = $(this).val();
+                    var items = $(this).data('items');
+                    var selectedItem = items.find(x => x.ID == itemId);
+                    if (selectedItem) {
+                        CD = selectedItem.GroupItem;
+
+                    }
+                    $.ajax({
+                        url: '/DocumentCore/GetID2',
+                        type: 'GET',
+                        data: { id: itemId },
+                        success: function (data) {
+                            ID2 = data.ID2;
+                            Name = data.Name;
+                            autoItem();
+                        }
+                    });
+                });
+                console.log($('#Approve2Date').val());
+
+                $('#TypeDrawing').change(function () {
+                    autoItem();
+                });
+
+            }
+        });
+
+        $("#selectTag").change(function () {
+            $('#Tag').val($("#selectTag").val());
+        });
+
+    </script>
+    <script>
+        function checkGroup(itemId2, groupId) {
+            $.ajax({
+                url: "/DocumentCore/CheckGroup",
+                data: { itemId2: itemId2, groupId: groupId },
+                dataType: "json",
+                type: "POST",
+                success: function (status) {
+                    if (status.status) {
+                        alert("Loại tài liệu này đã được thừa kế!!");
+                    }
+
+                }
+            });
+        }
+        function groupchange() {
+
+            FindDocGroup();
+            var name = $('#tenvt').val();
+            var groupId = $('#groupSelect :selected').val();
+            var grptext = $("#groupSelect :selected").text();
+            checkGroup(name, groupId);
+            var temp = grptext.substr(0, 2);
+            if (temp != "PR") { $("#Code1").attr("disabled", "disabled"); $("#Code1").val(""); }
+            else { $("#Code1").removeAttr("disabled"); }
+            if (grptext.includes("vẽ") && !grptext.includes("CAE") && !grptext.includes("DFM")) {
+                $('#isType').show();
+            } else {
+                $('#isType').hide();
+            }
+        }
+        function autoItem() {
+            
+            if (VD !== null) {
+                $('#example').text("( Mẫu: " + VD + ")");
+            } else {
+                $('#example').text(VD);
+            }
+            GenerateCD();
+            GenerateItem();
+            if (VT.includes('QD 14')) {
+                $('#docCode').val(CDItem2);
+                $('#Description').val(CDItem2 + "-" + Name);
+            }
+            else if ((VT.includes('BOM') || VT.includes('QD 17')) && !VT.includes('IQC')) {
+                if (VT.includes('CQC')) {
+                    if (CD == 'N09') {
+                        console.log(PTE);
+                        $('#docCode').val(VT + "/IQC" + PTE + "/xx" + "/" + ID2);
+                        $('#Description').val(VT + "/IQC" + PTE + "/xx" + "/" + ID2 + "-" + Name);
+                    } else {
+                        $('#docCode').val(VT + "/BM01" + "/xx" + "/" + ID2);
+                        $('#Description').val(VT + "/BM01" + "/xx" + "/" + ID2 + "-" + Name);
+                    }
+                } else if (VT.includes('SDS')) {
+                    $('#docCode').val(VT + "/BM01" + "/xx" + "/" + ID2);
+                    $('#Description').val(VT + "/BM01" + "/xx" + "/" + ID2 + "-" + Name);
+                }
+                else {
+                    $('#docCode').val(VT + "/" + CDItem + CDItem2);
+                    $('#Description').val(VT + "/" + CDItem + CDItem2 + "-" + Name);
+                }
+            } else if (VT.includes('BV') || VT.includes('CF')) {
+                var type = $('#TypeDrawing').val();
+                var TypeDrawing = type != null ? type : "";
+                $('#docCode').val(VT + "/" + TypeDrawing + PTE + CDItem2);
+                $('#Description').val(VT + "/" + TypeDrawing + PTE + CDItem2 + "-" + Name);
+            } else {
+                $('#docCode').val(VT + PTE + CDItem2);
+                $('#Description').val(VT + PTE + CDItem2 + "-" + Name);
+            }
+            var groupId = $('#groupSelect :selected').text();
+            if (groupId.includes('Chung')) {
+                $('#docCode').val("");
+                $('#Description').val("");
+            }
+
+        }
+        function GenerateCD() {
+
+            if (CD == 'T00') CDItem = 'KHUON';
+            else if (CD == 'T01') CDItem = 'EP';
+            else if (CD == 'T02') CDItem = 'XI';
+            else if (CD == 'T04') CDItem = 'IN';
+            else if (CD == 'T05') CDItem = 'LR';
+            else if (CD == 'T03') CDItem = 'SON';
+            else if (CD == 'N09') PTE = "/PTE";
+            else CD = CD;
+        }
+        function GenerateItem() {
+          
+            if (VT.includes('QD 14')) {
+                if (CD == 'T02') {
+                    CDItem2 = "QD 14/" + CDItem + "/TCCV/" + "xx/xx/" + ID2;
+
+                } else {
+
+                    CDItem2 = "QD 14/" + CDItem + "/TCCV/" + "xx/" + ID2;
+                }
+            }
+            else if (VT.includes('BOM') || VT.includes('QD 17') && !VT.includes('IQC')) {
+                if (CD == 'T02') {
+                    CDItem2 = "/" + "xx/xx/" + ID2;
+                } else {
+                    CDItem2 = "/" + "xx/" + ID2;
+                }
+            }
+
+            else CDItem2 = "/" + "xx/" + ID2;
+
+           
+        }
+        function FindDocGroup() {
+            PTE = "";
+            var id = $('#groupSelect :selected').val();
+            $.ajax({
+                url: "/DocumentCore/FindDocGroup",
+                data: { id: id },
+                dataType: "json",
+                type: "POST",
+                success: function (response) {
+                    VT = response.VT;
+                    CDItem = '';
+
+                    VD = response.VD;
+                    autoItem();
+
+                }
+            });
+        }
+        function FindItem() {
+            var name = $('#tenvt').val();
+            var groupId = $('#groupSelect :selected').val();
+            $.ajax({
+                url: "/DocumentCore/FindFullNameVT",
+                data: { name: name },
+                dataType: "json",
+                type: "POST",
+                success: function (response) {
+                    var lankanListArray = JSON.parse(response.status);
+                    $("#ItemID").empty();
+
+                    $.each(lankanListArray, function (index, value) {
+                        const option = $("<option></option>")
+                            .val(this.ID)
+                            .html(this.Name);
+                        if (index === 0) {
+                            option.prop("selected", true);
+                        }
+                        $("#ItemID").append(option);
+                    });
+
+                    $("#ItemID").data('items', lankanListArray);
+
+                    if (lankanListArray.length > 0) {
+                        CD = lankanListArray[0].GroupItem;
+                        ID2 = lankanListArray[0].ID2;
+                        Name = lankanListArray[0].NameItem;
+
+                        autoItem();
+                    }
+
+                }
+            });
+            checkGroup(name, groupId);
+        }
+    </script>
+
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<style>
+    .select2-container--default .select2-selection--single, .select2-selection .select2-selection--single {
+        background: #f9d7d4;
+    }
+
+    .select2-container {
+        width: 100% !important;
+    }
+</style>
+<div class="card card-primary">
+    <div class="card-header">
+        <h3 class="card-title">Thông tin tài liệu</h3>
+    </div>
+    @using (Html.BeginForm("Create", "DocumentCore", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        if (doc != null)
+        {<input type="hidden" id="Approve2Date" name="Approve2Date" value="@DateTime.Now" />}
+
+        <div class="card-body">
+            <div class="row" style="background: #f6fcfd; padding-bottom: 15px;">
+                <div class='col-md-2'>
+                    <label>Nguồn gốc</label>
+
+                    @Html.DropDownListFor(model => model.Origin, lorigin, new { @class = "form-control", @style = "background: #f9d7d4;" })
+                </div>
+                <div class='col-md-2'>
+                    <label>Loại</label>
+                    @if (doc != null && ViewBag.type == null)
+                    {
+                        <select name="ReasonType" class="form-control" style="background: #f9d7d4;">
+                            <option value="BHL">BAN HÀNH LẠI</option>
+                        </select>
+                    }
+                    else
+                    {
+                        @Html.DropDownListFor(model => model.ReasonType, ltype, new { @class = "form-control", @style = "background: #f9d7d4;" })
+                    }
+                </div>
+                <div class='col-md-1'>
+                    <label>Version</label>
+                    @if (docOfficial != null)
+                    {
+                        <input type="text" name="Version"  class="form-control" required value="@docOfficial.Version" readonly style="background: #f9d7d4;cursor:not-allowed">
+                    }
+                    else
+                    {
+                        @Html.TextBoxFor(model => model.Version, new { @class = "form-control", @style = "background: #f9d7d4;", @required= "required" })
+
+                    }
+
+                </div>
+                <div class='col-md-6'>
+                    <label>Loại tài liệu</label>
+                    @Html.DropDownListFor(model => model.GroupID, lgroups, new { @class = "form-control select2", @id = "groupSelect", @onchange = "groupchange()" })
+                </div>
+                <div class='col-md-1' id="isType" style="display:none">
+                    <label>Loại bản vẽ</label>
+                    @Html.DropDownListFor(model => model.TypeDrawing, typeDrawing, new { @class = "form-control " })
+                </div>
+                <div class='col-md-2'>
+                    <label>Tìm Sản Phẩm</label>
+                    <div class="input-group">
+
+                        <input type="text" class="form-control tenvt" id="tenvt"
+                               placeholder="tìm theo mã ERP, mã khách, tên..."
+                               style="background: #d6ffa7;" />
+                        <div class="input-group-append btnFindVT" id="btnFindVT">
+                            <span class="btn btn-default"><i class="fa fa-search"></i></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class='col-md-5'>
+                    <label>Chọn Sản Phẩm</label>
+                    <input type="hidden" id="CD" />
+                    @Html.DropDownListFor(model => model.ItemID, lproducts,
+                        new { @class = "form-control", @style = "background: #f9d7d4;" })
+
+                </div>
+                <div class='col-md-3'>
+                    <label>Mã tài liệu <strong style="color:red" id="example"></strong></label>
+                    <input type="text" name="DocCode" id="docCode" class="form-control" style="background: #f9d7d4;" value="@(doc != null ? Model.DocCode : null)" required />
+                </div>
+                <div class='col-md-2'>
+                    <label class="control-label">File đính kèm</label>
+                    <div class='input-group'>
+                        @*<input class="form-control" id="a1" readonly type="text" value="@( ? Model.LinkFile : null)" style="background: #f9d7d4;">*@
+                        @if (doc != null && typefile != "null")
+                        {
+
+                            if (typefile == "pdf")
+                            {
+                                <a href="~/PDF/ViewPDFSFTP?idftp=@linkFile&Path=vhewvewv25127" style=" width: 57%;cursor:pointer" target="_blank">
+                                    <input class="form-control " id="a1" readonly type="text" value="@(ViewBag.type != null
+        ? ViewBag.docOfficial.LinkFile2
+        : (doc != null ? Model.LinkFile : ""))" style="background: #f9d7d4;cursor: pointer ">
+                                </a>
+                            }
+                            else
+                            {
+                                <a href="/DocumentCore/DownloadFileSFTP/@linkFile" style="width: 57%; cursor: pointer ">
+                                    <input class="form-control" id="a1" readonly type="text" value="@(ViewBag.type != null
+        ? ViewBag.docOfficial.LinkFile2
+        : (doc != null ? Model.LinkFile : ""))" style="background: #f9d7d4;cursor: pointer ">
+                                </a>
+                            }
+                        }
+                        else
+                        {
+                            <input class="form-control" id="a1" readonly type="text" value="" style="background: #f9d7d4;">
+                        }
+
+                        <div class=" input-group-append">
+                            <div class="input-group-text" style="padding:0">
+                                <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                    <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
+                                    <input type='file' id="files" name="item.Files">
+                                </div>
+                                <div class="btn btn-default btn-file" style="padding: 0 4px;  background: none; border: none;">
+                                    <img class="removefile" src="/Assets/theme3/dist/img/icon-remove.png" style="height: 32px">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:none">
+                        <input id="LinkFile" name="LinkFile" type="text" required value="@(ViewBag.type != null
+        ? ViewBag.docOfficial.LinkFile2
+        : (doc != null ? Model.LinkFile : ""))">
+                    </div>
+                    <script>
+
+                        $(document).ready(function () {
+
+                            $("#files").change(function () {
+                                openNav();
+                                document.getElementById("nutluuthongtin").style.display = "none";
+
+                                var data = new FormData();
+                                var files = $("#files").get(0).files;
+
+                                if (files.length === 0) return;
+
+                                var file = files[0];
+                                var sizeMB = file.size / (1024 * 1024); // MB
+                                var namefile = file.name;
+
+                                // 👉 Check video (đuôi file)
+                                var ext = namefile.split('.').pop().toLowerCase();
+                                var videoExts = ["mp4", "avi", "mov", "wmv", "mkv"];
+
+                                if (videoExts.includes(ext) && sizeMB > 50) {
+                                    alert("File video phải nhỏ hơn 50MB!");
+                                    closeNav();
+                                    return;
+                                }
+
+                                // 👉 Append file
+                                for (var i = 0; i < files.length; i++) {
+                                    data.append("files" + i, files[i]);
+                                }
+
+                                // 👉 Xử lý tên file
+                                var nameWithoutExt = namefile.substring(0, namefile.lastIndexOf('.'));
+                                var maxLength = 15;
+
+                                if (nameWithoutExt.length > maxLength) {
+                                    nameWithoutExt = nameWithoutExt.substring(0, maxLength) + "...";
+                                }
+
+                                var shortName = nameWithoutExt + "." + ext;
+
+                                // 👉 Set UI
+                                document.getElementById("LinkFile").value = Math.round(file.size / 1024);
+                                document.getElementById("a1").value = shortName;
+
+                                closeNav();
+
+                                // 👉 Upload
+                                $.ajax({
+                                    type: 'POST',
+                                    url: "/DocumentCore/uploadFileSFTP?sizef=" + Math.round(file.size / 1024),
+                                    data: data,
+                                    contentType: false,
+                                    processData: false,
+                                    success: function (response) {
+                                        console.log(response);
+                                        var idlinksftp = JSON.parse(response.idsftp);
+                                        document.getElementById("LinkFile").value = idlinksftp;
+                                        document.getElementById("nutluuthongtin").style.display = "block";
+                                    }
+                                });
+                            });
+                            $(".removefile").click(function () {
+                                openNav();
+                                $.ajax({
+                                    type: 'POST',
+                                    url: "/DocumentCore/removeFileSFTP?id=" + document.getElementById("LinkFile").value,
+                                    contentType: false,
+                                    processData: false,
+                                    success: function (response) {
+                                        console.log(response);
+                                        var idlinksftp = JSON.parse(response.idsftp);
+                                        document.getElementById("LinkFile").value = idlinksftp;
+                                        document.getElementById("LinkFile").value = "";
+                                        document.getElementById("a1").value = "";
+                                        document.getElementById("nutluuthongtin").style.display = "none";
+                                    },
+                                });
+                                closeNav();
+                            });
+
+
+                        });
+                    </script>
+                </div>
+
+
+                <div class='col-md-8'>
+                    <label>Tên tài liệu - Diễn giải</label>
+                    <input type="text" name="Description" id="Description" class="form-control" value="@(doc != null ? Model.Description : null)" required />
+
+                </div>
+                <div class='col-md-4'>
+                    <label>Gắn Tag - key word</label>
+                    <select id="selectTag" class="form-control select2" multiple="multiple" data-placeholder="Empty" style="width: 100%; ">
+                        @foreach (var item in mTagListDefault)
+                        {
+                            if (mTag.Contains(item) == true)
+                            {
+                                <option value="@item" selected>@item</option>
+                            }
+                            else
+                            {
+                                <option value="@item">@item</option>
+                            }
+                        }
+                    </select>
+                    <input type="hidden" id="Tag" name="Tag" value="@(doc != null ? Model.Tag : null)" />
+                </div>
+
+                <div class='col-md-12'>
+                    @if (ViewBag.type != null)
+                    {
+                        <label style="color:red;font-style:italic">Lý do hủy</label>
+                    }
+                    else if (doc != null)
+                    {
+
+
+                        <label>Lý do yêu cầu (Ban hành lại)</label>
+                    }
+                    else
+                    {
+
+
+                        <label>Lý do yêu cầu</label>
+                    }@Html.TextAreaFor(model => model.ReasonDesc, new { @class = "form-control", @required = "required", @rows = "5" })
+                </div>
+            </div>
+        </div>
+        <div class="card-footer" id="nutluuthongtin">
+            <button type="submit" class="btn btn-success" style="width:100%; font-size:24px">Lưu thông tin</button>
+        </div>
+        <input type="hidden" name="type" value="@ViewBag.type" />
+    }
+</div>

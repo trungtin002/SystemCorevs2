@@ -1,0 +1,128 @@
+﻿@model Model.EF.MoldRepair
+<script>
+    $(document).ready(function () {
+        $('.date').datepicker();
+    });
+</script>
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header"><h3 class="card-title">Sau khi hoàn thành</h3></div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6" style="margin-bottom: 9px;">
+                        <label for="content" class="form-label">Vấn đề của khuôn</label>
+                        <input type="text" name="Problem" id="content" value="@Model.Problem" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6" style="margin-bottom: 9px;">
+                        <div class="form-group">
+                            <label>Ngày chuyển khuôn</label>
+                            <div class="input-group mb-3">
+                                <input class="date form-control" name="DateMove" value="@Model.DateMove.Value.ToShortDateString()" autocomplete="off" style="background:#fffde7" required="required" />
+                                <div class="input-group-append">
+                                    <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="col-md-12" style="margin-bottom: 9px;">
+                        <label for="content" class="form-label">Phiếu yêu cầu</label>
+                        <div class='input-group'>
+                            <a href="@(Model.TicketRequire != null ? Url.Content(Model.TicketRequire) :"")" style="width: 93.9%;" target="_blank"><input class="form-control" id="a1" readonly type="text" value="@Model.TicketRequire" name="fileBase" style="background: #f9d7d4;" /></a>
+                            <div class=" input-group-append">
+                                <div class="input-group-text" style="padding:0">
+                                    <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                        <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
+                                        <input type='file' accept="application/pdf" id="files" name="fileBase">
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="col-md-12" style="margin-bottom: 9px;">
+                        <label for="content" class="form-label">Nội dung cần sửa</label>
+                        <textarea type="text" name="Content" id="content" rows="3" class="form-control">@Model.Content</textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header"><h3 class="card-title">Sau khi hoàn thành</h3></div>
+            <div class="card-body">
+                @using (Html.BeginForm("UpdateR", "Mold1", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                {
+                    <input type="hidden" name="ID" value="@Model.ID" />
+                    <input type="hidden" name="MoldID" value="@Model.MoldID" />
+                    <div class="row">
+                        <div class="col-md-6" style="margin-bottom: 9px;">
+                            <div class="form-group">
+                                <label>Ngày nhận khuôn</label>
+                                <div class="input-group mb-3">
+                                    <input class="date form-control" name="DateReceipt" autocomplete="off" value="@(Model.DateReceipt != null ? Model.DateReceipt.Value.ToShortDateString() : "")" style="background:#fffde7" required="required" />
+                                    <div class="input-group-append">
+                                        <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6" style="margin-bottom: 9px;">
+                            <label for="content" class="form-label">Phiếu hoàn thành</label>
+                            <div class='input-group'>
+                                @if (@Model.TicketFinish != null)
+                                {
+                                    <a href="@Url.Content(Model.TicketFinish)"  style="width: 86.9%;" target="_blank"><input class="form-control" id="a1" readonly type="text" value="@Model.TicketFinish" name="TicketFinish" style="background: #f9d7d4;" /></a>
+                                }
+                                else
+                                {
+                                    <input class="form-control" id="a2" readonly type="text" value="" name="fileRepair" style="background: #f9d7d4;" />
+
+                                }
+                                <div class=" input-group-append">
+                                    <div class="input-group-text" style="padding:0">
+                                        <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                            <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
+                                            <input type='file' id="files1" accept="application/pdf" name="fileRepair">
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <script>
+                                $(document).ready(function () {
+
+                                    $("#files1").change(function () {
+
+                                        var data = new FormData();
+                                        var files = $("#files1").get(0).files;
+                                        for (i = 0; i < files.length; i++) {
+                                            data.append("files" + i, files[i]);
+                                        }
+
+                                        var namefile = files[0].name;
+                                        var typefile = namefile.split('.').pop();
+
+                                        document.getElementById("a2").value = namefile;
+
+                                    });
+
+                                });
+                            </script>
+                        </div>
+                        <div class="col-md-12 mt-3 text-end">
+                            <button type="submit" class="btn btn-success form-control " style="font-size:24px">Lưu thông tin</button>
+                        </div>
+                    </div>
+                }
+
+            </div>
+        </div>
+    </div>
+
+</div>

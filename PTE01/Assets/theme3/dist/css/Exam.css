@@ -1,0 +1,182 @@
+﻿#countDowntime {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 99;
+    color: red;
+    font-size: 24px;
+}
+
+.progress-group {
+    width: 100%;
+}
+
+    .progress-group span {
+        font-weight: 600;
+    }
+
+.CountQuestion {
+    font-size: 20px;
+}
+
+.Question {
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.totalscore {
+    margin: auto;
+    font-size: 24px;
+}
+
+.Answ {
+    margin: auto 0 auto 0px;
+}
+
+.ImgQ {
+    width: 90%;
+    margin: auto;
+    display: block;
+}
+
+.BtnNext {
+    width: 40%;
+    min-width: 300px;
+    border-radius: 6px;
+    background-color: #fe7901;
+    color: white;
+    border: none;
+    font-size: 30px;
+}
+
+.chooseA {
+    background-color: #97dfed;
+    border-color: #17a2b8;
+}
+
+.correctA {
+    animation: correct 1s infinite;
+}
+
+.wrongA {
+    animation: wrong 1s infinite;
+}
+
+.notChooseA {
+    opacity: 0.5;
+}
+
+.congrats {
+    text-align: center;
+}
+
+    .congrats img {
+        height: 30vh;
+        margin: 5vh 0 10vh 0;
+    }
+
+    .congrats .iconE {
+        font-size: 30vh;
+        color: #ffc107;
+        text-shadow: #997e2d 2.8px -1.9px 4.9px;
+        margin: 5vh 0 10vh 0;
+    }
+
+    .congrats .titleE {
+        font-weight: 600;
+    }
+
+.checkbox-wrapper {
+    border-style: ridge;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    display: flex;
+}
+
+    .checkbox-wrapper *::before,
+    .checkbox-wrapper *::after {
+        box-sizing: border-box;
+    }
+
+    .checkbox-wrapper label {
+        display: block;
+        width: 24px;
+        height: 24px;
+        cursor: pointer;
+        margin-bottom: unset;
+    }
+
+    .checkbox-wrapper input {
+        visibility: hidden;
+        display: none;
+    }
+
+        .checkbox-wrapper input:checked ~ .checkbox {
+            transform: rotate(45deg);
+            width: 14px;
+            margin-left: 12px;
+            border-color: #000000;
+            border-top-color: transparent;
+            border-left-color: transparent;
+            border-radius: 0;
+        }
+
+    .checkbox-wrapper .checkbox {
+        display: block;
+        width: inherit;
+        height: inherit;
+        border: 3px solid #434343;
+        border-radius: 50%;
+        transition: all 0.375s;
+    }
+
+@media only screen and (min-width: 700px) {
+    .card-body {
+        display: flex;
+    }
+}
+
+@keyframes correct {
+    0% {
+        background-color: white;
+        border-color: white;
+    }
+
+    100% {
+        background-color: #97dfed;
+        border-color: #17a2b8;
+    }
+}
+
+@keyframes wrong {
+    0% {
+        background-color: white;
+        border-color: white;
+    }
+
+    100% {
+        background-color: #dc3545;
+        border-color: #dc3545;
+    }
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Dancing Script&family=Source+Code+Pro');
+
+canvas {
+    margin: auto;
+    display: block;
+}
+
+#congratsContainer {
+    max-width: 700px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #fff;
+    font-family: "Dancing Script";
+    font-size: 5em;
+    font-weight: 200;
+    -webkit-user-select: none;
+    user-select: none;
+}

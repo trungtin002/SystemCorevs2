@@ -1,0 +1,54 @@
+﻿@{ Layout = null; }
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Xem Video - @ViewBag.FileName</title>
+    <style>
+        body {
+            background: #1a1a1a;
+            color: white;
+            margin: 0;
+            font-family: sans-serif;
+        }
+
+        .header-bar {
+            background: #000;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            padding-top: 50px;
+        }
+
+        .btn-close {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+  
+
+    </style>
+</head>
+<body>
+    <div class="header-bar">
+        <span>Đang xem: <b>@ViewBag.FileName</b></span>
+        <button class="btn-close" onclick="window.close()">Tắt / Thoát</button>
+    </div>
+
+    <div class="container">
+        <video controls autoplay>
+            <source src="@Url.Action("GetVideoSource", "DocumentCore", new { id = ViewBag.Id })" type="video/mp4">
+            Trình duyệt của bạn không hỗ trợ.
+        </video>
+    </div>
+</body>
+</html>

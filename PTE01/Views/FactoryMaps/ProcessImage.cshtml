@@ -1,0 +1,111 @@
+﻿@model List<string[][]>
+
+@{
+    ViewBag.Title = "Phân tích dữ liệu máy công nghiệp";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Tải ảnh màn hình máy</h5>
+                </div>
+                <div class="card-body">
+                    @using (Html.BeginForm("ProcessImage", "FactoryMaps", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                    {
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Chọn ảnh (.jpg, .png) từ thiết bị</label>
+                            <input type="file" name="file" class="form-control" accept="image/*" required onchange="previewImage(this);" />
+                        </div>
+
+                        <div id="imagePreviewContainer" class="mb-3 d-none">
+                            <img id="preview" src="#" alt="Preview" class="img-fluid rounded border" />
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-cpu"></i> Phân tích ngay
+                            </button>
+                        </div>
+                    }
+                </div>
+                <div class="card-footer bg-light">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle"></i> Mẹo: Chụp trực diện màn hình để có độ chính xác cao nhất.
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            @if (ViewBag.FullContent != null || (Model != null && Model.Any()))
+            {
+                <h3 class="mb-3">Kết quả phân tích</h3>
+
+                if (ViewBag.FullContent != null)
+                {
+                    <div class="card mb-4 border-info">
+                        <div class="card-header bg-info text-white">Toàn bộ văn bản đọc được</div>
+                        <div class="card-body bg-light">
+                            <pre class="mb-0" style="white-space: pre-wrap; font-size: 0.9rem;">@ViewBag.FullContent</pre>
+                        </div>
+                    </div>
+                }
+
+                if (Model != null && Model.Any())
+                {
+                    int tableIdx = 1;
+                    foreach (var table in Model)
+                    {
+                        <div class="table-responsive mb-4">
+                            <h6 class="text-success fw-bold">Bảng @tableIdx:</h6>
+                            <table class="table table-bordered table-sm table-striped hover">
+                                <tbody>
+                                    @foreach (var row in table)
+                                    {
+                                        <tr>
+                                            @foreach (var cell in row)
+                                            {
+                                                <td>@cell</td>
+                                            }
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        tableIdx++;
+                    }
+                }
+            }
+            else
+            {
+                <div class="text-center py-5 border rounded bg-light">
+                    <i class="bi bi-image text-secondary" style="font-size: 3rem;"></i>
+                    <p class="text-secondary mt-2">Vui lòng tải ảnh lên để bắt đầu bóc tách dữ liệu.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section jsFooter {
+    <script>
+        // Hàm xem trước ảnh khi người dùng chọn file
+        function previewImage(input) {
+            var container = document.getElementById('imagePreviewContainer');
+            var preview = document.getElementById('preview');
+
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    container.classList.remove('d-none');
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

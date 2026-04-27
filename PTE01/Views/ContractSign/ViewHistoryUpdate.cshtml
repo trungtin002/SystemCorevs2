@@ -1,0 +1,194 @@
+﻿@model PagedList.IPagedList<Model.EF.LogHistory1>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "ViewHistoryUpdate";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+
+}
+<style>
+    .table td {
+        padding: 4px;
+    }
+</style>
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Trình ký hợp đồng</h3>
+                <div class="card-tools">
+                    <a href="/ContractSign/Create" data-toggle="tooltip" title="Thêm mới "><i class="fa fa-plus-circle" style="font-size: 40px; color: red"></i></a>
+                    <div style="float:left">
+                        @using (Html.BeginForm("ViewHistoryUpdate", "ContractSign", FormMethod.Get))
+                        {
+                            <div class="input-group " style="width: 350px;" data-toggle="tooltip" title="Tìm bằng mã nhân viên, họ tên, tên khách hàng">
+                                <input type="text" value="@ViewBag.SearchString" name="searchString" class="form-control float-right" placeholder="search by ....">
+                                <select class="form-control" name="Status" id="Status" style="background: #e5ffe6;">
+                                    <option value="">Tất cả</option>
+                                    <option value="Expired">Expired</option>
+                                    <option value="Expiring Soon">Expiring Soon (60days)</option>
+                                    <option value="Active">Active</option>
+                                    <option value="Cancel">Cancel</option>
+                                </select>
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                                </div>
+                                <script type="text/javascript">
+                                       $(document).ready(() => {
+                                           $("#Status option[value='@ViewBag.Status']").prop('selected', true);
+                                           $("#Status").val('@ViewBag.Status');
+                                       });
+                                </script>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th width="50px">ID </th>
+                                <th>Code HĐ</th>
+                                <th colspan="2">Create info</th>
+                                <th>Customer</th>
+                                <th>UpdateTime</th>
+                                <th>Thông tin cập nhật</th>
+                                <th>Nội dung cũ</th>
+                                <th>Nội dung Update</th>
+                                <th>Detail</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr style="border-left: 6px solid green;">
+                                    <td>@item.ID</td>
+                                    <td>@item.ContractCode</td>
+                                    <td>
+                                        <span style="width: 64px;height: 64px;border-radius: 50%;background: url('@item.ImageUser');background-size: 64px;float: left;"></span>
+                                    </td>
+                                    <td>
+                                        <b>@item.FullName</b>
+                                        <p>create @item.CreateDate.ToString("dd/MM/yy")</p>
+                                    </td>
+
+                                    <td>@item.Customer</td>
+                                    <td>
+                                        <p style=" margin-bottom: 0;">@item.UpdateDate.ToString("dd/MM/yyyy")</p>
+
+                                    </td>
+                                    <td>
+                                        @{
+                                            var fieldDescriptions = new Dictionary<string, string>
+                                                                        {
+                                                { "DetailTransation", "Chi tiết giao dịch (sản phẩm, sản lượng,...)" },
+                                                { "ContractForm", "Form hợp đồng" },
+                                                { "RiskLevel", "Mức độ rủi ro" },
+                                                { "DetailOther", "Thông tin ghi chú nếu là loại \"Khác\"" },
+                                                { "StartDate", "Ngày bắt đầu hiệu lực" },
+                                                { "EndDate", "Ngày hết hạn hiệu lực" },
+                                                { "DateDL", "Ngày yêu cầu ký xong hợp đồng" },
+                                                { "DurationYear", "Thời hạn hiệu lực(năm)" },
+                                                { "ContractValue", "Giá trị HĐ" },
+                                                { "MonetaryUnit", "Loại tiền" },
+                                                { "ChangeContract", "Mới/Ký tiếp" },
+                                                { "ContractType", "Loại hợp đồng" },
+                                                { "NumberOld", "Số hợp đồng cũ" },
+                                                { "PaymentCondition", "Điều kiện thanh toán" },
+                                                { "DetailOld", "Các thay đổi so với Hợp đồng cũ nếu là “Ký tiếp”" },
+                                                { "ContractTerms", "Các yếu tố chính và Có Lợi" },
+                                                { "MainRisks", "Các Rủi Ro Chính và Biện Pháp giảm thiểu" },
+                                                { "CusID", "Khách Hàng" },
+                                                { "LinkFile", "File đính kèm" },
+
+                                            };
+                                            var desc = fieldDescriptions.ContainsKey(item.ColumnName) ? fieldDescriptions[item.ColumnName] : "Không rõ mô tả";
+                                        }
+                                        @desc
+                                    </td>
+                                    <td>
+                                        @{
+                                            var oldDisplay = item.OldContent;
+                                            if (item.ColumnName == "ContractForm")
+                                            {
+                                                oldDisplay = item.OldContent == "1" ? "PTE" :
+                                                             item.OldContent == "0" ? "Khách hàng" :
+                                                             item.OldContent;
+                                            }
+                                            else if (item.ColumnName == "ContractType")
+                                            {
+                                                oldDisplay = item.OldContent == "1" ? "Nguyên tắc" :
+                                                             item.OldContent == "2" ? "Mua bán" :
+                                                             item.OldContent == "3" ? "Khuôn" :
+                                                             item.OldContent == "4" ? "Khác" :
+                                                             item.OldContent;
+                                            }
+                                            else if (item.ColumnName == "ChangeContract")
+                                            {
+                                                oldDisplay = item.OldContent == "true" ? "Mới" :
+                                                             item.OldContent == "false" ? "Ký tiếp" :
+                                                             item.OldContent;
+                                            }
+                                            else if (item.ColumnName == "RiskLevel")
+                                            {
+                                                oldDisplay = item.OldContent == "1" ? "Thấp" :
+                                                             item.OldContent == "2" ? "Vừa" :
+                                                             item.OldContent == "3" ? "Cao" :
+                                                             item.OldContent;
+                                            }
+                                        }
+                                        @oldDisplay
+                                    </td>
+
+                                    <td>
+                                        @{
+                                            var newDisplay = item.UpdateContent;
+                                            if (item.ColumnName == "ContractForm")
+                                            {
+                                                newDisplay = item.UpdateContent == "1" ? "PTE" :
+                                                             item.UpdateContent == "0" ? "Khách hàng" :
+                                                             item.UpdateContent;
+                                            }
+                                            else if (item.ColumnName == "ContractType")
+                                            {
+                                                newDisplay = item.UpdateContent == "1" ? "Nguyên tắc" :
+                                                             item.UpdateContent == "2" ? "Mua bán" :
+                                                             item.UpdateContent == "3" ? "Khuôn" :
+                                                             item.UpdateContent == "4" ? "Khác" :
+                                                             item.UpdateContent;
+                                            }
+                                            else if (item.ColumnName == "ChangeContract")
+                                            {
+                                                newDisplay = item.UpdateContent == "true" ? "Mới" :
+                                                             item.UpdateContent == "false" ? "Ký tiếp" :
+                                                             item.UpdateContent;
+                                            }
+                                            else if (item.ColumnName == "RiskLevel")
+                                            {
+                                                newDisplay = item.UpdateContent == "1" ? "Thấp" :
+                                                             item.UpdateContent == "2" ? "Vừa" :
+                                                             item.UpdateContent == "3" ? "Cao" :
+                                                             item.UpdateContent;
+                                            }
+                                        }
+                                        @newDisplay
+                                    </td>
+                                    <td>
+                                        <a href="/ContractSign/Edit/@item.ContractId"><img src="/Assets/theme3/dist/img/icon-viewmore.png"></a>
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer clearfix">
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("ViewHistoryUpdate", new { page, @searchString = @ViewBag.SearchString, @status = @ViewBag.Status }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

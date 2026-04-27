@@ -1,0 +1,451 @@
+﻿@model Model.EF.CRMCustomer
+
+@{
+    ViewBag.Title = "Edit";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    List<Model.EF.Contact01> lContact = ViewBag.Contact;
+    List<Model.EF.CRMCustomerNDA> ListNDA = ViewBag.ListNDA;
+
+    //List<Model.View.HisExchange01> lHistory = ViewBag.History;
+    //List<Model.View.Revenue01> lRevenue = ViewBag.Revenue;
+
+    int STT = 1;
+}
+@section jsFooter
+{
+    <script src="/Assets/plugin/ckfinder/ckfinder.js"></script>
+
+    <script>
+
+        $(document).on("click", ".open-create", function (e) {
+            e.preventDefault();
+            $("#createDeviceModal").modal("show");
+
+        });
+
+    </script>
+}
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+
+<div class="row">
+
+    <!-- /.col -->
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <a href="~/Home/CRM"><img src="~/Assets/theme3/dist/img/home6.png" style="width: 48px; float: left; margin: -10px 10px -10px -10px; " /></a>   <h3 class="card-title">Customer Info</h3>
+                <div class="card-tools">
+                    <button type="button" class="btn btn-tool" data-widget="collapse">
+                        <i class="fa fa-minus"></i>
+                    </button>
+                    <button type="button" class="btn btn-tool" data-widget="remove">
+                        <i class="fa fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="tab-content">
+
+                    <div class="row">
+                        @using (Html.BeginForm("Edit", "CRMCustomer", FormMethod.Post))
+                        {
+                            @Html.AntiForgeryToken()
+
+                            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                            <div class="col-md-12">
+                                <div class="row">
+                                    <div class='col-md-2'>
+                                        <label class="control-label">Name</label>
+                                        @Html.TextBoxFor(model => model.Name, new { @class = "form-control" })
+                                    </div>
+                                    <div class='col-md-8'>
+                                        <label class="control-label">Full Name</label>
+                                        @Html.TextBoxFor(model => model.FullName, new { @class = "form-control" })
+                                    </div>
+                                    <div class='col-md-2'>
+                                        <label class="control-label">Code ERP</label>
+                                        @Html.TextBoxFor(model => model.CodeERP, new { @class = "form-control" })
+                                    </div>
+                                    <div class='col-md-2'>
+                                        <label class="control-label">Taxcode</label>
+                                        @Html.TextBoxFor(model => model.TaxCode, new { @class = "form-control data-mask" })
+                                    </div>
+                                    <div class='col-md-2'>
+                                        <label class="control-label">Email</label>
+                                        @Html.TextBoxFor(model => model.Email, new { @class = "form-control" })
+                                    </div>
+                                    <div class='col-md-5'>
+                                        <label class="control-label">Address</label>
+                                        @Html.TextBoxFor(model => model.Address, new { @class = "form-control" })
+                                    </div>
+                                    <div class='col-md-3'>
+                                        <label class="control-label">Logo</label>
+                                        <div class='input-group'>
+                                            @Html.TextBoxFor(model => model.Logo, new { @class = "form-control", @style = "background: #f9d7d4;" })
+                                            <div class=" input-group-append">
+                                                <span class="input-group-text">
+                                                    <a id="btnSelectImage" href="#"><span class="fa fa-paperclip"></span></a>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <script>
+                                        $('#btnSelectImage').on('click', function (e) {
+                                            e.preventDefault();
+                                            var finder = new CKFinder();
+                                            finder.selectActionFunction = function (url) {
+                                                $('#Logo').val(url);
+                                                $('#btnViewFile').attr("href", $('#Image').val());
+                                            };
+                                            finder.popup();
+                                        })
+                                    </script>
+                                </div>
+
+                            </div>
+
+
+                            <div class="row">
+                                <div class="col-6">
+                                    <button type="submit" class="nutsave btn btn-primary" onclick="openNav()">Lưu thông tin</button>
+                                </div>
+
+                            </div>
+                        }
+                    </div>
+                    <!-- /.post -->
+
+
+                </div>
+            </div><!-- /.card-body -->
+        </div>
+    </div>
+
+</div>
+
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Contact List</h3>
+                <div class="card-tools">
+                    <button type="button" class="btn btn-tool" data-widget="collapse">
+                        <i class="fa fa-minus"></i>
+                    </button>
+                    <button type="button" class="btn btn-tool" data-widget="remove">
+                        <i class="fa fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Avatar</th>
+                                <th>Name</th>
+                                <th>PIC</th>
+                                <th>Work Function</th>
+                                <th>Work Phone</th>
+                                <th>Email</th>
+                                <th>Xem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in lContact)
+                            {
+                                <tr>
+                                    <td>
+                                        <a href="/CRMContact/Edit/@item.ID">
+                                            @if (item.Image != null && item.Image.Length > 5)
+                                            {
+                                                <div class="widget-user-image">
+                                                    <img class="img-circle elevation-2" src="@item.Image" alt="Avatar error" style="border-radius: 0; height: 80px;width:60px">
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="widget-user-image">
+                                                    <img class="img-circle elevation-2" src="~/Assets/theme3/dist/img/avatar01.jpg" alt="Avatar error" style="border-radius: 0; height: 80px;width:60px">
+                                                </div>
+                                            }
+                                        </a>
+                                    </td>
+                                    <td>@item.Name</td>
+                                    <td>@item.IDPIC</td>
+                                    <td>@item.Function</td>
+                                    <td>@item.Phone</td>
+                                    <td>@item.Email</td>
+                                    <td>
+                                        <a href="/CRMContact/Edit/@item.ID"><span class='fa fa-eye' style="font-size: 22px;"></span></a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@*<div class="row">
+        <div class="col-md-12">
+            <div class="card card-success card-outline">
+                <div class="card-header">
+                    <h3 class="card-title">Activity History</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-widget="collapse">
+                            <i class="fa fa-minus"></i>
+                        </button>
+                        <button type="button" class="btn btn-tool" data-widget="remove">
+                            <i class="fa fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Contact Name</th>
+                                    <th>Date</th>
+                                    <th>Purpose</th>
+                                    <th>Team Member</th>
+                                    <th>Xem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in lHistory)
+                                {
+                                    <tr>
+                                        <td>@item.ContactName</td>
+                                        <td>@item.Date1.ToString("dd/MM/yyyy")</td>
+                                        <td>@item.Purpose</td>
+                                        <td>@item.Member</td>
+                                        <td>
+                                            <a href="/CRMHisExchange/Edit/@item.ID"><span class='fa fa-eye' style="font-size: 22px;"></span></a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card card-success card-outline">
+                <div class="card-header">
+                    <h3 class="card-title">CRM Revenue</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-widget="collapse">
+                            <i class="fa fa-minus"></i>
+                        </button>
+                        <button type="button" class="btn btn-tool" data-widget="remove">
+                            <i class="fa fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Mold Sale</th>
+                                    <th>Part Sale</th>
+                                    <th>Item / Product</th>
+                                    <th>Xem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in lRevenue)
+                                {
+                                    <tr>
+                                        <td>@if (item.Date1 != null)
+                                        {<span> @item.Date1.Value.ToString("dd/MM/yyyy")</span>}</td>
+                                        <td>@item.MoldSale.ToString("N0")</td>
+                                        <td>@item.PartSale.ToString("N0")</td>
+                                        <td>@item.Product</td>
+                                        <td>
+                                            <a href="/CRMRevenue/Edit/@item.ID"><span class='fa fa-eye' style="font-size: 22px;"></span></a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>*@
+
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">NDA</h3>
+                <div class="card-tools">
+                    <div class="btn-group" style="height:40px">
+                        <a href="" class="open-create" data-toggle="tooltip" title="Thêm mới "><i class="fa fa-plus-circle" style="font-size: 40px; color: red"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th style="width:1%">STT</th>
+                                <th style="width:17%">Người up file</th>
+                                <th>Diễn giả</th>
+                                <th style="width:1%"></th>
+                                <th style="width:1%"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in ListNDA)
+                            {
+                                <tr>
+                                    <td>@STT</td>
+                                    <td>@item.CreateBy <br /> uploaded @item.CreateDate</td>
+                                    <td>@item.Description</td>
+                                    <td>
+                                        <a href="~/PDF/ViewPDFSFTP?idftp=@item.LinkFile&Path=vhewvewv25127" target="_blank">
+                                            <img src="~/Assets/theme3/dist/img/icon-pdf.png" style="height: 64px; " />
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <a href="~/CRMCustomer/DownloadFileSFTP?iddoc=@item.ID">
+                                            <img src="/Assets/theme3/dist/img/icon-cloud-download.png" style="height: 48px">
+                                        </a>
+
+                                    </td>
+                                </tr>
+                                STT++;
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="createDeviceModal" tabindex="-1" role="dialog" aria-labelledby="createModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" style="
+    width: 80%;
+" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createModalLabel">Add File</h5>
+                <button type="button" class="close" data-dismiss="modal" style="width: 70px; font-size: 20px;"><i class="fa fa-2x fa-times-circle-o" style=" color: #dc3545;"></i></button>
+            </div>
+            <div class="modal-body">
+                @using (Html.BeginForm("InsertNDA", "CRMCustomer", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                {
+                    <input type="hidden" name="id" value="@Model.ID" />
+                    <div class="row">
+                        <div class="col-md-12" style="margin-bottom: 9px;">
+                            <label class="control-label">File đính kèm<span style="font-weight:bold;color:red">*</span></label>
+                            <div class='input-group'>
+                                <input class="form-control" id="a1" readonly type="text" value="" style="background: #f9d7d4;">
+                                <div class=" input-group-append">
+                                    <div class="input-group-text" style="padding:0">
+                                        <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                            <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
+                                            <input type='file' id="files" name="item.Files">
+                                        </div>
+                                        <div class="btn btn-default btn-file" style="padding: 0 4px;  background: none; border: none;">
+                                            <img class="removefile" src="/Assets/theme3/dist/img/icon-remove.png" style="height: 32px">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="display:none"><input id="LinkFile" name="linkFile" type="text" value=""></div>
+                            <script>
+                                $(document).ready(function () {
+
+                                    $("#files").change(function () {
+                                        openNav();
+                                        var data = new FormData();
+                                        var files = $("#files").get(0).files;
+                                        for (i = 0; i < files.length; i++) {
+                                            data.append("files" + i, files[i]);
+                                        }
+                                        var sizefile = Math.round(files[0].size / 1024);
+                                        var namefile = files[0].name;
+                                        var typefile = namefile.split('.').pop();
+                                        document.getElementById("LinkFile").value = sizefile;
+                                        document.getElementById("a1").value = namefile;
+
+                                        closeNav();
+                                        if (files.length > 0) {
+                                            $.ajax({
+                                                type: 'POST',
+                                                url: "/ContractSign/uploadFileSFTP?sizef=" + sizefile,
+                                                data: data,
+                                                contentType: false,
+                                                processData: false,
+                                                success: function (response) {
+                                                    console.log(response);
+                                                    var idlinksftp = JSON.parse(response.idsftp);
+                                                    document.getElementById("LinkFile").value = idlinksftp;
+                                                    document.getElementById("nutluuthongtin").style.display = "block";
+                                                },
+                                            });
+                                        }
+                                    });
+                                    $(".removefile").click(function () {
+                                        openNav();
+                                        $.ajax({
+                                            type: 'POST',
+                                            url: "/DocumentCore/removeFileSFTP?id=" + document.getElementById("LinkFile").value,
+                                            contentType: false,
+                                            processData: false,
+                                            success: function (response) {
+                                            },
+                                        });
+                                        document.getElementById("LinkFile").value = "";
+                                        document.getElementById("a1").value = "";
+                                        document.getElementById("nutluuthongtin").style.display = "none";
+                                        closeNav();
+                                    });
+                                });
+                            </script>
+
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="control-label">Diễn giải</label>
+                            <div class='input-group'>
+                                <textarea class="form-control" type="text" rows="5" name="description" value="" style="background: #e7e2c6;"></textarea>
+                            </div>
+                            <div class="col-md-12 mt-3 text-end">
+                                <button type="submit" id="nutluuthongtin" class="btn btn-success form-control">Lưu thông tin</button>
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+        </div>
+    </div>
+</div>
+

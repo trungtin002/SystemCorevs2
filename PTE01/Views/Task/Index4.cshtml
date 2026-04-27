@@ -1,0 +1,177 @@
+﻿@model PagedList.IPagedList<Model.View.TaskView1>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+
+    List<Model.EF.TodoListB> listtodo = ViewBag.listToDo;
+    string itMe = (string)ViewBag.itMe;
+    IEnumerable<Model.View.UserView2> lInferior = ViewBag.lInferior;
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">    @{Html.RenderAction("UMViewDetail", "UserManual", new { item = ViewBag.uManual }); }<a class="nav-link" style="float: left; padding: 0 15px 0 0;" data-widget="control-sidebar" data-slide="true" href="#"><img src="/Assets/theme3/dist/img/icon-slide-todo.png" style="width: 35px; margin: -5px;"></a> Task</h3>
+                <div class="card-tools">
+                    <div class="btn-group" style="height:37px">
+                        <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-toggle="dropdown">
+                            <i class="fa fa-filter"></i>
+                        </button>
+                        <div class="dropdown-menu float-right" role="menu">
+                            @*<a href="/Calendar/Personal" style="color:black;" class="dropdown-item"><i class="fa fa-calendar-check-o fa-2x"></i> Lịch của tôi</a>
+                            <a href="/Task/Report" style="color:black;" class="dropdown-item"><i class="fa fa-print fa-2x"></i> Tìm kiếm nâng cao + Report</a>*@
+                            <a href="/Task/Report2" style="color:black;" class="dropdown-item"><i class="fa fa-print fa-2x"></i>Report theo Bộ Phận</a>
+                        </div>
+                        <a href="/Task/Create" data-toggle="tooltip" title="Thêm mới "  style="padding: 0 5px;"><i class="fa fa-plus-circle" style="font-size: 40px; color: red"></i></a>
+                        <a href="/Task/CreateFast" data-toggle="tooltip" title="Thêm mới Nhanh " style="padding: 0 5px;"><img src="/Assets/theme3/dist/img/icon-createfast.png" style="width: 36px;"></a>
+                    </div>
+                    <div style="float:left">
+                        @using (Html.BeginForm("Index4", "Task", FormMethod.Get))
+                        {
+                            <div class="input-group " style="width: 300px;">
+                                <input type="text" value="@ViewBag.SearchString" name="searchString" class="form-control float-right" placeholder="tìm kiếm">
+                                <select class="form-control" value="" name="Status" id="Status" style=" background: #e5ffe6;">
+                                    <option value="filterCA">tất cả tình trạng</option>
+                                    <option value="filterC0">Chưa xong + trễ Deadline</option>
+                                    <option value="filterC1">Chưa xong + chưa đến Deadline</option>
+                                    <option value="filterC-3">Kết quả chưa đạt</option>
+                                    <option value="filterC2">Đã xong + trễ Deadline</option>
+                                    <option value="filterC3">Đã xong + đúng Deadline</option>
+                                    <option value="filterC-1">Nhiện vụ bị hủy</option>
+                                    <option value="filterC-2">Nhiện vụ bị từ chối</option>
+                                    <option value="filterC-4">Nhiện vụ bị tạm dừng</option>
+                                </select>
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                                </div>
+                                <script type="text/javascript">
+        $(document).ready(() => {
+        
+            $("#Status option[value='@ViewBag.Status']").prop('selected', true);
+            $("#Status").val('@ViewBag.Status');
+        });
+                                </script>
+                            </div>
+
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <ul class="todo-list">
+                    <li>
+                        <a href="/Task/Create2" data-toggle="tooltip" title="Thêm nhiệm vụ mới ">Thêm nhiệm vụ mới<i class="fa fa-plus-circle" style="font-size: 20px; color: red"></i></a>
+
+                    </li>
+                    @foreach (var item in Model)
+                    {
+                        @MyHelper.ViewTaskinTask(item, null)
+                    }
+
+                </ul>
+            </div>
+            <div class="card-footer clearfix">
+
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("Index", new { page, @searchString = @ViewBag.SearchString }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="~/Scripts/TodoList.js"></script>
+<style>
+    .control-sidebar, .control-sidebar:before {
+        width: 450px;
+        right: -450px;
+        bottom: 0;
+        top: 0;
+        transition: right .3s ease-in-out;
+    }
+</style>
+<script>
+    function closeslidebar() {
+        $("body").removeClass("control-sidebar-slide-open");
+    }
+    function closesmodalto() {      
+        $('#todoModal').hide();
+        $("body").removeClass("modal-open"); 
+    }
+
+</script>
+<aside class="control-sidebar control-sidebar-light">
+    <div class="col-12" style="margin-top: -60px;">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fa fa-close" style="font-size: 30px; color: #495057; padding-right: 10px;" onclick="closeslidebar()"></i>  ToDoList</h3>
+            <div class="card-tools">
+                <div class="btn-group" style="height:37px">
+                    <a href="" data-toggle="modal" data-target="#todoModal"><i class="fa fa-plus-circle" style="font-size: 30px; color: red; padding-top: 5px;"></i></a>
+                </div>
+            </div>
+        </div>
+        <table class="table" style="margin-bottom: 0px; background: #e9fffb;">
+            <tbody>
+                @foreach (var item in listtodo)
+                {
+                    <tr id="Task_@item.ID">
+                        <td style="width:30px; max-width:30px" onclick="Done(@item.ID)" id="done_@item.ID">
+                            @if (item.Done)
+                            {<i class="fa fa-check-square-o" style="font-size: 24px; color: #28a745"></i>}
+                            else
+                            { <i class="fa fa-square-o" style="font-size: 24px; color: #28a745"></i>}
+                        </td>
+                        <td data-toggle="modal" data-target="#EditModal" onclick="EditTask(@item.ID)" style="min-width:300px">
+                            <span class="badge badge-light">@item.CreateDate.ToString("dd/MM/yy")</span>
+                            @if (item.Done)
+                            {<del class="text">@item.Name </del>}
+                        else
+                        { <label class="text">@item.Name </label>}
+                            <br />
+                            <span class="text">@item.Description </span>
+                        </td>
+                        <td style="width: 40px; max-width: 40px">
+                            <a href="~/Task/CreateFromToDo/@item.ID">  <i class="fa fa-bullseye" style="font-size: 30px; color: #04c" data-toggle="tooltip" title="Chuyển thành Task có Owner và Deadline cụ thể"></i></a>
+                        </td>
+                        <td style="width: 40px; max-width: 40px" onclick="Hidden(@item.ID,1)" id="hidden_@item.ID">
+                            <i class="fa fa-trash-o" style="font-size: 30px; color: #dc3545"></i>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+    </div>
+</aside>
+
+<div id="todoModal" class="modal" role="dialog" style="z-index:9999">
+    <div class="modal-dialog">
+        <!-- Modal content-->
+        <div class="modal-content">
+            @using (Html.BeginForm("CreateFastToDo", "Task", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                <div class="modal-header">
+                    <h4 class="modal-title">New ToDoList</h4><span onclick="closesmodalto()"><i class="fa fa-2x fa-times-circle-o" style=" color: #dc3545;"></i></span>
+                </div>
+                <div class="modal-body">
+                    <div class="col-12">
+                        <label class="control-label col-md-12">Title</label>
+                        <input class="form-control" id="Name" name="Name" type="text" value="">
+                    </div>
+                    <div class="col-12">
+                        <label class="control-label col-md-12">Description</label>
+                        <textarea class="form-control" id="Description" name="Description" rows="4"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success" style="width:100%; font-size:18px">Lưu thông tin</button>
+                </div>
+            }
+            </div>
+    </div>
+</div>

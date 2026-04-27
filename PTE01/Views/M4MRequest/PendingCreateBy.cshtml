@@ -1,0 +1,54 @@
+﻿@model PagedList.IPagedList<Model.EF.M4MRequestCreatePending>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "PendingCreateBy";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    var stt = 1;
+
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">
+                    Danh sách Pending người tạo (@Model.Count())
+                </h3>
+
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+
+                        <thead>
+                            <tr>
+                                <th width="1%">STT</th>
+                                <th>Họ Tên</th>
+                                <th width="5%">Số lượng</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td style="text-align:center">@stt</td>
+                                    <td>
+                                        <div class="tooltipImage" style="background-image: url('@item.CreateImg');margin-top: 6px; background-size: 41px;background-repeat:no-repeat;width:41px;height:41px"></div>
+                                        <span style="">@item.CreateBy - @item.CreateName</span><br />
+                                        <span style="font-size:15px;color:red;font-style:inherit   ">BP: @item.GroupName</span>
+                                    </td>
+                                    <td style="text-align:center"><a href="/M4MRequest?searchString=@item.CreateName">@item.TotalPending</a></td>
+                                </tr>
+                                stt++;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer clearfix">
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("PendingCreateBy", new { page, @searching = ViewBag.searching }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,260 @@
+﻿@model Model.ERP.FullBOMApprove
+@{
+    ViewBag.Title = "CreateRequestExtension";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    Model.ERP.item_mst Item = ViewBag.Item;
+}
+@section jsFooter
+{
+    <script src="/Assets/theme3/plugins/timepicker/bootstrap-timepicker.min.js"></script>
+    <script>
+        $("#Expiry").datepicker();
+        $("#EndDate").datepicker();
+    </script>
+    <script src="/Assets/plugin/ckfinder/ckfinder.js"></script>
+    <script>
+        function RDApprove() {
+            document.getElementById("noteRDA").value = document.getElementById("RDnote").value;
+            document.getElementById("RDExpiry").value = document.getElementById("RDExpiry").value;
+        }
+        function RDRej() {
+            document.getElementById("noteRDR").value = document.getElementById("RDnote").value;
+        }
+    </script>
+}
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<link href="~/Assets/dist/css/mystyle.css" rel="stylesheet" />
+
+<div class="card card-primary">
+    <div class="card-header">
+        <h3 class="card-title">BOM: @Model.BOM.job --- Version: @Model.BOM.suffix</h3>
+    </div>
+    @*Thay đổi dữ liệu*@
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12" style="text-align:left">
+                <h3><span style="color: #dc3545;">(@Model.BOM.item)</span> <span style="color: #007bff; ">@ViewBag.ItemSys.Name</span></h3>
+            </div>
+            <div class="col-md-4"> <h5> <b>Mã khuôn:</b> @(ViewBag.Mold.Uf_Mold == null ? "" : ViewBag.Mold.Uf_Mold)</h5>                                      </div>
+            <div class="col-md-4"> <h5> <b>Tên khuôn:</b> @(ViewBag.Mold.Uf_Mold == null ? "" : ViewBag.Mold.description)</h5>                                 </div>
+            <div class="col-md-4"> <h5> <b>Màu sắc:</b> @Item.Uf_Color</h5>                                      </div>
+            <div class="col-md-4"> <h5> <b>KL Sản phẩm:</b> @Item.unit_weight : @Item.weight_units</h5>          </div>
+            <div class="col-md-4"> <h5> <b>KL Đuôi keo:</b> @Item.Uf_RunnerWeight : @Item.weight_units</h5>      </div>
+            <div class="col-md-4">
+                <h5>
+                    <b>Loại BOM:</b>
+                    @(Model.BOM.Uf_BOMPhase == "M" ? "Mass"
+          : Model.BOM.Uf_BOMPhase == "D" ? "Draft"
+          : "Không xác định")
+                </h5>
+            </div>
+            <div class="col-md-12">
+                <h3 class="text-center">THÔNG TIN CÔNG ĐOẠN</h3>
+                <table class="table table-striped table-hover table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Công đoạn</th>
+                            <th>Work center</th>
+                            <th>Lực ép</th>
+                            <th>Chu kỳ</th>
+                            <th>Cavity</th>
+                            <th>Số shot</th>
+                            <th>Tỉ lệ NG</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.BOMOperation)
+            {
+                            <tr>
+                                <td>@item.oper_num</td>
+                                <td>@item.wc</td>
+                                @if (item.oper_num == 10 && ViewBag.wc != null)
+                                {
+                                    <td>@ViewBag.wc</td>
+                                }
+                                else
+                {
+                                    <td></td>
+                                }
+                                <td>@item.Uf_Cycle</td>
+                                <td>@item.Uf_Cavity</td>
+                                <td>@item.Uf_Trial</td>
+                                <td>@item.UfNGPercent</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-md-12">
+                <h3 class="text-center">THÔNG TIN VẬT TƯ</h3>
+                <table class="table table-striped table-hover table-bordered">
+                    <thead>
+                        <tr>
+                            <th style="width:50px">STT</th>
+                            <th>Công đoạn</th>
+                            <th>Work Center</th>
+                            <th>Item</th>
+                            <th>Tên</th>
+                            <th>Kích thước</th>
+                            <th>Số lượng</th>
+                            <th>Unit</th>
+                            <th>Unit/Lot</th>
+                            <th>Tỉ lệ phối trộn</th>
+                            <th>Tẩy nồng</th>
+                            <th>Thử máy</th>
+                            <th>Scrap Factor</th>
+                        </tr>
+                    </thead>
+                    @foreach (var ope in Model.BOMOperation)
+            {
+                var stt = 0;
+
+                var ListMat = Model.BOMMaterial.Where(x => x.oper_num == ope.oper_num);
+                        <tbody>
+                            @if (ListMat.Count() > 0)
+                            {
+                    foreach (var mat in ListMat)
+                    {
+                        stt++;
+                                    <tr>
+                                        <td>@stt</td>
+                                        <td>@ope.oper_num</td>
+                                        <td>@ope.wc</td>
+                                        <td>@mat.item</td>
+                                        <td>@mat.description</td>
+                                        <td>@mat.Uf_Size</td>
+                                        <td>@mat.matl_qty_conv</td>
+                                        <td>@mat.u_m</td>
+                                        <td>@mat.units</td>
+                                        <td>@mat.Uf_MixingQty</td>
+                                        <td>@mat.Uf_BarrelCleaningQty</td>
+                                        <td>@mat.Uf_TrialQty</td>
+                                        <td>@mat.scrap_fact</td>
+                                    </tr>
+                                }
+                }
+                            else
+                {
+                                <tr>
+                                    <td>@stt</td>
+                                    <td>@ope.oper_num</td>
+                                    <td>@ope.wc</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            }
+                        </tbody>
+                    }
+                </table>
+                <label class="form-label">Ghi chú</label>
+                <textarea class="form-control" readonly>@Model.BOM.Uf_Note</textarea>
+            </div>
+            <div class="col-md-12">
+                @using (Html.BeginForm("RequestExtension", "BOMItem", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                {
+                        @Html.AntiForgeryToken()
+                        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                <div class="row">
+                    <div class="col col-6 text-center">
+                        <input value="@Model.BOM.job" name="BOM" type="hidden" />
+                        <input value="@Model.BOM.suffix" name="suffix" type="hidden" />
+                        <div class="bootstrap-timepicker">
+                            <label class="control-label" style="color: #FF5722;">Ngày bắt đầu áp dụng: </label><br />
+                            <div class="form-group">
+                                <div class="input-group" style="width: 250px; margin:auto">
+                                    <input name="StartDate" type="text" id="Expiry" class="date form-control" readonly="readonly" value="@ViewBag.Time.start_date.ToShortDateString()"><br>
+                                    <div class="input-group-append">
+                                        <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col col-6 text-center">
+                        <input value="@Model.BOM.job" name="BOM" type="hidden" />
+                        <input value="@Model.BOM.suffix" name="suffix" type="hidden" />
+                        <div class="bootstrap-timepicker">
+                            <label class="control-label" style="color: #FF5722;">Ngày kết thúc: </label><br />
+                            <div class="form-group">
+                                <div class="input-group" style="width: 250px; margin:auto">
+                                    <input name="EndDate" type="text" id="EndDate" class="date form-control" readonly="readonly" value="@ViewBag.Time.end_date.ToShortDateString()"><br>
+                                    <div class="input-group-append">
+                                        <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    @*Upload file gia công hàng mẫu*@
+                    <div class="col-12">
+                        <label class="control-label" style="color: #FF5722;">File kết quả thực nghiệm</label><br />
+                        <div class='input-group'>
+                            <input class="form-control" id="a1" readonly type="text" value="" style="background: #f9d7d4;" />
+                            <div class=" input-group-append">
+                                <div class="input-group-text" style="padding:0">
+                                    <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                        <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
+                                        <input type='file' id="files1" accept="application/pdf" name="fileResult">
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <script>
+                            $(document).ready(function () {
+
+                                $("#files1").change(function () {
+
+                                    var data = new FormData();
+                                    var files = $("#files1").get(0).files;
+                                    for (i = 0; i < files.length; i++) {
+                                        data.append("files" + i, files[i]);
+                                    }
+
+                                    var namefile = files[0].name;
+                                    var typefile = namefile.split('.').pop();
+
+                                    document.getElementById("a1").value = namefile;
+
+
+
+                                });
+
+                            });
+                        </script>
+                    </div>
+                    <div class="col-12">
+                        <label class="control-label" style="color: #FF5722;">Lý do</label><br />
+                        @if (ViewBag.BOMApp != null)
+                        {
+                            <textarea class="form-control" name="reason" id="reason" style="margin-bottom: 10px;">@ViewBag.BOMApp.BODApproveNote</textarea>
+                        }
+                        else
+                        {
+                            <textarea class="form-control" name="reason" id="reason" style="margin-bottom: 10px;"></textarea>
+                        }
+                    </div>
+                    <div class="col-md-12">
+                        <button type="submit" class="btn btn-success form-control" style="font-size:24px; margin-top:10px">Yêu cầu duyệt BOM</button>
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+       
+    </div>
+</div>
+
+

@@ -1,0 +1,45 @@
+﻿
+<script>
+    $(document).ready(function () {
+        $('.date').datepicker();
+    });
+</script>
+@using (Ajax.BeginForm("CreateM", "Mold1", new AjaxOptions { HttpMethod = "POST", OnSuccess = "onSuccessMaintenance", OnFailure = "onFailMaintenance" }, new { id = "formMaintenance" }))
+{
+    <input type="hidden" name="MoldID" id="MoldID" value="" />
+    <div class="row">
+        <div class="col-md-12">
+
+            <div class="card-body">
+
+                <div class="row">
+                    <div class="col-md-6" style="margin-bottom: 9px;">
+                        <label for="content" class="form-label">Xác nhận đã chuyển khuôn</label>
+                        <select class="form-control" name="MoveComfirm">
+                            <option value="C">Chưa chuyển khuôn</option>
+                            <option value="D">Đã chuyển khuôn</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6" style="margin-bottom: 9px;">
+                        <div class="form-group">
+                            <label>Ngày chuyển khuôn</label>
+                            <div class="input-group mb-3">
+                                <input class="date form-control" name="DateMove" autocomplete="off" style="background:#fffde7" required="required" />
+                                <div class="input-group-append">
+                                    <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12 mt-3 text-end">
+            <button type="submit" class="btn btn-success form-control">Lưu thông tin</button>
+        </div>
+    </div>
+}
+
+
+

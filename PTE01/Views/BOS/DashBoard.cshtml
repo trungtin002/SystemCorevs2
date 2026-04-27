@@ -1,0 +1,188 @@
+﻿@{
+    ViewBag.Title = "DashBoard";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+<div class="card card-success card-outline">
+    <div class="card-header">
+        <h3 class="card-title">
+            Tổng quát BOS
+        </h3>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="col-md-12" >
+                    <canvas id="chart5S" class="form-control" style="height:230px"></canvas>
+                </div>
+                <div class="col-md-12" >
+                    <canvas id="chartQuality" class="form-control"style="height: 230px "></canvas>
+                </div>
+                <div class="col-md-12" >
+                    <canvas id="chartSafety" class="form-control"style="height: 230px "></canvas>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="row">
+                    <div class="col-md-12">
+                        <canvas id="myChart"style="height:230px" class="form-control"></canvas>
+                    </div>
+                    <div class="col-md-12" style="margin-top:5px">
+                        <div class="card card-success card-outline">
+                            <div class="card-header">
+                                <h3 class="card-title">Các tính năng khác</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <a href="/BOS/">
+                                            <div style="background: #ffffff; height: 120px; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000;">
+                                                <img src="/Assets/theme3/dist/img/hr08.jpg" style="padding: 10px 10px 0 10px; width: 80px;">
+                                                <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Lịch chấm BOS công ty</p>
+                                            </div>
+                                        </a>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <a href="/BOS/Index3">
+                                            <div style="background: #ffffff; height: 120px; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000;">
+                                                <img src="/Assets/theme3/dist/img/mes10.jpg" style="padding: 10px 10px 0 10px; width: 80px;">
+                                                <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Chi tiết chấm BOS</p>
+                                            </div>
+                                        </a>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <a href="/BOS/Import">
+                                            <div style="background: #ffffff; height: 120px; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000;">
+                                                <img src="/Assets/theme3/dist/img/crm10.jpg" style="padding: 10px 10px 0 10px; width: 80px;">
+                                                <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Import KH BOS tháng</p>
+                                            </div>
+                                        </a>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <a href="/BOS/ReportDeptTracking">
+                                            <div style="background: #ffffff; height: 120px; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000;">
+                                                <img src="/Assets/theme3/dist/img/mes09.jpg" style="padding: 10px 10px 0 10px; width: 80px;">
+                                                <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Report tỉ lệ chấm</p>
+                                            </div>
+                                        </a>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <a href="/BOS/ReportContent">
+                                            <div style="background: #ffffff; height: 120px; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000;">
+                                                <img src="/Assets/theme3/dist/img/mes03.png" style="padding: 10px 10px 0 10px; width: 80px;">
+                                                <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Report tổng hành vi</p>
+                                            </div>
+                                        </a>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <a href="/BOS/ReportDept">
+                                            <div style="background: #ffffff; height: 120px; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000;">
+                                                <img src="/Assets/theme3/dist/img/ott02.jpg" style="padding: 10px 10px 0 10px; width: 80px;">
+                                                <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Report chi tiết hành vi</p>
+                                            </div>
+                                        </a>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <a href="/BOSContent/Index">
+                                            <div style="background: #ffffff; height: 120px; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000;">
+                                                <img src="/Assets/theme3/dist/img/crm11.jpg" style="padding: 10px 10px 0 10px; width: 80px;">
+                                                <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 0px;">Danh sách câu hỏi BOS</p>
+                                            </div>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer"></div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+           
+
+        </div>
+    </div>
+
+</div>
+<script>
+   const ctx = document.getElementById('myChart');
+
+    Chart.register(ChartDataLabels);
+    const myChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['5S', 'Quality', 'Safety'],
+            datasets: [{
+                data: [@ViewBag.S, @ViewBag.CountQuality, @ViewBag.CountSafety], // Các giá trị % từ hàm trên
+                backgroundColor: ['#36a2eb', '#ffcd56', '#1b926c'],
+                barThickness: 100,
+                maxBarThickness: 120
+            }]
+        },
+        options: {
+            plugins: {
+                title: { display: true, text: "TỶ LỆ % OK TRONG THÁNG", font: { size: 18 } },
+                legend: { display: false },
+                datalabels: {
+
+                    anchor: 'end',
+                    align: 'top',
+                    formatter: v => v + '%', // Hiển thị thêm dấu % trên đầu cột
+                    font: { weight: 'bold' }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 110, // Để chừa khoảng trống cho nhãn %
+                    ticks: {
+                        callback: v => v + '%'
+                    }
+                }
+            }
+        }
+    });
+    Chart.register(ChartDataLabels);
+
+    // Hàm khởi tạo biểu đồ dùng chung
+    function createChart(id, title, labels, data, color) {
+        new Chart(document.getElementById(id), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Tỷ lệ OK (%)',
+                    data: data,
+                    backgroundColor: color,
+                    barThickness: 20
+                }]
+            },
+            legend: { display: false },
+            options: {
+                responsive: true,
+                plugins: {
+                    title: { display: true, text: title, font: { size: 16 } },
+                    datalabels: { anchor: 'end', align: 'top', formatter: v => v + '%' }
+                },
+                scales: { y: { beginAtZero: true, max: 115 } }
+            }
+        });
+    }
+
+
+    createChart('chart5S', 'BÁO CÁO 5S',
+        [@Html.Raw(string.Join(",", ((List<Model.EF.DeptRate>)ViewBag.Data5S).Select(x => "'" + x.DeptName + "'")))],
+        [@string.Join(",", ((List<Model.EF.DeptRate>)ViewBag.Data5S).Select(x => x.Percentage))],
+        '#36a2eb');
+
+    createChart('chartQuality', 'BÁO CÁO QUALITY',
+        [@Html.Raw(string.Join(",", ((List<Model.EF.DeptRate>)ViewBag.DataQuality).Select(x => "'" + x.DeptName + "'")))],
+        [@string.Join(",", ((List<Model.EF.DeptRate>)ViewBag.DataQuality).Select(x => x.Percentage))],
+        '#ffcd56');
+
+    createChart('chartSafety', 'BÁO CÁO SAFETY',
+        [@Html.Raw(string.Join(",", ((List<Model.EF.DeptRate>)ViewBag.DataSafety).Select(x => "'" + x.DeptName + "'")))],
+        [@string.Join(",", ((List<Model.EF.DeptRate>)ViewBag.DataSafety).Select(x => x.Percentage))],
+        '#1b926c');
+</script>

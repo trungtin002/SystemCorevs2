@@ -1,0 +1,194 @@
+﻿@model List<Model.EF.SFTP>
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    long idcurrentfolder = ViewBag.idcurrentfolder;
+}
+
+@section jsFooter
+{
+
+}
+<script>
+        $(document).ready(function () {
+            $("#files").change(function () {
+                var data = new FormData();
+                var files = $("#files").get(0).files;
+                for (i = 0; i < files.length; i++) {
+                    data.append("files" + i, files[i]);
+                }
+                if (files.length > 0) {
+                    $.ajax({
+                        type: 'POST',
+                        url: "@Url.Action("uploadFileSFTP/" + @idcurrentfolder)",
+                        data: data,
+                        contentType: false,
+                        processData: false,
+                        success: function (data) {
+                            window.location = '/SFTP/Index2/' + @idcurrentfolder;
+                        },
+                    });
+                }
+            });
+
+            });
+            function CreateNewFolder()
+            {
+                var namef = document.getElementById("folname").value;
+                var desf = document.getElementById("foldes").value;
+                var id = @idcurrentfolder;
+                $.ajax({
+                    url: "/SFTP/createNewFolderSFTP",
+                    data: { id: id, name:namef,des:desf},
+                    dataType: "json",
+                    type: "POST",
+                    success: function (response) {
+                       window.location = '/SFTP/Index2/' + @idcurrentfolder;
+                    }
+                });
+        }
+        function DownLoadFile(id)
+        {
+            $.ajax({
+                url: "/SFTP/DownloadFileSFTP",
+                data: { id: id},
+                dataType: "json",
+                type: "POST",
+                success: function (response) {
+                   window.location = '/SFTP/Index2/' + @idcurrentfolder;
+                }
+            });
+    }
+    function ShowRenameFile(id)
+        {
+        $('#nutrename').attr("data-id", id)
+        }
+</script>
+<div class="card card-primary card-outline">
+    <div class="card-header">
+        <a href="~/SFTP/Index2/0">
+            <div class="btn btn-default btn-file" style="padding: 0 4px; margin: -6px 0; background: none; border: none; ">
+                <img src="/Assets/theme3/dist/img/icon-cloud-home.png" style="height:42px">
+            </div>
+        </a>
+        <div class="btn btn-default btn-file" style="padding: 0 4px; margin: -6px 0; background: none; border: none;">
+            <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" margin: -6px 0; style="height: 42px">
+            <input type='file' id="files" name="item.Files">
+        </div>
+        <div class="btn btn-default btn-file" style="padding: 0 4px; margin: -6px 0; background: none; border: none; " data-toggle="modal" data-target="#modalNewFolder">
+            <img src="/Assets/theme3/dist/img/icon-cloud-newfolder.png" style="height: 42px">
+        </div>
+        <div class="card-tools">
+            <div style="float:left">
+                <div class="input-group " style="width: 200px;float:left;">
+                    <input type="text" value="@ViewBag.SearchString" name="searchString" class="form-control float-right" placeholder="tìm kiếm">
+                    <div class="input-group-append">
+                        <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered table-hover">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th width="80px">Owner</th>
+                            <th width="80px">Last Modified</th>
+                            <th width="80px">Download</th>
+                            <th width="80px">Rename</th>
+                            <th width="80px">Permission</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gvCustomers2">
+                        @if (Model != null)
+                        {
+
+
+                            foreach (var item in Model)
+                            {
+                                if (item.Type == 0)
+                                {
+                                    <tr id="row_@item.ID" title="@item.Note" ondblclick="OpenFoder(@item.ID, 0)" onclick="Property(@item.ID)" class="rows">
+                                        <td><a href="~/SFTP/Index2/@item.ID"><img src="/Assets/theme3/dist/img/icon-cloud-folder.png" style="height: 32px"> &ensp;<span>@item.NameShow</span></a> </td>
+                                        <td>@item.CreateBy</td>
+                                        <td>@item.EditDate.Value.ToString("yy/MM/dd")</td>
+                                        <td style="text-align: center;">-</td>
+                                        <td style="text-align: center;" onclick="ShowRenameFile(@item.ID)" data-toggle="modal" data-target="#modalRenameFolder"> <img src="/Assets/theme3/dist/img/icon-cloud-rename.png" style="height: 32px"></td>
+                                        <td style="text-align: center;" onclick="PermissionFile(@item.ID)"> <img src="/Assets/theme3/dist/img/icon-cloud-permission.png" style="height: 32px"></td>
+                                    </tr>
+                                }
+                                else
+                                {
+
+                                    <tr id="row_@item.ID" title="@item.Note" ondblclick="DownLoad(@item.ID)" onclick="Property(@item.ID)" class="rows">
+                                        <td><img src="/Assets/theme3/dist/img/icon-cloud-document.png" style="height: 32px"> &ensp;<span>@item.Name</span> </td>
+                                        <td>@item.CreateBy</td>
+                                        <td>@item.EditDate.Value.ToString("yy/MM/dd")</td>
+                                        <td style="text-align: center;" onclick="DownLoadFile(@item.ID)"> <img src="/Assets/theme3/dist/img/icon-cloud-download.png" style="height: 32px"></td>
+                                        <td style="text-align: center;" onclick="RenameFile(@item.ID)"> <img src="/Assets/theme3/dist/img/icon-cloud-rename.png" style="height: 32px"></td>
+                                        <td style="text-align: center;" onclick="PermissionFile(@item.ID)"> <img src="/Assets/theme3/dist/img/icon-cloud-permission.png" style="height: 32px"></td>
+                                    </tr>
+                                }
+                            }
+                        }
+                    </tbody>
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalNewFolder" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">New Folder</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <label>Name:</label>
+                    <input class="form-control" id="folname" type="text" value="">
+                </div>
+                <div class="row">
+                    <label>Description:</label>
+                    <input class="form-control" id="foldes" type="text" value="">
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <span class=" btn btn-primary" onclick="CreateNewFolder()" style="width:100%; font-size:20px">Lưu thông tin</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+<div class="modal fade" id="modalRenameFolder" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Rename Folder/File</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <label>New Name:</label>
+                    <input class="form-control" id="namenew" type="text" value="">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <span class="btn btn-primary" id="nutrename" onclick="RenameFolder()" style="width:100%; font-size:20px">Lưu thông tin</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+

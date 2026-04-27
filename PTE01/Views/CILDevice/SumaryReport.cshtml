@@ -1,0 +1,233 @@
+﻿@model PagedList.IPagedList<Model.EF.CILScheduleSumaryReport>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "SumaryReport";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+
+    var uniqueBySet = Model.GroupBy(x => x.SetId).Select(g => g.First()).ToList();
+
+    var total = uniqueBySet.Sum(x => x.TotalSetUp);
+    var pass = uniqueBySet.Sum(x => x.TotalD);
+    var noPass = uniqueBySet.Sum(x => x.TotalKD);
+    var notDo = uniqueBySet.Sum(x => x.TotalKHT);
+    Func<int, string> calcPercent = (val) => total == 0 ? "0.0%" : ((val * 100.0 / total).ToString("0.0") + "%");
+
+    List<Model.EF.CILDevice> devices = ViewBag.Devices;
+    List<SelectListItem> line = new List<SelectListItem>();
+    line.Add(new SelectListItem
+    {
+        Text = "Injection X1",
+        Value = "Injection X1",
+    });
+    line.Add(new SelectListItem
+    {
+        Text = "Injection LH",
+        Value = "Injection LH",
+    });
+    line.Add(new SelectListItem
+    {
+        Text = "Line 1.1",
+        Value = "Line 1.1",
+    });
+    line.Add(new SelectListItem
+    {
+        Text = "Sơn in",
+        Value = "Sơn in",
+    });
+    List<SelectListItem> fatory = new List<SelectListItem>();
+    fatory.Add(new SelectListItem
+    {
+        Text = "Phân Xưởng 1",
+        Value = "Phân Xưởng 1",
+    });
+}
+@section jsFooter
+    {
+    <script src="/Assets/plugin/ckfinder/ckfinder.js"></script>
+    <script src="/Assets/theme3/plugins/datepicker/js/bootstrap-datetimepicker.js"></script>
+    <script src="/Assets/theme3/plugins/datepicker/js/locales/bootstrap-datetimepicker.fr.js" charset="UTF-8"></script>
+
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script>
+    $(document).ready(function () {
+
+        $('.form_datetime').datetimepicker({
+            format: 'mm/dd/yyyy hh:ii',
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+        });
+    });
+
+</script>
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Summary Report</h3>
+            </div>
+            <div class="card-body">
+                <div class="col-md-12">
+                    @using (Html.BeginForm("SumaryReport", "CILDevice", FormMethod.Get))
+                    {
+                        <div class="row">
+                            <div class="col-md-2">
+                                <label>Phân xưởng</label>
+                                <select class="form-control" name="fatory" style="background: #bde78c">
+                                    <option value=""> ---Chọn phân xưởng---</option>
+                                    @foreach (var i in fatory)
+                                    {
+                                        <option value="@i.Value" @(i.Value == ViewBag.Fatory ? "selected" : "")>
+                                            @i.Text
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label>Dây chuyền</label>
+                                <select class="form-control" name="line" style="background: #bde78c">
+                                    <option value=""> ---Chọn dây chuyền---</option>
+                                    @foreach (var i in line)
+                                    {
+                                        <option value="@i.Value" @(i.Value == ViewBag.Line ? "selected" : "")>
+                                            @i.Text
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label>Thiết bị</label>
+                                <select class="form-control" name="device" style="background: #bde78c">
+                                    <option value=""> ---Chọn tên thiết bị---</option>
+                                    @foreach (var i in ViewBag.Devices as List<Model.EF.CILDevice>)
+                                    {
+                                        <option value="@i.DeviceName" @(i.DeviceName == ViewBag.Device ? "selected" : "")>
+                                            @i.DeviceName
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label>Từ ngày</label>
+                                    <div class="input-group date form_datetime" data-link-field="PromisedTime">
+                                        <input class="form-control" type="text" value="@ViewBag.FromDate" name="fromDate" readonly>
+                                        <span class="input-group-addon"><span class="glyphicon glyphicon-remove"></span></span>
+                                        <span class="input-group-addon"><span class="glyphicon glyphicon-th"></span></span>
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                    <input type="hidden" id="PromisedTime" name="fromDate" value="" /><br />
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label>Đến ngày</label>
+                                    <div class="input-group date form_datetime" data-link-field="PromisedTime">
+                                        <input class="form-control" type="text" value="@ViewBag.ToDate" name="toDate" readonly>
+                                        <span class="input-group-addon"><span class="glyphicon glyphicon-remove"></span></span>
+                                        <span class="input-group-addon"><span class="glyphicon glyphicon-th"></span></span>
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                    <input type="hidden" id="PromisedTime" name="toDate" value="" /><br />
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <label>Kết quả</label>
+                                <button type="submit" class="btn btn-success form-control">Xuất</button>
+                            </div>
+                        </div>
+                    }
+
+                </div>
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover">
+                            <thead>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th>Tổng số hạng mục</th>
+                                    <td>@total</td>
+                                    <td>100%</td>
+                                </tr>
+                                <tr>
+                                    <th>Hạng mục đạt</th>
+                                    <td>@pass</td>
+                                    <td>@calcPercent(pass)</td>
+                                </tr>
+                                <tr>
+                                    <th>Hạng mục không đạt</th>
+                                    <td>@noPass</td>
+                                    <td>@calcPercent(noPass)</td>
+                                </tr>
+                                <tr>
+                                    <th>Hạng mục không Hoàn Thành</th>
+                                    <td>@notDo</td>
+                                    <td>@calcPercent(notDo)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Danh sách các hạng mục không hoàn thành và không đạt</h3>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead>
+                            <tr style="background-color: #e9f2ff">
+                                <th>Mã hạng mục</th>
+                                <th>Tên hạng mục</th>
+                                <th>Trạng thái</th>
+                                <th>Người phụ trách</th>
+                                <th>Dây chuyền</th>
+                                <th>Thiết bị</th>
+                                <th>Ngày</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                
+
+                                    <tr>
+                                        <td>@item.SetId</td>
+                                        <td>@item.Component</td>
+                                        <td>
+                                            @item.ResultText
+                                        </td>
+                                        <td>@item.ActionUser</td>
+                                        <td>@item.Line</td>
+                                        <td>@item.DeviceName</td>
+                                        <td>@(item.ActionDate.ToString("dd/MM/yyyy"))</td>
+                                    </tr>
+
+                                
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer clearfix">
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("SumaryReport","CILDevice", new { page, @line = @ViewBag.Line, @fatory = ViewBag.Fatory , @device = ViewBag.Device, @fromDate = ViewBag.FromDate, @toDate = ViewBag.ToDate}))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,90 @@
+﻿
+@model List<Model.EF.BOS1>
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+@section jsFooter
+{
+    <script src="/Scripts/ChangeStatusUser.js"></script>
+}
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title"> @*@{Html.RenderAction("UMViewDetail", "UserManual", new { item = ViewBag.uManual }); }*@Lịch chấm BOS cá nhân</h3>
+                <div class="card-tools">
+                    <div class="btn-group" style="height: 40px;">
+                        <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-toggle="dropdown">
+                            More
+                        </button>
+                        <div class="dropdown-menu float-right" role="menu">
+                            <a href="/BOS/Index2" style="color:black;" class="dropdown-item">Lịch chấm BOS công ty</a>
+                            <a href="/BOS/Index3" style="color:black;" class="dropdown-item">Chi tiết chấm BOS</a>
+                            <a href="/BOS/Import" style="color:black;" class="dropdown-item">Import KH BOS tháng</a>
+                            <a href="/BOS/ReportDeptTracking" style="color:black;" class="dropdown-item">Report tỉ lệ chấm</a>
+                            <a href="/BOS/ReportContent" style="color:black;" class="dropdown-item">Report tổng hành vi</a>
+                            <a href="/BOS/ReportDept" style="color:black;" class="dropdown-item">Report chi tiết hành vi</a>
+                            <a href="/BOSContent/Index" style="color:black;" class="dropdown-item">Danh sách câu hỏi BOS</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <ul class="todo-list">
+                    @foreach (var item in Model)
+                    {
+                    <li>
+
+                        @if (!item.Status)
+                        {
+                            if (item.ActionStatus)
+                            {
+                                <a href="/BOSAction/Infor/@item.ID"><span class="text">@item.PerName chấm (BP @item.DeptName) hạng mục: @item.ContentName</span></a> <br />
+                                <span class="badge badge-success">Đã thực hiện</span>
+                            }
+                            else
+                            {
+                                <a href="/BOSAction/GrantByID/@item.ID"><span class="text">@item.PerName chấm (BP @item.DeptName) hạng mục: @item.ContentName</span></a> <br />
+                                <span class="badge badge-warning">Chưa thực hiện</span>
+                                if(DateTime.Today.AddDays(1)> item.Deadline)
+                                { <span class="badge badge-danger">Đã trễ </span>}
+                            }
+                        }
+                        else
+                        {
+                            <a href=""><span class="text">@item.PerName chấm (BP @item.DeptName) hạng mục: @item.ContentName</span></a> <br />
+                            <span class="badge badge-success">Đã chấm điểm 5S</span>
+                        }
+                        <span style="float:left">
+                            <div class="tooltipImage" style="background: url('@item.ContentID');background-size: 35px;">
+                                <span>
+                                    <img src="@item.ContentID" style="width: 100px;">
+                                    <p>@item.PerID</p>
+                                </span>
+                            </div>
+                        </span>
+                        <span class="badge badge-dark float-right"><i class="fa fa-clock-o"></i>Deadline @item.Deadline.ToString("dd/MM/yyyy") </span>
+                    </li>
+                    }
+
+                </ul>
+             
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+

@@ -1,0 +1,198 @@
+﻿@model PagedList.IPagedList<Model.EF.PInOutCustomerReport>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Report";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+
+    List<Model.View.Dropdownlist2> dropdownlist2 = ViewBag.listdep;
+}
+@section jsFooter{
+
+    <script>
+        $(".date").datepicker();
+        $(".date1").datepicker();
+        $('.select2').select2()
+    </script>
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-primary">
+            <div class="card-header">
+                <h3 class="card-title">
+                    Report
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    @using (Html.BeginForm("Report", "PInOutCus", FormMethod.Get, new { @class = "col-md-12 row" }))
+                    {
+                        <div class="col-md-3">
+                            <label>Search</label>
+                            <input type="text" name="searching" value="@ViewBag.searching" autocomplete="off" class="form-control" />
+                        </div>
+                        <div class="col-md-3">
+                            <label>Chọn bộ phận</label>
+                            <select class="form-control select2" name="type">
+                                <option value=""></option>
+                                @foreach (var item in dropdownlist2)
+                                {
+                                    <option value="@item.ID">@item.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label>Từ ngày:</label>
+                                <div class="input-group mb-3">
+                                    <input type="text" name="fromdate" value="@ViewBag.fromdate" autocomplete="off" class="date form-control" />
+                                    <div class="input-group-append">
+                                        <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label>Đến ngày:</label>
+                                <div class="input-group mb-3">
+                                    <input type="text" name="todate" value="@ViewBag.todate" autocomplete="off" class="date1 form-control" />
+                                    <div class="input-group-append">
+                                        <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <label style="color:red">Tìm:</label>
+                            <button type="submit" class="form-control btn btn-success">🔍</button>
+                        </div>
+                    }
+                    <div class="col-md-4">
+                        <div class="card card-success">
+                            <div class="card-header">
+                                <h3 class="card-title">Tổng số lượng khách ra vào</h3>
+                                <strong>@ViewBag.CountTotal</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card card-danger">
+                            <div class="card-header">
+                                <h3 class="card-title">Đăng ký bổ sung </h3>
+                                <a href="/PInOutCus/Report?searching=CountViolate"><strong>@ViewBag.CountViolate</strong></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card card-danger">
+                            <div class="card-header">
+                                <h3 class="card-title">Thiếu thời gian ra/vào</h3>
+                                <a href="/PInOutCus/Report?searching=CountIsNullCheckIn"><strong>@ViewBag.CountIsNullCheckIn</strong></a>
+                            </div>
+                        </div>
+                    </div>
+                    @foreach (var item in ViewBag.CountPurpose)
+                    {
+                        var purpose = item.GetType().GetProperty("Purpose").GetValue(item, null);
+                        var total = item.GetType().GetProperty("Total").GetValue(item, null);
+
+                        <div class="col-md-2">
+                            <div class="card card-warning">
+                                <div class="card-header">
+                                    <h3 class="card-title">@purpose</h3>
+                                    <a href="/PInOutCus/Report?searching=@purpose"><strong>@total</strong></a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="col-md-12">
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Người tạo</th>
+                                        <th>Bộ phận</th>
+                                        <th>Tên công ty</th>
+                                        <th>Tên khách hàng/NCC</th>
+                                        <th style=" width: 11%;">Thời gian đăng ký</th>
+                                        <th style=" width: 12%;">Thời gian vào thực tế</th>
+                                        <th style=" width: 13%;">Thời gian ra thực tế</th>
+                                        <th style=" width: 6%;">Chi tiết</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td style="text-align:center">@item.ID</td>
+                                            <td>
+                                                @item.CreateName
+                                                <div class="tooltipImage" style="background-image: url('@item.CreateImg');margin-top: 6px; background-size: 35px;">
+                                                    <span>
+                                                        <img src="@item.CreateImg" style="width: 100px;">
+
+                                                    </span>
+                                                </div>
+                                                <p style="margin:0">Created @item.CreateDate.ToString("dd/MM/yyyy")</p>
+                                            </td>
+                                            <td>@item.CreateDep</td>
+                                            <td>@item.CompanyName</td>
+                                            <td>@item.NameCus</td>
+                                            <td style="text-align:center">
+                                                <strong style="color: #0c7c1a;">@item.TimeIn.ToString("dd/MM/yyyy")</strong><br />
+                                                <small><i style="color: #c00;">@item.TimeIn.ToString("HH:mm") -> @item.TimeOut.ToString("HH:mm")</i></small>
+                                            </td>
+                                            <td style="text-align:center">
+                                                @{
+                                                    var hasIn = item.TimeInReal != null;
+                                                }
+                                                <strong style="color:@(hasIn ? "#0c7c1a" : "red")">
+                                                    @(hasIn ? item.TimeInReal.Value.ToString("dd/MM/yyyy") : "Chưa có thông tin")
+                                                </strong><br />
+
+                                                <small>
+                                                    <i style="color:@(hasIn ? "#c00" : "red")">
+                                                        @(hasIn ? item.TimeInReal.Value.ToString("HH:mm") : "Chưa có thông tin")
+                                                    </i>
+                                                </small>
+                                            </td>
+
+                                            <td style="text-align:center">
+                                                @{
+                                                    var hasOut = item.TimeOutReal != null;
+                                                }
+                                                <strong style="color:@(hasOut ? "#0c7c1a" : "red")">
+                                                    @(hasOut ? item.TimeOutReal.Value.ToString("dd/MM/yyyy") : "Chưa có thông tin")
+                                                </strong><br />
+
+                                                <small>
+                                                    <i style="color:@(hasOut ? "#c00" : "red")">
+                                                        @(hasOut ? item.TimeOutReal.Value.ToString("HH:mm") : "Chưa có thông tin")
+                                                    </i>
+                                                </small>
+                                            </td>
+
+                                            <td style="text-align:center">
+                                                <a href="/Pinoutcus/edit/@item.PID"><img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/icon-viewmore.png" /></a>
+                                            </td>
+                                        </tr>
+
+                                    }
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer clearfix">
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("Report", new { page, @searching = @ViewBag.searching, @type = ViewBag.Type, @fromdate = ViewBag.fromdate, @todate = ViewBag.todate }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

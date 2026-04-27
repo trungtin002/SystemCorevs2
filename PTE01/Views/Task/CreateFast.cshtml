@@ -1,0 +1,141 @@
+﻿@model Model.View.TaskFast1
+@{
+    ViewBag.Title = "Grant";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    var dsTag = (List<Model.EF.Tag>)ViewBag.ListTag;
+
+}
+@section jsFooter
+{
+    <script src="/Assets/theme3/plugins/datepicker/js/bootstrap-datetimepicker.js"></script>
+    <script src="/Assets/theme3/plugins/datepicker/js/locales/bootstrap-datetimepicker.fr.js" charset="UTF-8"></script>
+    <script>
+        $(function () {
+            $('.form_datetime').datetimepicker({
+                format: 'mm/dd/yyyy hh:ii',
+                todayBtn: 1,
+                autoclose: 1,
+                todayHighlight: 1,
+            });
+            $('.select2').select2()
+
+        })
+    </script>
+
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script>
+    $(document).ready(function () {
+        $('#sophut').val(30);
+
+        $("#newmember").change(function () {
+            var temp = $("#newmember").val();
+            $('#listTag').val(temp);
+        });
+
+
+    });
+</script>
+<div class="row">
+    <div class="col-md-4"></div>
+    <div class="col-md-4">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h2 class="card-title">Ghi nhận Công việc</h2>
+            </div>
+            @using (Html.BeginForm("CreateFast", "Task", FormMethod.Post))
+            {
+                <div class="card-body">
+
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                    <div class="row">
+                        <div class='col-12'>
+                            <label>Tên công việc</label>
+                            @Html.TextBoxFor(model => model.Subject, new { @class = "form-control" })
+                        </div>
+                     
+                        <div class="col-md-12">
+                            <label class="control-label">Tag/loại công việc <span data-toggle="modal" data-target="#CreateTag"><span class="fa fa-plus" style="color:red"></span></span></label>
+                            <select id="newmember" class="form-control select2" multiple="multiple" data-placeholder="listTag" style="width: 100%;">
+                                @foreach (var tag in dsTag)
+                                {
+                                    <option value="@tag.Name">@tag.Name</option>
+                                }
+                            </select>
+                            <input type="hidden" id="listTag" name="listTag" value="" />
+                        </div>
+                        <div class='col-6'>                           
+                            <div class="form-group">
+                                <label>Thời gian hoàn thành:</label>
+                                <div class="input-group date form_datetime" data-link-field="Deadline">
+                                    <input class="form-control" type="text" name="Deadline" value="@DateTime.Now.ToString("MM/dd/yyyy HH:mm")" readonly>
+                                    <span class="input-group-addon"><span class="glyphicon glyphicon-remove"></span></span>
+                                    <span class="input-group-addon"><span class="glyphicon glyphicon-th"></span></span>
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+              
+                            </div>
+                        </div>
+                        <div class='col-6'>
+                            <label class="control-label">Thời gian thực hiện (phút)</label>
+                            @Html.TextBoxFor(model => model.sophut, new { @class = "form-control", @type = "number" })
+                        </div>
+                        <div class="col-md-12">
+                          
+                                <label class="control-label col-md-12">Ghi chú</label>
+                                @Html.TextAreaFor(model => model.Description, new { @class = "form-control", @rows = "3" })
+                       
+                        </div>
+
+                    </div>
+
+                </div>
+                <div class="card-footer" style="padding-top: 10px">
+                    <button type="submit" class="btn btn-primary" onclick="openNav()" style=" width: 100%; font-size: 18px; height: 50px;">Lưu Thông Tin</button>
+                </div>}
+
+        </div>
+
+
+    </div>
+    <div class="col-md-4"></div>
+</div>
+
+
+<div id="CreateTagForm">
+    <div class="modal fade" id="CreateTag" role="dialog">
+        <div class="modal-dialog" style="max-width: 300px;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" style="width: 50px; font-size: 20px;">&times;</button>
+                    <h4 class="modal-title" style="position: absolute;">Add New Tag</h4>
+                </div>
+                @using (Html.BeginForm("AddTag", "Task", FormMethod.Post))
+                {
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-12">
+                                <label>Name</label>
+                                <input type="text" class="form-control" name="name" id="nametag" />
+                            </div>                            
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button id="createTag" style="background: red; padding: 7px;  color: white;" type="submit">Lưu thông tin</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+

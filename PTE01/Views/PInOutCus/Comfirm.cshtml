@@ -1,0 +1,333 @@
+﻿@model IEnumerable<Model.EF.PInOutCustomerComfirm>
+@{
+    ViewBag.Title = "Comfirm";
+    Layout = "~/Views/Shared/_Theme2.cshtml";
+}
+@section jsFooter{
+
+    <script>
+        $(document).ready(function () {
+
+            $('.date1').datepicker();
+            var search = '@( !string.IsNullOrEmpty(ViewBag.searching) ? ViewBag.searching: 1)';
+            var idCard = '@(ViewBag.IDCard != null ? ViewBag.IDCard.IDCard : "0")';
+
+            if (search === idCard) {
+                openComfirmModal(@(ViewBag.IDCard != null ? ViewBag.IDCard.ID : ""));
+            }
+
+        });
+        $(document).on("click", ".open-editC", function (e) {
+            e.preventDefault();
+            var id = $(this).data("id");
+            console.log(id);
+            openComfirmModal(id);
+        });
+        function openComfirmModal(id) {
+
+        }
+        setTimeout(function () {
+            $(".alert").alert('close');
+        }, 3000);
+    </script>
+
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+}
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="close" data-dismiss="alert">
+            <span>&times;</span>
+        </button>
+    </div>
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h3 class="card-title">
+                    Danh sách khách đến công ty
+
+                </h3>
+
+                <div class="card-tools" style="width:350px">
+                    @using (Html.BeginForm("CheckOut", "PInOutCus", FormMethod.Post))
+                    {
+                        <div class="input-group">
+
+                            <input class="form-control" id="idtag" name="idCard" placeholder="quét thẻ khách ra" type="text" autofocus="autofocus" autocomplete="off" style="font-size: 15px; background: #ffff9d">
+                            <div class="input-group-prepend">
+                                <button type="submit" class="input-group-text" id="inbaocao" style="font-size: 22px;"><i class="fa fa-credit-card" aria-hidden="true"></i></button>
+                            </div>
+                        </div>
+                    }
+
+                </div>
+            </div>
+            <div class="card-body">
+
+                <div class="row">
+                    <div class="col-md-12">
+                        @using (Html.BeginForm("Comfirm", "PInOutCus", FormMethod.Get))
+                        {
+
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <label style="color:red">Nhập thông tin tìm kiếm</label>
+                                    <input type="text" class="form-control" name="searching" value="@ViewBag.searching" placeholder="tên khách, tên công ty,....." />
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label>Thời gian đến:</label>
+                                        <div class="input-group mb-3">
+                                            <input type="text" id="ProductionDate" name="date" value="@(ViewBag.date != null ? ViewBag.date.ToString("MM/dd/yyyy") : "")" autocomplete="off" class="date1 form-control" />
+                                            <div class="input-group-append">
+                                                <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <label>Tìm:</label>
+                                    <button type="submit" class="btn btn-success form-control">🔍</button>
+                                </div>
+                            </div>
+
+                        }
+
+                    </div>
+                    <div class="col-md-12">
+                        <ul class="nav nav-tabs" id="cusTab" role="tablist">
+                            <li class="nav-item">
+                                <a class="nav-link active" data-toggle="tab" href="#tab-all" role="tab">
+                                    Tất cả
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-toggle="tab" href="#tab-notin" role="tab">
+                                    Chưa vào
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-toggle="tab" href="#tab-in" role="tab">
+                                    Đã vào
+                                </a>
+                            </li>
+                        </ul>
+                        <div class="tab-content mt-3">
+
+                            <!-- TAB TẤT CẢ -->
+                            <div class="tab-pane fade show active" id="tab-all" role="tabpanel">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered" style="text-align:center">
+                                        <thead>
+                                            <tr>
+                                                <th width="4%">Mã số</th>
+                                                <th style="text-align:left">Tên khách hàng</th>
+
+                                                <th>Nơi tiếp khách</th>
+                                                <th width="6%">Thời gian</th>
+                                                <th>Thời gian thực</th>
+                                                <th width="14%">Người gặp</th>
+                                                <th width="21%">Xác nhận</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in Model)
+                                            {
+                                                <tr>
+                                                    <td>@item.ID</td>
+                                                    <td style="text-align:left">@item.NameCus - <strong style="color: #0c7c1a">@item.CompanyName</strong></td>
+                                                    <td>@item.PlaceReception</td>
+                                                    <td>
+                                                        <strong style="color: #0c7c1a;">@item.TimeIn.ToString("dd/MM/yyyy")</strong><br />
+                                                        <small><i style="color: #c00;">@item.TimeIn.ToString("HH:mm") -> @item.TimeOut.ToString("HH:mm")</i></small>
+                                                    </td>
+                                                    <td>
+                                                        @if (item.TimeInReal != null)
+                                                        {
+                                                            <strong style="color:#0c7c1a;">
+                                                                @item.TimeInReal.Value.ToString("dd/MM/yyyy")
+                                                            </strong>
+                                                            <br />
+                                                            <small>
+                                                                <i style="color:#c00;">
+                                                                    @item.TimeInReal.Value.ToString("HH:mm")
+                                                                    ->
+                                                                    @(item.TimeOutReal != null ? item.TimeOutReal.Value.ToString("HH:mm") : "")
+                                                                </i>
+                                                            </small>
+                                                        }
+                                                        else
+                                                        {
+                                                            <strong style="color:#0c7c1a;"></strong>
+                                                        }
+                                                    </td>
+
+                                                    <td>
+                                                        <strong style="color: #0c7c1a;">@item.CreateName</strong><br />
+                                                        <span>@item.CreateDep - SĐT: <span style="font-weight:bold; ">@item.CreatePhoneNumber</span></span>
+                                                    </td>
+                                                    <td>
+                                                        <a class="form-control btn btn-danger" href="/Pinoutcus/DetailComfirm/@item.ID">Xác nhận RA/VÀO</a>
+                                                    </td>
+
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- TAB CHƯA VÀO -->
+                            <div class="tab-pane fade" id="tab-notin" role="tabpanel">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered" style="text-align:center">
+                                        <thead>
+                                            <tr>
+                                                <th width="4%">Mã số</th>
+                                                <th style="text-align:left">Tên khách hàng</th>
+
+                                                <th>Nơi tiếp khách</th>
+                                                <th width="6%">Thời gian</th>
+                                                <th>Thời gian thực</th>
+                                                <th width="14%">Người gặp</th>
+                                                <th width="21%">Xác nhận</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in Model.Where(x => x.TimeInReal == null))
+                                            {
+                                                <tr>
+                                                    <td>@item.ID</td>
+                                                    <td style="text-align:left">@item.NameCus - <strong style="color: #0c7c1a">@item.CompanyName</strong></td>
+                                                    <td>@item.PlaceReception</td>
+                                                    <td>
+                                                        <strong style="color: #0c7c1a;">@item.TimeIn.ToString("dd/MM/yyyy")</strong><br />
+                                                        <small><i style="color: #c00;">@item.TimeIn.ToString("HH:mm") -> @item.TimeOut.ToString("HH:mm")</i></small>
+                                                    </td>
+                                                    <td>
+                                                        @if (item.TimeInReal != null)
+                                                        {
+                                                            <strong style="color:#0c7c1a;">
+                                                                @item.TimeInReal.Value.ToString("dd/MM/yyyy")
+                                                            </strong>
+                                                            <br />
+                                                            <small>
+                                                                <i style="color:#c00;">
+                                                                    @item.TimeInReal.Value.ToString("HH:mm")
+                                                                    ->
+                                                                    @(item.TimeOutReal != null ? item.TimeOutReal.Value.ToString("HH:mm") : "")
+                                                                </i>
+                                                            </small>
+                                                        }
+                                                        else
+                                                        {
+                                                            <strong style="color:#0c7c1a;"></strong>
+                                                        }
+                                                    </td>
+
+                                                    <td>
+                                                        <strong style="color: #0c7c1a;">@item.CreateName</strong><br />
+                                                        <span>@item.CreateDep - SĐT: <span style="font-weight:bold; ">@item.CreatePhoneNumber</span></span>
+                                                    </td>
+                                                    <td>
+                                                        <a class="form-control btn btn-danger" href="/Pinoutcus/DetailComfirm/@item.ID">Xác nhận RA/VÀO</a>
+                                                    </td>
+
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- TAB ĐÃ VÀO -->
+                            <div class="tab-pane fade" id="tab-in" role="tabpanel">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered" style="text-align:center">
+                                        <thead>
+                                            <tr>
+                                                <th width="4%">Mã số</th>
+                                                <th style="text-align:left">Tên khách hàng</th>
+
+                                                <th>Nơi tiếp khách</th>
+                                                <th width="6%">Thời gian</th>
+                                                <th>Thời gian thực</th>
+                                                <th width="14%">Người gặp</th>
+                                                <th width="21%">Xác nhận</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in Model.Where(x => x.TimeInReal != null && x.TimeOutReal == null))
+                                            {
+                                                <tr>
+                                                    <td>@item.ID</td>
+                                                    <td style="text-align:left">@item.NameCus - <strong style="color: #0c7c1a">@item.CompanyName</strong></td>
+                                                    <td>@item.PlaceReception</td>
+                                                    <td>
+                                                        <strong style="color: #0c7c1a;">@item.TimeIn.ToString("dd/MM/yyyy")</strong><br />
+                                                        <small><i style="color: #c00;">@item.TimeIn.ToString("HH:mm") -> @item.TimeOut.ToString("HH:mm")</i></small>
+                                                    </td>
+                                                    <td>
+                                                        @if (item.TimeInReal != null)
+                                                        {
+                                                            <strong style="color:#0c7c1a;">
+                                                                @item.TimeInReal.Value.ToString("dd/MM/yyyy")
+                                                            </strong>
+                                                            <br />
+                                                            <small>
+                                                                <i style="color:#c00;">
+                                                                    @item.TimeInReal.Value.ToString("HH:mm")
+                                                                    ->
+                                                                    @(item.TimeOutReal != null ? item.TimeOutReal.Value.ToString("HH:mm") : "")
+                                                                </i>
+                                                            </small>
+                                                        }
+                                                        else
+                                                        {
+                                                            <strong style="color:#0c7c1a;"></strong>
+                                                        }
+                                                    </td>
+
+                                                    <td>
+                                                        <strong style="color: #0c7c1a;">@item.CreateName</strong><br />
+                                                        <span>@item.CreateDep - SĐT: <span style="font-weight:bold; ">@item.CreatePhoneNumber</span></span>
+                                                    </td>
+                                                    <td>
+                                                        <a class="form-control btn btn-danger" href="/Pinoutcus/DetailComfirm/@item.ID">Xác nhận RA/VÀO</a>
+                                                    </td>
+
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="comfirmModal" tabindex="-1" role="dialog" aria-labelledby="confirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document" style=" height: 100%;">
+        <div class="modal-content" style=" height: 100%;">
+            <div class="modal-header">
+                <h5 class="modal-title" id="eidtMModalLabel">Xác nhận từ bảo vệ</h5>
+                <button type="button" class="close" data-dismiss="modal" style="width: 70px; font-size: 20px;"><i class="fa fa-2x fa-times-circle-o" style=" color: #dc3545;"></i></button>
+            </div>
+            <div class="modal-body">
+                <div id="comfirmModalForm">
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

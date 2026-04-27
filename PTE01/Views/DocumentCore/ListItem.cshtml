@@ -1,0 +1,152 @@
+﻿@model PagedList.IPagedList<Model.View.Dropdownlist2>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "ListItem";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    List<Model.EF.DocumentCoreGroup> listGroup = ViewBag.listGroup;
+    List<Model.EF.ItemSimilar> itemSimilars = ViewBag.docItem;
+    List<Model.EF.DocumentCoreOfficial> documentCoreOfficials = ViewBag.docOfficial;
+    List<Model.EF.DocumentCoreOfficialItem> items = ViewBag.docOfficialItem;
+
+}
+@section jsFooter{
+    <script>
+        $(document).ready(function () {
+           
+            $('form').submit(function (e) {
+                var searchValue = $('#searching').val().trim();
+
+                if (searchValue.length > 0 && searchValue.length < 5) {
+                    alert("Vui lòng nhập từ khóa tìm kiếm ít nhất 5 ký tự.");
+                    e.preventDefault(); 
+                    return false;
+                }
+            });
+        });
+    </script>
+    }
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Danh sách Item/</h3>
+                <div class="card-tools" style="display:flex">
+                    @using (Html.BeginForm("ListItem", "DocumentCore", FormMethod.Get))
+                    {
+                        <div class="input-group mb-3">
+                            <input type="text" name="searching" id="searching" class="form-control" placeholder="Tìm kiếm....." />
+                            <div class="input-group-append">
+                                <button class="btn btn-outline-secondary" type="submit" style="font-size:16px">🔍</button>
+                            </div>
+                        </div>
+                    }
+                    <div class="btn-group" style="height: 40px; margin-left: 5px;">
+                        <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-toggle="dropdown">
+                            <i class="fa fa-filter" style="font-size: 22px;"></i>
+                        </button>
+                        <div class="dropdown-menu float-right" role="menu">
+                            <a class="dropdown-item" href="/DocumentCore/ListItem?searching=all">Xem tất cả</a>
+            
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th>Mã ERP</th>
+                                <th style=" width: 30%;">Mã SP</th>
+                                @foreach (var item in listGroup.Where(x => x.Group1 == "PR"))
+                                {
+                                    <th style="width:5%">@item.Type3</th>
+                                }
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                var checkItem = itemSimilars.FirstOrDefault(x => x.ItemID2.Contains(item.ID) || x.ItemID1.Contains(item.ID));
+                                var checkItem1 = items.FirstOrDefault(x => x.ItemID.Contains(item.ID));
+
+                                <tr>
+                                    <td>@item.ID</td>
+                                    <td>@item.Name</td>
+                                    @foreach (var a in listGroup.Where(x => x.Group1 == "PR"))
+                                    {
+                                        if (checkItem != null)
+                                        {
+
+                                            bool checkGroup = !string.IsNullOrEmpty(checkItem.DocGroupID) && checkItem.DocGroupID.Contains(a.ID.ToString());
+                                            bool checkOff = documentCoreOfficials != null && documentCoreOfficials.FirstOrDefault(x => x.ItemID == item.ID && x.GroupID == a.ID) != null;
+                                            bool checkSimilar = checkItem != null && documentCoreOfficials != null && documentCoreOfficials.FirstOrDefault(x => x.ItemID == checkItem.ItemID1 && x.GroupID == a.ID) != null;
+
+                                            bool checkDoc = checkOff || checkSimilar;
+
+                                            if (checkGroup)
+                                            {
+                                                if (checkDoc)
+                                                {
+
+                                                    <td style="text-align:center">✅</td>
+                                                }
+                                                else
+                                                {
+                                                    <td style="text-align:center">❌</td>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <td></td>
+                                            }
+
+                                        }
+                                        else if (checkItem1 != null)
+                                        {
+
+                                            bool checkGroup = !string.IsNullOrEmpty(checkItem1.DocId) && checkItem1.DocId.Contains(a.ID.ToString());
+                                            bool checkOff = documentCoreOfficials != null && documentCoreOfficials.FirstOrDefault(x => x.ItemID == item.ID && x.GroupID == a.ID) != null;
+
+
+                                            if (checkGroup)
+                                            {
+                                                if (checkOff)
+                                                {
+
+                                                    <td style="text-align:center">✅</td>
+                                                }
+                                                else
+                                                {
+                                                    <td style="text-align:center">❌</td>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <td></td>
+                                            }
+
+                                        }
+                                        else
+                                        {
+                                            <td></td>
+                                        }
+                                    }
+
+                                </tr>
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer clearfix">
+                @*<a class="btn btn-sm btn-info float-left" href="/Personal/Create"><i class="fa fa-plus"></i> Thêm mới</a>*@
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("Index", new { page, @searchString = @ViewBag.SearchString }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

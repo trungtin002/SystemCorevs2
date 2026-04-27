@@ -1,0 +1,743 @@
+﻿@model Model.EF.Task
+@{
+    ViewBag.Title = "Edit";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    List<string> mTag = new List<string>();
+    if (!string.IsNullOrEmpty(Model.Tag)) { mTag = Model.Tag.Split(',').ToList(); }
+    List<Model.View.TaskView1> listchild = ViewBag.listchild;
+    var dsTag = (List<Model.EF.Tag>)ViewBag.ListTag;
+
+
+
+
+
+    int taskc1 = 0; int taskc2 = 0;
+    foreach (var item in listchild)
+    {
+        if (item.Canceled == false && item.Paused == false)
+        { taskc2 = taskc2 + 1; }
+        if (item.Finish == true)
+        { taskc1 = taskc1 + 1; }
+    }
+    string tab = ViewBag.tab;
+    var listU = (IEnumerable<Model.View.UserView2>)ViewBag.listUser;
+    var nguoitao = (bool)ViewBag.creater;
+    var nguoithuchien = (bool)ViewBag.nguoithuchien;
+    var nguoinhan = new List<SelectListItem>();
+    nguoinhan.Add(new SelectListItem
+    {
+        Text = "Chọn Người Thực Hiện",
+        Value = "none",
+        Selected = true
+    });
+    foreach (var item in listU)
+    {
+        nguoinhan.Add(new SelectListItem
+        {
+            Text = item.FullName,
+            Value = item.UserName,
+        });
+    }
+    var selTag = new List<SelectListItem>();
+    foreach (var item in dsTag)
+    {
+        selTag.Add(new SelectListItem
+        {
+            Text = item.Name,
+            Value = item.Name,
+        });
+    }
+    List<SelectListItem> loai = new List<SelectListItem>();
+    loai.Add(new SelectListItem
+    {
+        Text = "Định kỳ",
+        Value = "0",
+        Selected = true
+    });
+    loai.Add(new SelectListItem
+    {
+        Text = "Phát sinh",
+        Value = "1",
+    });
+    List<SelectListItem> danhgia = new List<SelectListItem>();
+    danhgia.Add(new SelectListItem
+    {
+        Text = "chưa đánh giá",
+        Value = "0",
+        Selected = true
+    });
+    danhgia.Add(new SelectListItem
+    {
+        Text = "Không đạt (1 điểm)",
+        Value = "1",
+    });
+
+    danhgia.Add(new SelectListItem
+    {
+        Text = "Cần cố gắng (2 điểm)",
+        Value = "2",
+    });
+
+    danhgia.Add(new SelectListItem
+    {
+        Text = "Đạt yêu cầu (3 điểm)",
+        Value = "3",
+        Selected = true
+    });
+    danhgia.Add(new SelectListItem
+    {
+        Text = "Vượt yêu cầu (4 điểm)",
+        Value = "4",
+    });
+    List<SelectListItem> tytrong = new List<SelectListItem>();
+    tytrong.Add(new SelectListItem
+    {
+        Text = "(1 điểm)không Quan trọng và không gấp",
+        Value = "1",
+        Selected = true
+    });
+    tytrong.Add(new SelectListItem
+    {
+        Text = "(2 điểm)Quan trọng hoặc Cần gấp",
+        Value = "2",
+    });
+    tytrong.Add(new SelectListItem
+    {
+        Text = "(3 điểm)Quan trọng và Cần gấp",
+        Value = "3",
+    });
+}
+@section jsFooter
+{
+    <script src="/Assets/plugin/ckfinder/ckfinder.js"></script>
+    <script src="/Scripts/TaskUpdateDeadline.js"></script>
+    <script src="/Scripts/TaskCreateChild.js"></script>
+    <script src="/Assets/theme3/plugins/datepicker/js/bootstrap-datetimepicker.js"></script>
+    <script src="/Assets/theme3/plugins/datepicker/js/locales/bootstrap-datetimepicker.fr.js" charset="UTF-8"></script>
+    <script src="/Assets/theme3/plugins/ionslider/ion.rangeSlider.min.js"></script>
+    <!-- Bootstrap slider -->
+    <script src="/Assets/theme3/plugins/bootstrap-slider/bootstrap-slider.js"></script>
+    <script>
+        $(function () {
+
+            $('.form_datetime').datetimepicker({
+                format: 'mm/dd/yyyy hh:ii',
+                todayBtn: 1,
+                autoclose: 1,
+                todayHighlight: 1,
+            });
+            $('.select2').select2()
+
+            $('input[type="checkbox"].flat-green, input[type="radio"].flat-green').iCheck({
+                checkboxClass: 'icheckbox_flat-green',
+                radioClass: 'iradio_flat-green'
+            })
+            $('input[type="checkbox"].flat-red, input[type="radio"].flat-red').iCheck({
+                checkboxClass: 'icheckbox_flat-red',
+                radioClass: 'iradio_flat-red'
+            })
+            $('#Rate').ionRangeSlider({
+                min: 0,
+                from: @Model.Rate,
+                max: 100,
+                type: 'single',
+                step: 10,
+                postfix: ' %',
+
+            })
+
+        })
+    </script>
+
+
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script>
+    $(document).ready(function () {
+        $('#Tag').val($("#selectTag").val());
+        $("#selectTag").change(function () {
+            $('#Tag').val($("#selectTag").val());
+        });
+
+
+    });
+</script>
+<script>
+    $(document).ready(function () {
+                @if (tab == "tab2")
+                {
+                  <text>
+                    $('#vtab2').addClass("active");
+                    $('#tab_2').addClass("active");
+                   </text>
+                }
+                else
+                {
+                     if (tab == "tab3")
+                    {
+                      <text>
+                        $('#vtab3').addClass("active");
+                        $('#tab_3').addClass("active");
+                       </text>
+                    }
+                      else
+                        {
+                             if (tab == "tab4")
+                            {
+                              <text>
+                                $('#vtab4').addClass("active");
+                                $('#tab_4').addClass("active");
+                               </text>
+                             }
+                             else
+                            {
+                                 <text>
+                                $('#vtab1').addClass("active");
+                                $('#tab_1').addClass("active");
+                               </text>
+                            }
+                        }
+                }
+
+
+            });
+</script>
+
+
+<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+<script type="text/javascript">
+    google.charts.load("current", { packages: ["timeline"] });
+    google.charts.setOnLoadCallback(drawChart);
+    function drawChart() {
+
+        var container = document.getElementById('example5.2');
+        var chart = new google.visualization.Timeline(container);
+        var dataTable = new google.visualization.DataTable();
+
+        dataTable.addColumn({ type: 'string', id: 'Room' });
+        dataTable.addColumn({ type: 'string', id: 'Name' });
+        dataTable.addColumn({ type: 'date', id: 'Start' });
+        dataTable.addColumn({ type: 'date', id: 'End' });
+        dataTable.addRows([
+            ['Magnolia Room', 'CSS Fundamentals', new Date(0, 0, 0, 12, 0, 0), new Date(0, 0, 0, 14, 0, 0)],
+            ['Magnolia Room', 'Intro JavaScript', new Date(0, 0, 0, 14, 30, 0), new Date(0, 0, 0, 16, 0, 0)],
+            ['Magnolia Room', 'Advanced JavaScript', new Date(0, 0, 0, 16, 30, 0), new Date(0, 0, 0, 19, 0, 0)],
+            ['Gladiolus Room', 'Intermediate Perl', new Date(0, 0, 0, 12, 30, 0), new Date(0, 0, 0, 14, 0, 0)],
+            ['Gladiolus Room', 'Advanced Perl', new Date(0, 0, 0, 14, 30, 0), new Date(0, 0, 0, 16, 0, 0)],
+            ['Gladiolus Room', 'Applied Perl', new Date(0, 0, 0, 16, 30, 0), new Date(0, 0, 0, 18, 0, 0)],
+            ['Petunia Room', 'Google Charts', new Date(0, 0, 0, 12, 30, 0), new Date(0, 0, 0, 14, 0, 0)],
+            ['Petunia Room', 'Closure', new Date(0, 0, 0, 14, 30, 0), new Date(0, 0, 0, 16, 0, 0)],
+            ['Petunia Room', 'App Engine', new Date(0, 0, 0, 16, 30, 0), new Date(0, 0, 0, 18, 30, 0)]]);
+
+        var options = {
+            colors: ['#cbb69d', '#603913', '#c69c6e'],
+            timeline: {
+                rowLabelStyle: { fontName: 'Helvetica', fontSize: 24, color: '#603913' },
+                barLabelStyle: { fontName: 'Garamond', fontSize: 14 }
+            }
+        };
+
+        chart.draw(dataTable, options);
+    }
+</script>
+
+
+<link rel="stylesheet" href="/Assets/theme3/plugins/ionslider/ion.rangeSlider.css">
+<!-- ion slider Nice -->
+<link rel="stylesheet" href="/Assets/theme3/plugins/ionslider/ion.rangeSlider.skinNice.css">
+<!-- bootstrap slider -->
+<link rel="stylesheet" href="/Assets/theme3/plugins/bootstrap-slider/slider.css">
+<div class="row">
+    <div class="col-12">
+        <!-- Custom Tabs -->
+        <div class="card">
+            <div class="d-flex p-0" style="background: #fbf7f7; border-bottom: 4px solid #ccc;">
+                <h3 class="card-title" style="padding: 10px; font-weight: bold; color: #007bff;">Task </h3>
+                <ul class="nav nav-pills ml-auto p-0">
+                    <li class="nav-item"><a class="nav-link" id="vtab1" href="#tab_1" data-toggle="tab">Detail</a></li>
+                    <li class="nav-item"><a class="nav-link" id="vtab2" href="#tab_2" data-toggle="tab">Child <span class="badge bg-danger">@taskc1/@taskc2</span></a></li>
+                    <li class="nav-item"><a class="nav-link" id="vtab3" href="#tab_3" data-toggle="tab">Material</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="vtab5" href="#tab_4" data-toggle="tab" style="height: 40px;">
+                            <span style="position: relative; top: -10px;">
+                                @if (ViewBag.socomment > 0)
+                                {<img class="rung" src="~/Assets/theme3/dist/img/icon-commentall2.png" style="height: 40px; padding-right: 0px;" />}
+                                else
+                                {<img src="~/Assets/theme3/dist/img/icon-commentall2.png" style="height: 40px; padding-right: 0px;" />}
+                                <span class="badge badge-danger" style=" margin-left: -7px; font-size: 14px; ">@ViewBag.socomment</span>
+                                Comment
+                            </span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-body">
+                <div class="tab-content">
+                    <div class="tab-pane" id="tab_1">
+                        @using (Html.BeginForm("Edit", "Task", FormMethod.Post))
+                        {
+                            @Html.AntiForgeryToken()
+                            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card card-primary">
+                                        <div class="card-header">
+                                            <h3 class="card-title">Nội dung nhiệm Vụ</h3>
+                                        </div>
+
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="form-group">
+                                                        <label class="control-label col-md-12">Tên Công Việc</label>
+                                                        @Html.TextBoxFor(model => model.Subject, new { @class = "form-control" })
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-12">
+                                                    <div class="form-group">
+                                                      
+                                                        <label class="control-label">Tag/loại công việc <span data-toggle="modal" data-target="#CreateTag"><span class="fa fa-plus" style="color:red"></span></span></label>
+                                                        <select id="selectTag" class="form-control select2" multiple="multiple" data-placeholder="Empty" style="width: 100%;">
+                                                            @if (dsTag != null)
+                                                            {
+                                                                foreach (var item in dsTag)
+                                                                {
+                                                                    if (mTag.Contains(item.Name) == true)
+                                                                    {
+                                                                        <option value="@item.Name" selected>@item.Name</option>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <option value="@item.Name">@item.Name</option>
+                                                                    }
+                                                                }
+                                                            }
+                                                        </select>
+                                                        <input type="hidden" id="Tag" name="Tag" value="" />
+                                                    </div>
+                                               
+                                                </div>
+                                                <div class="col-md-7">
+                                                    <div class="form-group">
+                                                        <label class="control-label col-md-12">Owner</label>
+                                                        @Html.DropDownListFor(model => model.Owner, nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })
+                                                    </div>
+                                                </div>
+                                                <div class='col-md-5 col-6'>
+                                                    <label class="control-label">Tỷ trọng</label>
+                                                    @Html.DropDownListFor(model => model.Proportion, tytrong, new { @class = "form-control", })
+
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label>Ngày bắt đầu:</label><span style="font-size:12px; color:red; font-style:italic">(task owner)</span>
+                                                        <div class="input-group date form_datetime" data-link-field="StartDate">
+                                                            @if (@Model.StartDate != null)
+                                                            {<input class="form-control" style="background: #c7f9d3;" type="text" value='@Model.StartDate.Value.ToString("MM/dd/yyyy HH:mm")' readonly>}
+                                                            else
+                                                            { <input class="form-control" type="text" value='' readonly>}
+                                                            <span class="input-group-addon"><span class="glyphicon glyphicon-remove"></span></span>
+                                                            <span class="input-group-addon"><span class="glyphicon glyphicon-th"></span></span>
+                                                            <div class="input-group-prepend">
+                                                                <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                                            </div>
+                                                        </div>
+                                                        @Html.TextBoxFor(model => model.StartDate, new { @class = "form-control", @type = "hidden" })
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label>Deadline: <span data-toggle="tooltip" title="@Model.LogDL"><i class="fa fa-info-circle"></i></span></label>
+                                                        <div class="input-group mb-3">
+                                                            <input type="text" class="form-control" style="background: #9bc7f7;" value="@Model.Deadline.ToString("MM/dd/yyyy HH:mm")" readonly>
+
+                                                            <div class="input-group-append" data-toggle="modal" data-target="#toolModal">
+                                                                <span class="input-group-text"><i class="fa fa-edit"></i></span>
+                                                            </div>
+
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                @if (nguoitao)
+                                                {
+                                                    <div class='col-md-8'>
+                                                        <label class="control-label">Đính kèm file</label>
+                                                        <div class='input-group'>
+                                                            @Html.TextBoxFor(model => model.File1, new { @class = "form-control", @style = "background: #c2c7d0;", @placeholder = "chọn file..." })
+                                                            <div class=" input-group-append">
+                                                                <span class="input-group-text">
+                                                                    <a id="btnSelectFile" href="#"><span class="fa fa-file"></span></a>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <script>
+                                                        $('#btnSelectFile').on('click', function (e) {
+                                                            e.preventDefault();
+                                                            var finder = new CKFinder();
+                                                            finder.selectActionFunction = function (url) {
+                                                                $('#File1').val(url);
+                                                                $('#btnViewFile').attr("href", $('#File1').val());
+                                                            };
+                                                            finder.popup();
+                                                        })
+                                                    </script>
+                                                }
+                                                <div class='col-md-4'>
+                                                    <label class="control-label">.</label><br />
+                                                    @if (Model.File1 != null)
+                                                    {<a href="@Model.File1" target="_blank" style="font-size:20px"><i class="fa fa-download"></i> Download File</a>}
+                                                    else
+                                                    { <b><i class="fa fa-file"></i> Không có File đính kèm</b>}
+
+                                                </div>
+                                                <div class="col-md-12">
+                                                    <div class="form-group">
+                                                        <label class="control-label col-md-12">Diễn giải chi tiết</label>
+                                                        @Html.TextAreaFor(model => model.Description, new { @class = "form-control", @rows = "8" })
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                            <div>
+
+                                            </div>
+
+                                            <div class="row float-right">
+                                                <div class="form-group">
+                                                    <label>
+                                                        @Html.CheckBoxFor(model => model.Paused, new { @class = "flat-red" })
+                                                        Tạm ngưng nhiệm vụ
+                                                    </label>
+                                                    <label>
+                                                        @Html.CheckBoxFor(model => model.Canceled, new { @class = "flat-red" })
+                                                        Hủy nhiệm vụ
+                                                    </label>
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+                                        <div class="card-footer">
+                                            <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 18px;">Lưu thông tin</button>
+                                        </div>
+                                    </div>
+
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card card-success">
+                                        <div class="card-header">
+                                            <h3 class="card-title">Nội dung thực hiện</h3>
+                                        </div>
+
+                                        <div class="card-body">
+
+                                            <div class="row">
+
+                                                <div class="col-md-12">
+                                                    <label class="control-label"> Tiến độ</label>
+                                                    <input id="Rate" type="text" name="Rate" class="form-control">
+                                                </div>
+                                                @if (nguoithuchien)
+                                                {
+                                                    <div class='col-md-8'>
+                                                        <label class="control-label">Đính kèm file</label>
+                                                        <div class='input-group'>
+                                                            @Html.TextBoxFor(model => model.File2, new { @class = "form-control", @style = "background: #c2c7d0;", @placeholder = "chọn file..." })
+                                                            <div class=" input-group-append">
+                                                                <span class="input-group-text">
+                                                                    <a id="btnSelectFile2" href="#"><span class="fa fa-file"></span></a>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <script>
+                                                        $('#btnSelectFile2').on('click', function (e) {
+                                                            e.preventDefault();
+                                                            var finder = new CKFinder();
+                                                            finder.selectActionFunction = function (url) {
+                                                                $('#File2').val(url);
+                                                                $('#btnViewFile').attr("href", $('#File2').val());
+                                                            };
+                                                            finder.popup();
+                                                        })
+                                                    </script>
+                                                }
+                                                <div class='col-md-4'>
+                                                    <label class="control-label"> .</label><br />
+                                                    @if (Model.File2 != null)
+                                                    {<a href="@Model.File2" target="_blank" style="font-size:20px"><i class="fa fa-download"></i> Download File</a>}
+                                                    else
+                                                    { <b><i class="fa fa-file"></i> Không có File đính kèm</b>}
+
+                                                </div>
+                                                <div class="col-md-12">
+                                                    <div class="form-group">
+                                                        <label class="control-label col-md-12">Ghi chú thực hiện</label>
+                                                        @Html.TextAreaFor(model => model.Note, new { @class = "form-control", @rows = "9" })
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="form-group">
+                                                        <label>
+                                                            @Html.CheckBoxFor(model => model.Refuse, new { @class = "flat-red" })
+                                                            Từ chối
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="form-group">
+                                                        <label>
+                                                            @Html.CheckBoxFor(model => model.Finish, new { @class = "flat-green" })
+                                                            Đã hoàn thành
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                @if (nguoitao)
+                                                {
+                                                    <div class="col-md-6">
+                                                        <div class="form-group">
+                                                            <label>Ngày hoàn thành:<span style="font-size:12px; color:red; font-style:italic">(task creator)</span></label>
+                                                            <div class="input-group date form_datetime" data-link-field="StartDate">
+                                                                @if (@Model.FinishDate != null)
+                                                                {<input class="form-control" id="FinishDate" style="background: #9bc7f7;" name="FinishDate" type="text" value='@Model.FinishDate.Value.ToString("MM/dd/yyyy HH:mm")' readonly>}
+                                                                else
+                                                                { <input class="form-control" id="FinishDate" style="background: #9bc7f7;" name="FinishDate" type="text" value='' readonly>}
+                                                                <span class="input-group-addon"><span class="glyphicon glyphicon-remove"></span></span>
+                                                                <span class="input-group-addon"><span class="glyphicon glyphicon-th"></span></span>
+                                                                <div class="input-group-prepend">
+                                                                    <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                                                </div>
+                                                            </div>
+                                                            @Html.TextBoxFor(model => model.FinishDate, new { @class = "form-control", @type = "hidden" })
+                                                        </div>
+                                                    </div>
+                                                }
+                                                <div class='col-md-6 col-12'>
+                                                    <label class="control-label">Đánh giá kết quả<span style="font-size:12px; color:red; font-style:italic">(task creator)</span></label>
+                                                    @Html.DropDownListFor(model => model.Imqualified, danhgia, new { @class = "form-control", })
+
+                                                </div>
+                                                <div class="col-md-12">
+                                                    <div class="form-group">
+                                                        <label class="control-label col-md-12">Ghi chú đánh giá kết quả<span style="font-size:12px; color:red; font-style:italic">(task creator)</span></label>
+                                                        @Html.TextAreaFor(model => model.Review, new { @class = "form-control", @rows = "2" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="card-footer">
+                                            <button type="submit" class="btn btn-success"style="width: 100%; font-size: 18px;">Lưu thông tin</button>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+                            </div>
+                        }
+
+                    </div>
+                    <!-- /.tab-pane -->
+                    <div class="tab-pane" id="tab_2">
+                        <ul class="todo-list">
+                            <li>
+                                <a href="/Task/Create" data-toggle="modal" data-target="#toolModalC">Thêm nhiệm con mới<i class="fa fa-plus-circle" style="font-size: 20px; color: red"></i></a>
+
+                            </li>
+                            @foreach (var item in listchild)
+                            {
+                                @MyHelper.ViewTaskinTask(item, null)
+                            }
+
+                        </ul>
+                    </div>
+                    <!-- /.tab-pane -->
+                    <div class="tab-pane" id="tab_3">
+                        @if (Model.IDPro != null)
+                        {
+                            Html.RenderAction("PartialViewAll", "MaterialUsed", new { typelink = "/Task/Edit/", typeid = Model.ID, typeid2 = Model.IDPro.Value });
+                        }
+                        else
+                        {
+                            Html.RenderAction("PartialViewAll", "MaterialUsed", new { typelink = "/Task/Edit/", typeid = Model.ID, typeid2 = "null" });
+                        }
+
+
+
+                    </div>
+                    <div class="tab-pane" id="tab_4">
+                        @{Html.RenderAction("CommentAll", "CommentAll", new { typeid = Model.ID, type = "Task" }); }
+
+
+
+                    </div>
+                    <!-- /.tab-pane -->
+                </div>
+
+
+
+
+            </div><!-- /.card-body -->
+        </div>
+        <!-- ./card -->
+    </div>
+    <!-- /.col -->
+</div>
+
+
+
+
+
+
+
+
+
+
+<div id="myForm">
+    <div class="modal fade" id="toolModalC" role="dialog">
+        <div class="modal-dialog" style="max-width: 900px;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" style="width: 50px; font-size: 20px;">&times;</button>
+                    <h4 class="modal-title" style="position: absolute;">Thông tin nhiệm vụ</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <label class="control-label col-md-12">Tên Công Việc</label>
+                            <input class="form-control" id="subjectc">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="control-label col-md-12">Owner</label>
+                            @Html.DropDownList("ownerc", nguoinhan, new { @class = "form-control select2", @style = "width: 100%;" })
+                        </div>
+                        <div class="col-md-3">
+                            <label class="control-label col-md-12">Start Date</label>
+                            <div class="form-group">
+                                <div class="input-group date form_datetime" data-link-field="startdatec">
+                                    <input class="form-control" type="text" value='' readonly>
+                                    <span class="input-group-addon"><span class="glyphicon glyphicon-remove"></span></span>
+                                    <span class="input-group-addon"><span class="glyphicon glyphicon-th"></span></span>
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+                                <input class="form-control" id="startdatec" name="startdatec" type="hidden" value="">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="control-label col-md-12">Deadline</label>
+                            <div class="form-group">
+                                <div class="input-group date form_datetime" data-link-field="deadlinec">
+                                    <input class="form-control" type="text" value='' readonly>
+                                    <span class="input-group-addon"><span class="glyphicon glyphicon-remove"></span></span>
+                                    <span class="input-group-addon"><span class="glyphicon glyphicon-th"></span></span>
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+                                <input class="form-control" id="deadlinec" name="deadlinec" type="hidden" value="">
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="control-label col-md-12">Diễn giải chi tiết</label>
+                            <textarea class="form-control" id="notec" rows="4"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary" id="createC" data-idpar="@Model.ID">Lưu thông tin</button>
+                    <script>
+                        $(document).ready(function () {
+                            $("#createC").hover(function () {
+                                $('#createC').attr("data-subjectc", $('#subjectc').val());
+                                $('#createC').attr("data-ownerc", $("#ownerc option:selected").val());
+                                $('#createC').attr("data-startdatec", $('#startdatec').val());
+                                $('#createC').attr("data-deadlinec", $('#deadlinec').val());
+                                $('#createC').attr("data-notec", $('#notec').val());
+                            });
+                        });
+                    </script>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<div id="myForm">
+    <div class="modal fade" id="toolModal" role="dialog">
+        <div class="modal-dialog" style="max-width: 300px;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" style="width: 50px; font-size: 20px;">&times;</button>
+                    <h4 class="modal-title" style="position: absolute;">Thay đổi Deadline</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label>Deadline mới:</label>
+                                <div class="input-group date form_datetime" data-link-field="deadline">
+                                    <input class="form-control" type="text" value='@Model.Deadline.ToString("MM/dd/yyyy HH:mm")' readonly>
+
+                                    <span class="input-group-addon"><span class="glyphicon glyphicon-remove"></span></span>
+                                    <span class="input-group-addon"><span class="glyphicon glyphicon-th"></span></span>
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+                                <input class="form-control" id="deadline" name="deadline" type="hidden" value="">
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="control-label col-md-12">Lý do</label>
+                            <textarea class="form-control" id="lydo" rows="4"></textarea>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a href="#" id="createP" class="btn-createP" data-id="@Model.ID" style="background: red; padding: 7px;  color: white;">Lưu thông tin</a>
+                </div>
+                <script src="~/Scripts/jquery-3.4.1.min.js"></script>
+                <script>
+                    $(document).ready(function () {
+                        $("#createP").hover(function () {
+                            $('#createP').attr("data-deadline", $('#deadline').val());
+                            $('#createP').attr("data-lydo", $('#lydo').val());
+                        });
+                    });
+                </script>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="CreateTagForm">
+    <div class="modal fade" id="CreateTag" role="dialog">
+        <div class="modal-dialog" style="max-width: 300px;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" style="width: 50px; font-size: 20px;">&times;</button>
+                    <h4 class="modal-title" style="position: absolute;">Add New Tag</h4>
+                </div>
+                @using (Html.BeginForm("AddTag", "Task", FormMethod.Post))
+                {
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-12">
+                                <label>Name</label>
+                                <input type="text" class="form-control" name="name" id="nametag" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button id="createTag" style="background: red; padding: 7px;  color: white;" type="submit">Lưu thông tin</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

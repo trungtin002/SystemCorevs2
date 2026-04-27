@@ -1,0 +1,172 @@
+﻿@{
+    ViewBag.Title = "ViewPDF1";
+    Layout = "~/Views/Shared/_ThemeBlank.cshtml";
+    double zoom0 = ViewBag.zoom;
+    double zoom = Math.Round(zoom0 / 100, 2);
+    bool ok = ViewBag.ok;
+}
+
+
+@if (ok)
+{
+    <script src="~/Scripts/jquery-3.4.1.min.js"></script>
+    <script src="~/Scripts/PDF1/download.js"></script>
+    <script src="~/Scripts/PDF1/interact.min.js"></script>
+    <script src="~/Scripts/PDF1/jspdf.debug.js"></script>
+    <script src="~/Scripts/PDF1/pdf-lib.min.js"></script>
+    <script src="~/Scripts/PDF1/pdf.min.js"></script>
+    <script src="~/Scripts/PDF1/pdf.worker.min.js"></script>
+    <script src="~/Scripts/PDF1/ViewPDF.js"></script>
+
+    <style>
+        .ocontrol {
+            width: 40px;
+            height: 40px;
+            float: left;
+            background: transparent;
+            margin: 2px;
+            border-radius: 5px;
+        }
+
+        .oicon {
+            font-size: 30px;
+        }
+    </style>
+    <style>
+        #pdfManager {
+            width: 100%;
+            height: calc(100vh - 80px); /* chiều cao linh hoạt, trừ header */
+            overflow: auto; /* hoặc overflow: scroll; */
+            background-color: #f5f5f5;
+        }
+
+        .pdfViewer {
+            width: 100%;
+            display: inline-block;
+            background: transparent;
+        }
+
+        canvas {
+            display: block;
+            margin: auto;
+        }
+    </style>
+
+    <div style="background: #e9ecef; height: 60px; width: 100%;">
+        <div class="row">
+            <div class="col-md-3 col-4">
+                <button id="RotateR" class="ocontrol" onclick="Rotate(1)"><i class="fa fa-rotate-right oicon"></i></button>
+                <button id="RotateL" class="ocontrol" onclick="Rotate(-1)"><i class="fa fa-rotate-left oicon"></i></button>
+                <button class="ocontrol" onclick="javascript:window.close()" style="color:red"><i class="fa fa-close oicon"></i></button>
+            </div>
+            <div class="col-md-6 col-4">
+                <center>
+                    <div class="controls" style=" width: 200px; color: #065cb9;">
+                        <a id="Previous" onclick="Previous()" class="ocontrol" style="width:60px">
+                            <i class="fa fa-chevron-left" style="font-size: 40px;font-weight:bold;"></i>
+                        </a>
+                        <div id="InforPDF">
+                            <input id="PageNow" class="form-control ocontrol" style="font-size: 25px;" value="1" onchange="ChangePage()" />
+                            <span id="numPage" class="ocontrol" style="font-size:25px">/?</span>
+                        </div>
+                        <a id="Next" onclick="Next()" class="ocontrol"><i class="fa fa-chevron-right" style="font-size: 40px;"></i></a>
+                        <a id="NextTimeDown" style="font-size: 20px; color: #fff; display: block; background: #dc3545; width: 60px; float: left; padding: 4px; border-radius: 8px; z-index: 6; text-align: center; "> <i class="fa fa-clock-o"></i></a>
+                    </div>
+                </center>
+            </div>
+            <div class="col-md-3 col-4">
+                <button id="zoomIn" class="ocontrol" style="float:right;" onclick="ZoomIn1(1)"><i class="fa fa-search-plus oicon"></i></button>
+                <button id="zoomOut" class="ocontrol" style="float:right;" onclick="ZoomIn1(0)"><i class="fa fa-search-minus oicon"></i></button>
+            </div>
+            <div class="col-12">
+                <div class="player-controls" style="display: block;" id="playercontrol"></div>
+            </div>
+        </div>
+    </div>
+
+    <div aria-label="Orange and tan hamster running in a metal wheel" role="img" class="wheel-and-hamster" id="Loading">
+        <div class="wheel"></div>
+        <div class="hamster">
+            <div class="hamster__body">
+                <div class="hamster__head">
+                    <div class="hamster__ear"></div>
+                    <div class="hamster__eye"></div>
+                    <div class="hamster__nose"></div>
+                </div>
+                <div class="hamster__limb hamster__limb--fr"></div>
+                <div class="hamster__limb hamster__limb--fl"></div>
+                <div class="hamster__limb hamster__limb--br"></div>
+                <div class="hamster__limb hamster__limb--bl"></div>
+                <div class="hamster__tail"></div>
+            </div>
+        </div>
+        <div class="spoke"></div>
+    </div>
+    <div class="row">
+        <!-- Below the pdf base 64 rapresentation -->
+        <input id="pdfBase64" type="hidden" value="@ViewBag.FileBase" />
+        <input id="timeout" type="hidden" value="@ViewBag.timeout" />
+        <div class="col-12" id="pdfManager">
+            <div class="row pdfViewer" id="pageContainer" style="background-color:transparent">
+                <canvas id="the-canvas" style="border:1px  solid black; display:none"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let timeout = document.getElementById("timeout").value;
+        var pdfData = window.atob($('#pdfBase64').val());
+        var currPage = 1; //Pages are 1-based not 0-based
+        var numPages = 0;
+        var thePDF = null;
+        var h = window.innerHeight * 0.95;
+        var ListPage = [];
+        var zoomC = 1; //Mặc định
+        var stepZoom = 0.25; //Bước zoom
+        var degDF = 0;
+        'use strict';
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.10.377/pdf.worker.js';
+        var loadingTask = pdfjsLib.getDocument({ data: pdfData });
+        loadingTask.promise.then(function (pdf) {
+            thePDF = pdf;
+            numPages = pdf.numPages;
+            pdf.getPage(1).then(handlePages);
+        });
+    </script>
+    @*<script>
+        $(document).ready(function () {
+            // 1. Lấy dữ liệu Base64 từ input
+            var base64Data = $('#videoBase64').val();
+
+            if (base64Data) {
+                // 2. Định nghĩa nguồn dữ liệu (Data URI)
+                // Lưu ý: data:video/mp4;base64, là bắt buộc để trình duyệt hiểu
+                var videoSrc = "data:video/mp4;base64," + base64Data;
+
+                // 3. Gán vào thẻ video
+                var video = document.getElementById('myPlayer');
+                var source = document.getElementById('videoSource');
+
+                source.src = videoSrc;
+
+                // 4. Load lại video để trình duyệt nhận diện nguồn mới
+                video.load();
+
+                // Tùy chọn: Tự động chạy (có thể bị trình duyệt chặn nếu có âm thanh)
+                video.play().catch(function (error) {
+                    console.log("Autoplay bị chặn, người dùng cần bấm Play.");
+                });
+            }
+        });
+    </script>*@
+}
+else
+{
+    <h1>Không tìm thấy file</h1>
+}
+
+
+
+

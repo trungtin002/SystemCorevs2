@@ -1,0 +1,90 @@
+﻿@model PagedList.IPagedList<Model.EF.DocumentCoreOfficialIndex>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+
+
+<div class="card card-primary card-outline">
+    <div class="card-header">
+        <h3 class="card-title">Tài liệu</h3>
+        <div class="card-tools">
+            <div style="float:left">
+                @using (Html.BeginForm("Index", "DocumentCoreOfficial", FormMethod.Get))
+                {
+                    <div class="input-group " style="width: 150px;">
+                        <input type="text" value="@ViewBag.SearchString" name="searchString" class="form-control float-right" placeholder="tìm kiếm">
+                        <div class="input-group-append">
+                            <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered table-hover">
+                <thead>
+                    <tr>
+                        <th style="width:50px;">ID</th>
+                        <th style="width:50px;">File</th>
+                        <th style="width:100px;">Người tạo</th>
+                        <th>Loại</th>
+                        <th>Diễn giải</th>
+                        <th>Nhóm</th>
+                        <th>Product/Tag-keywork</th>
+                        <th style="width:50px;">Detail</th>
+
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.ID</td>
+                            <td>
+                                @if (!String.IsNullOrEmpty(item.TypeFile))
+                                {
+                                    if (item.TypeFile == "pdf" && item.DownPDF == false)
+                                    {
+                                        <a href="~/PDF/ViewPDFSFTP?idftp=@item.LinkFile&Path=vhewvewv25127" target="_blank"><img src="~/Assets/theme3/dist/img/icon-pdf.png" style="height: 62px" /></a>
+                                    }
+                                    else
+                                    {
+                                        <a href="/DocumentCore/DownloadFileSFTP/@item.LinkFile"><img src="/Assets/theme3/dist/img/icon-cloud-download.png" style="height: 62px"></a>
+                                    }
+                                }
+                            </td>
+
+                            <td>@item.CreateBy<br />@item.CreateDate.ToString("dd/MM/yy")</td>
+                            <td>
+                                @if (item.ReasonType == "N")
+                                {<span>Tạo Mới</span>}
+                                @if (item.ReasonType == "U")
+                                {<span>Cập Nhật</span>}
+                                @if (item.ReasonType == "BHL")
+                                {<span>Ban Hành Lại</span>}
+                            </td>
+                            <td>@item.Desc</td>
+                            <td>@item.GroupName</td>
+                            <td>@item.ItemID / @item.Tag</td>
+                            <td><a href="~/DocumentCoreOfficial/Edit/@item.ID"><img src="/Assets/theme3/dist/img/icon-viewmore.png"></a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer clearfix">
+        <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+            @Html.PagedListPager(Model, page => Url.Action("Index", new { page, @searchString = @ViewBag.SearchString}))
+        </div>
+    </div>
+</div>
+
+
+
+
+

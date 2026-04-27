@@ -1,0 +1,158 @@
+﻿@{
+    //int not0a = ViewBag.not0a;
+    int not01 = ViewBag.not01;
+    int not02 = ViewBag.not02;
+    int not03 = ViewBag.not03;
+    int not04 = ViewBag.not04;
+    int not05 = ViewBag.not05;
+    int not06 = ViewBag.not06;
+    int not0a = not01 + not02 + not03 + not04 + not05 + not06;
+    string avartar = (string)ViewBag.avatar;
+}
+@section jsFooter
+{
+    <script src="/Scripts/ChangePasswordUser.js"></script>
+}
+<script src="~/Scripts/jquery-1.9.1.min.js"></script>
+<nav class="main-header navbar navbar-expand bg-white navbar-light border-bottom">
+    <ul class="navbar-nav">
+        <li class="nav-item">
+            <a class="nav-link" data-widget="pushmenu" href="#"><i class="fa fa-bars"></i></a>
+        </li>
+        <li class="nav-item dropdown">
+            <a class="nav-link" href="../../../" style="padding-top: 0;">
+                <img src="~/Assets/theme3/dist/img/icon-home2.png" style="width: 36px;" />
+            </a>
+        </li>
+    </ul>
+    <ul class="navbar-nav ml-auto">
+        <li class="nav-item dropdown">
+            <a class="nav-link"  href="~/Document?searchString=HDSD%20WEB%20NỘI%20BỘ"  style="padding-top: 0;">
+                <img  src="~/Assets/theme3/dist/img/icon-manual.png" style="width: 36px;" />
+            </a>          
+        </li>
+        <li class="nav-item dropdown">
+            <a class="nav-link" data-toggle="dropdown" href="#" aria-expanded="false" style="padding-top: 0;">
+                @if (not0a > 0)
+                {<img class="rung" src="~/Assets/theme3/dist/img/not0a.png" style="width: 36px;" />}
+                else
+                {<img src="~/Assets/theme3/dist/img/not0b.png" style="width: 36px;" />}
+                <span class="badge badge-danger navbar-badge" style="font-size: 14px;">@not0a</span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+                <div class="dropdown-divider"></div>
+                <a href="~/Notification/Indextype?type=1" class="dropdown-item">
+                    <i class="fa fa-file mr-2"></i> @not01 Giao Việc
+                    <span class="float-right text-muted text-sm">chưa xem</span>
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="~/ProposalToBuy/Index" class="dropdown-item">
+                    <i class="fa fa-shopping-cart mr-2"></i> @not02 Mua Hàng
+                    <span class="float-right text-muted text-sm">chưa xong</span>
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="~/Notification/Indextype?type=3" class="dropdown-item">
+                    <i class="fa fa-id-card-o mr-2"></i> @not03 Tuyển Dụng
+                    <span class="float-right text-muted text-sm">chưa xem</span>
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="~/Notification/Indextype?type=4" class="dropdown-item">
+                    <i class="fa fa-wrench mr-2"></i> @not04 Sửa chữa
+                    <span class="float-right text-muted text-sm">chưa xem</span>
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="~/Notification/Indextype?type=5" class="dropdown-item">
+                    <i class="fa fa-television mr-2"></i> @not05 Cuộc Họp
+                    <span class="float-right text-muted text-sm">chưa xem</span>
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="~/Notification/Indextype?type=5" class="dropdown-item">
+                    <i class="fa fa-book mr-2"></i> @not06 Ban hành tài liệu
+                    <span class="float-right text-muted text-sm">chưa xem</span>
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="~/Notification/Index" class="dropdown-item dropdown-footer" style="font-size: 18px; background: #bff9cc;">Xem thông báo chưa đọc</a>
+                <div class="dropdown-divider"></div>
+                <a href="~/Notification/Indexall" class="dropdown-item dropdown-footer" style="font-size: 18px; background: #ccecf1;">Xem tất cả thông báo</a>
+            </div>
+        </li>
+        <li class="nav-item dropdown">
+            <a class="nav-link" data-toggle="dropdown" href="#" aria-expanded="false" style="padding-top: 0;">
+                <div style="width: 40px;height: 40px;border-radius: 50%;background: url('../../../@avartar');background-size: 40px;float: left;"></div>
+            </a>
+
+            <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right" style="min-width: 230px;">
+                <div class="dropdown-divider"></div>
+                <a href="~/Personal/ViewPer" class="dropdown-item">
+                    <i class="fa fa-user-circle-o mr-2"></i>
+                    <span class="float-right text-muted">Thông tin cá nhân</span>
+                </a>
+                <div class="dropdown-divider"></div>
+                @*<a href="~/Personal/ViewPer2" class="dropdown-item">
+            <i class="fa fa-calendar-plus-o mr-2"></i>
+            <span class="float-right text-muted">Thông tin điểm danh</span>
+        </a>*@
+                <a href="~/TimeSheet/ViewPer" class="dropdown-item">
+                    <i class="fa fa-calendar-plus-o mr-2"></i>
+                    <span class="float-right text-muted">Bảng Chấm Công</span>
+                </a>
+                <a href="~/PTE_baocom/Personal" class="dropdown-item">
+                    <i class="fa fa-cutlery mr-2"></i>
+                    <span class="float-right text-muted">Đặt Cơm</span>
+                </a>
+                <a href="~/Device/ViewMyisReceiver" class="dropdown-item">
+                    <i class="fa fa-desktop mr-2"></i>
+                    <span class="float-right text-muted">Thiết bị đã nhận</span>
+                </a>
+                <a href="~/WarehouseTransaction/ViewMyisReceiver" class="dropdown-item">
+                    <i class="fa fa-microchip mr-2"></i>
+                    <span class="float-right text-muted">Vật tư đã nhận</span>
+                </a>
+                <div class="dropdown-divider"></div>
+                <a href="#" class="dropdown-item" data-toggle="modal" data-target="#myModalChangePass">
+                    <i class="fa fa-key mr-2"></i>
+                    <span class="float-right text-muted">Thay đổi Password</span>
+                </a>
+            </div>
+        </li>
+        <li class="nav-item" style="padding: 4px;">
+            <a href="~/Login/Logout">@*<i class="fa fa-sign-out" style="font-size: 26px "></i>*@ <img src="~/Assets/theme3/dist/img/icon-logout.png" style="width: 38px;" /></a>
+        </li>
+    </ul>
+</nav>
+
+<form id="myFormChangePass" method="post">
+    <div class="modal fade" id="myModalChangePass" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Điền mật khẩu mới</h4>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+
+                </div>
+                <div class="modal-body">
+                    <input class="form-control" data-val="true" id="passw" name="pass" type="password" value="">
+                </div>
+                <script src="~/Scripts/jquery-1.9.1.min.js"></script>
+                <script>
+                    $(document).ready(function () {
+                        $("#passw").blur(function () {
+                            var newpass = $('#passw').val();
+                            $('#doimatkhau').attr("data-pass", newpass);
+
+                        });
+                    });
+
+                </script>
+
+                <div class="modal-footer">
+                    <a href="#" id="doimatkhau" class="btn-doimatkhau" data-pass="" style="background: red;  padding: 7px;  color: white;">ĐỔI MẬT KHẨU</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</form>
+
+
+

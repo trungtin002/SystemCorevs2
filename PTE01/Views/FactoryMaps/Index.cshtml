@@ -1,0 +1,78 @@
+﻿@model List<Model.EF.FactoryMaps>
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+@section jsFooter{
+    <script>
+
+    </script>
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">
+                    Danh sách bản đồ nhà máy
+                </h3>
+                <div class="card-tools">
+                    <button type="button" class="btn btn-success btn-sm" data-toggle="modal" data-target="#createFactoryModal">
+                        Thêm
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    @foreach (var item in Model)
+                    {
+                        <a href="/FactoryMaps/DetailMap/@item.ID" class="col-md-3">
+                            <div class="card card-info card-outline">
+                                <div class="card-header">
+                                    <h3 class="card-title">@item.Name</h3>
+                                </div>
+                                <div class="card-body" style="text-align:center">
+                                    <img src="~/Data/FactoryMaps/@item.Map" style="width:50%;" />
+                                </div>
+                            </div>
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal -->
+<div class="modal fade" id="createFactoryModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+        <form id="factoryForm" method="post" action="/FactoryMaps/CreateMap" enctype="multipart/form-data">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Tạo Factory</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="form-group">
+                        <label>Tên Factory</label>
+                        <input type="text" name="Name" class="form-control" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Hình ảnh</label>
+                        <input type="file" name="ImgMap" class="form-control" accept="image/*" required />
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-success">Lưu</button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+</div>

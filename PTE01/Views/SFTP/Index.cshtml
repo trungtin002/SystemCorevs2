@@ -1,0 +1,339 @@
+﻿@model List<Model.EF.SFTP>
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    long idcurrentfolder = ViewBag.idcurrentfolder;
+    List<string> mTag = new List<string>();
+    //if (!string.IsNullOrEmpty(Model.ListUser)) { mTag = Model.ListUser.Split(',').ToList(); }
+    IEnumerable<Model.View.Dropdownlist2> listU = ViewBag.listUser;
+    var listUser = new List<SelectListItem>();
+    foreach (var item in listU)
+    {
+        listUser.Add(new SelectListItem
+        {
+            Value = item.ID,
+            Text = item.Name,
+        });
+    }
+}
+
+@section jsFooter
+{
+    <script>
+        $(function () {
+            $('.select2').select2()
+        })
+    </script>
+}
+<script>
+    $(document).ready(function () {
+        $('#ListUser').val($("#selectUser").val());
+        $("#selectUser").change(function () {
+            $('#ListUser').val($("#selectUser").val());
+        });
+       
+    });
+</script>
+<script>
+        $(document).ready(function () {
+            $("#files").change(function () {
+                var data = new FormData();
+                var files = $("#files").get(0).files;
+                for (i = 0; i < files.length; i++) {
+                    data.append("files" + i, files[i]);
+                }
+                if (files.length > 0) {
+                    $.ajax({
+                        type: 'POST',
+                        url: "@Url.Action("uploadFileSFTP/" + @idcurrentfolder)",
+                        data: data,
+                        contentType: false,
+                        processData: false,
+                        success: function (data) {
+                            window.location = '/SFTP/Index2/' + @idcurrentfolder;
+                        },
+                    });
+                }
+            });
+
+            });
+            function CreateNewFolder()
+            {
+                var namef = document.getElementById("folname").value;
+                var desf = document.getElementById("foldes").value;
+                var id = @idcurrentfolder;
+                $.ajax({
+                    url: "/SFTP/createNewFolderSFTP",
+                    data: { id: id, name:namef,des:desf},
+                    dataType: "json",
+                    type: "POST",
+                    success: function (response) {
+                       window.location = '/SFTP/Index2/' + @idcurrentfolder;
+                    }
+                });
+        }
+        function DownLoadFile(id)
+        {
+            $.ajax({
+                url: "/SFTP/DownloadFileSFTP",
+                data: { id: id},
+                dataType: "json",
+                type: "POST",
+                success: function (response) {
+                   window.location = '/SFTP/Index2/' + @idcurrentfolder;
+                }
+            });
+    }
+    function ShowRenameFile(id)
+        {
+        $('#nutrename').attr("data-id", id)
+    }
+    function ShowPermission(id) {
+        $('#AddUser').attr("data-idfolder", id)
+        $.ajax({
+            url: "/SFTP/GetPermissionFolder",
+            data: { id: id },
+            dataType: "json",
+            type: "POST",
+            success: function (response) {
+                console.log(response);
+                var lankanListArray = JSON.parse(response.status);
+                $("#gvlistPermission").find("tr").remove();
+                $.each(lankanListArray, function (index, value) {
+                    var loai = 'error';
+                    if (this.Access == "V") { loai = "Viewer"; }
+                    if (this.Access == "E") { loai = "Editor"; }
+                    if (this.Access == "M") { loai = "Manager"; }
+                    var html =
+                        '<tr>' +
+                        '<td> ' + this.UserName + '</td>' +
+                        '<td> ' + this.FullName + '</td>' +
+                        '<td> ' + loai + '</td>' +
+                        '<td><img src="/Assets/theme3/dist/img/icon-remove.png" style="width: 32px;" onclick="RemoveUserPermission(' + this.ID + ')"> </td>' +
+                        '</tr>'
+                    $(html).appendTo($("#gvlistPermission"))
+                });
+
+
+            }
+        });
+    }
+        function AddUserPermission() {
+            var listU = document.getElementById("ListUser").value;
+            var secT = document.getElementById("selectType").value;
+            var id = $('#AddUser').attr("data-idfolder");
+             $.ajax({
+                 url: "/SFTP/AddUserPermission",
+                 data: { id: id, listU: listU, secT: secT },
+                 dataType: "json",
+                 type: "POST",
+                 success: function (response) {
+                    window.location = '/SFTP/Index/' + @idcurrentfolder;
+                 }
+             });
+         }
+         function RemoveUserPermission(id) {
+
+          $.ajax({
+              url: "/SFTP/RemoveUserPermission",
+              data: { id: id},
+              dataType: "json",
+              type: "POST",
+              success: function (response) {
+                 window.location = '/SFTP/Index/' + @idcurrentfolder;
+              }
+          });
+            }
+</script>
+<div class="card card-primary card-outline">
+    <div class="card-header">
+        <a href="~/SFTP/Index2/0">
+            <div class="btn btn-default btn-file" style="padding: 0 4px; margin: -6px 0; background: none; border: none; ">
+                <img src="/Assets/theme3/dist/img/icon-cloud-home.png" style="height:42px">
+            </div>
+        </a>
+        <div class="btn btn-default btn-file" style="padding: 0 4px; margin: -6px 0; background: none; border: none;">
+            <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" margin: -6px 0; style="height: 42px">
+            <input type='file' id="files" name="item.Files">
+        </div>
+        <div class="btn btn-default btn-file" style="padding: 0 4px; margin: -6px 0; background: none; border: none; " data-toggle="modal" data-target="#modalNewFolder">
+            <img src="/Assets/theme3/dist/img/icon-cloud-newfolder.png" style="height: 42px">
+        </div>
+        <div class="card-tools">
+            <div style="float:left">
+                <div class="input-group " style="width: 200px;float:left;">
+                    <input type="text" value="@ViewBag.SearchString" name="searchString" class="form-control float-right" placeholder="tìm kiếm">
+                    <div class="input-group-append">
+                        <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered table-hover">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th width="80px">Owner</th>
+                            <th width="80px">Last Modified</th>
+                            <th width="80px">Download</th>
+                            <th width="80px">Rename</th>
+                            <th width="80px">Permission</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gvCustomers2">
+                        @if (Model != null)
+                        {
+
+
+                            foreach (var item in Model)
+                            {
+                                if (item.Type == 0)
+                                {
+                                    <tr id="row_@item.ID" title="@item.Note" @*ondblclick="OpenFoder(@item.ID, 0)" onclick="Property(@item.ID)" class="rows"*@>
+                                        <td><a href="~/SFTP/Index2/@item.ID"><img src="/Assets/theme3/dist/img/icon-cloud-folder.png" style="height: 32px"> &ensp;<span>@item.NameShow</span></a> </td>
+                                        <td>@item.CreateBy</td>
+                                        <td>@item.EditDate.Value.ToString("yy/MM/dd")</td>
+                                        <td style="text-align: center;">-</td>
+                                        <td style="text-align: center;" onclick="ShowRenameFile(@item.ID)" data-toggle="modal" data-target="#modalRenameFolder"> <img src="/Assets/theme3/dist/img/icon-cloud-rename.png" style="height: 32px"></td>
+                                        <td style="text-align: center;" onclick="ShowPermission(@item.ID)" data-toggle="modal" data-target="#modalPermissionFolder"> <img src="/Assets/theme3/dist/img/icon-cloud-permission.png" style="height: 32px"></td>
+                                    </tr>
+                                }
+                                else
+                                {
+
+                                    <tr id="row_@item.ID" title="@item.Note" ondblclick="DownLoad(@item.ID)" onclick="Property(@item.ID)" class="rows">
+                                        <td><img src="/Assets/theme3/dist/img/icon-cloud-document.png" style="height: 32px"> &ensp;<span>@item.Name</span> </td>
+                                        <td>@item.CreateBy</td>
+                                        <td>@item.EditDate.Value.ToString("yy/MM/dd")</td>
+                                        <td style="text-align: center;" onclick="DownLoadFile(@item.ID)"> <img src="/Assets/theme3/dist/img/icon-cloud-download.png" style="height: 32px"></td>
+                                        <td style="text-align: center;" onclick="RenameFile(@item.ID)"> <img src="/Assets/theme3/dist/img/icon-cloud-rename.png" style="height: 32px"></td>
+                                        <td style="text-align: center;">-</td>
+                                    </tr>
+                                }
+                            }
+                        }
+                    </tbody>
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalNewFolder" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">New Folder</h4>
+                <button type="button" class="close" data-dismiss="modal"><img src="/Assets/theme3/dist/img/icon-close.png" style="height: 32px"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <label>Name:</label>
+                    <input class="form-control" id="folname" type="text" value="">
+                </div>
+                <div class="row">
+                    <label>Description:</label>
+                    <input class="form-control" id="foldes" type="text" value="">
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <span class=" btn btn-primary" onclick="CreateNewFolder()" style="width:100%; font-size:20px">Lưu thông tin</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+<div class="modal fade" id="modalRenameFolder" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Rename Folder/File</h4>
+                <button type="button" class="close" data-dismiss="modal"><img src="/Assets/theme3/dist/img/icon-close.png" style="height: 32px"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <label>New Name:</label>
+                    <input class="form-control" id="namenew" type="text" value="">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <span class="btn btn-primary" id="nutrename" onclick="RenameFolder()" style="width:100%; font-size:20px">Lưu thông tin</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+<div class="modal fade" id="modalPermissionFolder" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Permission Folder</h4>
+                <button type="button" class="close" data-dismiss="modal"><img src="/Assets/theme3/dist/img/icon-close.png" style="height: 32px"></button>
+            </div>
+            <div class="modal-body">
+
+                <div class="row">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered table-hover">
+                            <thead>
+                                <tr>
+                                    <th width="100px">Username</th>
+                                    <th>Fullname</th>
+                                    <th width="80px">Access</th>
+                                    <th width="80px">Remove</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gvlistPermission">
+                            </tbody>
+                        </table>
+
+                    </div>
+                </div>
+                <div class='row'>
+                    <div class="col-9">
+                        <label>Chọn thêm User</label>
+                        <select id="selectUser" class="form-control select2" multiple="multiple" data-placeholder="Empty" style="width: 100%; ">
+                            @if (listU != null)
+                            {
+                                foreach (var item in listU)
+                                {
+                                    <option value="@item.ID">@item.Name</option>
+                                }
+                            }
+                        </select>
+                        <input type="hidden" id="ListUser" name="ListUser" value="" />
+                    </div>
+                    <div class="col-3">
+                        <label>Quyền</label>
+                        <select id="selectType" class="form-control">
+                            <option value="V">Viewer</option>
+                            <option value="E">Editor</option>
+                            <option value="M">Manager</option>
+                        </select>
+                    </div>
+                    <div class="col-12" style="padding: 5px; background: antiquewhite; font-size: 14px; font-style: italic;">
+                        <p style="margin-bottom:0;"><b>GHI CHÚ</b> </p>
+                        <p style="margin-bottom:0;">- Quyền Viewer => user được Xem, Download file </p>
+                        <p style="margin-bottom:0;">- Quyền Editor => Bao gồm Quyền View và Upload file, Rename file </p>
+                        <p style="margin-bottom:0;">- Quyền Manager => Bao gồm Quyền Edit và Tạo mới và phân quyền Folder</p>
+                    </div>
+                    <div class="col-12">
+                        <span class="btn btn-primary" id="AddUser" data-idfolder="" onclick="AddUserPermission()" style="width:100%; font-size:20px">Lưu thông tin</span>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+
+    </div>
+</div>
+
+
+

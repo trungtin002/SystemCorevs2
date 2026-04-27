@@ -1,0 +1,90 @@
+﻿@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    List<Model.EF.DocumentCoreOfficialIndex> Model = ViewBag.model;
+}
+
+
+        <div class="card card-primary card-outline">
+            <div class="card-header" style="background-image: url('/Assets/theme3/dist/img/bg-document.jpg'); background-size: cover;height:120px">
+                <div class="card-tools">
+                    <div style="float:left">
+                        @using (Html.BeginForm("IndexDocOff", "Item", FormMethod.Get))
+                        {
+                            <div class="input-group " style="width: 440px;font-size:30px">
+                                <input type="text" value="@ViewBag.SearchString" name="searchString" style="height: 50px; font-size: 18px; background: #ffe8ea; " class="form-control float-right" placeholder="tìm theo mã/tên sản phẩm">
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-default"><img src="~/Assets/theme3/dist/img/icon-search.png" style="height: 36px;" /></button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th style="width:69px;">Tải File</th>
+                                <th style="width:50px;">Xem File</th>
+                                <th style="width:100px;">Người tạo</th>
+                                <th>Loại</th>
+                                <th>Tên/ Diễn giải</th>
+                                <th>Nhóm</th>
+                                <th>Sản phẩm</th>
+                                <th style="width:50px;">Detail</th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Count > 0)
+                            {
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            @if (!String.IsNullOrEmpty(item.TypeFile))
+                                            {
+                                                if (item.DownPDF == true)
+                                                {
+                                                    <a href="~/DocumentCoreOfficial/DownloadFile2SFTP?iddoc=@item.ID" target="_blank"><img src="/Assets/theme3/dist/img/icon-cloud-download.png" style="height: 62px"></a>
+                                                }
+                                               
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (!String.IsNullOrEmpty(item.TypeFile))
+                                            {
+                                                if (item.TypeFile == "pdf")
+                                                {
+                                                    <a href="~/DocumentCoreOfficial/ViewPDFSFTP?iddoc=@item.ID&Path=vhewvewv25127" target="_blank"><img src="~/Assets/theme3/dist/img/icon-pdf.png" style="height: 62px" /></a>
+                                                }
+                                               
+                                            }
+                                        </td>
+                                        <td>@item.CreateBy<br />@item.CreateDate.ToString("dd/MM/yy")</td>
+                                        <td>
+                                            @if (item.ReasonType == "N")
+                                            {<span>Tạo Mới</span>}
+                                            @if (item.ReasonType == "U")
+                                            {<span>Cập Nhật</span>}
+                                        </td>
+                                        <td>@item.Desc</td>
+                                        <td>@item.GroupName</td>
+                                        <td>@item.ItemID / @item.ItemName</td>
+                                        <td><a href="~/DocumentCoreOfficial/Edit/@item.ID"><img src="/Assets/theme3/dist/img/icon-viewmore.png"></a></td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+        </div>
+
+
+
+
+

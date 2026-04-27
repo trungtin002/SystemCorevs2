@@ -1,0 +1,170 @@
+﻿@{
+    ViewBag.Title = "Grant";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    bool quyenADMIN = ViewBag.quyenADMIN;
+    Model.EF.BOS1 BOS = ViewBag.BOS;
+
+    var Dept = (List<Model.EF.BOSDept>)ViewBag.Dept;
+    var ListContent = ViewBag.ListContent;
+    var Content = new List<SelectListItem>();
+    var ListDept = new List<SelectListItem>();
+    var ListFac = new List<SelectListItem>();
+    Content.Add(new SelectListItem
+    {
+        Text = "Chọn BOS",
+        Value = "",
+    });
+    foreach (var item in ListContent)
+    {
+        Content.Add(new SelectListItem
+        {
+            Text = item,
+            Value = item,
+        });
+    }
+
+    ListFac.Add(new SelectListItem
+    {
+        Text = "Xưởng 1",
+        Value = "X1",
+        Selected = true
+    });
+
+    ListFac.Add(new SelectListItem
+    {
+        Text = "Xưởng 2",
+        Value = "X2",
+
+    });
+    ListFac.Add(new SelectListItem
+    {
+        Text = "Xưởng 3",
+        Value = "X3",
+    });
+    ListFac.Add(new SelectListItem
+    {
+        Text = "Xưởng Long Hậu",
+        Value = "XLH",
+    });
+  
+    ListDept.Add(new SelectListItem
+    {
+        Text = "Chọn bộ phận",
+        Value = "",
+    });
+    foreach (var item in Dept)
+    {
+        ListDept.Add(new SelectListItem
+        {
+            Text = item.Name,
+            Value = item.ID.ToString(),
+        });
+    }
+}
+@section jsFooter
+{
+    <script>
+        $('.select2').select2();
+    </script>
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<div class="row">
+    <div class="col-md-4"></div>
+    <div class="col-md-4">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h2 class="card-title">Tuỳ chọn chấm BOS</h2>
+            </div>
+            @using (Html.BeginForm("Grant", "BOSAction", FormMethod.Get))
+            {
+                <div class="card-body">
+                    <div class="tab-content">
+                        @Html.AntiForgeryToken()
+                        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                        <div class="row">
+                            <div class='col-12'>
+                                <label class="control-label">Chọn Xưởng</label>
+                                <select class="form-control" id="facID" name="facID" style="background: #ebc1c5; font-size: 18px; font-weight: bold;">
+                                    @foreach (var fac in ListFac)
+                                    {
+                                        <option value="@fac.Value">@fac.Text</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class='col-6'>
+                                <input type="hidden" value="@BOS.ID" name="BOSID" />
+                                <label class="control-label">BOS</label>
+                                <select class="form-control" id="ContentID" name="ContentID" style="background: #d1f1d8;">
+                                    @foreach (var content in Content)
+                                    {
+                                        if (content.Value == BOS.ContentID)
+                                        {
+                                            <option value="@content.Value" selected>@content.Text</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@content.Value">@content.Text</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class='col-6'>
+                                <label class="control-label">Bộ phận</label>
+                                <select class="form-control" id="deptID" name="deptID"  style="background: #d1f1d8;">
+                                    @foreach (var dept in ListDept)
+                                    {
+                                        if (dept.Value == BOS.DeptID.ToString())
+                                        {
+                                            <option value="@dept.Value" selected>@dept.Text</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@dept.Value">@dept.Text</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+                <div class="card-footer" style="padding-top: 40px">
+                    <button type="submit" class="btn btn-primary" onclick="Check()" style=" width: 100%; font-size: 18px; height: 50px;">Bắt Đầu Chấm BOS</button>
+                </div>}
+            @if (quyenADMIN)
+            {
+            <div class="card-footer">
+                @using (Html.BeginForm("Accomplished", "BOSAction", FormMethod.Get))
+                {
+                    <input type="hidden" value="@BOS.ID" name="IDBOS" />
+                    <center><button type="submit" class="btn btn-outline-dark" style="width:70%">Xác nhận Đã chấm 5S / BOS Xưởng</button></center>
+
+                }
+            </div>
+            }
+        </div>
+        <script>
+            function Check() {
+                if (document.getElementById("ContentID").value == "") {
+                    event.preventDefault();
+                    alert("Chưa chọn BOS");
+                }
+                else if (document.getElementById("deptID").value == "") {
+                    event.preventDefault();
+                    alert("Chưa chọn Bộ phận");
+                }
+                else if (document.getElementById("facID").value == "") {
+                    event.preventDefault();
+                    alert("Chưa chọn Xưởng");
+                }
+            }
+        </script>
+
+
+    </div>
+    <div class="col-md-4"></div>
+</div>
+
+

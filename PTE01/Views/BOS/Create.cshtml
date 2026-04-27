@@ -1,0 +1,126 @@
+﻿@model Model.EF.BOS
+
+@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    var ListUser = (List<Model.View.UserView2>)ViewBag.ListUser;
+    var ListDept = (List<Model.EF.BOSDept>)ViewBag.ListDept;
+    var ListContent = ViewBag.ListContent;
+    var User = new List<SelectListItem>();
+    var Dept = new List<SelectListItem>();
+    var Content = new List<SelectListItem>();
+    User.Add(new SelectListItem
+    {
+        Text = "Chọn nhân viên",
+        Value = "",
+    });
+    foreach (var item in ListUser)
+    {
+        User.Add(new SelectListItem
+        {
+            Text = item.UserName + ": " + item.FullName,
+            Value = item.UserName,
+        });
+    }
+    Dept.Add(new SelectListItem
+    {
+        Text = "All",
+        Value = "",
+    });
+    foreach (var item in ListDept)
+    {
+        Dept.Add(new SelectListItem
+        {
+            Text = item.Name,
+            Value = item.ID.ToString(),
+        });
+    }
+    Content.Add(new SelectListItem
+    {
+        Text = "All",
+        Value = "",
+    });
+    foreach (var item in ListContent)
+    {
+        Content.Add(new SelectListItem
+        {
+            Text = item,
+            Value = item,
+        });
+    }
+}
+@section jsFooter
+{
+    <script src="/Assets/theme3/plugins/timepicker/bootstrap-timepicker.min.js"></script>
+    <script>
+        $("#DeadLine").datepicker();
+        $('.select2').select2()
+    </script>
+    <script src="/Assets/plugin/ckfinder/ckfinder.js"></script>
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<div class="card card-primary">
+    <div class="card-header">
+        <h3 class="card-title">Tạo Lịch chấm BOS</h3>
+    </div>
+    @using (Html.BeginForm("Create", "BOS", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="row" style="background: #f6fcfd; padding-bottom: 15px;">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="control-label col-md-12">Nhân viên</label>
+                                @Html.DropDownListFor(model => model.PerID, User, new { @ID = "PerID", @class = "form-control select2", @required = "required", @onchange = "Change()" })
+                                <input type="hidden" name="PerName" id="PerName" />
+                                <script>
+                                    function Change() {
+                                        var e = document.getElementById("PerID");
+                                        document.getElementById("PerName").value = e.options[e.selectedIndex].text.split(": ")[1];
+                                    }
+                                </script>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="control-label" style="color: #FF5722;">Deadline</label><br>
+                            <div class="bootstrap-timepicker">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <input type="text" id="DeadLine" name="Deadline" class="form-control" readonly="readonly"><br>
+                                        <div class="input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="control-label col-md-12">Bộ phận</label>
+                                @Html.DropDownListFor(model => model.DeptID, Dept, new { @ID = "DeptID", @class = "form-control select2", @required = "required" })
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="control-label col-md-12">BOS</label>
+                                @Html.DropDownListFor(model => model.ContentID, Content, new { @ID = "ContentID", @class = "form-control select2", @required = "required" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <div class="col-md-4">
+                <input type="submit" value="Tạo mới" class="btn btn-primary" onclick="Check()" />
+            </div>
+        </div>
+    }
+</div>
+
+
+

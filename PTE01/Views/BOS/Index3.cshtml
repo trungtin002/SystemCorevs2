@@ -1,0 +1,181 @@
+﻿
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    IEnumerable<Model.EF.BOSActionIndex3> detail = ViewBag.detail;
+    IEnumerable<Model.EF.BOSDept> deplist = ViewBag.deplist;
+    var listType = new List<SelectListItem>();
+    listType.Add(new SelectListItem
+    {
+        Text = "5S",
+        Value = "5S",
+    });
+    listType.Add(new SelectListItem
+    {
+        Text = "SAFETY",
+        Value = "SAFETY",
+    });
+    listType.Add(new SelectListItem
+    {
+        Text = "QUALITY",
+        Value = "QUALITY",
+    });
+}
+@section jsFooter
+{  
+    <script src="/Assets/theme3/plugins/datepicker/js/bootstrap-datetimepicker.js"></script>
+    <script src="/Assets/theme3/plugins/datepicker/js/locales/bootstrap-datetimepicker.fr.js" charset="UTF-8"></script>
+    <script>
+        $("#startDate").datepicker();
+        $("#endDate").datepicker();
+    </script>
+}
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<div class="card card-primary card-outline">
+    <div class="card-header">
+        <h3 class="card-title"> @*@{Html.RenderAction("UMViewDetail", "UserManual", new { item = ViewBag.uManual }); }*@Chi tiết chấm BOS</h3>
+        <div class="card-tools">
+            <div class="btn-group" style="height: 40px;">
+                <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-toggle="dropdown">
+                    More
+                </button>
+                <div class="dropdown-menu float-right" role="menu">
+                    <a href="/BOS/Index2" style="color:black;" class="dropdown-item">Lịch chấm BOS công ty</a>
+                    <a href="/BOS/Index3" style="color:black;" class="dropdown-item">Chi tiết chấm BOS</a>
+                    <a href="/BOS/Import" style="color:black;" class="dropdown-item">Import KH BOS tháng</a>
+                    <a href="/BOS/ReportDeptTracking" style="color:black;" class="dropdown-item">Report tỉ lệ chấm</a>
+                    <a href="/BOS/ReportContent" style="color:black;" class="dropdown-item">Report tổng hành vi</a>
+                    <a href="/BOS/ReportDept" style="color:black;" class="dropdown-item">Report chi tiết hành vi</a>
+                    <a href="/BOSContent/Index" style="color:black;" class="dropdown-item">Danh sách câu hỏi BOS</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <label class="control-label">Phòng Ban</label><br>
+                <select class="form-control" id="depid" name="depid">
+                    @foreach (var item in deplist)
+                    {                       
+                        <option value="@item.ID">@item.Name</option>                       
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="control-label">Loại</label><br>
+                <select class="form-control" id="typeid" name="typeid">
+                    @foreach (var item in listType)
+                    {                       
+                        <option value="@item.Value">@item.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="control-label">Ngày chấm từ:</label>
+                <div class="bootstrap-timepicker">
+                    <div class="form-group">
+                        <div class="input-group">
+                            <input type="text" id="startDate" name="startDate" class="form-control" readonly="readonly" value="@if(ViewBag.startDate!=null){@ViewBag.startDate}else{@DateTime.Now.AddDays(-7).ToShortDateString()}"><br>
+                            <div class="input-group-append">
+                                <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-2">
+                <label class="control-label">hạng mục:</label>
+                <div class="bootstrap-timepicker">
+                    <div class="form-group">
+                        <div class="input-group">
+                            <input type="text" id="endDate" name="endDate" class="form-control" readonly="readonly" value="@if(ViewBag.endDate!=null){@ViewBag.endDate}else{@DateTime.Today.ToShortDateString()}"><br>
+                            <div class="input-group-append">
+                                <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-1 text-center">
+                <label class="control-label">Search:</label>
+                <div class="form-group">
+                    <a class="btn btn-primary btn-outline" style="width: 100%; background: #fff;" id="inbaocao"><i class="fa fa-search" style="font-size: 22px; font-weight: bold;"></i></a>
+                </div>
+            </div>
+        </div>
+        <script>
+            $(document).ready(function () {
+
+                $("#inbaocao").click(function () {
+                    var depid = $('#depid').val();
+                    var typeid = $('#typeid').val();
+                    var startDate = $('#startDate').val();
+                    var endDate = $('#endDate').val();
+                    $('#inbaocao').attr("href", '/BOS/Index3?depid=' + depid + '&typeid=' + typeid + '&startDate=' + startDate+ '&endDate=' + endDate);
+                });
+            });
+        </script>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title"> Kết quả</h3>               
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>XƯỞNG</th>
+                                <th>B.PHẬN</th>
+                                <th>NGÀY</th>
+                                <th>HẠNG MỤC</th>
+                                <th>DESCRIPTION</th>
+                                <th>SL OK</th>
+                                <th>SL NG</th>
+                                <th>GHI CHÚ HÀNH VI KHÔNG AN TOÀN</th>
+
+
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (detail != null)
+                            {
+                            foreach (var item in detail)
+                            {
+                                <tr>
+                                    <td>@item.FacID <span data-toggle="tooltip" title="@item.CreateBy">.</span></td>
+                                    <td>@item.DeptName</td>
+                                    <td>@item.Date.ToString("dd/MM HH:mm")</td>
+                                    <td>@item.ContentType</td>
+                                    <td>@item.ContentName</td>
+                                    <td>@item.PointOK</td>
+                                    <td>@item.PointNG</td>
+                                    <td>@item.Note</td>
+                                </tr>
+                            }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+

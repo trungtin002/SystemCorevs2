@@ -1,0 +1,178 @@
+﻿@{
+    ViewBag.Title = "Index3";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+
+    List<Model.EF.DocumentCoreOfficialDocItem> temp = ViewBag.temp;
+    List<Model.EF.BOMTree> infoBOM= ViewBag.infoBOM;
+    Model.EF.ItemSimilar Similar = ViewBag.Similar1;
+    string strSTYLE1 = "";
+    string strSTYLE2 = "";
+    string strIDPARENT = "";
+    string strSTEPNAME = "";
+    string strIMGITEM = "";
+    string strQCPASS = "";
+    string strQCPASSID = "";
+    string strSTYLECOLOR = "";
+}
+@section jsFooter
+{
+
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header" style="background-image: url('/Assets/theme3/dist/img/bg-document.jpg'); background-size: cover;height:120px">
+                <div class="card-tools">
+                    <div style="float:left">
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+
+        <div class="col-md-12">
+            <p style="color:red; font-weight:bold">
+                Sản phẩm tương đương:
+                @if (Similar != null )
+                {
+                    
+                    <span style="font-style:inherit; font-weight:bold; color: forestgreen">@Similar.ItemID1 (Gốc) ⇔ @Similar.ItemID2</span>
+                }
+                else
+                {
+                    <span>Không có sản phẩm tương đương</span>
+                }
+            </p>
+        </div>
+    @if (temp != null)
+    {
+        foreach (var item in temp)
+        {
+            <div class="col-md-2">
+                <a href="~/DocumentCoreOfficial/IndexItemGroup?itemid=@ViewBag.itemid&idgroup=@item.ID">
+                    <div style="background: #ffffff; border-radius: 8px; margin-bottom: 5px; box-shadow: 2px 2px 4px #000000; height: 120px;">
+                        
+                        <span style=" float:right; margin:6%">@item.QtyDoc Docs @(item.QtyDoc > 0 ? "✅" : "")</span>
+                        <img src="/Assets/theme3/dist/img/icon-folder.png" style="padding: 10px 10px 0 10px; width: 80px;" />
+                        <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 15px;">@item.Type3  @if (Similar != null && Similar.DocGroupID.Contains(item.ID.ToString())) { <span style="color:blue">- (Kế thừa)</span> }</p>
+                    </div>
+                </a>
+            </div>
+        }
+    }
+
+
+
+</div>
+<div class="row">
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <script type="text/javascript">
+        // Tải gói 'orgchart'
+        google.charts.load('current', {packages:["orgchart"]});
+        // Gọi hàm drawChart khi thư viện đã tải xong
+        google.charts.setOnLoadCallback(drawChart);
+
+        function drawChart() {
+            var data = new google.visualization.DataTable();
+            data.addColumn('string', 'Name');    // Cột 1: ID duy nhất của nút (v) và nội dung hiển thị (f)
+            data.addColumn('string', 'Manager'); // Cột 2: ID của nút quản lý trực tiếp
+            data.addColumn('string', 'ToolTip'); // Cột 3: Chú thích khi di chuột qua nút (tooltip)
+
+            // Thêm dữ liệu vào DataTable
+            // Quan trọng: Sử dụng cú pháp {'v': 'ID', 'f': 'HTML_CONTENT'} cho cột 'Name'
+            data.addRows([
+                // Nút 1: CEO - Có hình ảnh và liên kết
+                @if (infoBOM != null)
+                {
+                    foreach (var item in infoBOM)
+                    {
+                            strIDPARENT = item.ItemParent;
+                            try
+                            {
+                                strIMGITEM = item.ItemImg;
+                                if (strIMGITEM.Length < 5) { strIMGITEM = "/Assets/theme3/dist/img/icon-item.png"; }
+                            }
+                            catch { strIMGITEM= "/Assets/theme3/dist/img/icon-item.png"; }
+                            strSTYLECOLOR = "background: #ffd9d6;";
+
+
+                           <text>
+                [{
+                    'v': '@item.ItemID', 'f': '<div style="text-align:center; padding: 5px;position: relative;@strSTYLECOLOR" >' +
+                              '<img src="@strIMGITEM" data-toggle="modal" data-target="#@item.ItemID">' +
+                              '@item.ItemID' +
+                        '<span style="font-size:12px;">@item.ItemName</span>' +
+                               '<a href="/DocumentCoreOfficial/IndexItem?itemid=@item.ItemID" style="font-size:12px;">@item.SLDoc Doc</a>'+
+                              '</div>'},
+                               '@strIDPARENT', ''], // Parent
+                          </text>
+
+                         }
+                }
+
+            ]);
+
+                        // Tạo đối tượng biểu đồ OrgChart
+                        var chart = new google.visualization.OrgChart(document.getElementById('chart_div'));
+
+                        // Thiết lập các tùy chọn cho biểu đồ
+                        var options = {
+                'allowHtml': true, // RẤT QUAN TRỌNG: Cho phép chèn HTML vào nội dung nút
+                'allowCollapse': true, // Cho phép thu gọn/mở rộng các nhánh con
+                'size': 'large', // Kích thước của sơ đồ: 'small', 'medium', 'large'
+                'nodeClass': 'my-orgchart-node', // Tên class CSS tùy chỉnh cho các nút
+                'selectedNodeClass': 'my-orgchart-node-selected' // Class cho nút được chọn
+            };
+
+                    // Vẽ biểu đồ
+                    chart.draw(data, options);
+        }
+    </script>
+    <style>
+        /* Tùy chỉnh CSS cho các nút của biểu đồ (tùy chọn) */
+        .my-orgchart-node {
+            background-color: #deffda; /* Màu nền nhẹ */
+            border: 1px solid #cceeff; /* Viền xanh nhẹ */
+            border-radius: 10px; /* Bo góc */
+            padding: 5px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.1); /* Đổ bóng nhẹ */
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+        }
+
+            .my-orgchart-node strong {
+                display: block; /* Đảm bảo tên nằm trên một dòng riêng */
+                margin-top: 3px;
+                color: #333;
+            }
+
+            .my-orgchart-node span {
+                display: block; /* Đảm bảo chức danh nằm trên một dòng riêng */
+                font-size: 0.75em;
+                color: #666;
+            }
+
+            .my-orgchart-node img {
+                display: block; /* Đảm bảo hình ảnh nằm trên một dòng riêng */
+                margin: 0 auto; /* Canh giữa hình ảnh */
+                width: 160px; /* Kích thước hình ảnh */
+                height: 120px;
+                /* border-radius: 50%;*/ /* Làm tròn hình ảnh */
+                object-fit: contain; /* Đảm bảo hình ảnh vừa khung mà không bị méo */
+            }
+        /* CSS cho nút được chọn */
+        .my-orgchart-node-selected {
+            border: 2px solid #007bff !important; /* Viền màu xanh đậm khi chọn */
+            box-shadow: 0 0 10px rgba(0, 123, 255, 0.7) !important; /* Đổ bóng nổi bật */
+        }
+    </style>
+    <div id="chart_div" style="width: 100%; "></div>
+</div>
+
+
+
+

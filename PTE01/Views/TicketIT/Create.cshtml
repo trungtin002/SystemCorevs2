@@ -1,0 +1,139 @@
+﻿@model Model.EF.TicketIT
+@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    Model.EF.Personal nguoitao = ViewBag.nguoitao;
+    List<SelectListItem> loaisuco = new List<SelectListItem>();
+    loaisuco.Add(new SelectListItem
+    {
+        Text = "ERP: tất cả nhu cầu hỗ trợ về ERP",
+        Value = "ERP",
+    });
+    loaisuco.Add(new SelectListItem
+    {
+        Text = "Internet : mất mạng, mạng chậm",
+        Value = "Internet",
+    });
+    loaisuco.Add(new SelectListItem
+    {
+        Text = "Email: Email lạ, không nhận được mail, không gửi được mail",
+        Value = "Email",
+    });
+    loaisuco.Add(new SelectListItem
+    {
+        Text = "Máy in: hết mực, in mờ, không in được, in lỗi",
+        Value = "Máy In",
+    });
+    loaisuco.Add(new SelectListItem
+    {
+        Text = "Data Center: không truy cập được, không chỉnh sửa được...",
+        Value = "Data Center",
+    });
+    loaisuco.Add(new SelectListItem
+    {
+        Text = "Máy Photo: hết mực, in mờ, không in được, không scan được, in lỗi",
+        Value = "Máy Photo",
+    });
+    loaisuco.Add(new SelectListItem
+    {
+        Text = "Máy tính/ Laptop: không lên nguồn, không đăng nhập được, máy chậm & hay treo, hư phần cứng (màn hình, bàn phím, chuột...)",
+        Value = "Máy tính/ Laptop",
+    });
+    loaisuco.Add(new SelectListItem
+    {
+        Text = "System Core: Cần HDSD, Thông báo lỗi, Không truy cập được tính năng cần xem, không cập nhật được data",
+        Value = "System Core",
+    });
+    loaisuco.Add(new SelectListItem
+    {
+        Text = "Phần mềm: Cần cài thêm, bị chậm, gỡ bỏ, thông báo lỗi",
+        Value = "Phần mềm",
+    });
+    loaisuco.Add(new SelectListItem
+    {
+        Text = "Cấp máy tính: Cấp máy cho người mới...",
+        Value = "Cấp máy tính",
+    });
+    loaisuco.Add(new SelectListItem
+    {
+        Text = "Phần mềm Office: lỗi Excel, Word, PowerPoint, PDF, Unikey ....",
+        Value = "Phần mềm Office",
+    });
+    loaisuco.Add(new SelectListItem
+    {
+        Text = "Máy POS: rớt mạng, không truy cập được, lỗi không lên....",
+        Value = "Máy POS",
+    });
+
+    loaisuco.Add(new SelectListItem
+    {
+        Text = "Khác",
+        Value = "Khác",
+    });
+}
+@section jsFooter
+    {
+    <script src="/Assets/plugin/ckfinder/ckfinder.js"></script>
+    <script src="~/Scripts/jquery-3.4.1.min.js"></script>
+
+}
+<script>
+      $(document).ready(function () {
+          $("#ContactInfo").val("@nguoitao.Phone - @nguoitao.Email");
+      });
+</script>
+<div class="row">
+    <div class="col-12">
+        @using (Html.BeginForm("Create", "TicketIT", FormMethod.Post))
+        {@Html.AntiForgeryToken() @Html.ValidationSummary(true, "", new { @class = "text-danger" }) <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Create Ticket</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class='col-md-12'>
+                        <label>Request Type</label>
+                        @Html.DropDownListFor(model => model.RequestType, loaisuco, new { @class = "form-control", @style = "background: #fdf59a; font-size: 18px;" })
+                    </div>
+                    <div class='col-md-6'>
+                        <label>Location</label>
+                        @Html.TextBoxFor(model => model.Location, null, new { @class = "form-control", @placeholder = "Vị trí xảy ra sự cố, vị trí cần hỗ trợ" })
+                    </div>
+                    <div class='col-md-4'>
+                        <label>Contact Info</label>
+                        @Html.TextBoxFor(model => model.ContactInfo, new { @class = "form-control" })
+                    </div>
+                    <div class='col-md-2'>
+                        <label>Image</label>
+                        <div class='input-group' id="btnSelectImage">
+                            @Html.TextBoxFor(model => model.UploadImg, new { @class = "form-control", @readonly = "readonly" })
+                            <div class=" input-group-append">
+                                <span class="input-group-text" style="padding:0">
+                                    <img src="/Assets/theme3/dist/img/icon-uploadimg.png" style="height:32px;">
+                                </span>
+                            </div>
+                        </div>
+                        <script>
+                            $('#btnSelectImage').on('click', function (e) {
+                                e.preventDefault();
+                                var finder = new CKFinder();
+                                finder.selectActionFunction = function (url) {
+                                    $('#UploadImg').val(url);
+                                };
+                                finder.popup();
+                            })
+                        </script>
+                    </div>
+                    <div class='col-12'>
+                        <label class="control-label">Decription</label>
+                        @Html.TextBoxFor(model => model.Decription, null, new { @class = "form-control" })
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <button type="submit" class="btn btn-primary luuthongtin" style="width: 100%; font-size: 22px;" onclick="openNav()">Lưu thông tin</button>
+            </div>
+        </div>
+    }
+    </div>
+</div>
