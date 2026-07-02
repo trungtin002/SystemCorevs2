@@ -7,19 +7,21 @@
 
         <div class="card card-primary card-outline">
             <div class="card-header" style="background-image: url('/Assets/theme3/dist/img/bg-document.jpg'); background-size: cover;height:120px">
+                <h3 class="card-title">DANH SÁCH TẠI LIỆU CHI TIẾT</h3>
                 <div class="card-tools">
-                    <div style="float:left">
-                        @using (Html.BeginForm("IndexDocOff", "Item", FormMethod.Get))
-                        {
-                            <div class="input-group " style="width: 440px;font-size:30px">
-                                <input type="text" value="@ViewBag.SearchString" name="searchString" style="height: 50px; font-size: 18px; background: #ffe8ea; " class="form-control float-right" placeholder="tìm theo mã/tên sản phẩm">
-                                <div class="input-group-append">
-                                    <button type="submit" class="btn btn-default"><img src="~/Assets/theme3/dist/img/icon-search.png" style="height: 36px;" /></button>
-                                </div>
+                    @using (Html.BeginForm("IndexItemGroup", "DocumentCoreOfficial", FormMethod.Get))
+                    {
+                        <input type="hidden" name="idgroup" value="@ViewBag.idgroup" />
+                        <input type="hidden" name="itemid" value="@ViewBag.itemid" />
+                        <div class="input-group input-group-sm" style="width: 300px;">
+                            <input type="text" name="searchString" value="@ViewBag.searchString" class="form-control float-right" placeholder="tìm kiếm...">
+                            <div class="input-group-append">
+                                <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
                             </div>
-                        }
-                    </div>
+                        </div>
+                    }
                 </div>
+               
             </div>
             <div class="card-body">
                 <div class="table-responsive">
@@ -30,10 +32,13 @@
                                 <th style="width:50px;">Xem File</th>
                                 <th style="width:100px;">Người tạo</th>
                                 <th>Loại</th>
-                                <th>Tên/ Diễn giải</th>
-                                <th>Nhóm</th>
+                                <th>Mã tài liệu</th>
+                                <th>Diễn giải</th>
+                                <th>Tag</th>
+                                <th>Loại tài liệu</th>
                                 <th>Sản phẩm</th>
                                 <th style="width:50px;">Detail</th>
+
 
                             </tr>
                         </thead>
@@ -66,11 +71,21 @@
                                         <td>@item.CreateBy<br />@item.CreateDate.ToString("dd/MM/yy")</td>
                                         <td>
                                             @if (item.ReasonType == "N")
-                                            {<span>Tạo Mới</span>}
+                                            {
+                                                <span>Tạo Mới</span>
+                                            }
                                             @if (item.ReasonType == "U")
-                                            {<span>Cập Nhật</span>}
+                                            {
+                                                <span>Cập Nhật</span>
+                                            }
+                                            @if (item.ReasonType == "BHL")
+                                            {
+                                                <span>Ban Hành Lại</span>
+                                            }
                                         </td>
+                                        <td>@item.DocCode</td>
                                         <td>@item.Desc</td>
+                                        <td>@item.Tag</td>
                                         <td>@item.GroupName</td>
                                         <td>@item.ItemID / @item.ItemName</td>
                                         <td><a href="~/DocumentCoreOfficial/Edit/@item.ID"><img src="/Assets/theme3/dist/img/icon-viewmore.png"></a></td>

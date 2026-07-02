@@ -1,4 +1,4 @@
-﻿using Model.Code;
+using Model.Code;
 using Model.EF;
 using Model.View;
 using Org.BouncyCastle.Bcpg.OpenPgp;
@@ -240,12 +240,7 @@ namespace Model.Dao
                 if (!string.IsNullOrEmpty(fileBeforeName))
                     request.FileRecord = $"{folder.Replace("~", "")}/{fileBeforeName}";
             }
-            if (File3Lot != null)
-            {
-                string fileBeforeName = SaveUploadedFile(File3Lot, folder);
-                if (!string.IsNullOrEmpty(fileBeforeName))
-                    request.File3Lot = $"{folder.Replace("~", "")}/{fileBeforeName}";
-            }
+           
 
             db.SaveChanges();
             return true;
@@ -688,6 +683,8 @@ namespace Model.Dao
             return (from m in db.M4MRequests
                     join p in db.Personals on m.CreateBy equals p.ID
                     join pg in db.PersonalGroups on p.GroupID equals pg.ID
+                    join c in db.CRMCustomers on m.CustomerID equals c.ID into joinC
+                    from c in joinC.DefaultIfEmpty()
                     orderby m.ID descending
                     select new M4MRequest1
                     {
@@ -697,7 +694,7 @@ namespace Model.Dao
                         PerId = p.ID,
                         CustomerID = m.CustomerID,
                         CreateBy = m.CreateBy,
-                        CustomerName = "N/A",
+                        CustomerName = c != null ? c.FullName : "N/A",
                         ExpectedDate = m.ExpectedDate,
                         Image = p.Image,
                         ItemID = m.ItemID,
@@ -717,6 +714,9 @@ namespace Model.Dao
                         PerGroup = m.PerGroup,
                         ApproveTBPs = 0,
                         IsAudit = m.IsAudit,
+                        AddEvidence = m.AddEvidence,
+                        FileRecord = m.FileRecord,
+                        Add3Lot = m.Add3Lot,
                     }).ToList();
         }
         public IEnumerable<M4MRequest1> GetAllIndexShow(string searchString, int page, int pageSize)
@@ -725,9 +725,16 @@ namespace Model.Dao
             var model = GetListM4M().OrderBy(x => x.ID).Where(x => x.IsAudit);
             if (!string.IsNullOrEmpty(searchString))
             {
-
-                model = model.Where(x => x.CreateName.Contains(searchString) || (x.ItemID != null && x.ItemID.Contains(searchString))).ToList();
-
+                // Chuyển chuỗi tìm kiếm về chữ thường để so sánh không phân biệt hoa thường
+                var searchLower = searchString.ToLower();
+                model = model.Where(x => 
+                    x.ID.ToString().Contains(searchString) ||
+                    (x.CreateName != null && x.CreateName.ToLower().Contains(searchLower)) || 
+                    (x.ItemID != null && x.ItemID.ToLower().Contains(searchLower)) ||
+                    (x.ChangeBefore != null && x.ChangeBefore.ToLower().Contains(searchLower)) ||
+                    (x.ChangeAfter != null && x.ChangeAfter.ToLower().Contains(searchLower)) ||
+                    (x.CustomerName != null && x.CustomerName.ToLower().Contains(searchLower))
+                ).ToList();
             }
             return model.ToPagedList(page, pageSize);
         }
@@ -739,29 +746,30 @@ namespace Model.Dao
             var model = GetListM4M();
             if (!string.IsNullOrEmpty(searchString))
             {
-                try
+                if (searchString == "IsMyTask")
                 {
-                    double tid = Convert.ToDouble(searchString);
-                    model = model.Where(x => x.ID == tid).ToList();
-                }
-                catch
-                {
-                    if (searchString == "IsMyTask")
-                    {
-                        var getApp2 = new PermissionDao().GetApprove("4MApprove2");
-                        var getApp3 = new PermissionDao().GetApprove("4MApprove3");
-                        var getApp4 = new PermissionDao().GetApprove("4MApprove4");
-                        var getApp5 = new PermissionDao().GetApprove("4MApprove5");
-                        var getApp6 = new PermissionDao().GetApprove("4MApprove6");
+                    var getApp2 = new PermissionDao().GetApprove("4MApprove2");
+                    var getApp3 = new PermissionDao().GetApprove("4MApprove3");
+                    var getApp4 = new PermissionDao().GetApprove("4MApprove4");
+                    var getApp5 = new PermissionDao().GetApprove("4MApprove5");
+                    var getApp6 = new PermissionDao().GetApprove("4MApprove6");
 
-                        model = model.Where(x => x.CreateBy == user || ((x.Approve1 == null) && x.BossTBP == user) || (CheckTBPs(x.PerGroup).Contains(user) && !CheckComfirm(x.ID, username))
-                                || (getApp2.Contains(username) && x.Approve2 == null) || (getApp3.Contains(username) && x.Approve3 == null) || (getApp4.Contains(username) && x.Approve4 == null)
-                                || (getApp5.Contains(username) && x.Approve5 == null) || (getApp6.Contains(username) && x.Approve6 == null)).ToList();
-                    }
-                    else
-                    {
-                        model = model.Where(x => x.CreateName.Contains(searchString) || x.ID.ToString() == searchString).ToList();
-                    }
+                    model = model.Where(x => x.CreateBy == user || ((x.Approve1 == null) && x.BossTBP == user) || (CheckTBPs(x.PerGroup).Contains(user) && !CheckComfirm(x.ID, username))
+                            || (getApp2.Contains(username) && x.Approve2 == null) || (getApp3.Contains(username) && x.Approve3 == null) || (getApp4.Contains(username) && x.Approve4 == null)
+                            || (getApp5.Contains(username) && x.Approve5 == null) || (getApp6.Contains(username) && x.Approve6 == null)).ToList();
+                }
+                else
+                {
+                    // Chuyển chuỗi tìm kiếm về chữ thường để so sánh không phân biệt hoa thường
+                    var searchLower = searchString.ToLower();
+                    model = model.Where(x => 
+                        x.ID.ToString().Contains(searchString) ||
+                        (x.CreateName != null && x.CreateName.ToLower().Contains(searchLower)) || 
+                        (x.ItemID != null && x.ItemID.ToLower().Contains(searchLower)) ||
+                        (x.ChangeBefore != null && x.ChangeBefore.ToLower().Contains(searchLower)) ||
+                        (x.ChangeAfter != null && x.ChangeAfter.ToLower().Contains(searchLower)) ||
+                        (x.CustomerName != null && x.CustomerName.ToLower().Contains(searchLower))
+                    ).ToList();
                 }
             }
             if (!string.IsNullOrEmpty(type) && type.Contains("Pending"))
@@ -819,6 +827,29 @@ namespace Model.Dao
             else if (!string.IsNullOrEmpty(type1) && type1.Contains("TBP"))
             {
                 model = model.Where(x => x.Approve1 != true).ToList();
+            }
+            else if (!string.IsNullOrEmpty(type1) && type1.Contains("No3Lot"))
+            {
+                // Lấy danh sách IDRequest có ít nhất một bản ghi 3lot
+                var has3LotIds = db.M4MRequest3Lots.Select(lot => lot.IDRequest).Distinct().ToList();
+                // Lọc các yêu cầu cần minh chứng nhưng chưa tạo bất kỳ bản ghi 3lot nào
+                model = model.Where(x => x.Add3Lot == true && !has3LotIds.Contains(x.ID)).ToList();
+            }
+            else if (!string.IsNullOrEmpty(type1) && type1.Contains("3LotNotEvaluated"))
+            {
+                // Lấy danh sách IDRequest có ít nhất một bản ghi 3lot chưa được đánh giá OK/NG (Type == null)
+                var pendingEvalRequestIds = db.M4MRequest3Lots
+                    .Where(lot => lot.Type == null)
+                    .Select(lot => lot.IDRequest)
+                    .Distinct()
+                    .ToList();
+                // Lọc các yêu cầu cần minh chứng đã có 3lot nhưng chưa đánh giá xong
+                model = model.Where(x => x.Add3Lot == true && pendingEvalRequestIds.Contains(x.ID)).ToList();
+            }
+            else if (!string.IsNullOrEmpty(type1) && type1.Contains("NoEvidenceFile"))
+            {
+                // Lọc các yêu cầu cần minh chứng nhưng chưa đăng tải file minh chứng
+                model = model.Where(x => x.AddEvidence == true && string.IsNullOrEmpty(x.FileRecord)).ToList();
             }
 
             return model.ToPagedList(page, pageSize);
@@ -1183,5 +1214,48 @@ namespace Model.Dao
             return true;
         }
 
+        /// <summary>
+        /// Cập nhật trạng thái trường AddEvidence cho M4MRequest
+        /// </summary>
+        /// <param name="id">Mã định danh yêu cầu</param>
+        /// <param name="addEvidence">Có minh chứng hay không</param>
+        /// <returns>True nếu thành công, False nếu thất bại</returns>
+        public bool UpdateAddEvidence(long id, bool addEvidence)
+        {
+            try
+            {
+                var request = db.M4MRequests.Find(id);
+                if (request == null) return false;
+                request.AddEvidence = addEvidence;
+                db.SaveChanges();
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Cập nhật trạng thái trường Add3Lot cho M4MRequest
+        /// </summary>
+        /// <param name="id">Mã định danh yêu cầu</param>
+        /// <param name="add3Lot">Có chạy thử 3Lot hay không</param>
+        /// <returns>True nếu thành công, False nếu thất bại</returns>
+        public bool UpdateAdd3Lot(long id, bool add3Lot)
+        {
+            try
+            {
+                var request = db.M4MRequests.Find(id);
+                if (request == null) return false;
+                request.Add3Lot = add3Lot;
+                db.SaveChanges();
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
     }
 }

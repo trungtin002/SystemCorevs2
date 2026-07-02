@@ -1,0 +1,772 @@
+@model IEnumerable<Model.EF.Asset>
+
+@{
+    ViewBag.Title = "Danh sách tài sản";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+@section jsFooter
+{
+
+}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<script>
+    $(function () {
+        $(".date").datepicker();
+        $('.select2').select2()
+    })
+
+    function deleteAsset(id) {
+        if (confirm("Bạn có chắc chắn muốn xóa tài sản này?")) {
+            $.ajax({
+                type: "POST",
+                url: "/Asset/Delete",
+                data: { id: id },
+                success: function (res) {
+                    if (res.status == true) {
+                        alert("Xóa thành công!");
+                        $("#row_" + id).remove();
+                    } else {
+                        alert(res.message || "Xóa thất bại!");
+                    }
+                },
+                error: function () {
+                    alert("Lỗi kết nối máy chủ");
+                }
+            });
+        }
+    }
+</script>
+<style>
+    /* ─── Font & Variables ─── */
+    :root {
+        --font-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --font-mono: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+    }
+
+    .asset-list-container, .asset-list-container * {
+        font-family: var(--font-base);
+        box-sizing: border-box;
+    }
+
+    .asset-code, .asset-serial-text, .asset-total-badge {
+        font-family: var(--font-mono) !important;
+    }
+
+    .select2-container, .select2-container * {
+        font-family: var(--font-base) !important;
+    }
+
+    .asset-list-container {
+        margin: 0 auto;
+        padding: clamp(14px, 3vw, 24px) clamp(12px, 3vw, 28px) 40px;
+        max-width: 100%;
+    }
+
+    /* Header */
+    .asset-list-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+        gap: 12px;
+        animation: fadeInUp .4s ease both;
+    }
+
+    .asset-list-header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .asset-back-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px; height: 36px;
+        border-radius: 9px;
+        border: 1.5px solid #e2e6f0;
+        background: #fff;
+        color: #475569;
+        text-decoration: none;
+        transition: all .2s;
+        flex-shrink: 0;
+        box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+
+    .asset-back-btn:hover {
+        border-color: #bfdbfe;
+        color: #2563eb;
+        background: #eff6ff;
+        transform: translateY(-1px);
+    }
+
+    .asset-list-title {
+        font-family: var(--font-base);
+        font-size: clamp(16px, 3vw, 21px);
+        font-weight: 800;
+        color: #0f172a;
+        margin: 0;
+        line-height: 1.2;
+    }
+
+    .asset-list-subtitle {
+        font-size: 12.5px;
+        color: #94a3b8;
+        margin-top: 2px;
+        line-height: 1.4;
+    }
+
+    .asset-total-badge {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: 20px;
+        background: #eff6ff;
+        color: #2563eb;
+        border: 1px solid #bfdbfe;
+        white-space: nowrap;
+    }
+
+    /* Header Actions */
+    .asset-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .asset-btn-create {
+        padding: 9px 18px;
+        border-radius: 9px;
+        border: 1px solid #2563eb;
+        background: #2563eb;
+        color: #fff;
+        font-family: var(--font-base);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .2s;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .asset-btn-create:hover {
+        background: #1d4ed8;
+        color: #fff;
+        text-decoration: none;
+        box-shadow: 0 4px 12px rgba(37,99,235,.2);
+    }
+
+    .asset-btn-export {
+        padding: 9px 18px;
+        border-radius: 9px;
+        border: 1.5px solid #e2e6f0;
+        background: #fff;
+        color: #475569;
+        font-family: var(--font-base);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all .2s;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .asset-btn-export:hover {
+        border-color: #a7f3d0;
+        color: #059669;
+        background: #ecfdf5;
+        text-decoration: none;
+    }
+
+    /* Search Bar */
+    .asset-search-bar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 16px;
+        animation: fadeInUp .4s .05s ease both;
+    }
+
+    .asset-filter-select-wrapper {
+        position: relative;
+        display: inline-block;
+    }
+
+    .asset-filter-select {
+        padding: 9px 34px 9px 14px;
+        border: 1.5px solid #e2e6f0;
+        border-radius: 9px;
+        font-family: var(--font-base);
+        font-size: 13px;
+        font-weight: 500;
+        color: #475569;
+        background: #fff;
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        outline: none;
+        transition: all .2s;
+        cursor: pointer;
+        min-width: 160px;
+    }
+
+    .asset-filter-select-wrapper::after {
+        content: "";
+        position: absolute;
+        right: 12px; top: 50%;
+        transform: translateY(-50%);
+        width: 0; height: 0;
+        border-left: 4px solid transparent;
+        border-right: 4px solid transparent;
+        border-top: 5px solid #94a3b8;
+        pointer-events: none;
+    }
+
+    .asset-filter-select:hover  { border-color: #bfdbfe; }
+    .asset-filter-select:focus  { border-color: #bfdbfe; box-shadow: 0 0 0 3px rgba(37,99,235,.08); }
+
+    .asset-search-input {
+        flex: 1;
+        min-width: 200px;
+        max-width: 400px;
+        padding: 9px 14px 9px 38px;
+        border: 1.5px solid #e2e6f0;
+        border-radius: 9px;
+        font-family: var(--font-base);
+        font-size: 13px;
+        color: #0f172a;
+        background: #fff url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") 12px center no-repeat;
+        transition: all .2s;
+        outline: none;
+    }
+
+    .asset-search-input:focus {
+        border-color: #bfdbfe;
+        box-shadow: 0 0 0 3px rgba(37,99,235,.08);
+    }
+
+    .asset-search-input::placeholder { color: #c1c9d6; }
+
+    .asset-search-btn {
+        padding: 9px 18px;
+        border-radius: 9px;
+        border: 1px solid #2563eb;
+        background: #2563eb;
+        color: #fff;
+        font-family: var(--font-base);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .2s;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+    }
+
+    .asset-search-btn:hover { background: #1d4ed8; }
+
+    .asset-search-clear {
+        padding: 9px 14px;
+        border-radius: 9px;
+        border: 1.5px solid #e2e6f0;
+        background: #fff;
+        color: #475569;
+        font-family: var(--font-base);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all .2s;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        white-space: nowrap;
+    }
+
+    .asset-search-clear:hover {
+        border-color: #fecaca;
+        color: #dc2626;
+        background: #fef2f2;
+    }
+
+    /* Table Panel */
+    .asset-table-panel {
+        background: #fff;
+        border: 1.5px solid #e2e6f0;
+        border-radius: 14px;
+        box-shadow: 0 4px 16px rgba(0,0,0,.07), 0 1px 3px rgba(0,0,0,.04);
+        overflow: hidden;
+        animation: fadeInUp .4s .1s ease both;
+    }
+
+    /* Desktop Table */
+    .asset-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .asset-table thead th {
+        font-family: var(--font-base);
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: .09em;
+        text-transform: uppercase;
+        color: #94a3b8;
+        padding: 13px 16px;
+        border-bottom: 1.5px solid #e2e6f0;
+        background: #f8fafc;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .asset-table tbody tr {
+        border-bottom: 1px solid #f1f5f9;
+        transition: background .15s;
+    }
+
+    .asset-table tbody tr:last-child { border-bottom: none; }
+    .asset-table tbody tr:hover { background: #f8fafc; }
+
+    .asset-table tbody td {
+        padding: 12px 16px;
+        font-size: 13px;
+        color: #0f172a;
+        vertical-align: middle;
+    }
+
+    /* Asset Info Cell */
+    .asset-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .asset-icon {
+        width: 36px; height: 36px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+    .asset-name {
+        font-family: var(--font-base);
+        font-weight: 600;
+        color: #0f172a;
+        font-size: 13px;
+    }
+
+    .asset-code {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: #94a3b8;
+    }
+
+    .asset-serial-text {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: #475569;
+    }
+
+    /* Status Badges */
+    .asset-status-badge {
+        font-family: var(--font-base);
+        font-size: 11px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 20px;
+        white-space: nowrap;
+        border: 1px solid;
+        display: inline-block;
+        text-align: center;
+        min-width: 110px;
+    }
+
+    .asset-status-badge.active      { background: #ecfdf5; color: #059669; border-color: #a7f3d0; }
+    .asset-status-badge.idle        { background: #eff6ff; color: #2563eb; border-color: #bfdbfe; }
+    .asset-status-badge.maintenance { background: #fffbeb; color: #d97706; border-color: #fde68a; }
+    .asset-status-badge.broken      { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+
+    /* Action Buttons */
+    .asset-action-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .asset-action-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px; height: 30px;
+        border-radius: 7px;
+        border: 1.5px solid #e2e6f0;
+        background: #fff;
+        color: #475569;
+        transition: all .2s;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .asset-action-btn.edit:hover   { border-color: #bfdbfe; color: #2563eb; background: #eff6ff; }
+    .asset-action-btn.delete:hover { border-color: #fecaca; color: #dc2626; background: #fef2f2; }
+
+    /* Empty State */
+    .asset-empty-state {
+        text-align: center;
+        padding: 56px 20px;
+        color: #94a3b8;
+    }
+
+    .asset-empty-state .icon { font-size: 38px; margin-bottom: 12px; }
+    .asset-empty-state .text { font-family: var(--font-base); font-size: 14px; font-weight: 500; }
+
+    /* Animation */
+    @@keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── RESPONSIVE TABLE ── */
+    /* Tablet: shrink columns */
+    @@media (max-width: 900px) {
+        .asset-table thead th:nth-child(4),
+        .asset-table tbody td:nth-child(4) { display: none; } /* Phòng ban */
+    }
+
+    /* Mobile: convert to card view */
+    @@media (max-width: 640px) {
+        /* Reset AdminLTE wrappers and document container on mobile */
+        body, html, .wrapper, .content-wrapper, .content, .container-fluid {
+            padding: 0 !important;
+            margin: 0 !important;
+            width: 100% !important;
+            max-width: 100vw !important;
+            box-sizing: border-box !important;
+            overflow-x: hidden !important;
+        }
+
+        .asset-list-container {
+            padding: 12px 10px 40px;
+        }
+        .asset-list-title { font-size: 16px; }
+        .asset-list-subtitle { display: none; }
+
+        /* Header stacks vertically */
+        .asset-list-header { flex-direction: column; align-items: stretch; gap: 10px; }
+        .asset-header-actions { justify-content: flex-start; }
+
+        /* Search wraps fully */
+        .asset-search-bar  { gap: 8px; }
+        .asset-search-input { min-width: unset; max-width: 100%; flex: 1 1 100%; }
+        .asset-filter-select { min-width: unset; }
+        .asset-search-btn, .asset-search-clear { white-space: nowrap; }
+
+        /* Card-style table on mobile */
+        .asset-table-panel { border-radius: 10px; overflow: hidden; }
+        .asset-table thead { display: none; }
+        .asset-table tbody, .asset-table tbody tr, .asset-table tbody td {
+            display: block;
+            width: 100%;
+        }
+        .asset-table tbody td:nth-child(4) {
+            display: block !important;
+        }
+        .asset-table tbody tr {
+            border-bottom: 1.5px solid #e2e6f0;
+            padding: 12px 14px;
+        }
+        .asset-table tbody td {
+            padding: 4px 0;
+            border: none;
+        }
+        .asset-table tbody td[data-label]::before {
+            content: attr(data-label) ': ';
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            color: #94a3b8;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .asset-table tbody td:first-child { padding-top: 0; }
+        .asset-table tbody td:last-child   { padding-bottom: 0; }
+        /* Keep asset info full width */
+        .asset-info { flex-direction: row; align-items: center; }
+        /* Center action buttons */
+        td[data-label="Thao tác"] { text-align: left; }
+        td[data-label="Thao tác"] .asset-action-group { justify-content: flex-start; }
+    }
+
+    /* Extra small */
+    @@media (max-width: 400px) {
+        .asset-btn-create span, .asset-btn-export span { display: none; }
+        .asset-btn-create, .asset-btn-export {
+            padding: 9px 12px;
+        }
+    }
+
+</style>
+
+<div class="asset-list-container">
+    <div class="asset-list-header">
+        <div class="asset-list-header-left">
+            <a href="/Asset/DashBoard" class="asset-back-btn" title="Quay lại Dashboard">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6" /></svg>
+            </a>
+            <div>
+                <h1 class="asset-list-title">Danh sách tài sản</h1>
+                <div class="asset-list-subtitle">Quản lý, tìm kiếm và cập nhật thông tin chi tiết các tài sản trong hệ thống</div>
+            </div>
+        </div>
+        
+        <div class="asset-header-actions">
+            <span class="asset-total-badge">Tổng: @(Model != null ? Model.Count() : 0) tài sản</span>
+            <a href="/Asset/Create" class="asset-btn-create" title="Thêm mới tài sản">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Thêm mới
+            </a>
+            <a href="/Asset/ApproveIndex" class="asset-btn-export" style="border-color:#ffedd5; color:#c2410c; background:#fff7ed;" title="Danh sách tài sản đang chờ duyệt">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+                Duyệt tài sản
+            </a>
+            <a href="/Asset/ExportExcel" class="asset-btn-export" title="Xuất báo cáo Excel">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                Xuất Excel
+            </a>
+        </div>
+    </div>
+
+    @using (Html.BeginForm("Index", "Asset", FormMethod.Get, new { @class = "asset-search-bar" }))
+    {
+        <input type="text" name="searchString" value="@ViewBag.SearchString" class="asset-search-input"
+               placeholder="Search assets by name or code..." autocomplete="off" />
+
+        <div class="asset-filter-select-wrapper">
+            <select name="status" id="status" class="asset-filter-select">
+                <option value="">-- Tất cả trạng thái --</option>
+                <option value="Active">Hoạt động</option>
+                <option value="Inactive">Chưa hoạt động</option>
+                <option value="Idle">Idle</option>
+                <option value="Disposed">Chờ thanh lý</option>
+            </select>
+            <select name="position" id="position" class="asset-filter-select">
+                <option value="">-- All position --</option>
+               <option value="Kho Long Hậu 3">Kho Long Hậu 3</option>
+               <option value="Nhà máy 1">Nhà máy 1</option>
+               <option value="Nhà máy 2">Nhà máy 2</option>
+               <option value="Nhà máy 3">Nhà máy 3</option>
+               <option value="Nhà máy Long Hậu 1">Nhà máy Long Hậu 1</option>
+               <option value="Nhà máy Long Hậu 2">Nhà máy Long Hậu 2</option>
+               <option value="Nhà máy Long Hậu 3">Nhà máy Long Hậu 3</option>
+               <option value="Nhà máy Hà Tĩnh">Nhà máy Hà Tĩnh</option>
+               <option value="Khác">Khác</option>
+            </select>
+            <select name="costcenter" id="costcenter" class="asset-filter-select">
+                <option value="">-- All Cost Center --</option>
+                @if (ViewBag.Departments != null)
+                {
+                    foreach (var item in (SelectList)ViewBag.Departments)
+                    {
+                        <option value="@item.Value" @(ViewBag.CostCenter == item.Value ? "selected" : "")>@item.Text</option>
+                    }
+                }
+                <option value="Khác" @(ViewBag.CostCenter == "Khác" ? "selected" : "")>Khác</option>
+            </select>
+        </div>
+
+        <button type="submit" class="asset-search-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+            Search
+        </button>
+        if (!string.IsNullOrEmpty(ViewBag.SearchString) || !string.IsNullOrEmpty(ViewBag.Status))
+        {
+            <a href="/Asset/Index" class="asset-search-clear">✕ Clear filter</a>
+        }
+    }
+
+    <script type="text/javascript">
+      $(document).ready(() => {
+          $("#status").val('@ViewBag.Status');
+          $("#position").val('@ViewBag.Position');
+          $("#costcenter").val('@ViewBag.CostCenter');
+      });
+    </script>
+
+    <div class="asset-table-panel">
+        @if (Model != null && Model.Any())
+        {
+            <table class="asset-table">
+                <thead>
+                    <tr>
+                        <th style="width: 23%;">Tài sản</th>
+                        <th style="width: 10%;">Loại</th>
+                        <th style="width: 10%;">Vị trí</th>
+                        <th style="width: 12%;">Phòng ban</th>
+                        <th style="width: 13%;">Người quản lý</th>
+                        <th style="width: 10%;">Số Serial</th>
+                        <th style="width: 10%;">Trạng thái</th>
+                        <th style="width: 14%;">Phê duyệt</th>
+                        <th style="width: 8%; text-align: center;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="assetTable">
+                    @foreach (var item in Model)
+                    {
+                        string iconEmoji = "📦";
+                        string iconBg = "#f8fafc";
+                        
+                        if (item.Type != null)
+                        {
+                            string typeLower = item.Type.ToLower();
+                            if (typeLower.Contains("laptop") || typeLower.Contains("máy tính") || typeLower.Contains("pc"))
+                            {
+                                iconEmoji = "💻";
+                                iconBg = "#eff6ff";
+                            }
+                            else if (typeLower.Contains("server") || typeLower.Contains("máy chủ"))
+                            {
+                                iconEmoji = "🖥️";
+                                iconBg = "#f5f3ff";
+                            }
+                            else if (typeLower.Contains("mạng") || typeLower.Contains("router") || typeLower.Contains("switch"))
+                            {
+                                iconEmoji = "🌐";
+                                iconBg = "#ecfdf5";
+                            }
+                            else if (typeLower.Contains("xe") || typeLower.Contains("ô tô") || typeLower.Contains("tải") || typeLower.Contains("điều chuyển"))
+                            {
+                                iconEmoji = "🚚";
+                                iconBg = "#fffbeb";
+                            }
+                            else if (typeLower.Contains("điện thoại") || typeLower.Contains("phone") || typeLower.Contains("mobile"))
+                            {
+                                iconEmoji = "📱";
+                                iconBg = "#fef2f2";
+                            }
+                        }
+
+                        string statusClass = "idle";
+                        string statusName = item.Status ?? "Idle";
+
+                        if (item.Status != null)
+                        {
+                            switch (item.Status)
+                            {
+                                case "Active":
+                                    statusClass = "active";
+                                    statusName = "Hoạt động";
+                                    break;
+                                case "Idle":
+                                    statusClass = "idle";
+                                    statusName = "Idle";
+                                    break;
+                                case "Maintenance":
+                                    statusClass = "maintenance";
+                                    statusName = "Chưa hoạt động";
+                                    break;
+                                case "Broken":
+                                    statusClass = "broken";
+                                    statusName = "Hỏng";
+                                    break;
+                                case "Disposed":
+                                    statusClass = "broken";
+                                    statusName = "Chờ thanh lý";
+                                    break;
+                            }
+                        }
+
+                        <tr id="row_@item.ID">
+                            <td data-label="Tài sản">
+                                <div class="asset-info">
+                                    <div class="asset-icon" style="background:@iconBg">@iconEmoji</div>
+                                    <div>
+                                        <div class="asset-name">@item.AssetName</div>
+                                        <div class="asset-code">@item.ID</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td data-label="Loại">
+                                <span style="font-weight: 500; color: #4a5568;">@item.Type</span>
+                            </td>
+                            <td data-label="Vị trí">
+                                <span style="color: #4a5568;">@item.Location</span>
+                            </td>
+                            <td data-label="Phòng ban">
+                                <span style="color: #4a5568;">
+                                    @if (!string.IsNullOrEmpty(item.Department))
+                                    {
+                                        var deptDetails = ViewBag.DepartmentDetails as Dictionary<string, string>;
+                                        string displayName = deptDetails != null && deptDetails.ContainsKey(item.Department) ? deptDetails[item.Department] : item.Department;
+                                        @displayName
+                                    }
+                                </span>
+                            </td>
+                             <td data-label="Người quản lý">
+                                 <span style="color: #1a1f36; font-weight: 500;">
+                                     @if (!string.IsNullOrEmpty(item.Owner))
+                                     {
+                                         var details = ViewBag.OwnerDetails as Dictionary<string, string>;
+                                         string displayName = details != null && details.ContainsKey(item.Owner) ? details[item.Owner] : item.Owner;
+                                         <span style="margin-right: 3px;">👤</span>@displayName
+                                     }
+                                     else
+                                     {
+                                         <span style="color: #9aa5be; font-style: italic;">Chưa giao</span>
+                                     }
+                                 </span>
+                            </td>
+                            <td data-label="Số Serial">
+                                <span class="asset-serial-text">@(item.SerialNumber ?? "-")</span>
+                            </td>
+                            <td data-label="Trạng thái">
+                                <span class="asset-status-badge @statusClass">@statusName</span>
+                            </td>
+                             <td data-label="Phê duyệt">
+                                 <span class="badge-status badge-success"
+                                       style="font-size:11px; padding:4px 10px; border-radius:20px;
+                                              background:#ecfdf5; color:#10b981; font-weight:700;
+                                              border:1px solid #d1fae5; display:inline-block; text-align:center;">
+                                     ✔ Đã duyệt
+                                 </span>
+                             </td>
+                            <td data-label="Thao tác" style="text-align: center;">
+                                <div class="asset-action-group" style="justify-content: center;">
+                                    <a href="/Asset/Edit/@item.ID" class="asset-action-btn edit" title="Sửa thông tin">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                    </a>
+                                    <button onclick="deleteAsset('@item.ID')" class="asset-action-btn delete" title="Xóa tài sản">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="asset-empty-state">
+                <div class="icon">📭</div>
+                <div class="text">Không tìm thấy tài sản nào phù hợp với bộ lọc tìm kiếm</div>
+            </div>
+        }
+    </div>
+</div>

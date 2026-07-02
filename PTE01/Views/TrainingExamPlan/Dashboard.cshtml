@@ -1,0 +1,1097 @@
+@model Model.View.UserTrainingDashboardView
+@{
+    ViewBag.Title = "Báo cáo đào tạo cá nhân";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    string avatar = ViewBag.Avatar as string;
+    if (string.IsNullOrEmpty(avatar))
+    {
+        avatar = "/Assets/theme3/dist/img/avatar5.png";
+    }
+}
+
+@section jsFooter {
+    <!-- Tải script tự xác nhận tài liệu -->
+    <script src="~/Scripts/ChangeReadedDocument.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Tooltip và thông báo nhỏ khi đổi trạng thái đọc tài liệu
+            $('.change-status').on('click', function() {
+                toastr.info("Hãy tải lại trang (F5) để cập nhật lại số lượng và danh sách thống kê!", "Thông báo");
+            });
+        });
+    </script>
+}
+
+<!-- CSS tùy biến cho Dashboard màu sắc nhẹ nhàng (Pastel Theme) -->
+<style>
+    /* Profile Card */
+    .profile-card {
+        background: #ffffff !important;
+        border-left: 5px solid #48bb78 !important;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03) !important;
+        border-radius: 8px !important;
+        overflow: hidden;
+    }
+    .profile-card .widget-user-header {
+        padding: 1.5rem;
+        background: #ffffff !important;
+    }
+
+    /* Small Box (Metric Card) */
+    .small-box {
+        border-radius: 8px;
+        position: relative;
+        display: block;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.02), 0 1px 2px rgba(0,0,0,0.02);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .small-box:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+    }
+    .small-box > .inner {
+        padding: 15px;
+    }
+    .small-box h3 {
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin: 0 0 5px 0;
+        white-space: nowrap;
+        padding: 0;
+    }
+    .small-box p {
+        font-size: 0.95rem;
+        margin-bottom: 0;
+        font-weight: 600;
+    }
+    .small-box .icon {
+        z-index: 0;
+    }
+    .small-box .icon > i {
+        font-size: 60px;
+        position: absolute;
+        right: 15px;
+        top: 15px;
+        transition: transform .3s linear;
+    }
+
+    /* Định nghĩa các lớp màu pastel nhẹ mắt */
+    .box-overdue {
+        background-color: #fff5f5 !important;
+        border: 1px solid #fed7d7;
+    }
+    .box-overdue h3, .box-overdue p {
+        color: #c53030 !important;
+    }
+    .box-overdue .icon > i {
+        color: rgba(229, 62, 62, 0.07) !important;
+    }
+
+    .box-pending {
+        background-color: #ebf8ff !important;
+        border: 1px solid #bee3f8;
+    }
+    .box-pending h3, .box-pending p {
+        color: #2b6cb0 !important;
+    }
+    .box-pending .icon > i {
+        color: rgba(66, 153, 225, 0.07) !important;
+    }
+
+    .box-completed {
+        background-color: #f0fff4 !important;
+        border: 1px solid #c6f6d5;
+    }
+    .box-completed h3, .box-completed p {
+        color: #2f855a !important;
+    }
+    .box-completed .icon > i {
+        color: rgba(72, 187, 120, 0.07) !important;
+    }
+
+    .box-read {
+        background-color: #e6fffa !important;
+        border: 1px solid #b2f5ea;
+    }
+    .box-read h3, .box-read p {
+        color: #2c7a7b !important;
+    }
+    .box-read .icon > i {
+        color: rgba(49, 151, 149, 0.07) !important;
+    }
+
+    .box-unread {
+        background-color: #f7fafc !important;
+        border: 1px solid #e2e8f0;
+    }
+    .box-unread h3, .box-unread p {
+        color: #4a5568 !important;
+    }
+    .box-unread .icon > i {
+        color: rgba(113, 128, 150, 0.07) !important;
+    }
+
+    /* Pastel Card Outline Headers */
+    .card-exam-pastel {
+        border-top: 3px solid #48bb78 !important;
+    }
+    .card-doc-pastel {
+        border-top: 3px solid #319795 !important;
+    }
+    .card-tabs-pastel {
+        border-top: 3px solid #4299e1 !important;
+    }
+
+    /* Tabs Styling */
+    .nav-tabs .nav-link {
+        color: #718096 !important;
+        border: 1px solid transparent !important;
+        border-top-left-radius: .25rem;
+        border-top-right-radius: .25rem;
+        transition: all 0.2s ease;
+    }
+    .nav-tabs .nav-link:hover {
+        background-color: #f7fafc;
+        border-color: #e2e8f0 #e2e8f0 transparent !important;
+    }
+    .nav-tabs .nav-link.active {
+        background-color: #ffffff !important;
+        border-color: #dee2e6 #dee2e6 transparent !important;
+        font-weight: bold;
+    }
+
+    .text-overdue-tab {
+        color: #e53e3e !important;
+    }
+    .nav-tabs .nav-link.text-overdue-tab.active {
+        border-top: 3px solid #e53e3e !important;
+    }
+
+    .text-pending-tab {
+        color: #3182ce !important;
+    }
+    .nav-tabs .nav-link.text-pending-tab.active {
+        border-top: 3px solid #3182ce !important;
+    }
+
+    .text-completed-tab {
+        color: #38a169 !important;
+    }
+    .nav-tabs .nav-link.text-completed-tab.active {
+        border-top: 3px solid #38a169 !important;
+    }
+
+    .text-unread-tab {
+        color: #4a5568 !important;
+    }
+    .nav-tabs .nav-link.text-unread-tab.active {
+        border-top: 3px solid #4a5568 !important;
+    }
+
+    .text-read-tab {
+        color: #319795 !important;
+    }
+    .nav-tabs .nav-link.text-read-tab.active {
+        border-top: 3px solid #319795 !important;
+    }
+
+    /* Table Headers Pastel Styles */
+    .thead-overdue {
+        background-color: #fff5f5 !important;
+        color: #c53030 !important;
+    }
+    .thead-pending {
+        background-color: #ebf8ff !important;
+        color: #2b6cb0 !important;
+    }
+    .thead-completed {
+        background-color: #f0fff4 !important;
+        color: #2f855a !important;
+    }
+    .thead-unread {
+        background-color: #f7fafc !important;
+        color: #4a5568 !important;
+    }
+    .thead-read {
+        background-color: #e6fffa !important;
+        color: #2c7a7b !important;
+    }
+</style>
+
+<div class="row pt-3">
+    <!-- Header thông tin nhân viên (Màu sắc nhẹ nhàng) -->
+    <div class="col-md-12">
+        <div class="card card-widget widget-user-2 profile-card border border-light">
+            <div class="widget-user-header d-flex align-items-center">
+                <div class="widget-user-image">
+                    <img class="img-circle elevation-1 bg-white" src="@avatar" alt="User Avatar" style="width: 70px; height: 70px; object-fit: cover; border: 2px solid #e2e8f0;">
+                </div>
+
+                <div class="ml-3">
+                    <h3 class="widget-user-username font-weight-bold mb-1 text-dark" style="margin-left: 0; font-size: 22px;">@Model.EmployeeName</h3>
+                    <h5 class="widget-user-desc mb-0 text-muted" style="margin-left: 0; font-size: 15px; font-weight: normal;">
+                        <i class="fa fa-id-badge text-success"></i> Mã NV: <span class="badge" style="background-color: #e6fffa; color: #234e52; font-size: 13px; font-weight: bold; border: 1px solid #b2f5ea;">@Model.EmployeeId</span> &nbsp;|&nbsp;
+                        <i class="fa fa-briefcase text-muted"></i> Chức vụ: <strong class="text-dark">@Model.PositionName</strong> &nbsp;|&nbsp;
+                        <i class="fa fa-users text-muted"></i> Phòng ban: <strong class="text-dark">@Model.DepartmentName</strong>
+                    </h5>
+                </div>
+                <div class="d-flex  mx-auto my-2 my-lg-0 quick-actions-container" style="margin-right : 0px !important">
+                  
+                    <a href="/Document/Training" class="btn btn-outline-success btn-sm mx-2 px-3 py-2 font-weight-bold" style="border-radius: 20px; border-color: #c6f6d5; background-color: #f0fff4; color: #2f855a;">
+                        <i class="fa fa-graduation-cap mr-1"></i> Danh sách tài liệu đào tạo
+                    </a>
+                    
+                    <a href="/Exam/" class="btn btn-outline-info btn-sm mx-2 px-3 py-2 font-weight-bold" style="border-radius: 20px; border-color: #b2f5ea; background-color: #e6fffa; color: #2c7a7b;">
+                        <i class="fa fa-pencil-square-o mr-1"></i> Bài trắc nghiệm
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hộp chỉ số (Metric Small Boxes - Pastel Palette) -->
+<div class="row">
+    <div class="col-lg-2-4 col-md-4 col-sm-6 col-12" style="flex: 0 0 20%; max-width: 20%;">
+        <div class="small-box box-overdue">
+            <div class="inner">
+                <h3>@Model.OverdueExamsCount</h3>
+                <p>Tổng nợ (Quá hạn)</p>
+            </div>
+            <div class="icon">
+                <i class="fa fa-exclamation-triangle"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-2-4 col-md-4 col-sm-6 col-12" style="flex: 0 0 20%; max-width: 20%;">
+        <div class="small-box box-pending">
+            <div class="inner">
+                <h3>@Model.PendingExamsCount</h3>
+                <p>Bài đào tạo chờ làm</p>
+            </div>
+            <div class="icon">
+                <i class="fa fa-hourglass-half"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-2-4 col-md-4 col-sm-6 col-12" style="flex: 0 0 20%; max-width: 20%;">
+        <div class="small-box box-completed">
+            <div class="inner">
+                <h3>@Model.CompletedExamsCount</h3>
+                <p>Bài đào tạo đã làm</p>
+            </div>
+            <div class="icon">
+                <i class="fa fa-check-circle"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-2-4 col-md-4 col-sm-6 col-12" style="flex: 0 0 20%; max-width: 20%;">
+        <div class="small-box box-read">
+            <div class="inner">
+                <h3>@Model.ReadDocsCount</h3>
+                <p>Tài liệu đã đọc</p>
+            </div>
+            <div class="icon">
+                <i class="fa fa-book"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-2-4 col-md-4 col-sm-6 col-12" style="flex: 0 0 20%; max-width: 20%;">
+        <div class="small-box box-unread">
+            <div class="inner">
+                <h3>@Model.UnreadDocsCount</h3>
+                <p>Tài liệu chưa đọc</p>
+            </div>
+            <div class="icon">
+                <i class="fa fa-bookmark-o"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bộ lọc và Tìm kiếm bài đào tạo -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card shadow-sm border border-light" style="border-radius: 8px;">
+            <div class="card-body bg-white p-3">
+                @using (Html.BeginForm("Dashboard", "TrainingExamPlan", FormMethod.Get, new { @class = "form-inline d-flex justify-content-between flex-wrap" }))
+                {
+                    <div class="d-flex align-items-center flex-grow-1 mr-3 mb-2 mb-md-0" style="min-width: 280px;">
+                        <div class="input-group w-100">
+                            <input type="text" name="searchString" class="form-control" placeholder="Tìm kiếm tên bài đào tạo trong toàn hệ thống..." value="@ViewBag.SearchString" style="border-radius: 4px 0 0 4px; border-color: #cbd5e0;" />
+                            <div class="input-group-append">
+                                <button type="submit" class="btn btn-primary font-weight-bold" style="background-color: #3182ce; border-color: #3182ce; border-radius: 0 4px 4px 0; padding: 0 20px; height: 38px;">
+                                    <i class="fa fa-search"></i> Tìm kiếm
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    if (!string.IsNullOrEmpty(ViewBag.SearchString))
+                    {
+                        <div class="mb-2 mb-md-0">
+                            <a href="/TrainingExamPlan/Dashboard" class="btn btn-outline-secondary font-weight-bold btn-sm" style="border-radius: 4px; padding: 7px 15px;">
+                                <i class="fa fa-times"></i> Xóa tìm kiếm
+                            </a>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(ViewBag.SearchString))
+{
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card card-tabs-pastel card-outline shadow-sm border border-light" style="border-top: 3px solid #3182ce !important; border-radius: 8px;">
+                <div class="card-header bg-white">
+                    <h3 class="card-title font-weight-bold text-primary" style="font-size: 16px;">
+                        <i class="fa fa-search"></i> Kết quả tìm kiếm bài đào tạo (@Model.SearchResults.Count)
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover">
+                            <thead>
+                                <tr style="background-color: #ebf8ff; color: #2b6cb0;">
+                                    <th style="width: 50px;">STT</th>
+                                    <th>Tên bài đào tạo</th>
+                                    <th style="width: 200px;">Hạn chót (Nắm bắt)</th>
+                                    <th style="width: 150px; text-align: center;">Trạng thái</th>
+                                    <th style="width: 150px; text-align: center;">Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.SearchResults.Count == 0)
+                                {
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted font-italic">Không tìm thấy bài đào tạo nào phù hợp với từ khóa "@ViewBag.SearchString".</td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    int stt = 1;
+                                    foreach (var exam in Model.SearchResults)
+                                    {
+                                        var isCompleted = Model.CompletedExams.Any(x => x.ExamID == exam.ExamID);
+                                        <tr>
+                                            <td>@(stt++)</td>
+                                            <td class="font-weight-bold">@exam.ExamName</td>
+                                            <td>@(exam.Deadline != null ? exam.Deadline.ToString("dd/MM/yyyy") : "Tự do")</td>
+                                            <td class="text-center">
+                                                @if (isCompleted)
+                                                {
+                                                    <span class="badge" style="background-color: #c6f6d5; color: #22543d; padding: 5px 10px; border-radius: 4px;">
+                                                        <i class="fa fa-check"></i> Đã hoàn thành
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge" style="background-color: #feebc8; color: #c05621; padding: 5px 10px; border-radius: 4px;">
+                                                        <i class="fa fa-hourglass-half"></i> Chưa làm
+                                                    </span>
+                                                }
+                                            </td>
+                                            <td class="text-center">
+                                                @if (isCompleted)
+                                                {
+                                                    <a href="/Exam/Action1/@exam.ExamID" target="_blank" class="start-exam-btn btn btn-xs btn-outline-success font-weight-bold" data-id="@exam.ExamID" data-name="@exam.ExamName" data-docs='@Html.Raw(Json.Encode(exam.ListDoc.Select(d => new { d.ID, d.Name, d.Link, d.Link2, d.Readed })))' style="border-radius: 4px; padding: 3px 8px;">
+                                                        <i class="fa fa-play-circle"></i> Bài đào tạo lại
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    <a href="/Exam/Action1/@exam.ExamID" target="_blank" class="start-exam-btn btn btn-xs btn-primary font-weight-bold" data-id="@exam.ExamID" data-name="@exam.ExamName" data-docs='@Html.Raw(Json.Encode(exam.ListDoc.Select(d => new { d.ID, d.Name, d.Link, d.Link2, d.Readed })))' style="background-color: #3182ce; border-color: #3182ce; color: white;">
+                                                        <i class="fa fa-play-circle"></i> Vào làm bài đào tạo
+                                                    </a>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Bảng chi tiết danh sách tài liệu và bài đào tạo (Màu sắc nhẹ nhàng) -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-tabs-pastel card-outline shadow-sm border border-light">
+            <div class="card-header p-0 border-bottom-0 bg-white">
+                <ul class="nav nav-tabs border-bottom" id="dashboard-tab" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link text-overdue-tab active" id="tab-overdue-tab" data-toggle="pill" href="#tab-overdue" role="tab" aria-controls="tab-overdue" aria-selected="true">
+                            <i class="fa fa-warning"></i> Nợ bài đào tạo quá hạn (@Model.OverdueExamsCount)
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-pending-tab" id="tab-pending-tab" data-toggle="pill" href="#tab-pending" role="tab" aria-controls="tab-pending" aria-selected="false">
+                            <i class="fa fa-clock-o"></i> Bài đào tạo chờ làm (@Model.PendingExamsCount)
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-completed-tab" id="tab-completed-tab" data-toggle="pill" href="#tab-completed" role="tab" aria-controls="tab-completed" aria-selected="false">
+                            <i class="fa fa-check"></i> Bài đào tạo đã làm (@Model.CompletedExamsCount)
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-unread-tab" id="tab-unread-doc-tab" data-toggle="pill" href="#tab-unread-doc" role="tab" aria-controls="tab-unread-doc" aria-selected="false">
+                            <i class="fa fa-folder-open-o"></i> Tài liệu chưa đọc (@Model.UnreadDocsCount)
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-read-tab" id="tab-read-doc-tab" data-toggle="pill" href="#tab-read-doc" role="tab" aria-controls="tab-read-doc" aria-selected="false">
+                            <i class="fa fa-folder-o"></i> Tài liệu đã đọc (@Model.ReadDocsCount)
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-body">
+                <div class="tab-content" id="dashboard-tabContent">
+                    <!-- Tab 1: Bài đào tạo quá hạn -->
+                    <div class="tab-pane fade show active" id="tab-overdue" role="tabpanel" aria-labelledby="tab-overdue-tab">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover">
+                                <thead>
+                                    <tr class="thead-overdue">
+                                        <th style="width: 50px;">STT</th>
+                                        <th>Tên bài đào tạo</th>
+                                        <th style="width: 200px;">Hạn chót (Deadline)</th>
+                                        <th style="width: 150px; text-align: center;">Hành động</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.OverdueExams.Count == 0)
+                                    {
+                                        <tr>
+                                            <td colspan="4" class="text-center text-muted font-italic">Không có bài đào tạo nào quá hạn! Cảm ơn bạn.</td>
+                                        </tr>
+                                    }
+                                    else
+                                    {
+                                        int stt = 1;
+                                        foreach (var exam in Model.OverdueExams)
+                                        {
+                                            <tr>
+                                                <td>@(stt++)</td>
+                                                <td class="font-weight-bold text-danger">@exam.ExamName</td>
+                                                <td>@exam.Deadline.ToString("dd/MM/yyyy")</td>
+                                                <td class="text-center">
+                                                    <a href="/Exam/Action1/@exam.ExamID" target="_blank" class="start-exam-btn btn btn-xs btn-danger font-weight-bold" data-id="@exam.ExamID" data-name="@exam.ExamName" data-docs='@Html.Raw(Json.Encode(exam.ListDoc.Select(d => new { d.ID, d.Name, d.Link, d.Link2, d.Readed })))' style="background-color: #f56565; border-color: #f56565; color: white;">
+                                                        <i class="fa fa-play-circle"></i> Làm bài đào tạo ngay
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Bài đào tạo chờ làm -->
+                    <div class="tab-pane fade" id="tab-pending" role="tabpanel" aria-labelledby="tab-pending-tab">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover">
+                                <thead>
+                                    <tr class="thead-pending">
+                                        <th style="width: 50px;">STT</th>
+                                        <th>Tên bài đào tạo</th>
+                                        <th style="width: 200px;">Hạn chót (Deadline)</th>
+                                        <th style="width: 150px; text-align: center;">Hành động</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.PendingExams.Count == 0)
+                                    {
+                                        <tr>
+                                            <td colspan="4" class="text-center text-muted font-italic">Không có bài đào tạo nào đang chờ làm.</td>
+                                        </tr>
+                                    }
+                                    else
+                                    {
+                                        int stt = 1;
+                                        foreach (var exam in Model.PendingExams)
+                                        {
+                                            <tr>
+                                                <td>@(stt++)</td>
+                                                <td class="font-weight-bold">@exam.ExamName</td>
+                                                <td>@exam.Deadline.ToString("dd/MM/yyyy")</td>
+                                                <td class="text-center">
+                                                    <a href="/Exam/Action1/@exam.ExamID" target="_blank" class="start-exam-btn btn btn-xs btn-primary font-weight-bold" data-id="@exam.ExamID" data-name="@exam.ExamName" data-docs='@Html.Raw(Json.Encode(exam.ListDoc.Select(d => new { d.ID, d.Name, d.Link, d.Link2, d.Readed })))' style="background-color: #4299e1; border-color: #4299e1; color: white;">
+                                                        <i class="fa fa-play-circle"></i> Vào làm bài đào tạo
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Bài đào tạo đã làm -->
+                    <div class="tab-pane fade" id="tab-completed" role="tabpanel" aria-labelledby="tab-completed-tab">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover">
+                                <thead>
+                                    <tr class="thead-completed">
+                                        <th style="width: 50px;">STT</th>
+                                        <th>Tên bài đào tạo</th>
+                                        <th style="width: 200px;">Hạn chót</th>
+                                        <th style="width: 150px; text-align: center;">Trạng thái</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.CompletedExams.Count == 0)
+                                    {
+                                        <tr>
+                                            <td colspan="4" class="text-center text-muted font-italic">Bạn chưa hoàn thành bài đào tạo nào.</td>
+                                        </tr>
+                                    }
+                                    else
+                                    {
+                                        int stt = 1;
+                                        foreach (var exam in Model.CompletedExams)
+                                        {
+                                            <tr>
+                                                <td>@(stt++)</td>
+                                                <td>@exam.ExamName</td>
+                                                <td>@exam.Deadline.ToString("dd/MM/yyyy")</td>
+                                                <td class="text-center">
+                                                    <span class="badge" style="background-color: #c6f6d5; color: #22543d; padding: 5px 10px; border-radius: 4px;"><i class="fa fa-check"></i> Đã hoàn thành</span>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Tab 4: Tài liệu chưa đọc -->
+                    <div class="tab-pane fade" id="tab-unread-doc" role="tabpanel" aria-labelledby="tab-unread-doc-tab">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover">
+                                <thead>
+                                    <tr class="thead-unread">
+                                        <th style="width: 50px;">STT</th>
+                                        <th>Tên tài liệu</th>
+                                        <th style="width: 100px; text-align: center;">Tải file</th>
+                                        <th style="width: 100px; text-align: center;">Video</th>
+                                        <th style="width: 120px; text-align: center;">Xác nhận</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.UnreadDocs.Count == 0)
+                                    {
+                                        <tr>
+                                            <td colspan="5" class="text-center text-muted font-italic">Không có tài liệu nào cần đọc. Bạn đã đọc hết tài liệu phân bổ!</td>
+                                        </tr>
+                                    }
+                                    else
+                                    {
+                                        int stt = 1;
+                                        foreach (var doc in Model.UnreadDocs)
+                                        {
+                                            <tr>
+                                                <td>@(stt++)</td>
+                                                <td class="font-weight-bold">@doc.DocName</td>
+                                                <td class="text-center">
+                                                    @if (!string.IsNullOrEmpty(doc.Link) && doc.Link.Length > 10)
+                                                    {
+                                                        <a href="@doc.Link" target="_blank" title="Xem tài liệu PDF">
+                                                            <img src="~/Assets/theme3/dist/img/icon-pdf.png" style="width: 24px;" />
+                                                        </a>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-muted">-</span>
+                                                    }
+                                                </td>
+                                                <td class="text-center">
+                                                    @if (!string.IsNullOrEmpty(doc.Link2) && doc.Link2.Length > 10)
+                                                    {
+                                                        <a href="@doc.Link2" target="_blank" title="Xem Video hướng dẫn">
+                                                            <img src="~/Assets/theme3/dist/img/icon-video.png" style="width: 24px;" />
+                                                        </a>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-muted">-</span>
+                                                    }
+                                                </td>
+                                                <td class="text-center">
+                                                    <!-- Nút tự xác nhận đã đọc tài liệu -->
+                                                    <a href="#" class="change-status btn btn-xs btn-outline-warning" data-id="@doc.DocID" title="Nhấp để tự xác nhận đã đọc" style="border-radius: 4px; padding: 3px 8px;">
+                                                        <img src="/Assets/theme3/dist/img/icon-Fwarning.png" style="width: 16px; vertical-align: middle; margin-right: 2px;" /> Xác nhận
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Tab 5: Tài liệu đã đọc -->
+                    <div class="tab-pane fade" id="tab-read-doc" role="tabpanel" aria-labelledby="tab-read-doc-tab">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover">
+                                <thead>
+                                    <tr class="thead-read">
+                                        <th style="width: 50px;">STT</th>
+                                        <th>Tên tài liệu</th>
+                                        <th style="width: 100px; text-align: center;">Tải file</th>
+                                        <th style="width: 100px; text-align: center;">Video</th>
+                                        <th style="width: 120px; text-align: center;">Trạng thái</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.ReadDocs.Count == 0)
+                                    {
+                                        <tr>
+                                            <td colspan="5" class="text-center text-muted font-italic">Chưa có tài liệu nào đã xác nhận đọc.</td>
+                                        </tr>
+                                    }
+                                    else
+                                    {
+                                        int stt = 1;
+                                        foreach (var doc in Model.ReadDocs)
+                                        {
+                                            <tr>
+                                                <td>@(stt++)</td>
+                                                <td>@doc.DocName</td>
+                                                <td class="text-center">
+                                                    @if (!string.IsNullOrEmpty(doc.Link) && doc.Link.Length > 10)
+                                                    {
+                                                        <a href="@doc.Link" target="_blank" title="Xem tài liệu PDF">
+                                                            <img src="~/Assets/theme3/dist/img/icon-pdf.png" style="width: 24px;" />
+                                                        </a>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-muted">-</span>
+                                                    }
+                                                </td>
+                                                <td class="text-center">
+                                                    @if (!string.IsNullOrEmpty(doc.Link2) && doc.Link2.Length > 10)
+                                                    {
+                                                        <a href="@doc.Link2" target="_blank" title="Xem Video hướng dẫn">
+                                                            <img src="~/Assets/theme3/dist/img/icon-video.png" style="width: 24px;" />
+                                                        </a>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-muted">-</span>
+                                                    }
+                                                </td>
+                                                <td class="text-center text-success font-weight-bold">
+                                                    <img src="/Assets/theme3/dist/img/icon-Faccept.png" style="width: 18px; margin-right: 2px;" /> Đã xem
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal 1: Yêu cầu xem tài liệu -->
+<div class="modal fade" id="documentRequirementModal" tabindex="-1" role="dialog" aria-labelledby="documentRequirementModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); border: none;">
+            <div class="modal-header bg-warning text-dark" style="border-top-left-radius: 12px; border-top-right-radius: 12px; border-bottom: none;">
+                <h5 class="modal-title font-weight-bold" id="documentRequirementModalLabel" style="font-size: 18px;">
+                    <i class="fa fa-exclamation-triangle mr-2 text-danger"></i> YÊU CẦU ĐỌC TÀI LIỆU & VIDEO
+                </h5>
+                <button type="button" class="close text-dark" data-dismiss="modal" aria-label="Close" style="opacity: 0.8;">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <p class="text-secondary" style="font-size: 14px; line-height: 1.5;">
+                    Bạn cần phải xem hết các tài liệu và video hướng dẫn dưới đây trước khi bắt đầu bài đào tạo: 
+                    <br><strong id="reqExamName" class="text-dark" style="font-size: 16px;"></strong>
+                </p>
+                <div class="list-group" id="reqDocList" style="margin-top: 15px; max-height: 250px; overflow-y: auto;">
+                    <!-- Sẽ được hiển thị bằng JS -->
+                </div>
+            </div>
+            <div class="modal-footer" style="background-color: #f8f9fa; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; border-top: 1px solid #dee2e6;">
+                <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal" style="border-radius: 6px;">Hủy bỏ</button>
+                <a id="btnStartExam" href="#" class="btn btn-success btn-sm disabled" style="pointer-events: none; opacity: 0.6; border-radius: 6px; font-weight: bold;">
+                    <i class="fa fa-play mr-1"></i> Bắt đầu làm bài đào tạo
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal 2: Trình xem tài liệu / video trực tiếp -->
+<div class="modal fade" id="documentViewerModal" tabindex="-1" role="dialog" aria-labelledby="documentViewerModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document" id="docViewerDialog" style="max-width: 900px; transition: max-width 0.3s ease;">
+        <div class="modal-content" style="border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); border: none;">
+            <div class="modal-header bg-primary text-white" style="border-top-left-radius: 12px; border-top-right-radius: 12px; border-bottom: none;">
+                <h5 class="modal-title font-weight-bold" id="documentViewerModalLabel" style="font-size: 16px;">
+                    <i class="fa fa-file-text-o mr-2"></i> Trình xem tài liệu
+                </h5>
+                <button type="button" class="close text-white" id="btnCloseDocViewer" aria-label="Close" style="opacity: 0.9;">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="docViewerBody" style="padding: 15px; max-height: 600px; overflow-y: auto; background-color: #f1f3f5;">
+                <div id="viewerContent" style="width: 100%; height: 500px; background-color: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                    <!-- Iframe hoặc video player sẽ chèn vào đây -->
+                </div>
+                <div class="mt-3 p-3 bg-white border rounded" style="box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                    <p class="text-danger font-weight-bold mb-1" style="font-size: 13px;">
+                        <i class="fa fa-info-circle mr-1"></i> Hướng dẫn:
+                    </p>
+                    <p class="text-muted mb-0" style="font-size: 12.5px; line-height: 1.4;">
+                        Để xác nhận, vui lòng **cuộn xuống hết cuối trang** của hộp thoại này và **chờ đếm ngược kết thúc** để nút "Xác nhận đã đọc" được kích hoạt.
+                    </p>
+                </div>
+                <div style="height: 120px;"></div> <!-- Tạo khoảng trống bắt buộc phải cuộn -->
+            </div>
+            <div class="modal-footer d-flex justify-content-between align-items-center" style="background-color: #f8f9fa; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; border-top: 1px solid #dee2e6;">
+                <span class="text-danger font-weight-bold" id="scrollWarningText" style="font-size: 13px;">
+                    <i class="fa fa-arrow-down mr-1"></i> Vui lòng cuộn xuống dưới cùng và chờ đợi...
+                </span>
+                <div>
+                    <button type="button" class="btn btn-secondary btn-sm mr-2" id="btnCancelDocViewer" style="border-radius: 6px;">Đóng</button>
+                    <button type="button" class="btn btn-success btn-sm disabled" id="btnConfirmRead" disabled style="border-radius: 6px; font-weight: bold;">
+                        Xác nhận đã đọc (5s)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        var docReadTimes = {}; // Lưu trữ thời gian đọc của từng tài liệu { docId: seconds }
+        var currentDocId = null;
+        var currentDocStartTime = null;
+        var countdownTimer = null;
+        var secondsLeft = 5;
+        var hasScrolledToBottom = false;
+
+        // Hàm cập nhật trạng thái đã đọc vào danh sách cục bộ của các nút làm bài thi
+        function updateLocalDocStatus(docId, status) {
+            $('.start-exam-btn').each(function () {
+                var docsStr = $(this).attr('data-docs');
+                if (docsStr) {
+                    var docs = JSON.parse(docsStr);
+                    var updated = false;
+                    for (var i = 0; i < docs.length; i++) {
+                        if (docs[i].ID === docId) {
+                            docs[i].Readed = status;
+                            updated = true;
+                        }
+                    }
+                    if (updated) {
+                        $(this).attr('data-docs', JSON.stringify(docs));
+                    }
+                }
+            });
+        }
+
+        // Hàm kiểm tra xem toàn bộ tài liệu trong modal hiện tại đã được đọc hết chưa
+        function checkAllDocsRead() {
+            var allChecked = true;
+            $('.doc-checkbox').each(function () {
+                if (!$(this).is(':checked')) {
+                    allChecked = false;
+                }
+            });
+
+            if (allChecked) {
+                $('#btnStartExam').removeClass('disabled').css({ 'pointer-events': 'auto', 'opacity': '1' });
+            } else {
+                $('#btnStartExam').addClass('disabled').css({ 'pointer-events': 'none', 'opacity': '0.6' });
+            }
+        }
+
+        // Xử lý khi click vào nút xem tài liệu/video từ bảng hoặc từ modal yêu cầu
+        $(document).on('click', '.view-doc-link', function (e) {
+            e.preventDefault();
+            var docId = $(this).data('docid');
+            var docName = $(this).data('docname');
+            var docLink = $(this).attr('href');
+            var type = $(this).data('type');
+
+            currentDocId = docId;
+            currentDocStartTime = new Date().getTime();
+            secondsLeft = 5;
+            hasScrolledToBottom = false;
+
+            // Chèn viewer tùy loại tài liệu
+            var $viewer = $('#viewerContent');
+            $viewer.empty();
+
+            if (type === 'video') {
+                $('#docViewerDialog').css({
+                    'max-width': '900px',
+                    'width': '',
+                    'margin': ''
+                });
+                $('#docViewerBody').css('max-height', '600px');
+                $viewer.css('height', '500px');
+
+                // Nếu là link video youtube, thay thế để embed
+                var embedLink = docLink;
+                if (docLink.indexOf('youtube.com/watch') !== -1) {
+                    var urlParams = new URLSearchParams(new URL(docLink).search);
+                    var videoId = urlParams.get('v');
+                    if (videoId) {
+                        embedLink = 'https://www.youtube.com/embed/' + videoId;
+                    }
+                } else if (docLink.indexOf('youtu.be/') !== -1) {
+                    var videoId = docLink.substring(docLink.lastIndexOf('/') + 1);
+                    if (videoId) {
+                        embedLink = 'https://www.youtube.com/embed/' + videoId;
+                    }
+                }
+                $viewer.html('<iframe src="' + embedLink + '" style="width:100%; height:100%; border:none;" allowfullscreen></iframe>');
+            } else {
+                $('#docViewerDialog').css({
+                    'max-width': '90%',
+                    'width': '98%',
+                    'margin': '10px auto'
+                });
+                $('#docViewerBody').css('max-height', '88vh');
+                $viewer.css('height', '80vh'); // Trình đọc PDF cao 80% chiều cao màn hình
+
+                // PDF viewer
+                $viewer.html('<iframe src="' + docLink + '#toolbar=0" style="width:100%; height:100%; border:none;"></iframe>');
+            }
+
+            // Thiết lập lại giao diện Viewer Modal
+            $('#documentViewerModalLabel').html('<i class="fa fa-file-text-o mr-2"></i> Đang xem: ' + docName);
+            $('#btnConfirmRead').addClass('disabled').prop('disabled', true).text('Xác nhận đã đọc (5s)');
+            $('#scrollWarningText').html('<i class="fa fa-arrow-down mr-1"></i> Vui lòng cuộn xuống dưới cùng và chờ đợi...');
+            
+            // Reset scroll position của modal body về đỉnh
+            $('#docViewerBody').scrollTop(0);
+
+            // Kích hoạt bộ đếm thời gian
+            clearInterval(countdownTimer);
+            countdownTimer = setInterval(function () {
+                secondsLeft--;
+                if (secondsLeft > 0) {
+                    if (hasScrolledToBottom) {
+                        $('#btnConfirmRead').text('Xác nhận đã đọc (' + secondsLeft + 's)');
+                    } else {
+                        $('#btnConfirmRead').text('Đang đếm ngược (' + secondsLeft + 's)');
+                    }
+                } else {
+                    clearInterval(countdownTimer);
+                    checkRequirementsMet();
+                }
+            }, 1000);
+
+            // Hiển thị modal xem tài liệu
+            $('#documentViewerModal').modal('show');
+        });
+
+        // Theo dõi hành vi cuộn của modal-body trình xem tài liệu
+        $('#docViewerBody').on('scroll', function () {
+            var scrollTop = $(this).scrollTop();
+            var innerHeight = $(this).innerHeight();
+            var scrollHeight = this.scrollHeight;
+
+            // Nếu người dùng cuộn đến cách đáy dưới 25px
+            if (scrollHeight - scrollTop - innerHeight <= 25) {
+                hasScrolledToBottom = true;
+                checkRequirementsMet();
+            }
+        });
+
+        // Hàm kiểm tra các điều kiện để kích hoạt nút Xác nhận
+        function checkRequirementsMet() {
+            if (hasScrolledToBottom && secondsLeft <= 0) {
+                $('#btnConfirmRead').removeClass('disabled').prop('disabled', false).text('Xác nhận đã đọc');
+                $('#scrollWarningText').html('<i class="fa fa-check text-success mr-1"></i> Đã đủ điều kiện xác nhận!');
+            } else if (!hasScrolledToBottom && secondsLeft <= 0) {
+                $('#scrollWarningText').html('<i class="fa fa-arrow-down text-danger mr-1"></i> Hãy cuộn xuống dưới cùng để xác nhận.');
+            } else if (hasScrolledToBottom && secondsLeft > 0) {
+                $('#scrollWarningText').html('<i class="fa fa-clock-o text-warning mr-1"></i> Vui lòng chờ đếm ngược ' + secondsLeft + ' giây...');
+            }
+        }
+
+        // Xử lý khi bấm nút "Xác nhận đã đọc"
+        $('#btnConfirmRead').on('click', function () {
+            if ($(this).hasClass('disabled') || $(this).prop('disabled')) return;
+
+            // Tính thời gian xem tài liệu hiện tại và cộng dồn
+            var viewDuration = Math.round((new Date().getTime() - currentDocStartTime) / 1000);
+            docReadTimes[currentDocId] = (docReadTimes[currentDocId] || 0) + viewDuration;
+
+            var docId = currentDocId;
+
+            // Gọi AJAX để cập nhật trạng thái đã đọc vào database
+            $.ajax({
+                url: '/Document/ChangeStatusRead',
+                type: 'POST',
+                data: { id: docId },
+                success: function (response) {
+                    if (response && response.status === true) {
+                        // Cập nhật biểu tượng check tích ngoài bảng chính
+                        var $statusIcons = $('.status-icon[data-docid="' + docId + '"]');
+                        $statusIcons.removeClass('fa-circle-o text-secondary').addClass('fa-check-circle text-success').attr('title', 'Đã xem');
+
+                        // Cập nhật checkbox trong modal danh sách tài liệu
+                        var $checkboxes = $('.doc-checkbox[data-docid="' + docId + '"]');
+                        $checkboxes.prop('checked', true);
+
+                        // Cập nhật JSON data cục bộ
+                        updateLocalDocStatus(docId, true);
+
+                        // Ẩn modal xem tài liệu và kiểm tra mở khóa thi
+                        $('#documentViewerModal').modal('hide');
+                        checkAllDocsRead();
+                    } else {
+                        alert('Không thể cập nhật trạng thái đọc, vui lòng thử lại.');
+                    }
+                },
+                error: function () {
+                    alert('Đã xảy ra lỗi kết nối. Không thể lưu trạng thái.');
+                }
+            });
+        });
+
+        // Xử lý khi hủy xem hoặc đóng modal xem
+        $('#btnCloseDocViewer, #btnCancelDocViewer').on('click', function () {
+            clearInterval(countdownTimer);
+            // Vẫn cộng dồn thời gian xem tài liệu dù họ có bấm xác nhận hay không
+            if (currentDocStartTime) {
+                var viewDuration = Math.round((new Date().getTime() - currentDocStartTime) / 1000);
+                docReadTimes[currentDocId] = (docReadTimes[currentDocId] || 0) + viewDuration;
+            }
+            $('#documentViewerModal').modal('hide');
+        });
+
+        // Khi người dùng bấm nút làm bài đào tạo
+        $(document).on('click', '.start-exam-btn', function (e) {
+            var examId = $(this).data('id');
+            var examName = $(this).data('name');
+            var docsStr = $(this).attr('data-docs');
+            var docs = docsStr ? JSON.parse(docsStr) : [];
+
+            // Lọc tài liệu chưa đọc
+            var unreadDocs = docs.filter(function (d) { return !d.Readed; });
+
+            if (unreadDocs.length > 0) {
+                e.preventDefault(); // Ngăn chặn bắt đầu thi ngay lập tức
+
+                // Hiển thị tên bài đào tạo trong modal cảnh báo
+                $('#reqExamName').text(examName);
+
+                // Cấu hình nút Bắt đầu làm bài thi
+                $('#btnStartExam').attr('href', '/Exam/Action1/' + examId);
+
+                // Render danh sách tài liệu trong modal cảnh báo
+                var $docList = $('#reqDocList');
+                $docList.empty();
+
+                docs.forEach(function (doc) {
+                    var itemHtml = '<div class="list-group-item d-flex justify-content-between align-items-center" style="border-left: 4px solid ' + (doc.Readed ? '#28a745' : '#ffc107') + '; padding: 10px 15px;">';
+                    itemHtml += '<div class="d-flex align-items-center">';
+                    itemHtml += '<input type="checkbox" class="doc-checkbox mr-2" data-docid="' + doc.ID + '" ' + (doc.Readed ? 'checked disabled' : 'disabled') + ' style="width: 16px; height: 16px;">';
+                    itemHtml += '<span class="font-weight-bold" style="font-size: 13.5px; color:#333;">' + doc.Name + '</span>';
+                    itemHtml += '</div>';
+                    itemHtml += '<div>';
+
+                    if (doc.Link && doc.Link.length > 10) {
+                        itemHtml += '<a href="' + doc.Link + '" class="btn btn-outline-danger btn-xs view-doc-link mr-1" data-docid="' + doc.ID + '" data-docname="' + doc.Name + '" data-type="pdf" style="font-size:11px; padding: 2px 6px;"><i class="fa fa-file-pdf-o"></i> Đọc PDF</a>';
+                    }
+                    if (doc.Link2 && doc.Link2.length > 10) {
+                        itemHtml += '<a href="' + doc.Link2 + '" class="btn btn-outline-info btn-xs view-doc-link" data-docid="' + doc.ID + '" data-docname="' + doc.Name + '" data-type="video" style="font-size:11px; padding: 2px 6px;"><i class="fa fa-video-camera"></i> Xem Video</a>';
+                    }
+
+                    itemHtml += '</div>';
+                    itemHtml += '</div>';
+
+                    $docList.append(itemHtml);
+                });
+
+                checkAllDocsRead();
+                $('#documentRequirementModal').modal('show');
+            } else {
+                // Nếu đã đọc hết, gắn tham số readDuration vào link trước khi chuyển hướng
+                e.preventDefault();
+                var totalDuration = 0;
+                // Tính tổng thời gian xem tài liệu tích lũy của các tài liệu thuộc bài đào tạo này
+                docs.forEach(function (doc) {
+                    if (docReadTimes[doc.ID]) {
+                        totalDuration += docReadTimes[doc.ID];
+                    }
+                });
+                window.location.href = '/Exam/Action1/' + examId + '?readDuration=' + totalDuration;
+            }
+        });
+
+        // Khi bấm nút Bắt đầu làm bài đào tạo trong modal cảnh báo (khi đã xem hết tài liệu)
+        $('#btnStartExam').on('click', function (e) {
+            e.preventDefault();
+            var examId = $(this).attr('href').split('/').pop();
+            var totalDuration = 0;
+            
+            // Trích xuất danh sách tài liệu từ start link tương ứng với bài đào tạo này
+            var $startBtn = $('.start-exam-btn[data-id="' + examId + '"]');
+            var docsStr = $startBtn.attr('data-docs');
+            var docs = docsStr ? JSON.parse(docsStr) : [];
+            
+            docs.forEach(function (doc) {
+                if (docReadTimes[doc.ID]) {
+                    totalDuration += docReadTimes[doc.ID];
+                }
+            });
+
+            window.location.href = '/Exam/Action1/' + examId + '?readDuration=' + totalDuration;
+        });
+    });
+</script>
+
+    </div>
+</div>
+
+<!-- Đã chia tỉ lệ cho small boxes -->
+<script>
+    // Fix layout small boxes 5 cột trên Bootstrap
+    $(window).on('load resize', function() {
+        if ($(window).width() < 992) {
+            $('.col-lg-2-4').css({
+                'flex': '0 0 33.333%',
+                'max-width': '33.333%'
+            });
+        } else if ($(window).width() < 576) {
+            $('.col-lg-2-4').css({
+                'flex': '0 0 100%',
+                'max-width': '100%'
+            });
+        } else {
+            $('.col-lg-2-4').css({
+                'flex': '0 0 20%',
+                'max-width': '20%'
+            });
+        }
+    });
+</script>

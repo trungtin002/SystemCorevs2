@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -296,6 +296,109 @@ namespace Model.Dao
 
             return model.ToList();
         }
-     
+
+        /// <summary>
+        /// Lấy danh sách bộ phận cho dropdown select
+        /// </summary>
+        public List<Dropdownlist2> ListPersonalGroupsDropdown()
+        {
+            return db.PersonalGroups
+                .AsNoTracking()
+                .Where(x => x.Name != "delete" && x.Name != "Chọn Nhóm")
+                .OrderBy(x => x.Name)
+                .Select(x => new Dropdownlist2
+                {
+                    ID = x.ID.ToString(),
+                    Name = x.Name
+                })
+                .ToList();
+        }
+
+        /// <summary>
+        /// Ánh xạ ID bộ phận thành tên hiển thị
+        /// </summary>
+        public Dictionary<string, string> GetDeptNamesMapping(List<string> deptIds)
+        {
+            if (deptIds == null || !deptIds.Any())
+            {
+                return new Dictionary<string, string>();
+            }
+
+            var ids = new List<long>();
+            foreach (var idStr in deptIds)
+            {
+                if (long.TryParse(idStr, out long val))
+                {
+                    ids.Add(val);
+                }
+            }
+
+            var list = db.PersonalGroups
+                .AsNoTracking()
+                .Where(x => ids.Contains(x.ID))
+                .Select(x => new { x.ID, x.Name })
+                .ToList();
+
+            return list.ToDictionary(x => x.ID.ToString(), x => x.Name);
+        }
+
+        /// <summary>
+        /// Lấy tên nhóm/bộ phận theo ID
+        /// </summary>
+        public string GetGroupName(long? id)
+        {
+            if (!id.HasValue)
+            {
+                return string.Empty;
+            }
+
+            var name = db.PersonalGroups
+                .AsNoTracking()
+                .Where(x => x.ID == id.Value)
+                .Select(x => x.Name)
+                .FirstOrDefault();
+
+            return name ?? string.Empty;
+        }
+
+        /// <summary>
+        /// Lấy thông tin người phê duyệt cấp 2 (Sep2) của bộ phận (theo ID hoặc tên bộ phận)
+        /// </summary>
+        public object GetSep2ByDept(string deptName)
+        {
+            if (string.IsNullOrEmpty(deptName))
+            {
+                return new { status = false };
+            }
+
+            if (long.TryParse(deptName, out long deptId))
+            {
+                var resultById = (from pg in db.PersonalGroups.AsNoTracking()
+                                  join p in db.Personals.AsNoTracking() on pg.Sep2 equals p.ID
+                                  where pg.ID == deptId
+                                  select new
+                                  {
+                                      status = true,
+                                      id = p.ID,
+                                      name = p.Name
+                                  }).FirstOrDefault();
+                if (resultById != null)
+                {
+                    return resultById;
+                }
+            }
+
+            var resultByName = (from pg in db.PersonalGroups.AsNoTracking()
+                                join p in db.Personals.AsNoTracking() on pg.Sep2 equals p.ID
+                                where pg.Name == deptName
+                                select new
+                                {
+                                    status = true,
+                                    id = p.ID,
+                                    name = p.Name
+                                }).FirstOrDefault();
+
+            return resultByName ?? (object)new { status = false };
+        }
     }
 }

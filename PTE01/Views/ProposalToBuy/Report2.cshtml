@@ -1,0 +1,251 @@
+﻿@model List<Model.View.PRViewStatus2>
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    DateTime homnay = DateTime.Now;
+    int stt = 1;
+    string ngaythangnam = "ReportMH" + DateTime.Now.ToUniversalTime();
+
+    List<Model.View.Dropdownlist2> cVendor = ViewBag.cVendor;
+
+    List<SelectListItem> listVendor = new List<SelectListItem>();
+    listVendor.Add(new SelectListItem
+    {
+        Text = "chưa chọn",
+        Value = "",
+    });
+    foreach (var item in cVendor)
+    {
+        listVendor.Add(new SelectListItem
+        {
+            Text = item.Name + " - " + item.ID,
+            Value = item.ID,
+        });
+    }
+    List<SelectListItem> loaipr = new List<SelectListItem>();
+    loaipr.Add(new SelectListItem
+    {
+        Text = "chưa tạo PO",
+        Value = "po0",
+    });
+    loaipr.Add(new SelectListItem
+    {
+        Text = "đã tạo 1 PO",
+        Value = "po1",
+    });
+    loaipr.Add(new SelectListItem
+    {
+        Text = "đã tạo nhiều PO",
+        Value = "po2",
+    });
+    loaipr.Add(new SelectListItem
+    {
+        Text = "tất cả",
+        Value = "po99",
+    });
+    string nhacungcap = ViewBag.mancc;
+}
+
+@section jsFooter
+{
+
+    <script src="/Assets/theme3/plugins/timepicker/bootstrap-timepicker.min.js"></script>
+    <script>
+        $(function () {
+            $("#ngay1").datepicker();
+            $("#ngay2").datepicker();
+            $('input[type="checkbox"].flat-green, input[type="radio"].flat-green').iCheck({
+                checkboxClass: 'icheckbox_flat-green',
+                radioClass: 'iradio_flat-green'
+            })
+            $('.select2').select2()
+
+        })
+    </script>
+
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<div class="card card-primary">
+    <div class="card-header">
+        <h3 class="card-title">Search PR</h3>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4 col-9">
+                <label class="control-label" style="color: #FF5722;">Vendor</label>
+                @Html.DropDownList("mancc", listVendor, new { @class = "form-control select2" })
+            </div>
+            <div class="col-md-2 col-3">
+                <label class="control-label" style="color: #FF5722;">Type</label>
+                @Html.DropDownList("loaipr", loaipr, new { @class = "form-control" })
+            </div>
+            <div class="col-md-2 col-4">
+                <label class="control-label" style="color: #FF5722;">Create Date</label>
+                <div class="bootstrap-timepicker">
+                    <div class="form-group">
+                        <div class="input-group">
+                            <label>From:</label><input type="text" id="ngay1" name="ngay1" class="time1 form-control" readonly="readonly" value="@DateTime.Now.AddDays(-7).ToShortDateString()"><br>
+                            <div class="input-group-append">
+                                <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2 col-4">
+                <label class="control-label" style="color: #FF5722;">Create Date</label>
+                <div class="bootstrap-timepicker">
+                    <div class="form-group">
+                        <div class="input-group">
+                            <label>To  :</label> <input type="text" id="ngay2" name="ngay2" class="time1 form-control" readonly="readonly"><br>
+                            <div class="input-group-append">
+                                <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2 col-4 text-center">
+                <label class="control-label">Search:</label>
+                <div class="form-group">
+                    <a class="btn btn-primary btn-outline" style="width: 100%; background: #28a745;" id="inbaocao"><i class="fa fa-search" style="font-size: 22px; font-weight: bold;"></i></a>
+                </div>
+            </div>
+        </div>
+        <script src="~/Scripts/jquery-1.9.1.min.js"></script>
+        <script>
+            $(document).ready(function () {
+                var nguoitao = $("#nguoitao").val();
+                var mancc = $("#mancc").val();
+                var loaipr = $("#loaipr").val();
+                var ngay1 = $('#ngay1').val();
+                var ngay2 = $('#ngay2').val();
+                $("#venid").val(mancc);
+                $('#inbaocao').attr("href", '/ProposalToBuy/Report2?mancc=' + mancc + '&loaipr=' + loaipr + '&ngay1=' + ngay1 + '&ngay2=' + ngay2);
+                $("#inbaocao").focus(function () {
+                    var nguoitao = $("#nguoitao").val();
+                    var mancc = $("#mancc").val();
+                    var loaipr = $("#loaipr").val();
+                    var ngay1 = $('#ngay1').val();
+                    var ngay2 = $('#ngay2').val();
+                    $("#venid").val(mancc);
+                    $('#inbaocao').attr("href", '/ProposalToBuy/Report2?mancc=' + mancc + '&loaipr=' + loaipr + '&ngay1=' + ngay1 + '&ngay2=' + ngay2);
+                });
+            });
+
+        </script>
+    </div>
+</div>
+
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Result</h3>
+                <div class="card-tools">
+                    <div class="btn-group" style="height:40px">
+                        <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-toggle="dropdown">
+                            Tool
+                        </button>
+                        <div class="dropdown-menu float-right" role="menu">
+                            <span class="dropdown-item" onclick="exportTableToExcel('inputdata', '@ngaythangnam')">Export to Excel</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="card-body">
+                @if (Model != null)
+                {
+                    <script>
+                        function exportTableToExcel(tableID, filename) {
+                            var downloadLink;
+                            var dataType = 'application/vnd.ms-excel';
+                            var tableSelect = document.getElementById(tableID);
+                            var tableHTML = tableSelect.outerHTML.replace(/ /g, '%20');
+                            filename = filename ? filename + '.xls' : 'excel_data.xls';
+                            downloadLink = document.createElement("a");
+                            document.body.appendChild(downloadLink);
+                            if (navigator.msSaveOrOpenBlob) {
+                                var blob = new Blob(['\ufeff', tableHTML], {
+                                    type: dataType
+                                });
+                                navigator.msSaveOrOpenBlob(blob, filename);
+                            } else {
+                                downloadLink.href = 'data:' + dataType + ', ' + tableHTML;
+                                downloadLink.download = filename;
+                                downloadLink.click();
+                            }
+                        }
+                    </script>
+
+                    <div class="table-responsive parent">
+                        <table class="table table-bordered" id="inputdata">
+                            <thead>
+                                <tr>
+                                    <th>PR Info</th>
+                                    <th>PR Item Info</th>    
+                                    @*<th>PR Approval Price</th>*@
+                                    <th>PO info</th>
+                                    <th>GRN info</th>
+                                    <th>Warehouse info</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                <tr>
+                                    <td>
+                                    <p>PRID: @item.PRID PRLine: @item.PRLine Create by: @item.PRCreateBy</p>
+                                    <p>Create date: @item.PRCreateDate.ToString("dd/mm/yyyy") </p>  
+                                    </td>
+                                    <td>@item.ItemID @item.ItemName <b>@item.QtyPR</b> @item.UM</td>
+                                    @*<td>@item.PRApprove</td>*@
+                                    <td>
+                                        @if (item.POinfo != null)
+                                        {
+                                            foreach (var ipo in item.POinfo)
+                                            {<p>Ordered Qty: @ipo.Qty</p>}
+                                    }
+                                    </td>
+                                    <td>
+                                        @if (item.POinfo != null)
+                                        {
+                                            foreach (var ipo in item.POinfo)
+                                            {
+                                                foreach (var igr in ipo.GRNinfo)
+                                                {
+                                                    <p>GRN Qty: @igr.Qty - GRN ShipDate: @igr.ShipDate.ToString("dd/mm/yyyy")</p>
+                                                }
+                                            }
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.POinfo != null)
+                                        {
+                                            foreach (var ipo in item.POinfo)
+                                            {
+                                                foreach (var iwh in ipo.WHinfo)
+                                                {
+                                                    <p>WH Qty: @iwh.Qty - WH ShipDate: @iwh.ShipDate.ToString("dd/mm/yyyy")</p>
+                                                }
+                                            }
+                                        }
+                                    </td>
+                                </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <span>chưa có kết quả nào</span>
+                }
+            </div>
+
+        </div>
+    </div>
+</div>

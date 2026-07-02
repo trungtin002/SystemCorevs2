@@ -1,0 +1,268 @@
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+
+    IEnumerable<Model.View.Personal4> chuakyHD = ViewBag.chuaky;
+    IEnumerable<Model.View.Personal5> sapdenhanHD = ViewBag.sapdenhan;
+    string maHDLD = DateTime.Now.DayOfYear + "-" + DateTime.Now.Year + "-HDLD_";
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header " >
+                <div class="row">
+                    <div class="col-md-10">
+                        <h3 class="card-title " style="font-size: 1.25rem;">
+                            <i class="fa fa-clipboard mr-2"></i>DANH SÁCH NHÂN VIÊN CẦN KÝ HDLD
+                        </h3>
+                    </div>
+                    <div class="col-md-2">
+
+                        <a class="btn form-control font-weight-bold" href="/HDLD/Index">
+                            <i class="fa fa-list mr-1"></i> Danh Sách Hợp Đồng Đã Ký
+                        </a>
+                    </div>
+                </div>
+               
+            </div>
+            
+            <div class="card-body">
+                <!-- BỘ LỌC ĐẦU MÃ & Ô TÌM KIẾM ĐỘNG -->
+                <div class="row mb-4 align-items-center" style="background-color: #f4f6f9; padding: 15px;   margin-left: 0; margin-right: 0;">
+                    <div class="col-lg-7 col-md-12 p-0">
+                        <div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
+                            <span class="font-weight-bold text-secondary mr-2"><i class="fa fa-filter text-success mr-1"></i> Lọc đầu mã:</span>
+                            <div class="btn-group btn-group-toggle flex-wrap" style="gap: 5px;">
+                                <button type="button" class="btn btn-success btn-sm prefix-filter-btn" data-prefix="ALL" style="border-radius: 4px !important; font-weight: 500;">Tất cả</button>
+                                <button type="button" class="btn btn-outline-success btn-sm prefix-filter-btn" data-prefix="A" style="border-radius: 4px !important; font-weight: 500;">Mã A: HPT</button>
+                                <button type="button" class="btn btn-outline-success btn-sm prefix-filter-btn" data-prefix="N" style="border-radius: 4px !important; font-weight: 500;">Mã N: Niplas</button>
+                                <button type="button" class="btn btn-outline-success btn-sm prefix-filter-btn" data-prefix="H" style="border-radius: 4px !important; font-weight: 500;">Mã H: HPT-HT</button>
+                                <button type="button" class="btn btn-outline-success btn-sm prefix-filter-btn" data-prefix="I" style="border-radius: 4px !important; font-weight: 500;">Mã I: Thực tập</button>
+                                <button type="button" class="btn btn-outline-success btn-sm prefix-filter-btn" data-prefix="C" style="border-radius: 4px !important; font-weight: 500;">Mã C: Thời vụ</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-5 col-md-12 p-0">
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text bg-success text-white" style="border: 1px solid #28a745;"><i class="fa fa-search"></i></span>
+                            </div>
+                            <input type="text" id="searchBox" class="form-control" placeholder="Tìm kiếm theo mã, tên, chức vụ..." style="border-color: #28a745; height: 31px;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TABS ĐIỀU HƯỚNG -->
+                <ul class="nav nav-tabs" id="contractTabs" role="tablist" style="border-bottom: 2px solid #28a745; margin-bottom: 20px;">
+                    <li class="nav-item">
+                        <a class="nav-link active" id="kymoi-tab" data-toggle="tab" href="#kymoi" role="tab" aria-selected="true" style="font-weight: 700; color: #28a745; border-radius: 4px 4px 0 0; padding: 12px 20px;">
+                            <i class="fa fa-user-plus mr-1"></i> HĐ KÝ MỚI (Sau thử việc) 
+                            <span class="badge badge-warning ml-2" id="count-kymoi" style="font-size: 13px; padding: 4px 8px; border-radius: 10px;">@chuakyHD.Count()</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="taiky-tab" data-toggle="tab" href="#taiky" role="tab" aria-selected="false" style="font-weight: 700; color: #dc3545; border-radius: 4px 4px 0 0; padding: 12px 20px;">
+                            <i class="fa fa-retweet mr-1"></i> HĐ TÁI KÝ (Sắp hết hạn)
+                            <span class="badge badge-danger ml-2" id="count-taiky" style="font-size: 13px; padding: 4px 8px; border-radius: 10px;">@sapdenhanHD.Count()</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- NỘI DUNG TABS -->
+                <div class="tab-content" id="contractTabsContent">
+                    <!-- TAB HĐ KÝ MỚI -->
+                    <div class="tab-pane fade show active" id="kymoi" role="tabpanel" aria-labelledby="kymoi-tab">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-bordered table-hover" id="table-kymoi">
+                                <thead >
+                                    <tr>
+                                        <th style="width: 15%; text-align: center;">Mã NV</th>
+                                        <th style="width: 25%;">Họ Tên</th>
+                                        <th style="width: 20%;">Chức Vụ</th>
+                                        <th style="width: 15%; text-align: center;">Ngày Vào Làm</th>
+                                        <th style="width: 15%; text-align: center;">Ngày Thử Việc Xong</th>
+                                        <th style="width: 10%; text-align: center;">Hành Động</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (chuakyHD != null && chuakyHD.Any())
+                                    {
+                                        foreach (var item in chuakyHD)
+                                        {
+                                            <tr id="row_@item.ID" class="contract-row" data-id="@item.ID" data-name="@(item.Name ?? "")" data-pos="@(item.Position ?? "")">
+                                                <td class="text-center ">
+                                                    @if (!String.IsNullOrEmpty(item.Warning))
+                                                    {
+                                                        <img src="/Assets/theme3/dist/img/iconf-waring.gif" style="width:24px; vertical-align: middle; margin-right: 5px;" title="@item.Warning">
+                                                    }
+                                                    <span class="id-val">@item.ID</span>
+                                                </td>
+                                                <td class="name-val">@item.Name</td>
+                                                <td class="pos-val">@item.Position</td>
+                                                <td class="text-center">@(item.StartDate.HasValue ? item.StartDate.Value.ToString("dd/MM/yyyy") : "")</td>
+                                                <td class="text-center ">@(item.EndTryDate.HasValue ? item.EndTryDate.Value.ToString("dd/MM/yyyy") : "")</td>
+                                                <td class="text-center">
+                                                    <a class="btn btn-sm btn-success" href="/HDLD/CreateHD/@maHDLD@item.ID" style="font-weight: 500;">
+                                                        <i class="fa fa-edit"></i> Làm Hợp Đồng
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr class="no-data-row">
+                                            <td colspan="6" class="text-center text-muted" style="padding: 20px;">
+                                                <i class="fa fa-info-circle mr-1"></i> Không có nhân viên nào cần ký mới hợp đồng.
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- TAB HĐ TÁI KÝ -->
+                    <div class="tab-pane fade" id="taiky" role="tabpanel" aria-labelledby="taiky-tab">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-bordered table-hover" id="table-taiky">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 15%; text-align: center;">Mã NV</th>
+                                        <th style="width: 30%;">Họ Tên</th>
+                                        <th style="width: 25%;">Chức Vụ</th>
+                                        <th style="width: 20%; text-align: center;">Ngày Cuối HĐ Hiện Tại</th>
+                                        <th style="width: 10%; text-align: center;">Hành Động</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (sapdenhanHD != null && sapdenhanHD.Any())
+                                    {
+                                        foreach (var item in sapdenhanHD)
+                                        {
+                                            <tr id="row_@item.ID" class="contract-row" data-id="@item.ID" data-name="@(item.Name ?? "")" data-pos="@(item.Position ?? "")">
+                                                <td class="text-center ">
+                                                    @if (!String.IsNullOrEmpty(item.Warning))
+                                                    {
+                                                        <img src="/Assets/theme3/dist/img/iconf-waring.gif" style="width:24px; vertical-align: middle; margin-right: 5px;" title="@item.Warning">
+                                                    }
+                                                    <span class="id-val">@item.ID</span>
+                                                </td>
+                                                <td class="name-val">@item.Name</td>
+                                                <td class="pos-val">@item.Position</td>
+                                                <td class="text-center ">@(item.EndHDLDDate.HasValue ? item.EndHDLDDate.Value.ToString("dd/MM/yyyy") : "")</td>
+                                                <td class="text-center">
+                                                    <a class="btn btn-sm btn-danger" href="/HDLD/CreateHD/@maHDLD@item.ID" style="font-weight: 500;">
+                                                        <i class="fa fa-retweet"></i> Tái Ký HĐ
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr class="no-data-row">
+                                            <td colspan="5" class="text-center text-muted" style="padding: 20px;">
+                                                <i class="fa fa-info-circle mr-1"></i> Không có nhân viên nào sắp hết hạn hợp đồng.
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section jsFooter{
+    <script>
+        $(document).ready(function () {
+            var activePrefix = 'ALL';
+            
+            // Xử lý sự kiện click bộ lọc đầu mã
+            $('.prefix-filter-btn').on('click', function () {
+                activePrefix = $(this).data('prefix');
+                
+                // Cập nhật trạng thái active của các nút lọc
+                $('.prefix-filter-btn').removeClass('btn-success text-white').addClass('btn-outline-success');
+                $(this).removeClass('btn-outline-success').addClass('btn-success text-white');
+                
+                // Thực hiện lọc và cập nhật
+                applyFilters();
+            });
+
+            // Xử lý tìm kiếm trong ô tìm kiếm động
+            $('#searchBox').on('keyup input', function () {
+                applyFilters();
+            });
+
+            // Hàm lọc dòng dữ liệu kết hợp cả Bộ Lọc Đầu Mã và Ô Tìm Kiếm
+            function applyFilters() {
+                var searchVal = $('#searchBox').val().toLowerCase().trim();
+                
+                var kymoiVisibleCount = 0;
+                var taikyVisibleCount = 0;
+
+                // Lọc bảng Ký Mới
+                $('#table-kymoi tbody tr.contract-row').each(function () {
+                    var id = ($(this).data('id') || '').toString().trim();
+                    var name = ($(this).data('name') || '').toString().toLowerCase();
+                    var pos = ($(this).data('pos') || '').toString().toLowerCase();
+
+                    var matchesPrefix = (activePrefix === 'ALL' || id.startsWith(activePrefix));
+                    var matchesSearch = (searchVal === '' || id.toLowerCase().includes(searchVal) || name.includes(searchVal) || pos.includes(searchVal));
+
+                    if (matchesPrefix && matchesSearch) {
+                        $(this).show();
+                        kymoiVisibleCount++;
+                    } else {
+                        $(this).hide();
+                    }
+                });
+
+                // Lọc bảng Tái Ký
+                $('#table-taiky tbody tr.contract-row').each(function () {
+                    var id = ($(this).data('id') || '').toString().trim();
+                    var name = ($(this).data('name') || '').toString().toLowerCase();
+                    var pos = ($(this).data('pos') || '').toString().toLowerCase();
+
+                    var matchesPrefix = (activePrefix === 'ALL' || id.startsWith(activePrefix));
+                    var matchesSearch = (searchVal === '' || id.toLowerCase().includes(searchVal) || name.includes(searchVal) || pos.includes(searchVal));
+
+                    if (matchesPrefix && matchesSearch) {
+                        $(this).show();
+                        taikyVisibleCount++;
+                    } else {
+                        $(this).hide();
+                    }
+                });
+
+                // Xử lý hiển thị thông báo "Không có dữ liệu" động nếu tất cả dòng bị ẩn
+                handleNoDataMessage('#table-kymoi', kymoiVisibleCount, 6);
+                handleNoDataMessage('#table-taiky', taikyVisibleCount, 5);
+
+                // Cập nhật số lượng trên các nhãn Badge của Tabs
+                $('#count-kymoi').text(kymoiVisibleCount);
+                $('#count-taiky').text(taikyVisibleCount);
+            }
+
+            // Hàm hiển thị/ẩn dòng thông báo không có dữ liệu
+            function handleNoDataMessage(tableId, visibleCount, colSpan) {
+                var tbody = $(tableId + ' tbody');
+                tbody.find('.dynamic-no-data').remove();
+                
+                if (visibleCount === 0) {
+                    tbody.find('.no-data-row').hide(); // Ẩn dòng thông báo mặc định gốc nếu có
+                    var noDataHtml = '<tr class="dynamic-no-data"><td colspan="' + colSpan + '" class="text-center text-muted" style="padding: 20px;"><i class="fa fa-filter mr-1"></i> Không tìm thấy nhân viên nào khớp với bộ lọc.</td></tr>';
+                    tbody.append(noDataHtml);
+                } else {
+                    tbody.find('.no-data-row').show(); // Hiện lại dòng thông báo mặc định gốc nếu không có dòng nào khác
+                }
+            }
+        });
+    </script>
+}

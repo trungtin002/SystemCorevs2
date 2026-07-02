@@ -1,4 +1,4 @@
-﻿using Model.Code;
+using Model.Code;
 using Model.Dao;
 using Model.EF;
 using Org.BouncyCastle.Ocsp;
@@ -42,7 +42,6 @@ namespace PTE01.Controllers
                 {
                     item.TotalCompleteTask = new TaskDao().CountDoneType("4M", item.ID);
                     item.TotalTask = new TaskDao().CountAllType("4M", item.ID);
-                    item.CustomerName = new CRMCustomerDao().GetShortName(item.CustomerID);
                     item.ApproveTBPs = request.TBPsChecked(item.PerGroup,item.ID);
                 }
             }
@@ -62,7 +61,6 @@ namespace PTE01.Controllers
                 {
                     item.TotalCompleteTask = new TaskDao().CountDoneType("4M", item.ID);
                     item.TotalTask = new TaskDao().CountAllType("4M", item.ID);
-                    item.CustomerName = new CRMCustomerDao().GetShortName(item.CustomerID);
                     item.ApproveTBPs = request.TBPsChecked(item.PerGroup, item.ID);
                 }
             }
@@ -460,6 +458,19 @@ namespace PTE01.Controllers
             {
                 status = true
             });
+        }
+
+        [HttpPost]
+        public JsonResult UpdateAddEvidence(long id, bool addEvidence)
+        {
+            var result = new M4MRequestDao().UpdateAddEvidence(id, addEvidence);
+            return Json(new { success = result });
+        }
+        [HttpPost]
+        public JsonResult UpdateAdd3Lot(long id, bool add3Lot)
+        {
+            var result = new M4MRequestDao().UpdateAdd3Lot(id, add3Lot);
+            return Json(new { success = result });
         }
         [HttpPost]
         public ActionResult NoteApprove4(long id, string note)

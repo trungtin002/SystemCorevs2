@@ -39,11 +39,13 @@ namespace Model.EF
         public Decimal? Price { get; set; }
         public string ID01 { get; set; }
         public string ID02 { get; set; }
+        public string IDSP { get; set; }
         public string LinkType1 { get; set; }
         public string NvMH { get; set; }
         public bool Approve1 { get; set; }
         public string Approve1N { get; set; }
         public DateTime? Approve1D { get; set; }
         public DateTime? LimitedDate { get; set; }
+        public Decimal? EstimatePrice { get; set; }
     }
 }

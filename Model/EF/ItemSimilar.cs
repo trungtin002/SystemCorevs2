@@ -1,4 +1,4 @@
-﻿namespace Model.EF
+namespace Model.EF
 {
     using System;
     using System.Collections.Generic;
@@ -10,13 +10,11 @@
     public partial class ItemSimilar
     {
         [Key]
-        [Column(Order = 0)]
+        public long ID { get; set; }
         public string ItemID1 { get; set; }
-        [Key]
-        [Column(Order = 1)]
+      
         public string ItemID2 { get; set; }
-        [Key]
-        [Column(Order = 2)]
+        
         public string TypeS { get; set; }
         public string ModifyBy { get; set; }
         public DateTime ModifyDate { get; set; }
@@ -27,6 +25,7 @@
     }
     public class ItemSimilarIndex
     {      
+        public long ID { get; set; }
         public string ItemID1 { get; set; }      
         public string ItemID2 { get; set; }
         public string ItemName1 { get; set; }
@@ -43,6 +42,7 @@
     }
     public class ItemSimilarApprove
     {
+        public long ID { get; set; }
         public string ItemID1 { get; set; }
         public string ItemID2 { get; set; }
         public string ItemName1 { get; set; }
@@ -54,6 +54,7 @@
     }
     public partial class ItemSimilarPending
     {
+        public long ID { get; set; }
         public string ItemID1 { get; set; }
         public string ItemID2 { get; set; }  
         public string TypeS { get; set; }

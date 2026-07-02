@@ -1,4 +1,6 @@
-﻿
+@{
+    var mold = ViewBag.Mold as Model.EF.Mold1;
+}
 <script>
     $(document).ready(function () {
         $('.date').datepicker();
@@ -6,7 +8,7 @@
 </script>
 @using (Ajax.BeginForm("CreateM", "Mold1", new AjaxOptions { HttpMethod = "POST", OnSuccess = "onSuccessMaintenance", OnFailure = "onFailMaintenance" }, new { id = "formMaintenance" }))
 {
-    <input type="hidden" name="MoldID" id="MoldID" value="" />
+    <input type="hidden" name="MoldID" id="MoldID" value="@(mold != null ? mold.ID : "")" />
     <div class="row">
         <div class="col-md-12">
 
@@ -29,7 +31,12 @@
                                     <span class="input-group-text"><i class="fa fa-calendar"></i></span>
                                 </div>
                             </div>
-
+                        </div>
+                    </div>
+                    <div class="col-md-6" style="margin-bottom: 9px;">
+                        <div class="form-group">
+                            <label>Số Shot Old</label>
+                            <input class="form-control" type="number" name="ShotOld" id="ShotOld1" value="@(mold != null ? mold.ShotWCur : 0)" style="background:#fffde7" required="required" />
                         </div>
                     </div>
                 </div>

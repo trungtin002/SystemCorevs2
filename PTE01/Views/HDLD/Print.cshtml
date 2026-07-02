@@ -1,0 +1,781 @@
+@model Model.View.HDLDDetail
+@{
+    Layout = null;
+    bool hasContract = ViewBag.HasContract ?? false;
+    bool hasAppendix = ViewBag.HasAppendix ?? false;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>In Hợp Đồng - @Model.HoTen</title>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Modern Design System & CSS Variables */
+        :root {
+            --bg-dark: #09090b;
+            --bg-card: #18181b;
+            --bg-hover: #27272a;
+            --border-color: rgba(63, 63, 70, 0.4);
+            --primary: #10b981; /* Emerald green */
+            --primary-hover: #059669;
+            --word-blue: #0284c7; /* Word blue */
+            --word-blue-hover: #0369a1;
+            --text-main: #f4f4f5;
+            --text-muted: #a1a1aa;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-y: scroll;
+        }
+
+        /* Fixed Premium Header with Glassmorphism */
+        header.control-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: rgba(24, 24, 27, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .btn-back {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .btn-back:hover {
+            background: var(--bg-hover);
+            border-color: var(--text-muted);
+        }
+
+        .document-title {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge-status {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--primary);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-guide-toggle {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-guide-toggle:hover, .btn-guide-toggle.active {
+            color: var(--text-main);
+            background: var(--bg-hover);
+            border-color: var(--text-muted);
+        }
+
+        .btn-print {
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .btn-print:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-print:active {
+            transform: translateY(0);
+        }
+
+        /* Floating Info Guide Card */
+        .guide-panel {
+            position: fixed;
+            top: 85px;
+            right: 24px;
+            width: 380px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+            animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @@keyframes slideIn {
+            from {
+                transform: translateY(-10px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .guide-title {
+            margin-top: 0;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .guide-steps {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: var(--text-muted);
+        }
+
+        .guide-steps li {
+            margin-bottom: 12px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .guide-steps li i {
+            color: var(--primary);
+            margin-top: 3px;
+        }
+
+        .guide-steps strong {
+            color: var(--text-main);
+        }
+
+        /* Desktop Preview Layout */
+        .preview-wrapper {
+            margin-top: 70px;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #1e1e24; /* Desktop backing style */
+            min-height: calc(100vh - 70px);
+        }
+
+        /* Shimmer Loading Screens */
+        .shimmer-wrapper {
+            width: 210mm;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .shimmer-page {
+            background: white;
+            width: 210mm;
+            height: 297mm;
+            padding: 20mm 15mm 20mm 30mm;
+            border-radius: 4px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .shimmer-bar {
+            height: 14px;
+            background: #e4e4e7;
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .shimmer-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+            transform: translateX(-100%);
+            animation: loading-shimmer 1.5s infinite;
+        }
+
+        @@keyframes loading-shimmer {
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        /* Loading Spinner Overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(9, 9, 11, 0.7);
+            z-index: 998;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            backdrop-filter: blur(4px);
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s infinite linear;
+        }
+
+        @@keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: var(--text-main);
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        /* Document Render Containers */
+        .document-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .document-block {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Separate contract and appendix with margin on screen */
+        .document-block + .document-block {
+            margin-top: 40px;
+        }
+
+        /* Document separation badge on desktop */
+        .doc-section-badge {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* docx-preview: Chỉ thiết lập nền và bóng khung trang, KHÔNG ghi đè font/spacing */
+        .docx-wrapper {
+            background: transparent !important;
+            padding: 0 !important;
+        }
+
+        /* Mỗi trang A4 được docx-preview tự tạo ra sẽ được bọc viền đẹp */
+        .docx-wrapper > section.docx {
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5) !important;
+            margin: 20px auto !important;
+            border-radius: 3px !important;
+            /* Clip nội dung tràn lề phải giống như Word xử lý */
+            overflow: hidden !important;
+        }
+
+        /*
+         * Tối ưu hiển thị font Times New Roman trên trình duyệt
+         */
+        .docx-wrapper p {
+            letter-spacing: -0.1px;
+            word-spacing: -1px;
+            line-height: 1.5 !important;
+        }
+
+        .docx-wrapper span {
+            letter-spacing: inherit;
+        }
+
+        /* Tab element: giữ dạng inline-block để JS có thể đo và căn chỉnh */
+        .docx-tab {
+            display: inline-block;
+        }
+
+
+        /* Force entire document in docx-preview to use Times New Roman */
+        .docx-wrapper, .docx-wrapper * {
+            font-family: "Times New Roman", Times, serif !important;
+        }
+
+        /* ==========================================================================
+           PRINT STYLES: Chỉ ẩn UI, để docx-preview tự quản lý kích thước trang
+           ========================================================================== */
+        @@media print {
+            @@page {
+                size: A4 portrait;
+                margin: 0 !important;
+            }
+
+            body {
+                background-color: #fff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .preview-wrapper {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: none !important;
+                min-height: 0 !important;
+                display: block !important;
+            }
+
+            /* Ngắt trang giữa hợp đồng và phụ lục */
+            .document-block + .document-block {
+                margin-top: 0 !important;
+                page-break-before: always !important;
+            }
+
+            .docx-wrapper {
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            /* Mỗi trang A4 do docx-preview tạo ra: bỏ viền, bỏ bóng khi in */
+            .docx-wrapper > section.docx {
+                margin: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                page-break-after: always !important;
+                page-break-inside: avoid !important;
+            }
+            
+            .contract-val {
+                border-bottom: none !important; /* Khi in ra giấy thì bỏ viền chấm dưới để đẹp như Word */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Panel (Hidden on Print) -->
+    <header class="control-header no-print">
+        <div class="header-left">
+            <a href="/HDLD/Index" class="btn-back">
+                <i class="fa-solid fa-arrow-left"></i> Quay Lại
+            </a>
+            <h1 class="document-title">
+                Hợp Đồng Lao Động - @Model.HoTen
+                <span class="badge-status">@Model.ID</span>
+            </h1>
+        </div>
+
+        <div class="header-actions">
+            <!-- Printing Guide Trigger -->
+            <button class="btn-guide-toggle" id="btn-guide" onclick="toggleGuide()" title="Hướng dẫn mở bằng Word">
+                <i class="fa-solid fa-circle-question fa-lg"></i>
+            </button>
+
+            @if (hasContract)
+            {
+                <!-- Mở HĐLĐ bằng Word -->
+                <button class="btn-print" onclick="openInWord('contract')" title="Mở HĐLĐ trực tiếp bằng Microsoft Word trên máy tính">
+                    <i class="fa-solid fa-file-word"></i> Mở HĐLĐ bằng Word
+                </button>
+            }
+
+            @if (hasAppendix)
+            {
+                <!-- Mở Phụ lục bằng Word -->
+                <button class="btn-print" style="background: linear-gradient(135deg, var(--word-blue), var(--word-blue-hover)); box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);" onclick="openInWord('appendix')" title="Mở Phụ lục hợp đồng trực tiếp bằng Microsoft Word trên máy tính">
+                    <i class="fa-solid fa-file-word"></i> Mở Phụ Lục bằng Word
+                </button>
+            }
+        </div>
+    </header>
+
+    <!-- Floating Print Settings Instruction Panel -->
+    <div class="guide-panel no-print" id="guide-panel">
+        <h3 class="guide-title">
+            <i class="fa-solid fa-circle-info"></i> Hướng dẫn in chuẩn 100%
+        </h3>
+        <ul class="guide-steps">
+            <li>
+                <i class="fa-solid fa-circle-right"></i>
+                <span>Hệ thống sẽ kích hoạt phần mềm <strong>Microsoft Word</strong> sẵn có trên máy tính của bạn.</span>
+            </li>
+            <li>
+                <i class="fa-solid fa-circle-right"></i>
+                <span>Tài liệu được tải tự động dưới dạng file tạm thời từ máy chủ, <strong>không lưu vào thư mục Tải xuống (Downloads)</strong> giúp dọn dẹp bộ nhớ máy tính.</span>
+            </li>
+            <li>
+                <i class="fa-solid fa-circle-right"></i>
+                <span>Bạn chỉ cần nhấn <strong>Ctrl + P</strong> trực tiếp trong Microsoft Word để in ra với <strong>định dạng chuẩn 100%</strong> như file mẫu.</span>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Rendering Area -->
+    <main class="preview-wrapper">
+        
+        <!-- Premium skeleton load before documents are rendered -->
+        <div class="shimmer-wrapper no-print" id="shimmer-loader">
+            <div class="shimmer-page">
+                <div class="shimmer-bar" style="width: 60%; height: 24px; margin-bottom: 20px;"></div>
+                <div class="shimmer-bar" style="width: 40%; margin-bottom: 40px;"></div>
+                <div class="shimmer-bar" style="width: 90%;"></div>
+                <div class="shimmer-bar" style="width: 85%;"></div>
+                <div class="shimmer-bar" style="width: 95%;"></div>
+                <div class="shimmer-bar" style="width: 70%;"></div>
+                <div class="shimmer-bar" style="width: 88%; margin-bottom: 30px;"></div>
+                <div class="shimmer-bar" style="width: 45%;"></div>
+                <div class="shimmer-bar" style="width: 50%;"></div>
+                <div class="shimmer-bar" style="width: 55%; margin-bottom: 30px;"></div>
+                <div class="shimmer-bar" style="width: 90%;"></div>
+                <div class="shimmer-bar" style="width: 92%;"></div>
+                <div class="shimmer-bar" style="width: 80%;"></div>
+            </div>
+        </div>
+
+        <!-- Spinner Loading Overlay -->
+        <div class="loading-overlay no-print" id="loading-spinner">
+            <div class="spinner"></div>
+            <div class="loading-text">Đang tải và dựng hình tài liệu...</div>
+        </div>
+
+        <!-- Render Target Elements -->
+        <div class="document-wrapper" id="document-wrapper" style="display: none;">
+            
+            <!-- Contract Block -->
+            <div class="document-block" id="contract-block">
+                <div class="doc-section-badge no-print"><i class="fa-solid fa-file-signature"></i> Hợp Đồng Lao Động</div>
+                <div id="contract-container"></div>
+            </div>
+
+            <!-- Appendix Block -->
+            <div class="document-block" id="appendix-block">
+                <div class="doc-section-badge no-print"><i class="fa-solid fa-file-invoice"></i> Phụ Lục Hợp Đồng</div>
+                <div id="appendix-container"></div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Embedded Scripts -->
+    <script src="@Url.Content("~/Scripts/jszip.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/docx-preview.min.js")"></script>
+
+    <script>
+        // Toggle the Print Settings Panel
+        function toggleGuide() {
+            var panel = document.getElementById('guide-panel');
+            var btn = document.getElementById('btn-guide');
+            if (panel.style.display === 'block') {
+                panel.style.display = 'none';
+                btn.classList.remove('active');
+            } else {
+                panel.style.display = 'block';
+                btn.classList.add('active');
+            }
+        }
+
+        // Close guide panel when clicking outside
+        document.addEventListener('click', function(event) {
+            var panel = document.getElementById('guide-panel');
+            var btn = document.getElementById('btn-guide');
+            if (event.target !== btn && !btn.contains(event.target) && event.target !== panel && !panel.contains(event.target)) {
+                panel.style.display = 'none';
+                btn.classList.remove('active');
+            }
+        });
+
+        // Show/Hide Helpers
+        function showShimmer() {
+            document.getElementById('shimmer-loader').style.display = 'flex';
+            document.getElementById('loading-spinner').style.display = 'flex';
+            document.getElementById('document-wrapper').style.display = 'none';
+        }
+
+        function hideShimmer() {
+            document.getElementById('shimmer-loader').style.display = 'none';
+            document.getElementById('loading-spinner').style.display = 'none';
+            document.getElementById('document-wrapper').style.display = 'flex';
+        }
+
+        function showError(msg) {
+            document.getElementById('shimmer-loader').style.display = 'none';
+            document.getElementById('loading-spinner').style.display = 'none';
+            var wrapper = document.getElementById('document-wrapper');
+            wrapper.innerHTML = '<div class="error-message"><i class="fa-solid fa-circle-exclamation fa-2xl" style="margin-bottom:15px; display:block;"></i>' + msg + '</div>';
+            wrapper.style.display = 'flex';
+        }
+
+        // Document Fetching & Rendering Pipeline
+        function loadAllDocuments() {
+            showShimmer();
+            var promises = [];
+            
+            var hasContract = @(hasContract.ToString().ToLower());
+            var hasAppendix = @(hasAppendix.ToString().ToLower());
+            
+            if (hasContract) {
+                promises.push(
+                    renderDoc('/HDLD/GetWordFile?id=@(Model.ID)&type=contract', 'contract-container')
+                );
+            } else {
+                document.getElementById('contract-block').style.display = 'none';
+            }
+            
+            if (hasAppendix) {
+                promises.push(
+                    renderDoc('/HDLD/GetWordFile?id=@(Model.ID)&type=appendix', 'appendix-container')
+                );
+            } else {
+                document.getElementById('appendix-block').style.display = 'none';
+            }
+            
+            if (promises.length === 0) {
+                showError("Không tìm thấy tệp tin mẫu hợp đồng hay phụ lục hợp đồng đã cấu hình.");
+                return;
+            }
+
+            Promise.all(promises)
+                .then(() => {
+                    hideShimmer();
+                    adjustTabStops();
+                    collapseUnreasonableSpaces();
+                    
+                    // Chạy lại sau 300ms để đảm bảo layout chính xác sau khi font chữ được dựng hoàn chỉnh
+                    setTimeout(() => {
+                        adjustTabStops();
+                        collapseUnreasonableSpaces();
+                    }, 300);
+                })
+                .catch(err => {
+                    showError("Lỗi tải hoặc dựng hình tài liệu: " + err.message);
+                });
+        }
+
+        // Individual docx renderer
+        function renderDoc(url, containerId) {
+            return fetch(url)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Đường dẫn file mẫu không hợp lệ hoặc máy chủ gặp sự cố.');
+                    }
+                    return response.arrayBuffer();
+                })
+                .then(arrayBuffer => {
+                    var container = document.getElementById(containerId);
+                    container.innerHTML = "";
+
+                    var options = {
+                        className: "docx",
+                        inWrapper: true,
+                        ignoreWidth: false,
+                        ignoreHeight: false,
+                        ignorePadding: false,
+                        breakPages: true,
+                        experimental: true,
+                        useXmlDeclaration: true,
+                        renderChanges: false,
+                        renderHeaders: true,
+                        renderFooters: true,
+                        renderFootnotes: true
+                    };
+
+                    return docx.renderAsync(arrayBuffer, container, null, options);
+                });
+        }
+
+        // Danh sách nhãn thông tin hợp đồng (viết thường để kiểm tra không phân biệt hoa thường)
+        const contractLabels = [
+            "chúng tôi, một bên là",
+            "chức vụ",
+            "đại diện cho",
+            "địa chỉ",
+            "điện thoại",
+            "và một bên là",
+            "sinh ngày",
+            "tại",
+            "địa chỉ thường trú",
+            "số cmnd",
+            "số cccd",
+            "cmnd/cccd",
+            "ngày cấp",
+            "nơi cấp",
+            "quốc tịch"
+        ];
+
+        // Thuật toán căn chỉnh Tab Stop mục tiêu (Targeted Tab Stops)
+        // [TEST MODE] Xóa toàn bộ tab + indent trong các dòng có dấu : để user kiểm tra layout gốc.
+        function adjustTabStops() {
+            const paragraphs = document.querySelectorAll(".docx-wrapper p");
+            paragraphs.forEach(p => {
+                // Chuẩn hóa text để nhận diện dòng mục tiêu
+                const text = (p.textContent || "")
+                    .replace(/\u00a0/g, " ")
+                    .replace(/\s+/g, " ")
+                    .trim()
+                    .toLowerCase();
+                
+                // Kiểm tra xem đoạn văn có thuộc dòng thông tin cần căn chỉnh không
+                const isTargetRow = contractLabels.some(lbl => {
+                    const idx = text.indexOf(lbl);
+                    return idx >= 0 && idx <= 5;
+                });
+                if (!isTargetRow) return;
+
+                // [TEST] Ẩn toàn bộ thẻ Tab trong dòng mục tiêu
+                const tabs = p.querySelectorAll(".docx-tab");
+                tabs.forEach(t => {
+                    t.style.display = "none";
+                    t.style.width = "0px";
+                });
+
+                // [TEST] Xóa toàn bộ indent từ w:ind (Word paragraph indentation)
+                // docx-preview render w:ind thành inline style padding-left / text-indent
+                p.style.removeProperty("padding-left");
+                p.style.removeProperty("text-indent");
+                p.style.removeProperty("margin-left");
+                p.style.setProperty("padding-left", "0px", "important");
+                p.style.setProperty("text-indent", "0px", "important");
+                p.style.setProperty("margin-left", "0px", "important");
+            });
+        }
+
+        // Tự động thu gọn các khoảng trắng không hợp lý (lớn hơn hoặc bằng 5 khoảng trắng liên tiếp)
+        function collapseUnreasonableSpaces() {
+            const elements = document.querySelectorAll(".docx-wrapper *");
+            elements.forEach(el => {
+                if (el.childNodes.length > 0) {
+                    el.childNodes.forEach(node => {
+                        if (node.nodeType === Node.TEXT_NODE) {
+                            // Thay thế chuỗi 5 hoặc nhiều khoảng trắng (kể cả khoảng trắng không ngắt \u00a0) liên tiếp bằng 1 khoảng trắng
+                            const origText = node.textContent;
+                            const cleanedText = origText.replace(/[\u00a0\s]{5,}/g, " ");
+                            if (origText !== cleanedText) {
+                                node.textContent = cleanedText;
+                            }
+                        }
+                    });
+                }
+            });
+        }
+
+        // Kích hoạt Microsoft Word mở file trực tiếp từ URL bảo mật thông qua giao thức Office URI
+        function openInWord(type) {
+            const id = "@Model.ID";
+            // Sinh token bảo mật MD5 trực tiếp từ Razor để gửi kèm yêu cầu tải file
+            const token = "@(global::Model.Code.Encryptor.MD5Hash(Model.ID + "_PTE_Salt"))";
+            
+            // Tạo URL tuyệt đối tải file Word từ máy chủ
+            const fileUrl = window.location.origin + "/HDLD/GetWordFile?id=" + encodeURIComponent(id) + "&type=" + type + "&token=" + encodeURIComponent(token);
+            
+            // Giao thức ms-word:ofv|u| (Open for View) giúp Word tải thẳng file từ link và mở trong Word mà không tải vào Downloads
+            const msWordUri = "ms-word:ofv|u|" + fileUrl;
+            
+            // Điều hướng trình duyệt mở giao thức này
+            window.location.href = msWordUri;
+        }
+
+        // Run on load
+        window.addEventListener('DOMContentLoaded', (event) => {
+            loadAllDocuments();
+        });
+    </script>
+</body>
+</html>
+

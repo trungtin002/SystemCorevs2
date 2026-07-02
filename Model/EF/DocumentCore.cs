@@ -1,4 +1,4 @@
-﻿namespace Model.EF
+namespace Model.EF
 {
     using Org.BouncyCastle.Asn1.Crmf;
     using System;
@@ -14,7 +14,7 @@
         public long ID { get; set; }
         public string Origin { get; set; }
         public long GroupID { get; set; }
-        public int? Version { get; set; }
+        public string Version { get; set; }
         public string ItemID { get; set; }
         public string ReasonType { get; set; }
         public string Description { get; set; }
@@ -69,7 +69,7 @@
         public bool? Approve2 { get; set; }
         public bool? Approve3 { get; set; }
         public int ApproveBPLQ { get; set; }
-
+        public string DocCode { get; set; }
 
     }
     //public class DocumentCoreIndex

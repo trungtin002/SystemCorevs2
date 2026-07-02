@@ -1,0 +1,746 @@
+@model PagedList.IPagedList<Model.EF.SoftwareRequestReportDto>
+@using PagedList.Mvc;
+@using Model.EF;
+
+@{
+    ViewBag.Title = "Báo cáo yêu cầu cải tiến phần mềm";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    var stats = (SoftwareRequestReportStatsDto)ViewBag.Stats;
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+
+<style>
+    :root {
+        --font-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --font-mono: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+        --primary-color: #2563eb;
+        --primary-hover: #1d4ed8;
+        --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.02);
+    }
+
+    .report-container {
+        margin: 0 auto;
+        padding: clamp(14px, 3vw, 24px) clamp(12px, 3vw, 28px) 40px;
+        max-width: 100%;
+        font-family: var(--font-base);
+    }
+
+    /* Header Styling */
+    .report-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 16px;
+        animation: fadeInUp .4s ease both;
+    }
+
+    .report-header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .report-title {
+        font-family: var(--font-base);
+        font-size: clamp(18px, 3.5vw, 24px);
+        font-weight: 800;
+        color: #0f172a;
+        margin: 0;
+        line-height: 1.2;
+    }
+
+    .report-subtitle {
+        font-size: 13px;
+        color: #64748b;
+        margin-top: 4px;
+        line-height: 1.4;
+    }
+
+    .report-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .btn-back {
+        padding: 9px 16px;
+        border-radius: 9px;
+        border: 1.5px solid #e2e8f0;
+        background: #fff;
+        color: #475569;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .2s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-back:hover {
+        border-color: #cbd5e1;
+        background: #f8fafc;
+        color: #1e293b;
+        text-decoration: none;
+    }
+
+    .btn-create {
+        padding: 9px 18px;
+        border-radius: 9px;
+        border: 1px solid #2563eb;
+        background: #2563eb;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .2s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-create:hover {
+        background: #1d4ed8;
+        color: #fff;
+        text-decoration: none;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+        animation: fadeInUp .4s .1s ease both;
+    }
+
+    .stat-card {
+        background: #fff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+        transition: all .25s ease;
+        box-shadow: var(--card-shadow);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; width: 4px; height: 100%;
+    }
+
+    .stat-card.total::before { background: #3b82f6; }
+    .stat-card.completed::before { background: #10b981; }
+    .stat-card.processing::before { background: #8b5cf6; }
+    .stat-card.pending::before { background: #f59e0b; }
+    .stat-card.rejected::before { background: #ef4444; }
+
+    .stat-label {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: .03em;
+    }
+
+    .stat-value {
+        font-family: var(--font-mono);
+        font-size: 26px;
+        font-weight: 700;
+        color: #0f172a;
+        margin-top: 8px;
+    }
+
+    /* Filters Card */
+    .filter-card {
+        background: #fff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 24px;
+        box-shadow: var(--card-shadow);
+        animation: fadeInUp .4s .05s ease both;
+    }
+
+    .filter-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #334155;
+        margin-top: 0;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .filter-form-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        align-items: flex-end;
+    }
+
+    .filter-item {
+        flex: 1 1 180px;
+        max-width: 240px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .filter-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #475569;
+    }
+
+    .filter-select {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #1e293b;
+        background: #fff;
+        outline: none;
+        transition: all .2s;
+        cursor: pointer;
+        height: 38px;
+    }
+
+    .filter-select:focus {
+        border-color: #bfdbfe;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+    }
+
+    .filter-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-top: 0;
+        height: 38px;
+    }
+
+    .btn-filter-submit {
+        padding: 9px 20px;
+        border-radius: 8px;
+        border: 1px solid var(--primary-color);
+        background: var(--primary-color);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .2s;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .btn-filter-submit:hover {
+        background: var(--primary-hover);
+    }
+
+    .btn-filter-clear {
+        padding: 9px 16px;
+        border-radius: 8px;
+        border: 1.5px solid #e2e8f0;
+        background: #fff;
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .2s;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+    }
+
+    .btn-filter-clear:hover {
+        border-color: #fecaca;
+        color: #dc2626;
+        background: #fef2f2;
+    }
+
+    /* Table Panel */
+    .table-panel {
+        background: #fff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 12px;
+        box-shadow: var(--card-shadow);
+        overflow: hidden;
+        animation: fadeInUp .4s .15s ease both;
+    }
+
+    .report-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .report-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .report-table thead th {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: #64748b;
+        padding: 14px 16px;
+        border-bottom: 1.5px solid #e2e8f0;
+        background: #f8fafc;
+        white-space: nowrap;
+    }
+
+    .report-table tbody tr {
+        border-bottom: 1px solid #f1f5f9;
+        transition: background .15s;
+    }
+
+    .report-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .report-table tbody td {
+        padding: 14px 16px;
+        font-size: 13px;
+        color: #334155;
+        vertical-align: middle;
+    }
+
+    .req-title {
+        font-weight: 600;
+        color: #0f172a;
+        margin-bottom: 3px;
+    }
+
+    .req-id {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: #94a3b8;
+    }
+
+    .badge-user {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 500;
+        color: #1e293b;
+    }
+
+    .badge-dept {
+        font-size: 11px;
+        color: #64748b;
+        background: #f1f5f9;
+        padding: 2px 6px;
+        border-radius: 4px;
+        margin-top: 2px;
+        display: inline-block;
+    }
+
+    .badge-dev {
+        font-weight: 500;
+        color: #0f172a;
+    }
+
+    .badge-dev-empty {
+        color: #94a3b8;
+        font-style: italic;
+    }
+
+    .badge-metrics {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: #475569;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .status-badge {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 20px;
+        white-space: nowrap;
+        border: 1px solid;
+        display: inline-block;
+        text-align: center;
+        min-width: 120px;
+    }
+
+    .status-neg2 { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+    .status-neg1 { background: #fff5f5; color: #e53e3e; border-color: #feb2b2; }
+    .status-0    { background: #fffbeb; color: #d97706; border-color: #fde68a; }
+    .status-1    { background: #eff6ff; color: #2563eb; border-color: #bfdbfe; }
+    .status-2    { background: #eef2ff; color: #4f46e5; border-color: #c7d2fe; }
+    .status-3    { background: #faf5ff; color: #7c3aed; border-color: #e9d5ff; }
+    .status-4    { background: #f0fdf4; color: #16a34a; border-color: #bbf7d0; }
+    .status-5    { background: #f0f9ff; color: #0284c7; border-color: #bae6fd; }
+    .status-6    { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+
+    .btn-view-details {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px; height: 32px;
+        border-radius: 8px;
+        border: 1.5px solid #e2e8f0;
+        background: #fff;
+        color: #475569;
+        transition: all .2s;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .btn-view-details:hover {
+        border-color: #bfdbfe;
+        color: #2563eb;
+        background: #eff6ff;
+    }
+
+    /* Paging styling */
+    .pagination-container {
+        display: flex;
+        justify-content: center;
+        padding: 20px 16px;
+        background: #f8fafc;
+        border-top: 1.5px solid #e2e8f0;
+    }
+
+    .pagination {
+        display: inline-flex;
+        gap: 5px;
+        list-style: none;
+        padding: 0; margin: 0;
+    }
+
+    .pagination li a, .pagination li span {
+        padding: 8px 14px;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 8px;
+        background: #fff;
+        color: #475569;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 500;
+        transition: all .2s;
+    }
+
+    .pagination li a:hover {
+        border-color: #bfdbfe;
+        color: #2563eb;
+        background: #eff6ff;
+    }
+
+    .pagination li.active span {
+        background: #2563eb;
+        border-color: #2563eb;
+        color: #fff;
+    }
+
+    .pagination li.disabled span {
+        color: #cbd5e1;
+        background: #f8fafc;
+        border-color: #e2e8f0;
+        cursor: not-allowed;
+    }
+
+    @@keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @@media (max-width: 768px) {
+        .report-header { flex-direction: column; align-items: stretch; }
+        .filter-form-container {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+        }
+        .filter-item {
+            max-width: 100%;
+            flex: 1 1 auto;
+        }
+        .filter-actions {
+            width: 100%;
+            justify-content: flex-end;
+            margin-top: 8px;
+        }
+        .report-table thead { display: none; }
+        .report-table tbody tr, .report-table tbody td {
+            display: block;
+            width: 100%;
+        }
+        .report-table tbody tr {
+            border-bottom: 1.5px solid #e2e8f0;
+            padding: 14px 8px;
+        }
+        .report-table tbody td {
+            padding: 6px 0;
+            border: none;
+        }
+        .report-table tbody td[data-label]::before {
+            content: attr(data-label) ': ';
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            color: #94a3b8;
+            display: block;
+            margin-bottom: 2px;
+        }
+    }
+
+</style>
+
+<div class="report-container">
+    <!-- Header -->
+    <div class="report-header">
+        <div class="report-header-left">
+            <div>
+                <h1 class="report-title">Báo cáo Yêu cầu Phát triển Phần mềm</h1>
+                <div class="report-subtitle">Tổng hợp, phân tích tiến độ, chi phí và thời gian thực hiện của các yêu cầu nâng cấp hệ thống</div>
+            </div>
+        </div>
+        <div class="report-header-actions">
+            <a href="/SoftwareRequest/Index" class="btn-back">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                Danh sách yêu cầu
+            </a>
+            <a href="/SoftwareRequest/Create" class="btn-create">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Tạo mới
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="filter-card">
+        
+        @using (Html.BeginForm("Report", "SoftwareRequest", FormMethod.Get, new { id = "filterForm" }))
+        {
+            <div class="filter-form-container">
+                <div class="filter-item">
+                    <label class="filter-label">Tháng tạo</label>
+                    <select name="month" id="monthSelect" class="filter-select">
+                        <option value="">-- Tất cả tháng --</option>
+                        @for (int m = 1; m <= 12; m++)
+                        {
+                            <option value="@m">Tháng @m</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="filter-item">
+                    <label class="filter-label">Năm tạo</label>
+                    <select name="year" id="yearSelect" class="filter-select">
+                        <option value="">-- Tất cả năm --</option>
+                        @{
+                            int currentYear = DateTime.Now.Year;
+                            for (int y = currentYear - 3; y <= currentYear + 1; y++)
+                            {
+                                <option value="@y">Năm @y</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="filter-item">
+                    <label class="filter-label">Trạng thái</label>
+                    <select name="status" id="statusSelect" class="filter-select">
+                        <option value="">-- Tất cả trạng thái --</option>
+                        <option value="-2">Không khả thi (Hủy)</option>
+                        <option value="-1">Từ chối (Hủy/Sửa)</option>
+                        <option value="0">Chờ TBP duyệt</option>
+                        <option value="1">Xem xét và đánh giá</option>
+                        <option value="2">Thống nhất yêu cầu</option>
+                        <option value="3">Đang thực hiện</option>
+                        <option value="4">Đang thực hiện (Chờ đóng)</option>
+                        <option value="6">Đã hoàn thành</option>
+                    </select>
+                </div>
+
+                <div class="filter-item">
+                    <label class="filter-label">Bộ phận yêu cầu</label>
+                    @Html.DropDownList("departmentId", (SelectList)ViewBag.DepartmentList, "-- Tất cả bộ phận --", new { id = "departmentSelect", @class = "filter-select" })
+                </div>
+
+                <div class="filter-item">
+                    <label class="filter-label">Developer phát triển</label>
+                    @Html.DropDownList("devId", (SelectList)ViewBag.DevList, "-- Tất cả dev --", new { id = "devSelect", @class = "filter-select" })
+                </div>
+
+                <div class="filter-actions">
+                    <button type="submit" class="btn-filter-submit">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        Lọc dữ liệu
+                    </button>
+                    <a href="/SoftwareRequest/Report" class="btn-filter-clear">Xóa bộ lọc</a>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Quick Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card total">
+            <span class="stat-label">Tổng yêu cầu</span>
+            <span class="stat-value">@stats.TotalCount</span>
+        </div>
+        <div class="stat-card completed">
+            <span class="stat-label">Đã hoàn thành (Closed)</span>
+            <span class="stat-value">@stats.ClosedCount</span>
+        </div>
+        <div class="stat-card processing">
+            <span class="stat-label">Đang thực hiện</span>
+            <span class="stat-value">@stats.ImplementingCount</span>
+        </div>
+        <div class="stat-card pending">
+            <span class="stat-label">Đang chờ duyệt</span>
+            <span class="stat-value">@stats.PendingApprovalCount</span>
+        </div>
+        <div class="stat-card rejected">
+            <span class="stat-label">Bị từ chối / Hủy</span>
+            <span class="stat-value">@(stats.RejectedCount + stats.CancelledCount)</span>
+        </div>
+    </div>
+
+
+    <!-- Data Table -->
+    <div class="table-panel">
+        <div class="report-table-wrapper">
+            @if (Model != null && Model.Any())
+            {
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Yêu cầu cải tiến</th>
+                            <th style="width: 20%;">Người yêu cầu / Bộ phận</th>
+                            <th style="width: 10%;">Ngày tạo</th>
+                            <th style="width: 15%;">Developer phát triển</th>
+                            <th style="width: 10%;">Trạng thái</th>
+                            <th style="width: 10%;">Thời gian (giờ)</th>
+                            <th style="width: 10%;">Chi phí</th>
+                            <th style="width: 5%; text-align: center;">Xem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            string statusClass = "status-0";
+                            string statusText = "Chờ TBP duyệt";
+                            switch (item.Status)
+                            {
+                                case -2: statusClass = "status-neg2"; statusText = "Không khả thi (Hủy)"; break;
+                                case -1: statusClass = "status-neg1"; statusText = "Từ chối (Hủy/Sửa)"; break;
+                                case 0: statusClass = "status-0"; statusText = "Chờ TBP duyệt"; break;
+                                case 1: statusClass = "status-1"; statusText = "Xem xét và đánh giá"; break;
+                                case 2: statusClass = "status-2"; statusText = "Thống nhất yêu cầu"; break;
+                                case 3: statusClass = "status-3"; statusText = "Đang thực hiện"; break;
+                                case 4: statusClass = "status-4"; statusText = "Đang thực hiện (Chờ đóng)"; break;
+                                case 6: statusClass = "status-6"; statusText = "Đã hoàn thành"; break;
+                            }
+
+                            <tr>
+                                <td data-label="Yêu cầu cải tiến">
+                                    <div class="req-title">@item.Title</div>
+                                    <div class="req-id">Mã: #@item.ID</div>
+                                </td>
+                                <td data-label="Người yêu cầu / Bộ phận">
+                                    <div class="badge-user">👤 @(string.IsNullOrEmpty(item.RequesterFullName) ? item.CreateBy : item.RequesterFullName + " (" + item.RequestedBy + ")")</div>
+                                    <div><span class="badge-dept">@item.DepartmentName</span></div>
+                                </td>
+                                <td data-label="Ngày tạo">
+                                    <span style="color: #64748b;">@(item.CreateDate.HasValue ? item.CreateDate.Value.ToString("dd/MM/yyyy") : "-")</span>
+                                </td>
+                                <td data-label="Developer phát triển">
+                                    @if (!string.IsNullOrEmpty(item.Implementer))
+                                    {
+                                        <div class="badge-dev">@item.DeveloperFullName</div>
+                                        <div style="font-size: 11px; color: #94a3b8;">(@item.Implementer)</div>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-dev-empty">Chưa bàn giao</span>
+                                    }
+                                </td>
+                                <td data-label="Trạng thái">
+                                    <span class="status-badge @statusClass">@statusText</span>
+                                </td>
+                                <td data-label="Thời gian (giờ)">
+                                    <div class="badge-metrics">
+                                        <div>Ước tính: @(item.EstimateHour.HasValue ? item.EstimateHour.Value.ToString() : "-")</div>
+                                        <div style="color: #16a34a; font-weight: 500;">Thực tế: @(item.ActualTime.HasValue ? item.ActualTime.Value.ToString() : "-")</div>
+                                    </div>
+                                </td>
+                                <td data-label="Chi phí">
+                                    <div class="badge-metrics">
+                                        <div>Dự kiến: @(item.TotalMarti.HasValue ? item.TotalMarti.Value.ToString("N0") : "-")</div>
+                                        <div style="color: #2563eb; font-weight: 500;">Thực tế: @(item.ActualMoney.HasValue ? item.ActualMoney.Value.ToString("N0") : "-")</div>
+                                    </div>
+                                </td>
+                                <td data-label="Xem" style="text-align: center;">
+                                    <a href="/SoftwareRequest/Details/@item.ID" class="btn-view-details" title="Xem chi tiết">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <div class="pagination-container">
+                    @Html.PagedListPager(Model, page => Url.Action("Report", new { page, status = ViewBag.Status, month = ViewBag.Month, year = ViewBag.Year, departmentId = ViewBag.DepartmentId, devId = ViewBag.DevId }))
+                </div>
+            }
+            else
+            {
+                <div style="text-align: center; padding: 56px 20px; color: #94a3b8;">
+                    <div style="font-size: 38px; margin-bottom: 12px;">🔍</div>
+                    <div style="font-weight: 500; font-size: 14px;">Không tìm thấy yêu cầu cải tiến nào thỏa mãn điều kiện lọc</div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function() {
+        // Khôi phục giá trị đã chọn cho các bộ lọc
+        var currentStatus = '@ViewBag.Status';
+        var currentMonth = '@ViewBag.Month';
+        var currentYear = '@ViewBag.Year';
+        var currentDept = '@ViewBag.DepartmentId';
+        var currentDev = '@ViewBag.DevId';
+
+        if (currentStatus !== '') $('#statusSelect').val(currentStatus);
+        if (currentMonth !== '') $('#monthSelect').val(currentMonth);
+        if (currentYear !== '') $('#yearSelect').val(currentYear);
+        if (currentDept !== '') $('#departmentSelect').val(currentDept);
+        if (currentDev !== '') $('#devSelect').val(currentDev);
+
+    });
+</script>

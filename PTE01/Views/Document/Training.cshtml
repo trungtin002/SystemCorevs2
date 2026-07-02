@@ -1,0 +1,289 @@
+@model PagedList.IPagedList<Model.View.DocumentView1>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Tài liệu Đào tạo";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    List<Model.EF.CategoryDocument> CateOwner = ViewBag.CateOwner;
+    string userName = ViewBag.userName;
+    bool edited = false;
+}
+@section jsFooter
+{
+    <script src="/Scripts/ChangeReadedDocument.js"></script>
+}
+<script src="~/Scripts/jquery-1.9.1.min.js"></script>
+
+<style>
+    /* Premium custom styling for Training Index page */
+    .training-header {
+        background: linear-gradient(135deg, #157347 0%, #1e88e5 100%);
+        color: #ffffff;
+        padding: 12px 20px;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+        position: relative;
+        overflow: hidden;
+    }
+    .training-header::before {
+        content: '';
+        position: absolute;
+        top: 0; right: 0; bottom: 0; left: 0;
+        background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 70%);
+        pointer-events: none;
+    }
+    .training-title {
+        font-family: 'Outfit', 'Inter', sans-serif;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        margin: 0;
+        font-size: 1.35rem;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .training-subtitle {
+        font-family: 'Inter', sans-serif;
+        font-weight: 300;
+        font-size: 0.85rem;
+        opacity: 0.9;
+        margin: 2px 0 0 0;
+    }
+    .training-tools {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 0px;
+    }
+    .btn-add-training {
+        background-color: #ffffff;
+        color: #157347;
+        font-weight: 600;
+        border-radius: 50px;
+        height:32px;
+        font-size: 0.9rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .btn-add-training:hover {
+        background-color: #f8f9fa;
+        color: #115c38;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        text-decoration: none;
+    }
+    .search-container {
+        flex-grow: 1;
+        max-width: 320px;
+    }
+    .search-input-group {
+        border-radius: 50px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        background: #ffffff;
+        display: flex;
+    }
+    .search-input-group input {
+        border: none;
+        padding: 6px 15px;
+        outline: none;
+        flex-grow: 1;
+        font-size: 0.9rem;
+    }
+    .search-input-group button {
+        background: #f8f9fa;
+        border: none;
+        padding: 0 15px;
+        color: #555;
+        transition: background 0.3s;
+        cursor: pointer;
+    }
+    .search-input-group button:hover {
+        background: #e9ecef;
+        color: #115c38;
+    }
+    .table-container {
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    .table-training {
+        margin-bottom: 0;
+    }
+    .table-training th {
+        background-color: #f4f6f9;
+        color: #495057;
+        font-weight: 600;
+        border-bottom: 2px solid #dee2e6;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 0.5px;
+    }
+    .table-training tbody tr {
+        transition: background-color 0.2s ease;
+    }
+    .table-training tbody tr:hover {
+        background-color: rgba(30, 136, 229, 0.04) !important;
+    }
+    .doc-icon {
+        width: 32px;
+        height: 32px;
+        object-fit: contain;
+        transition: transform 0.2s;
+    }
+    .doc-icon:hover {
+        transform: scale(1.15);
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <!-- Premium Header -->
+            <div class="training-header">
+                <div class="row align-items-center">
+                    <div class="col-md-6 col-sm-12">
+                        <h3 class="training-title"><i class="fa fa-graduation-cap"></i> Tài liệu Đào tạo</h3>
+                        <p class="training-subtitle">Danh sách các tài liệu hướng dẫn và đào tạo nội bộ</p>
+                    </div>
+                    <div class="col-md-6 col-sm-12">
+                        <div class="training-tools float-md-right mt-2 mt-md-0">
+                            <!-- Nút Tìm kiếm -->
+                            <div class="search-container">
+                                @using (Html.BeginForm("Training", "Document", FormMethod.Get))
+                                {
+                                    <div class="search-input-group">
+                                        <input type="text" value="@ViewBag.SearchString" name="searchString" placeholder="Tìm kiếm tài liệu...">
+                                        <button type="submit"><i class="fa fa-search"></i></button>
+                                    </div>
+                                }
+                            </div>
+                            <!-- Nút Thêm mới gắn link /Document/CreateTraining -->
+                            <a href="/Document/CreateTraining" class="btn-add-training">
+                                <i class="fa fa-plus-circle" style="font-size: 40px; color: red"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Body hiển thị bảng -->
+            <div class="card-body">
+                <div class="table-responsive table-container">
+                    <table class="table table-striped table-bordered table-hover table-training">
+                        <thead>
+                            <tr>
+                                <th style="width: 80px; text-align: center;">ID</th>
+                                <th>Tên Tài liệu</th>
+                                <th style="width: 150px; text-align: center;">Ngày ban hành</th>
+                                <th style="width: 150px; text-align: center;">Tài liệu liên quan</th>
+                                <th style="width: 80px; text-align: center;">Tệp tin</th>
+                                <th style="width: 80px; text-align: center;">Video</th>
+                                <th style="width: 150px; text-align: center;">Xác nhận đã xem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Count > 0)
+                            {
+                                foreach (var item in Model)
+                                {
+                                    edited = false;
+                                    <tr>
+                                        <td style="text-align: center; font-weight: 600;">@item.ID</td>
+                                        
+                                        @if (CateOwner != null)
+                                        {
+                                            foreach (var cate in CateOwner)
+                                            {
+                                                if (item.CateName == cate.Name)
+                                                {
+                                                    edited = true;
+                                                }
+                                            }
+                                        }
+                                        
+                                        <td>
+                                            @if (item.Feature)
+                                            {
+                                                <i class="fa fa-star text-danger mr-1" aria-hidden="true" title="Nổi bật" style="font-size: 16px;"></i>
+                                            }
+                                            @if (edited)
+                                            {
+                                                <a href="/Document/Edit/@item.ID" class="text-primary font-weight-bold">@item.Name</a>
+                                            }
+                                            else
+                                            {
+                                                <span>@item.Name</span>
+                                            }
+                                        </td>
+                                        
+                                        <td style="text-align: center;">
+                                            @if (item.DateIssued != null)
+                                            {
+                                                <span>@item.DateIssued.Value.ToString("dd/MM/yyyy")</span>
+                                            }
+                                        </td>
+                                        
+                                        <td style="text-align: center;">
+                                            @if (item.DocID == 1)
+                                            {
+                                                <a href="/Document/Training?searchString=@item.ID" title="Xem tài liệu liên quan">
+                                                    <img src="~/Assets/theme3/dist/img/icon-library.png" class="doc-icon" />
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <a href="/Document/Training?searchString=@item.DocID" title="Xem tài liệu gốc">
+                                                    <img src="~/Assets/theme3/dist/img/icon-library.png" class="doc-icon" />
+                                                </a>
+                                            }
+                                        </td>
+                                        
+                                        <td style="text-align: center;">
+                                            @if (item.Link != null && item.Link.Length > 10)
+                                            {
+                                                <a href="@item.Link" target="_blank" title="Tải xuống PDF">
+                                                    <img src="~/Assets/theme3/dist/img/icon-pdf.png" class="doc-icon" />
+                                                </a>
+                                            }
+                                        </td>
+                                        
+                                        <td style="text-align: center;">
+                                            @if (item.Link2 != null && item.Link2.Length > 10)
+                                            {
+                                                <a href="@item.Link2" target="_blank" title="Xem Video bài giảng">
+                                                    <img src="~/Assets/theme3/dist/img/icon-video.png" class="doc-icon" />
+                                                </a>
+                                            }
+                                        </td>
+                                        
+                                        <td style="text-align: center;">
+                                            <a href="#" class="change-status" data-id="@item.ID">
+                                                @Html.Raw(item.Readed ? "<img src='/Assets/theme3/dist/img/icon-Faccept.png' class='doc-icon' title='Đã xác nhận đọc' />" : "<img src='/Assets/theme3/dist/img/icon-Fwarning.png' class='doc-icon' title='Chưa xác nhận đọc' />")
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="8" class="text-center text-muted py-4">Không tìm thấy tài liệu đào tạo nào.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Footer Phân trang -->
+            <div class="card-footer clearfix">
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("Training", new { page, @searchString = @ViewBag.SearchString }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

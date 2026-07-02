@@ -1,4 +1,4 @@
-﻿<div class="sidebar-nav navbar-collapse">
+<div class="sidebar-nav navbar-collapse">
     <ul class="nav" id="side-menu">
         <li class="logosidebar">
             <a href="#"></a>
@@ -85,10 +85,30 @@
             <a href="#"><i class="fa fa-dashboard fa-fw"></i>Đào Tạo<span class="fa arrow"></span></a>
             <ul class="nav nav-second-level">
                 <li>
+                    <a href="~/TrainingExamPlan/Dashboard"><i class="fa fa-dashboard fa-fw"></i>Dashboard thống kê<span class="fa arrow"></span></a>
+                </li>
+                @{
+                    var session = (Model.Code.UserLogin)Session[Model.Code.CommonConstants.USER_SESSION];
+                    bool checkManageExam = false;
+                    if (session != null)
+                    {
+                        checkManageExam = new Model.Dao.PermissionDao().CheckPermissionPRO("ManageExam", session.UserName);
+                    }
+                }
+                @if (checkManageExam)
+                {
+                    <li>
+                        <a href="~/TrainingExamPlan/TrainerDashboard"><i class="fa fa-dashboard fa-fw"></i>Dashboard Quản lý<span class="fa arrow"></span></a>
+                    </li>
+                }
+                <li>
                     <a href="~/Document/Index"><i class="fa fa-dashboard fa-fw"></i>Tài liệu<span class="fa arrow"></span></a>
                 </li>
                 <li>
                     <a href="~/DoTestQuestion/Index"><i class="fa fa-dashboard fa-fw"></i>Làm Trắc Nghiệm<span class="fa arrow"></span></a>
+                </li>
+                <li>
+                    <a href="~/TrainingExamPlan/Index"><i class="fa fa-dashboard fa-fw"></i>Kế hoạch thi<span class="fa arrow"></span></a>
                 </li>
                 <li>
                     <a href="~/Dictionary/Index"><i class="fa fa-dashboard fa-fw"></i>Từ Điển Kinh Nghiệm<span class="fa arrow"></span></a>
@@ -109,6 +129,12 @@
                 </li>
                 <li>
                     <a href="~/HDLD/Nofication"><i class="fa fa-dashboard fa-fw"></i>Hợp Đồng Lao Động<span class="fa arrow"></span></a>
+                </li>
+                <li>
+                    <a href="~/HDLD/TypeList"><i class="fa fa-dashboard fa-fw"></i>Quản lý loại hợp đồng<span class="fa arrow"></span></a>
+                </li>
+                <li>
+                    <a href="~/HDLD/SigningList"><i class="fa fa-dashboard fa-fw"></i>Theo dõi ký hợp đồng<span class="fa arrow"></span></a>
                 </li>
                 <li>
                     <a href="~/ProposalRecruitment/Index"><i class="fa fa-dashboard fa-fw"></i>Yêu Cầu Tuyển Dụng<span class="fa arrow"></span></a>

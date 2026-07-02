@@ -60,7 +60,7 @@
                 <select class="form-control" id="depid" name="depid">
                     @foreach (var item in deplist)
                     {                       
-                        <option value="@item.ID">@item.Name</option>                       
+                        <option value="@item.ID" @(ViewBag.depid == item.ID ? "selected" : "")>@item.Name</option>                       
                     }
                 </select>
             </div>
@@ -69,7 +69,7 @@
                 <select class="form-control" id="typeid" name="typeid">
                     @foreach (var item in listType)
                     {                       
-                        <option value="@item.Value">@item.Text</option>
+                        <option value="@item.Value" @(ViewBag.typeid == item.Value ? "selected" : "")>@item.Text</option>
                     }
                 </select>
             </div>

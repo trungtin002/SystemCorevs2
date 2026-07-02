@@ -1,4 +1,4 @@
-﻿using Model.EF;
+using Model.EF;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -107,19 +107,39 @@ namespace Model.Dao
             try
             {
                 bool result = false;
-                string manv = "";
                 var permis = new PermissionDao().ViewDetail(idPermission);
-           
-                if (permis.Status == true)
+            
+                if (permis != null && permis.Status == true)
                 {
-                    if(permis.Type=="U")
-                    { manv = new UserDao().ViewDetail(username).CodeID; }
-                    else { manv = username; }
-                    string idgroup = new PersonalDao().ViewDetail(manv).GroupID.ToString();
+                    // Check direct user permission first
                     if (CheckPermission(idPermission, username))
-                    { result = true; }
-                    if (CheckPermissionGroup(idPermission, idgroup))
-                    { result = true; }
+                    { 
+                        return true; 
+                    }
+
+                    string manv = "";
+                    if (permis.Type == "U")
+                    { 
+                        var u = new UserDao().ViewDetail(username);
+                        manv = u != null ? u.CodeID : "";
+                    }
+                    else 
+                    { 
+                        manv = username; 
+                    }
+
+                    if (!string.IsNullOrEmpty(manv))
+                    {
+                        var personal = new PersonalDao().ViewDetail(manv);
+                        if (personal != null)
+                        {
+                            string idgroup = personal.GroupID.ToString();
+                            if (CheckPermissionGroup(idPermission, idgroup))
+                            { 
+                                return true; 
+                            }
+                        }
+                    }
                 }
                 return result;
             }
@@ -134,11 +154,8 @@ namespace Model.Dao
             try
             {
                 var permis = new PermissionDao().ViewDetail(idPermission);
-                if (permis.Status == true)
+                if (permis != null && permis.Status == true)
                 {
-                    //string[] strArrayU = permis.ListUser.Split(',');
-                    //string[] strArrayG = permis.ListGroup.Split(',');
-
                     if (permis.Type == "U")
                     {
                         try
@@ -147,8 +164,11 @@ namespace Model.Dao
                             foreach (var item in strArrayU)
                             {
                                 var user = new UserDao().ViewDetail(item);
-                                Dropdownlist2 drop = new Dropdownlist2() { ID = user.Username, Name = user.FullName };
-                                listkq.Add(drop);
+                                if (user != null)
+                                {
+                                    Dropdownlist2 drop = new Dropdownlist2() { ID = user.Username, Name = user.FullName };
+                                    listkq.Add(drop);
+                                }
                             }
                         }
                         catch { }
@@ -159,13 +179,16 @@ namespace Model.Dao
                             {
                                 long idg = Convert.ToInt64(item);
                                 var listper = new PersonalDao().ListInGroup(idg);
-                                foreach (var per in listper)
+                                if (listper != null)
                                 {
-                                    var user = new UserDao().ViewDetail2(per.ID);
-                                    if (user != null)
+                                    foreach (var per in listper)
                                     {
-                                        Dropdownlist2 drop = new Dropdownlist2() { ID = user.Username, Name = user.FullName };
-                                        listkq.Add(drop);
+                                        var user = new UserDao().ViewDetail2(per.ID);
+                                        if (user != null)
+                                        {
+                                            Dropdownlist2 drop = new Dropdownlist2() { ID = user.Username, Name = user.FullName };
+                                            listkq.Add(drop);
+                                        }
                                     }
                                 }
                             }
@@ -180,8 +203,11 @@ namespace Model.Dao
                             foreach (var item in strArrayU)
                             {
                                 var user = new PersonalDao().ViewDetail(item);
-                                Dropdownlist2 drop = new Dropdownlist2() { ID = user.ID, Name = user.Name };
-                                listkq.Add(drop);
+                                if (user != null)
+                                {
+                                    Dropdownlist2 drop = new Dropdownlist2() { ID = user.ID, Name = user.Name };
+                                    listkq.Add(drop);
+                                }
                             }
                         }
                         catch { }

@@ -1,4 +1,4 @@
-﻿@model Model.EF.DocumentCoreOfficialEdit
+@model Model.EF.DocumentCoreOfficialEdit
 @{
     ViewBag.Title = "Create";
     Layout = "~/Views/Shared/_Theme3.cshtml";
@@ -151,8 +151,17 @@
             });
 
         }
+        $('#selectTag').select2({
+            tags: true,
+            tokenSeparators: [',']
+        });
         $("#selectTag").change(function () {
-            $('#Tag').val($("#selectTag").val());
+            var selectedTags = $("#selectTag").val();
+            if (selectedTags) {
+                $('#Tag').val(selectedTags.join(','));
+            } else {
+                $('#Tag').val('');
+            }
         });
 
     </script>
@@ -310,7 +319,7 @@
                         <a href="~/DocumentCoreOfficial/DownloadFileSFTP?iddoc=@Model.ID"><img src="/Assets/theme3/dist/img/icon-cloud-download.png" style="height: 38px"></a>
                     </p>
                 </div>
-                @*//lỗi hiện mã vật tư*@
+                @*//hiện mã vật tư*@
                 <div class='col-md-2'>
                     <label>Tìm Sản Phẩm</label>
                     <div class="input-group">
@@ -328,10 +337,20 @@
 
                 <div class='col-md-3'>
                     <label>Gắn Tag - key word</label>
-                    <select id="selectTag" class="form-control select2" multiple="multiple" data-placeholder="Empty" style="width: 100%; ">
+                    <select id="selectTag" class="form-control select2" multiple="multiple" data-placeholder="Chọn hoặc nhập Tag" style="width: 100%; ">
                         @foreach (var item in mTagListDefault)
                         {
                             <option value="@item" @(mTag.Contains(item) ? "selected" : "")>@item</option>
+                        }
+                        @if (mTag != null)
+                        {
+                            foreach (var item in mTag)
+                            {
+                                if (!mTagListDefault.Contains(item))
+                                {
+                                    <option value="@item" selected>@item</option>
+                                }
+                            }
                         }
                     </select>
                     <input type="hidden" id="Tag" name="Tag" value="@ViewBag.Tag" />
@@ -360,7 +379,6 @@
                         <label class=" control-label" style="color: #FF5722;width:100%;text-align:center">Ngày ban hành:</label><br />
                         <div class="form-group">
                             <div class="input-group" style="width: 250px; margin:auto">
-                                @*sửa*@
                                 @Html.TextBoxFor(model => model.PromulgateDate, "{0:MM/dd/yyyy}", new { @class = "date form-control", @style = "background:antiquewhite" })<br>
                                 <div class="input-group-append">
                                     <span class="input-group-text"><i class="fa fa-calendar"></i></span>
@@ -379,37 +397,19 @@
                                     <span class="input-group-text"><i class="fa fa-calendar"></i></span>
                                 </div>
                             </div>
-
                         </div>
-
                     </div>
                 </div>
                 <div class="col col-1" style="padding-top:15px">
                     <label class=" control-label" style="color: #FF5722;width:100%;text-align:center">Nếu vô thời hạn</label><br />
-
-                    @if (Model.ExpriedDate == null)
-                    {
-                        <input type="checkbox" id="indefinitely" class="form-control" style="height:30px" checked />
-                    }
-                    else
-                    {
-                        <input type="checkbox" id="indefinitely" class="form-control" style="height:30px" />
-                    }
-
-
-
+                    <input type="checkbox" id="indefinitely" class="form-control" style="height:30px" @(Model.ExpriedDate == null ? "checked" : "") />
                 </div>
                 <div class="col col-1" style="padding-top:15px;text-align:center">
                     <label class=" control-label" style="color: #FF5722;width:100%;text-align:center">Đảo file</label><br />
-
-
-                    <a href="" onclick="ReverseFile(@Model.ID)" style="font-size:26px">🔁</a>
-
-
+                    <a href="javascript:void(0)" onclick="ReverseFile(@Model.ID)" style="font-size:26px">🔄</a>
                 </div>
+
                 <div class="col-12" style=" padding-top: 20px;">
-
-
                     <div class="row">
                         <div class="col-12" style="background: #f1ea9b; padding: 20px;">
                             <div class="table-responsive">
@@ -426,7 +426,6 @@
                                             <th>Tên/ Diễn giải</th>
                                             <th>Lý do ban hành</th>
                                             <th style="width:50px;">Detail</th>
-
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -441,10 +440,8 @@
                                                         @if (item.Status == "D")
                                                         {<span style="color: #dc3545; font-weight: bold;">NGƯNG SỬ DỤNG</span>}
                                                     </td>
-
                                                     <td>@item.CreateBy<br />@item.CreateDate.ToString("dd/MM/yy")</td>
                                                     <td>@item.CreateByDoc<br />@item.CreateDateDoc.ToString("dd/MM/yy")</td>
-
                                                     <td>
                                                         @if (item.ReasonType == "N")
                                                         {<span>Tạo Mới</span>}
@@ -467,8 +464,7 @@
                         </div>
                     </div>
 
-                    <div class="row" style="background: #a6f5b8;">
-
+                    <div class="row" style="background: #a6f5b8; margin-top:20px;">
                         <div class='col-md-12 text-center'>
                             <h1 style="color: #dc3545;">PHÂN QUYỀN ĐƯỢC XEM/DOWNLOAD TÀI LIỆU</h1>
                             <label>
@@ -478,7 +474,7 @@
                             </label>
                         </div>
                     </div>
-                    <div class="row" id="divquyen" style="background: #a6f5b8;">
+                    <div class="row" id="divquyen" style="background: #a6f5b8; padding-bottom:20px;">
                         <div class='col-md-12'>
                             <div class="form-group">
                                 <label>THEO PHÒNG BAN</label>
@@ -487,14 +483,7 @@
                                     {
                                         foreach (var item in listD)
                                         {
-                                            if (mTagP1.Contains(item.ID) == true)
-                                            {
-                                                <option value="@item.ID" selected>@item.Name</option>
-                                            }
-                                            else
-                                            {
-                                                <option value="@item.ID">@item.Name</option>
-                                            }
+                                            <option value="@item.ID" @(mTagP1.Contains(item.ID) ? "selected" : "")>@item.Name</option>
                                         }
                                     }
                                 </select>
@@ -509,14 +498,7 @@
                                     {
                                         foreach (var item in listP)
                                         {
-                                            if (mTagP2.Contains(item.ID.ToString()) == true)
-                                            {
-                                                <option value="@item.ID" selected>@item.Name</option>
-                                            }
-                                            else
-                                            {
-                                                <option value="@item.ID">@item.Name</option>
-                                            }
+                                            <option value="@item.ID" @(mTagP2.Contains(item.ID.ToString()) ? "selected" : "")>@item.Name</option>
                                         }
                                     }
                                 </select>
@@ -531,14 +513,7 @@
                                     {
                                         foreach (var item in listU)
                                         {
-                                            if (mTagP3.Contains(item.ID) == true)
-                                            {
-                                                <option value="@item.ID" selected>@item.Name</option>
-                                            }
-                                            else
-                                            {
-                                                <option value="@item.ID">@item.Name</option>
-                                            }
+                                            <option value="@item.ID" @(mTagP3.Contains(item.ID) ? "selected" : "")>@item.Name</option>
                                         }
                                     }
                                 </select>
@@ -547,7 +522,6 @@
                         </div>
                     </div>
                 </div>
-
             </div>
         </div>
         <div class="card-footer">
@@ -555,5 +529,3 @@
         </div>
     }
 </div>
-
-

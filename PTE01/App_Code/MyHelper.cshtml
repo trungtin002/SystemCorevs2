@@ -1,4 +1,4 @@
-﻿@helper ViewTask(Model.View.TaskView4 item2, long? idtem)
+@helper ViewTask(Model.View.TaskView4 item2, long? idtem)
 {
 
     <li id="dong_@item2.ID">
@@ -286,7 +286,7 @@
 
     }
     <text>
-        g.AddTaskItem(new JSGantt.TaskItem(@item.ID, '@temp @item.Subject', '@item.StartDate.Value.ToString("MM/dd/yyyy")', '@item.Deadline.ToString("MM/dd/yyyy")', '@mausac', '/Task/Edit/@item.ID', 0, '@item.Owner', @item.Rate,0,@item.IDPar, 1 ));
+        g.AddTaskItem(new JSGantt.TaskItem(@item.ID, '@temp @item.Subject', '@(item.StartDate.HasValue ? item.StartDate.Value.ToString("MM/dd/yyyy") : item.CreateDate.ToString("MM/dd/yyyy"))', '@item.Deadline.ToString("MM/dd/yyyy")', '@mausac', '/Task/Edit/@item.ID', 0, '@item.Owner', @item.Rate,0,@item.IDPar, 1 ));
     </text>
 
 
@@ -297,22 +297,22 @@
     {
         case 0:
             <text>
-                g.AddTaskItem(new JSGantt.TaskItem(@item.ID, '@item.Subject', '@item.StartDate.Value.ToString("MM/dd/yyyy")', '@item.Deadline.ToString("MM/dd/yyyy")', 'f53f06', '/Task/Edit/@item.ID', 0, '@item.Owner', @item.Rate,0,@item.IDPar, 1 ));
+                g.AddTaskItem(new JSGantt.TaskItem(@item.ID, '@item.Subject', '@(item.StartDate.HasValue ? item.StartDate.Value.ToString("MM/dd/yyyy") : item.CreateDate.ToString("MM/dd/yyyy"))', '@item.Deadline.ToString("MM/dd/yyyy")', 'f53f06', '/Task/Edit/@item.ID', 0, '@item.Owner', @item.Rate,0,@item.IDPar, 1 ));
             </text>
             break;
         case 1:
             <text>
-                g.AddTaskItem(new JSGantt.TaskItem(@item.ID, '@item.Subject', '@item.StartDate.Value.ToString("MM/dd/yyyy")', '@item.Deadline.ToString("MM/dd/yyyy")', 'f5dc03', '/Task/Edit/@item.ID', 0, '@item.Owner', @item.Rate,0,@item.IDPar, 1 ));
+                g.AddTaskItem(new JSGantt.TaskItem(@item.ID, '@item.Subject', '@(item.StartDate.HasValue ? item.StartDate.Value.ToString("MM/dd/yyyy") : item.CreateDate.ToString("MM/dd/yyyy"))', '@item.Deadline.ToString("MM/dd/yyyy")', 'f5dc03', '/Task/Edit/@item.ID', 0, '@item.Owner', @item.Rate,0,@item.IDPar, 1 ));
             </text>
             break;
         case 2:
             <text>
-                g.AddTaskItem(new JSGantt.TaskItem(@item.ID, '@item.Subject', '@item.StartDate.Value.ToString("MM/dd/yyyy")', '@item.Deadline.ToString("MM/dd/yyyy")', '03A9F4', '/Task/Edit/@item.ID', 0, '@item.Owner', @item.Rate,0,@item.IDPar, 1 ));
+                g.AddTaskItem(new JSGantt.TaskItem(@item.ID, '@item.Subject', '@(item.StartDate.HasValue ? item.StartDate.Value.ToString("MM/dd/yyyy") : item.CreateDate.ToString("MM/dd/yyyy"))', '@item.Deadline.ToString("MM/dd/yyyy")', '03A9F4', '/Task/Edit/@item.ID', 0, '@item.Owner', @item.Rate,0,@item.IDPar, 1 ));
             </text>
             break;
         case 3:
             <text>
-                g.AddTaskItem(new JSGantt.TaskItem(@item.ID, '@item.Subject', '@item.StartDate.Value.ToString("MM/dd/yyyy")', '@item.Deadline.ToString("MM/dd/yyyy")', '4CAF50', '/Task/Edit/@item.ID', 0, '@item.Owner', @item.Rate,0,@item.IDPar, 1 ));
+                g.AddTaskItem(new JSGantt.TaskItem(@item.ID, '@item.Subject', '@(item.StartDate.HasValue ? item.StartDate.Value.ToString("MM/dd/yyyy") : item.CreateDate.ToString("MM/dd/yyyy"))', '@item.Deadline.ToString("MM/dd/yyyy")', '4CAF50', '/Task/Edit/@item.ID', 0, '@item.Owner', @item.Rate,0,@item.IDPar, 1 ));
             </text>
             break;
     }

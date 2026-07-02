@@ -33,6 +33,8 @@ namespace PTE01.Controllers
         public ActionResult ExperimentResult(long id, bool? isPartial)
         {
             Session["CurrentLink"] = HttpContext.Request.Url.AbsoluteUri;
+            var session = Session[CommonConstants.USER_SESSION];
+            ViewBag.user = session;
             ViewBag.IsPartial = isPartial ?? false;
             var request = new M4MRequestDao().FindAll(id);
             ViewBag.request = request;

@@ -1,0 +1,968 @@
+@model Model.View.TrainerTrainingDashboardView
+@{
+    ViewBag.Title = "Dashboard Quản Lý Đào Tạo";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    int selectedYear = ViewBag.SelectedYear ?? DateTime.Now.Year;
+    string avatar = ViewBag.Avatar as string;
+    if (string.IsNullOrEmpty(avatar))
+    {
+        avatar = "/Assets/theme3/dist/img/avatar5.png";
+    }
+}
+
+@section jsFooter {
+    <!-- Tải thư viện ChartJS -->
+    <script src="~/Assets/theme3/plugins/chart.js/Chart.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Chuẩn bị dữ liệu vẽ biểu đồ theo Bộ phận
+            var deptLabels = [];
+            var deptTotal = [];
+            var deptCompleted = [];
+            var deptOverdue = [];
+
+            @foreach (var dept in Model.DepartmentStats)
+            {
+                <text>
+                    deptLabels.push('@Html.Raw(dept.DepartmentName)');
+                    deptTotal.push(@dept.AssignedCount);
+                    deptCompleted.push(@dept.CompletedCount);
+                    deptOverdue.push(@dept.OverdueCount);
+                </text>
+            }
+
+            var deptCtx = document.getElementById('deptChart').getContext('2d');
+            
+            if (deptLabels.length === 0) {
+                // Hiển thị trạng thái không có dữ liệu
+                $("#deptChartContainer").html("<div class='text-center text-muted py-5 font-italic'>Không có dữ liệu bài đào tạo để hiển thị biểu đồ bộ phận!</div>");
+            } else {
+                new Chart(deptCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: deptLabels,
+                        datasets: [
+                            {
+                                label: 'Tổng số giao',
+                                data: deptTotal,
+                                backgroundColor: '#4299e1', // Pastel Blue
+                                borderWidth: 0
+                            },
+                            {
+                                label: 'Đã hoàn thành',
+                                data: deptCompleted,
+                                backgroundColor: '#48bb78', // Pastel Green
+                                borderWidth: 0
+                            },
+                            {
+                                label: 'Trễ hạn (Nợ)',
+                                data: deptOverdue,
+                                backgroundColor: '#f56565', // Pastel Red
+                                borderWidth: 0
+                            }
+                        ]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        responsive: true,
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                fontSize: 12,
+                                fontColor: '#4a5568'
+                            }
+                        },
+                        scales: {
+                            yAxes: [{
+                                ticks: {
+                                    beginAtZero: true,
+                                    stepSize: 1,
+                                    fontColor: '#718096'
+                                },
+                                gridLines: {
+                                    color: '#edf2f7'
+                                }
+                            }],
+                            xAxes: [{
+                                ticks: {
+                                    fontColor: '#718096'
+                                },
+                                gridLines: {
+                                    display: false
+                                }
+                            }]
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+}
+
+<!-- CSS tùy biến cho Trainer Dashboard (Pastel Theme) -->
+<style>
+    /* Card Outline Headers */
+    .card-stat-pastel {
+        border-top: 3px solid #48bb78 !important;
+    }
+    .card-chart-pastel {
+        border-top: 3px solid #319795 !important;
+    }
+    .card-tabs-pastel {
+        border-top: 3px solid #4299e1 !important;
+    }
+
+    /* Small Box (Metric Card) */
+    .small-box {
+        border-radius: 8px;
+        position: relative;
+        display: block;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.02), 0 1px 2px rgba(0,0,0,0.02);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .small-box:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+    }
+    .small-box > .inner {
+        padding: 15px;
+    }
+    .small-box h3 {
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin: 0 0 5px 0;
+        white-space: nowrap;
+        padding: 0;
+    }
+    .small-box p {
+        font-size: 0.95rem;
+        margin-bottom: 0;
+        font-weight: 600;
+    }
+    .small-box .icon {
+        z-index: 0;
+    }
+    .small-box .icon > i {
+        font-size: 60px;
+        position: absolute;
+        right: 15px;
+        top: 15px;
+    }
+
+    /* Định nghĩa các lớp màu pastel nhẹ mắt */
+    .box-total {
+        background-color: #ebf8ff !important;
+        border: 1px solid #bee3f8;
+    }
+    .box-total h3, .box-total p {
+        color: #2b6cb0 !important;
+    }
+    .box-total .icon > i {
+        color: rgba(66, 153, 225, 0.07) !important;
+    }
+
+    .box-completed {
+        background-color: #f0fff4 !important;
+        border: 1px solid #c6f6d5;
+    }
+    .box-completed h3, .box-completed p {
+        color: #2f855a !important;
+    }
+    .box-completed .icon > i {
+        color: rgba(72, 187, 120, 0.07) !important;
+    }
+
+    .box-overdue {
+        background-color: #fff5f5 !important;
+        border: 1px solid #fed7d7;
+    }
+    .box-overdue h3, .box-overdue p {
+        color: #c53030 !important;
+    }
+    .box-overdue .icon > i {
+        color: rgba(229, 62, 62, 0.07) !important;
+    }
+
+    .box-rate {
+        background-color: #e6fffa !important;
+        border: 1px solid #b2f5ea;
+    }
+    .box-rate h3, .box-rate p {
+        color: #2c7a7b !important;
+    }
+    .box-rate .icon > i {
+        color: rgba(49, 151, 149, 0.07) !important;
+    }
+
+    /* Tabs Styling */
+    .nav-tabs .nav-link {
+        color: #718096 !important;
+        border: 1px solid transparent !important;
+        border-top-left-radius: .25rem;
+        border-top-right-radius: .25rem;
+        transition: all 0.2s ease;
+    }
+    .nav-tabs .nav-link:hover {
+        background-color: #f7fafc;
+        border-color: #e2e8f0 #e2e8f0 transparent !important;
+    }
+    .nav-tabs .nav-link.active {
+        background-color: #ffffff !important;
+        border-color: #dee2e6 #dee2e6 transparent !important;
+        font-weight: bold;
+    }
+
+    .text-overdue-tab {
+        color: #e53e3e !important;
+    }
+    .nav-tabs .nav-link.text-overdue-tab.active {
+        border-top: 3px solid #e53e3e !important;
+    }
+
+    .text-dept-tab {
+        color: #319795 !important;
+    }
+    .nav-tabs .nav-link.text-dept-tab.active {
+        border-top: 3px solid #319795 !important;
+    }
+
+    .text-exams-tab {
+        color: #3182ce !important;
+    }
+    .nav-tabs .nav-link.text-exams-tab.active {
+        border-top: 3px solid #3182ce !important;
+    }
+
+    /* Table Headers Pastel Styles */
+    .thead-overdue {
+        background-color: #fff5f5 !important;
+        color: #c53030 !important;
+    }
+    .thead-dept {
+        background-color: #e6fffa !important;
+        color: #2c7a7b !important;
+    }
+    .thead-exams {
+        background-color: #ebf8ff !important;
+        color: #2b6cb0 !important;
+    }
+
+    /* Hover effects for quick actions */
+    .quick-actions-container a {
+        transition: all 0.2s ease-in-out;
+    }
+    .quick-actions-container a:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        text-decoration: none;
+    }
+
+    /* Style cho link chi tiết bài đào tạo */
+    .exam-detail-link {
+        color: #2b6cb0 !important;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+    .exam-detail-link:hover {
+        color: #1a365d !important;
+        text-decoration: none !important;
+        padding-left: 4px;
+    }
+    .exam-detail-link::after {
+        content: ' →';
+        opacity: 0;
+        transition: all 0.2s ease;
+    }
+    .exam-detail-link:hover::after {
+        opacity: 1;
+    }
+
+    /* Tùy chỉnh làm cho Modal chiếm trọn toàn màn hình (Full Screen) */
+    #examDetailModal.modal {
+        padding: 81px !important;
+        z-index: 9999 !important;
+    }
+    .modal-backdrop {
+        z-index: 9998 !important;
+    }
+    #examDetailModal .modal-dialog {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 100% !important;
+        margin: 0 !important;
+    }
+    #examDetailModal .modal-content {
+        height: 100% !important;
+        border: none !important;
+        border-radius: 12px !important;
+        display: flex;
+        flex-direction: column;
+    }
+    #examDetailModal .modal-body {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        padding: 1.5rem;
+    }
+    #examDetailModal .table-responsive {
+        flex: 1 1 auto;
+        max-height: none !important; /* Bỏ max-height giới hạn cũ */
+        height: 0; /* Kích hoạt flexbox chiếm trọn chiều cao còn lại */
+        overflow-y: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+    }
+</style>
+
+<div class="row pt-3">
+    <!-- Header và bộ lọc năm -->
+    <div class="col-md-12">
+        <div class="card card-widget shadow-sm border border-light" style="border-left: 5px solid #319795 !important; background: #ffffff; border-radius: 8px;">
+            <div class="card-body d-flex justify-content-between align-items-center flex-wrap" style="padding: 1.2rem 1.5rem;">
+                
+                <!-- Left: Tiêu đề và Avatar -->
+                <div class="d-flex align-items-center">
+                    <div>
+                        <h3 class="font-weight-bold mb-1 text-dark" style="font-size: 21px; color: #2d3748 !important;">
+                            <i class="fa fa-graduation-cap text-info"></i> Dashboard Quản Lý Đào Tạo
+                        </h3>
+                        <p class="text-muted mb-0" style="font-size: 14px;">Báo cáo tổng quan tiến trình bài đào tạo kiểm tra và tài liệu của nhân viên</p>
+                    </div>
+                </div>
+
+                <!-- Middle: Các nút thao tác nhanh -->
+                <div class="d-flex align-items-center mx-auto my-2 my-lg-0 quick-actions-container">
+                    <a href="/TrainingExamPlan/Index" class="btn btn-outline-primary btn-sm mx-2 px-3 py-2 font-weight-bold" style="border-radius: 20px; border-color: #bee3f8; background-color: #ebf8ff; color: #2b6cb0;">
+                        <i class="fa fa-tasks mr-1"></i> Kế hoạch bài đào tạo
+                    </a>
+                    <a href="/Document/Training" class="btn btn-outline-success btn-sm mx-2 px-3 py-2 font-weight-bold" style="border-radius: 20px; border-color: #c6f6d5; background-color: #f0fff4; color: #2f855a;">
+                        <i class="fa fa-graduation-cap mr-1"></i> Danh sách tài liệu đào tạo
+                    </a>
+                    <a href="/ExamSet/" class="btn btn-outline-secondary btn-sm mx-2 px-3 py-2 font-weight-bold" style="border-radius: 20px; border-color: #e9d8fd; background-color: #faf5ff; color: #6b46c1;">
+                        <i class="fa fa-question-circle mr-1"></i> Bộ câu hỏi
+                    </a>
+                    <a href="/Exam/" class="btn btn-outline-info btn-sm mx-2 px-3 py-2 font-weight-bold" style="border-radius: 20px; border-color: #b2f5ea; background-color: #e6fffa; color: #2c7a7b;">
+                        <i class="fa fa-pencil-square-o mr-1"></i> Bài trắc nghiệm
+                    </a>
+                </div>
+
+                <!-- Right: Bộ lọc năm (cuối dòng) -->
+                <div class="ml-auto">
+                    @using (Html.BeginForm("TrainerDashboard", "TrainingExamPlan", FormMethod.Get, new { @class = "form-inline" }))
+                    {
+                        <label for="year" class="mr-2 font-weight-bold text-secondary" style="font-size: 14px;">Xem báo cáo năm:</label>
+                        <select name="year" id="year" class="form-control form-control-sm border-info" onchange="this.form.submit()" style="border-radius: 4px; font-weight: bold; width: 100px;">
+                            @for (int y = DateTime.Now.Year - 2; y <= DateTime.Now.Year + 1; y++)
+                            {
+                                <option value="@y" @(y == selectedYear ? "selected" : "")>@y</option>
+                            }
+                        </select>
+                    }
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hộp chỉ số tổng quan (Trainer Metric Pastel Cards) -->
+<div class="row">
+    <div class="col-md-3 col-sm-6 col-12">
+        <div class="small-box box-total">
+            <div class="inner">
+                <h3>@Model.TotalAssignedExams</h3>
+                <p>Tổng số lượt giao bài</p>
+            </div>
+            <div class="icon">
+                <i class="fa fa-tasks"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6 col-12">
+        <div class="small-box box-completed">
+            <div class="inner">
+                <h3>@Model.TotalCompletedExams</h3>
+                <p>Số bài đã hoàn thành</p>
+            </div>
+            <div class="icon">
+                <i class="fa fa-check-circle"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6 col-12">
+        <div class="small-box box-overdue">
+            <div class="inner">
+                <h3>@Model.TotalOverdueExams</h3>
+                <p>Số lượt trễ hạn (Nợ)</p>
+            </div>
+            <div class="icon">
+                <i class="fa fa-exclamation-triangle"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6 col-12">
+        <div class="small-box box-rate">
+            <div class="inner">
+                <h3>@Model.OverallCompletionRate%</h3>
+                <p>Tỷ lệ hoàn thành chung</p>
+            </div>
+            <div class="icon">
+                <i class="fa fa-line-chart"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Biểu đồ so sánh bộ phận -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-chart-pastel card-outline shadow-sm border border-light">
+            <div class="card-header bg-white border-bottom-0">
+                <h3 class="card-title font-weight-bold" style="color: #2c7a7b;">
+                    <i class="fa fa-bar-chart"></i> So sánh bài đào tạo Đã làm vs Trễ hạn theo từng bộ phận trong năm @Model.CurrentYear
+                </h3>
+            </div>
+            <div class="card-body">
+                <div id="deptChartContainer" style="position: relative; height: 280px;">
+                    <canvas id="deptChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Các bảng báo cáo chi tiết -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-tabs-pastel card-outline shadow-sm border border-light">
+            <div class="card-header p-0 border-bottom-0 bg-white">
+                <ul class="nav nav-tabs border-bottom" id="trainer-tab" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link text-overdue-tab active" id="tab-late-employees-tab" data-toggle="pill" href="#tab-late-employees" role="tab" aria-controls="tab-late-employees" aria-selected="true">
+                            <i class="fa fa-user-times"></i> Nhân viên trễ hạn (@Model.LateEmployees.Count)
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-dept-tab" id="tab-departments-tab" data-toggle="pill" href="#tab-departments" role="tab" aria-controls="tab-departments" aria-selected="false">
+                            <i class="fa fa-users"></i> Thống kê theo bộ phận (@Model.DepartmentStats.Count)
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-exams-tab" id="tab-all-exams-tab" data-toggle="pill" href="#tab-all-exams" role="tab" aria-controls="tab-all-exams" aria-selected="false">
+                            <i class="fa fa-list"></i> Các bài đào tạo trong năm @Model.CurrentYear (@Model.ExamsInYear.Count)
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-body">
+                <div class="tab-content" id="trainer-tabContent">
+                    <!-- Tab 1: Nhân viên trễ hạn -->
+                    <div class="tab-pane fade show active" id="tab-late-employees" role="tabpanel" aria-labelledby="tab-late-employees-tab">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover" id="late-employees-table">
+                                <thead>
+                                    <tr class="thead-overdue">
+                                        <th style="width: 50px;">STT</th>
+                                        <th style="width: 120px;">Mã NV</th>
+                                        <th style="width: 200px;">Họ tên nhân viên</th>
+                                        <th style="width: 200px;">Bộ phận</th>
+                                        <th>Tên bài đào tạo trễ hạn</th>
+                                        <th style="width: 150px;">Hạn chót</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.LateEmployees.Count == 0)
+                                    {
+                                        <tr>
+                                            <td colspan="6" class="text-center text-muted font-italic">Không có nhân viên nào trễ hạn! Tuyệt vời.</td>
+                                        </tr>
+                                    }
+                                    else
+                                    {
+                                        int stt = 1;
+                                        foreach (var emp in Model.LateEmployees)
+                                        {
+                                            <tr>
+                                                <td>@(stt++)</td>
+                                                <td><span class="badge badge-light">@emp.EmployeeId</span></td>
+                                                <td class="font-weight-bold">@emp.EmployeeName</td>
+                                                <td>@emp.DepartmentName</td>
+                                                <td class="text-danger font-weight-bold">@emp.ExamName</td>
+                                                <td>@emp.Deadline.ToString("dd/MM/yyyy")</td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="late-employees-pagination" class="d-flex justify-content-between align-items-center mt-3 flex-wrap">
+                            <!-- JS will render pagination controls here -->
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Thống kê theo bộ phận -->
+                    <div class="tab-pane fade" id="tab-departments" role="tabpanel" aria-labelledby="tab-departments-tab">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover">
+                                <thead>
+                                    <tr class="thead-dept">
+                                        <th style="width: 50px;">STT</th>
+                                        <th>Tên Bộ phận</th>
+                                        <th style="width: 150px; text-align: center;">Tổng lượt giao</th>
+                                        <th style="width: 150px; text-align: center;">Đã hoàn thành</th>
+                                        <th style="width: 150px; text-align: center;">Số ca trễ hạn</th>
+                                        <th style="width: 180px; text-align: center;">Tỷ lệ hoàn thành</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.DepartmentStats.Count == 0)
+                                    {
+                                        <tr>
+                                            <td colspan="6" class="text-center text-muted font-italic">Không có dữ liệu thống kê bộ phận.</td>
+                                        </tr>
+                                    }
+                                    else
+                                    {
+                                        int stt = 1;
+                                        foreach (var dept in Model.DepartmentStats)
+                                        {
+                                            <tr>
+                                                <td>@(stt++)</td>
+                                                <td class="font-weight-bold">@dept.DepartmentName</td>
+                                                <td class="text-center">@dept.AssignedCount</td>
+                                                <td class="text-center text-success font-weight-bold">@dept.CompletedCount</td>
+                                                <td class="text-center text-danger font-weight-bold">@dept.OverdueCount</td>
+                                                <td class="text-center">
+                                                    <div class="progress progress-sm" style="height: 8px; border-radius: 4px; background-color: #edf2f7; margin-bottom: 3px;">
+                                                        <div class="progress-bar" role="progressbar" style="width: @dept.CompletionRate%; background-color: #319795; border-radius: 4px;" aria-valuenow="@dept.CompletionRate" aria-valuemin="0" aria-valuemax="100"></div>
+                                                    </div>
+                                                    <span class="font-weight-bold text-teal" style="font-size: 13px;">@dept.CompletionRate%</span>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Tất cả bài đào tạo trong năm -->
+                    <div class="tab-pane fade" id="tab-all-exams" role="tabpanel" aria-labelledby="tab-all-exams-tab">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover">
+                                <thead>
+                                    <tr class="thead-exams">
+                                        <th style="width: 50px;">STT</th>
+                                        <th>Tên bài đào tạo</th>
+                                        <th style="width: 150px;">Người tạo</th>
+                                        <th style="width: 150px;">Ngày tạo</th>
+                                        <th style="width: 120px; text-align: center;">Thời gian</th>
+                                        <th style="width: 120px; text-align: center;">Điểm chuẩn</th>
+                                        <th style="width: 150px; text-align: center;">Lượt giao bài đào tạo</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.ExamsInYear.Count == 0)
+                                    {
+                                        <tr>
+                                            <td colspan="7" class="text-center text-muted font-italic">Không tìm thấy bài đào tạo nào được tổ chức trong năm @Model.CurrentYear.</td>
+                                        </tr>
+                                    }
+                                    else
+                                    {
+                                        int stt = 1;
+                                        foreach (var exam in Model.ExamsInYear)
+                                        {
+                                            <tr>
+                                                <td>@(stt++)</td>
+                                                <td class="font-weight-bold">
+                                                    <a href="javascript:void(0);" class="exam-detail-link" data-id="@exam.ExamId" data-name="@exam.ExamName">
+                                                        @exam.ExamName
+                                                    </a>
+                                                </td>
+                                                <td>@exam.CreateBy</td>
+                                                <td>@exam.CreateDate.ToString("dd/MM/yyyy")</td>
+                                                <td class="text-center">@exam.CountTime phút</td>
+                                                <td class="text-center font-weight-bold text-info">@exam.Benchmark điểm</td>
+                                                <td class="text-center">
+                                                    <a href="javascript:void(0);" class="exam-detail-link text-decoration-none" data-id="@exam.ExamId" data-name="@exam.ExamName">
+                                                        <span class="badge" style="background-color: #ebf8ff; color: #2b6cb0; font-size: 13px; font-weight: bold; border: 1px solid #bee3f8; padding: 4px 10px; cursor: pointer;">@exam.AssignedEmployeesCount lượt giao</span>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Chi tiết tiến độ bài đào tạo -->
+<div class="modal fade" id="examDetailModal" tabindex="-1" role="dialog" aria-labelledby="examDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content" style="border-radius: 12px; border: none; box-shadow: 0 15px 30px rgba(0,0,0,0.1);">
+            <div class="modal-header" style="background: linear-gradient(135deg, #319795, #4fd1c5); color: white; border-top-left-radius: 12px; border-top-right-radius: 12px; padding: 1.2rem 1.5rem;">
+                <h5 class="modal-title font-weight-bold" id="examDetailModalLabel">
+                    <i class="fa fa-graduation-cap mr-2"></i> Chi tiết tiến độ: <span id="modalExamName" class="text-warning font-weight-bold"></span>
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="opacity: 0.8; outline: none;">
+                    <span aria-hidden="true" style="font-size: 24px;">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" style="padding: 1.5rem;">
+                <!-- Thống kê tổng hợp dạng thẻ Pastel -->
+                <div class="row mb-4">
+                    <div class="col-md-3 col-sm-6 mb-2">
+                        <div class="p-3 text-center" style="background-color: #ebf8ff; border: 1px solid #bee3f8; border-radius: 8px;">
+                            <h4 id="countAll" class="font-weight-bold mb-1" style="color: #2b6cb0;">0</h4>
+                            <span class="text-muted font-weight-bold" style="font-size: 13px;">Tổng lượt giao</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-2">
+                        <div class="p-3 text-center" style="background-color: #f0fff4; border: 1px solid #c6f6d5; border-radius: 8px;">
+                            <h4 id="countCompleted" class="font-weight-bold mb-1" style="color: #2f855a;">0</h4>
+                            <span class="text-muted font-weight-bold" style="font-size: 13px;">Đã hoàn thành</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-2">
+                        <div class="p-3 text-center" style="background-color: #fffaf0; border: 1px solid #feebc8; border-radius: 8px;">
+                            <h4 id="countPending" class="font-weight-bold mb-1" style="color: #dd6b20;">0</h4>
+                            <span class="text-muted font-weight-bold" style="font-size: 13px;">Chưa làm (Trong hạn)</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-2">
+                        <div class="p-3 text-center" style="background-color: #fff5f5; border: 1px solid #fed7d7; border-radius: 8px;">
+                            <h4 id="countOverdue" class="font-weight-bold mb-1" style="color: #e53e3e;">0</h4>
+                            <span class="text-muted font-weight-bold" style="font-size: 13px;">Trễ hạn (Nợ)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tìm kiếm và bộ lọc Tab -->
+                <div class="row align-items-center mb-3">
+                    <div class="col-md-7 mb-2 mb-md-0">
+                        <ul class="nav nav-pills" id="modalFilterTabs" role="tablist" style="gap: 8px;">
+                            <li class="nav-item">
+                                <a class="nav-link active px-3 py-2 font-weight-bold" href="javascript:void(0);" data-filter="all" style="border-radius: 20px; font-size: 13px; background-color: #319795; color: white;">
+                                    Tất cả
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link px-3 py-2 font-weight-bold" href="javascript:void(0);" data-filter="completed" style="border-radius: 20px; font-size: 13px; color: #2f855a; border: 1px solid #c6f6d5; background: #ffffff;">
+                                    Đã hoàn thành (<span id="pillCountCompleted">0</span>)
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link px-3 py-2 font-weight-bold" href="javascript:void(0);" data-filter="pending" style="border-radius: 20px; font-size: 13px; color: #dd6b20; border: 1px solid #feebc8; background: #ffffff;">
+                                    Chưa làm (<span id="pillCountPending">0</span>)
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link px-3 py-2 font-weight-bold" href="javascript:void(0);" data-filter="overdue" style="border-radius: 20px; font-size: 13px; color: #e53e3e; border: 1px solid #fed7d7; background: #ffffff;">
+                                    Trễ hạn (<span id="pillCountOverdue">0</span>)
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text bg-white border-right-0" style="border-radius: 4px 0 0 4px; border-color: #ced4da;">
+                                    <i class="fa fa-search text-muted"></i>
+                                </span>
+                            </div>
+                            <input type="text" id="modalSearchInput" class="form-control border-left-0" placeholder="Tìm kiếm mã NV, họ tên..." style="border-radius: 0 4px 4px 0; height: 38px; border-color: #ced4da;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bảng danh sách chi tiết -->
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover mb-0" id="modalDetailTable">
+                        <thead style="background-color: #f7fafc; position: sticky; top: 0; z-index: 1;">
+                            <tr>
+                                <th style="width: 50px; text-align: center; background-color: #f7fafc;">STT</th>
+                                <th style="width: 120px; background-color: #f7fafc;">Mã NV</th>
+                                <th style="background-color: #f7fafc;">Họ tên nhân viên</th>
+                                <th style="background-color: #f7fafc;">Bộ phận</th>
+                                <th style="width: 130px; text-align: center; background-color: #f7fafc;">Hạn chót</th>
+                                <th style="width: 150px; text-align: center; background-color: #f7fafc;">Trạng thái</th>
+                                <th style="width: 150px; text-align: center; background-color: #f7fafc;">Kết quả / Ngày làm</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modalTableBody">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer bg-light" style="border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; padding: 0.8rem 1.5rem;">
+                <button type="button" class="btn btn-secondary font-weight-bold" data-dismiss="modal" style="border-radius: 4px; padding: 0.4rem 1.2rem;">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        // Di chuyển modal ra body để tránh bị đè bởi sidebar của AdminLTE
+        $('#examDetailModal').appendTo('body');
+
+        var rawDetailsData = [];
+        var currentFilter = 'all';
+
+        // Lắng nghe sự kiện click vào link bài đào tạo
+        $(document).on('click', '.exam-detail-link', function(e) {
+            e.preventDefault();
+            var examId = $(this).data('id');
+            var examName = $(this).data('name');
+
+            $('#modalExamName').text(examName);
+            $('#modalTableBody').html('<tr><td colspan="7" class="text-center py-4"><i class="fa fa-spinner fa-spin fa-2x text-info"></i><div class="mt-2 text-muted">Đang tải danh sách nhân viên...</div></td></tr>');
+            $('#examDetailModal').modal('show');
+
+            // Reset ô tìm kiếm và tab filter
+            $('#modalSearchInput').val('');
+            $('#modalFilterTabs a').removeClass('active').css('background-color', '').css('color', '');
+            $('#modalFilterTabs a[data-filter="all"]').addClass('active').css('background-color', '#319795').css('color', 'white');
+            currentFilter = 'all';
+
+            // Tải dữ liệu qua AJAX
+            $.ajax({
+                url: '/TrainingExamPlan/GetExamEmployeeDetails',
+                type: 'GET',
+                data: { examId: examId },
+                success: function(response) {
+                    if (response.status) {
+                        rawDetailsData = response.data;
+                        calculateAndDisplayCounts(rawDetailsData);
+                        filterAndRenderTable();
+                    } else {
+                        $('#modalTableBody').html('<tr><td colspan="7" class="text-center text-danger py-4 font-weight-bold"><i class="fa fa-exclamation-triangle mr-2"></i>' + response.message + '</td></tr>');
+                    }
+                },
+                error: function() {
+                    $('#modalTableBody').html('<tr><td colspan="7" class="text-center text-danger py-4 font-weight-bold"><i class="fa fa-exclamation-triangle mr-2"></i>Không thể kết nối đến máy chủ. Vui lòng thử lại sau!</td></tr>');
+                }
+            });
+        });
+
+        // Hàm format ngày từ JSON /Date(xxxxx)/ sang dd/MM/yyyy
+        function formatDate(jsonDate) {
+            if (!jsonDate) return '';
+            var timestamp = parseInt(jsonDate.replace(/\/Date\((\d+)\)\//, '$1'));
+            var date = new Date(timestamp);
+            var day = ("0" + date.getDate()).slice(-2);
+            var month = ("0" + (date.getMonth() + 1)).slice(-2);
+            var year = date.getFullYear();
+            return day + "/" + month + "/" + year;
+        }
+
+        // Tính toán số lượng thống kê
+        function calculateAndDisplayCounts(data) {
+            var total = data.length;
+            var completed = data.filter(function(x) { return x.Status; }).length;
+            var overdue = data.filter(function(x) { return x.IsOverdue; }).length;
+            var pending = total - completed - overdue;
+
+            $('#countAll').text(total);
+            $('#countCompleted').text(completed);
+            $('#countPending').text(pending);
+            $('#countOverdue').text(overdue);
+
+            $('#pillCountCompleted').text(completed);
+            $('#pillCountPending').text(pending);
+            $('#pillCountOverdue').text(overdue);
+        }
+
+        // Lọc dữ liệu và render bảng
+        function filterAndRenderTable() {
+            var searchTerm = $('#modalSearchInput').val().toLowerCase().trim();
+            
+            var filtered = rawDetailsData.filter(function(item) {
+                // Lọc theo Tab
+                if (currentFilter === 'completed' && !item.Status) return false;
+                if (currentFilter === 'overdue' && !item.IsOverdue) return false;
+                if (currentFilter === 'pending' && (item.Status || item.IsOverdue)) return false;
+
+                // Lọc theo từ khóa tìm kiếm
+                if (searchTerm) {
+                    var empId = (item.EmployeeId || '').toLowerCase();
+                    var empName = (item.EmployeeName || '').toLowerCase();
+                    var deptName = (item.DepartmentName || '').toLowerCase();
+                    return empId.indexOf(searchTerm) !== -1 || 
+                           empName.indexOf(searchTerm) !== -1 || 
+                           deptName.indexOf(searchTerm) !== -1;
+                }
+                return true;
+            });
+
+            var html = '';
+            if (filtered.length === 0) {
+                html = '<tr><td colspan="7" class="text-center text-muted py-4 font-italic">Không tìm thấy nhân viên nào phù hợp.</td></tr>';
+            } else {
+                $.each(filtered, function(index, item) {
+                    var stt = index + 1;
+                    var statusBadge = '';
+                    var resultCol = '';
+
+                    if (item.Status) {
+                        statusBadge = '<span class="badge px-3 py-1" style="background-color: #f0fff4; color: #2f855a; font-weight: bold; border-radius: 12px; border: 1px solid #c6f6d5;">Đã hoàn thành</span>';
+                        var scoreText = item.Score !== null ? item.Score + ' điểm' : 'Đạt';
+                        var compDate = item.CompletedDate ? formatDate(item.CompletedDate) : '';
+                        resultCol = '<div class="text-success font-weight-bold">' + scoreText + '</div><div style="font-size:11px;" class="text-muted">' + compDate + '</div>';
+                    } else if (item.IsOverdue) {
+                        statusBadge = '<span class="badge px-3 py-1" style="background-color: #fff5f5; color: #c53030; font-weight: bold; border-radius: 12px; border: 1px solid #fed7d7;">Trễ hạn (Nợ)</span>';
+                        resultCol = '<span class="text-danger font-weight-bold"><i class="fa fa-clock-o mr-1"></i>Chưa nộp</span>';
+                    } else {
+                        statusBadge = '<span class="badge px-3 py-1" style="background-color: #fffaf0; color: #c05621; font-weight: bold; border-radius: 12px; border: 1px solid #feebc8;">Chưa làm</span>';
+                        resultCol = '<span class="text-warning font-weight-bold">Chưa nộp</span>';
+                    }
+
+                    html += '<tr>' +
+                        '<td class="text-center">' + stt + '</td>' +
+                        '<td><span class="badge badge-light" style="font-size: 13px;">' + item.EmployeeId + '</span></td>' +
+                        '<td class="font-weight-bold text-dark">' + item.EmployeeName + '</td>' +
+                        '<td>' + item.DepartmentName + '</td>' +
+                        '<td class="text-center">' + formatDate(item.Deadline) + '</td>' +
+                        '<td class="text-center">' + statusBadge + '</td>' +
+                        '<td class="text-center">' + resultCol + '</td>' +
+                        '</tr>';
+                });
+            }
+            $('#modalTableBody').html(html);
+        }
+
+        // Đổi Tab filter
+        $('#modalFilterTabs a').on('click', function(e) {
+            e.preventDefault();
+            $('#modalFilterTabs a').removeClass('active').css('background-color', '#ffffff').css('color', '');
+            
+            // Khôi phục viền mặc định cho các tab không hoạt động
+            $('#modalFilterTabs a[data-filter="completed"]').css('color', '#2f855a').css('border-color', '#c6f6d5');
+            $('#modalFilterTabs a[data-filter="pending"]').css('color', '#dd6b20').css('border-color', '#feebc8');
+            $('#modalFilterTabs a[data-filter="overdue"]').css('color', '#e53e3e').css('border-color', '#fed7d7');
+            $('#modalFilterTabs a[data-filter="all"]').css('color', '#4a5568').css('border-color', '#e2e8f0');
+
+            var filter = $(this).data('filter');
+            currentFilter = filter;
+
+            $(this).addClass('active');
+            if (filter === 'all') {
+                $(this).css('background-color', '#319795').css('color', 'white');
+            } else if (filter === 'completed') {
+                $(this).css('background-color', '#48bb78').css('color', 'white');
+            } else if (filter === 'pending') {
+                $(this).css('background-color', '#dd6b20').css('color', 'white');
+            } else if (filter === 'overdue') {
+                $(this).css('background-color', '#e53e3e').css('color', 'white');
+            }
+
+            filterAndRenderTable();
+        });
+
+        // Tìm kiếm thời gian thực
+        $('#modalSearchInput').on('keyup input', function() {
+            filterAndRenderTable();
+        });
+
+        // Hàm phân trang Client-side cho bảng nhân viên trễ hạn
+        function initClientPagination(tableId, paginationId, pageSize) {
+            var $table = $(tableId);
+            var $tbody = $table.find('tbody');
+            var $rows = $tbody.find('tr');
+            var totalRows = $rows.length;
+
+            if (totalRows <= pageSize || $rows.find('td[colspan]').length > 0) {
+                $(paginationId).html('');
+                return;
+            }
+
+            var totalPages = Math.ceil(totalRows / pageSize);
+            var currentPage = 1;
+
+            function showPage(page) {
+                currentPage = page;
+                var start = (page - 1) * pageSize;
+                var end = start + pageSize;
+
+                $rows.hide();
+                $rows.slice(start, end).show();
+
+                renderPaginationControls();
+            }
+
+            function renderPaginationControls() {
+                var startItem = (currentPage - 1) * pageSize + 1;
+                var endItem = Math.min(currentPage * pageSize, totalRows);
+                var infoText = 'Hiển thị ' + startItem + ' - ' + endItem + ' trong tổng số ' + totalRows + ' dòng';
+
+                var html = '<div class="text-muted font-weight-bold" style="font-size: 13px;">' + infoText + '</div>';
+                html += '<ul class="pagination pagination-sm mb-0 shadow-sm" style="border-radius: 20px; overflow: hidden; border: 1px solid #e2e8f0; background: #ffffff;">';
+
+                // Nút Trước
+                html += '<li class="page-item ' + (currentPage === 1 ? 'disabled' : '') + '">';
+                html += '<a class="page-link px-3" href="javascript:void(0);" data-page="' + (currentPage - 1) + '" style="border: none; color: #718096; background: #ffffff;"><i class="fa fa-angle-left"></i> Trước</a>';
+                html += '</li>';
+
+                // Các số trang
+                for (var i = 1; i <= totalPages; i++) {
+                    if (totalPages > 5) {
+                        if (i !== 1 && i !== totalPages && Math.abs(i - currentPage) > 1) {
+                            if (i === 2 && currentPage > 3) {
+                                html += '<li class="page-item disabled"><span class="page-link" style="border: none; background: #ffffff; color: #cbd5e0;">...</span></li>';
+                            } else if (i === totalPages - 1 && currentPage < totalPages - 2) {
+                                html += '<li class="page-item disabled"><span class="page-link" style="border: none; background: #ffffff; color: #cbd5e0;">...</span></li>';
+                            }
+                            continue;
+                        }
+                    }
+
+                    var activeStyle = i === currentPage 
+                        ? 'background-color: #e53e3e !important; color: white !important; font-weight: bold; border: none;' 
+                        : 'border: none; color: #4a5568; background: #ffffff;';
+
+                    html += '<li class="page-item ' + (i === currentPage ? 'active' : '') + '">';
+                    html += '<a class="page-link px-3" href="javascript:void(0);" data-page="' + i + '" style="' + activeStyle + '">' + i + '</a>';
+                    html += '</li>';
+                }
+
+                // Nút Sau
+                html += '<li class="page-item ' + (currentPage === totalPages ? 'disabled' : '') + '">';
+                html += '<a class="page-link px-3" href="javascript:void(0);" data-page="' + (currentPage + 1) + '" style="border: none; color: #718096; background: #ffffff;">Sau <i class="fa fa-angle-right"></i></a>';
+                html += '</li>';
+
+                html += '</ul>';
+
+                $(paginationId).html(html);
+
+                // Lắng nghe sự kiện click
+                $(paginationId + ' a[data-page]').on('click', function(e) {
+                    e.preventDefault();
+                    var targetPage = parseInt($(this).data('page'));
+                    if (targetPage >= 1 && targetPage <= totalPages) {
+                        showPage(targetPage);
+                    }
+                });
+            }
+
+            showPage(1);
+        }
+
+        // Khởi chạy phân trang cho bảng nhân viên trễ hạn
+        initClientPagination('#late-employees-table', '#late-employees-pagination', 15);
+    });
+</script>
+        </div>
+    </div>
+</div>

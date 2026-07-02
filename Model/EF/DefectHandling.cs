@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
@@ -11,7 +11,7 @@ namespace Model.EF
     public class DefectHandling
     {
         public long ID { get; set; }
-        public long DeviceID  { get; set; }
+        public string DeviceName { get; set; }
         public long? FixRequestID { get; set; }
         public string Description { get; set; }
         public int DefectType { get; set; }  
@@ -29,7 +29,6 @@ namespace Model.EF
     {
         public long ID { get; set; }
         public long GroupID { get; set; }
-        public long DeviceID { get; set; }
         public string DeviceName { get; set; }
         public long? FixRequestID { get; set; }
         public int DefectType { get; set; }
@@ -42,9 +41,11 @@ namespace Model.EF
         public string CreateBy { get; set; }
         public string CreateName { get; set; }
         public DateTime CreateDate { get; set; }
+        public bool? FixRequestCompleted { get; set; }
     }
     public class DefectHandlingDashBoard
     {
+            public long GroupID { get; set; }
             public string GroupName { get; set; }
             public int TotalDefects { get; set; }           
             public double AvgDefectsPerPerson { get; set; } 

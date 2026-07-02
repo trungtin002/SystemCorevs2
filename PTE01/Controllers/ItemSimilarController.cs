@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -29,7 +29,7 @@ namespace PTE01.Controllers
         public ActionResult Create()
         {
             ViewBag.listItem = new DocumentCoreDao().ListNameProduct1();
-            ViewBag.listItem2 = new DocumentCoreDao().ListNameProduct();
+            ViewBag.listItem2 = new List<Dropdownlist2>(); // Tránh tải hàng ngàn sản phẩm ban đầu để tăng tốc độ load trang
             return View();
         }
         public ActionResult Create(ItemSimilar a)
@@ -37,23 +37,56 @@ namespace PTE01.Controllers
             var session = (UserLogin)Session[CommonConstants.USER_SESSION];
             a.ModifyBy = session.UserName;
             a.ModifyDate = DateTime.Now;
-            bool kq = new ItemSimilarDao().Insert(a);
-            if (kq)
-            { TempData["Message"] = "1:Lưu thành công"; }
-            else { TempData["Message"] = "0:Lưu thất bại"; }
+            string kq = new ItemSimilarDao().Insert(a);
+            TempData["Message"] = kq;
 
-            return Redirect(Session["CurrentLink"].ToString());
+            return RedirectToAction("ListRequestApprove");
         }
-        [HttpGet]
-        public ActionResult Edit(string item1, string item2, string type)
+
+        [HttpPost]
+        public JsonResult CheckItem1IsChild(string itemID1)
         {
-            var model = new ItemSimilarDao().ViewDetail(item1, item2, type);
-            ViewBag.item2 = (model.ItemID2 ?? "")
-            .Replace(" ", "")
-            .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
-            .ToList();
+            // Gọi tầng DAO để tìm tất cả các mã gốc cha của mã được chọn
+            string parentRoots = new ItemSimilarDao().GetParentRoots(itemID1);
+            bool isChild = !string.IsNullOrEmpty(parentRoots);
+            return Json(new { isChild = isChild, parentRoot = parentRoots });
+        }
+
+        [HttpGet]
+        public JsonResult SearchItems(string searchTerm, int page = 1, int pageSize = 20)
+        {
+            int totalCount;
+            // Gọi tầng DAO thực hiện tìm kiếm, phân trang và AsNoTracking tối ưu hóa bộ nhớ
+            var items = new ItemSimilarDao().SearchItems(searchTerm, page, pageSize, out totalCount);
+
+            var results = items.Select(x => new
+            {
+                id = x.ID,
+                text = x.Name
+            }).ToList();
+
+            bool more = (page * pageSize) < totalCount;
+
+            return Json(new
+            {
+                results = results,
+                pagination = new { more = more }
+            }, JsonRequestBehavior.AllowGet);
+        }
+
+        [HttpGet]
+        public ActionResult Edit(long id)
+        {
+            var model = new ItemSimilarDao().ViewDetail(id);
+            var item2Ids = (model.ItemID2 ?? "")
+                .Replace(" ", "")
+                .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                .ToList();
+
+            ViewBag.item2 = item2Ids;
             ViewBag.listItem = new DocumentCoreDao().ListNameProduct1();
-            ViewBag.listItem2 = new DocumentCoreDao().ListNameProduct();
+            // Chỉ lấy các item đã liên kết ban đầu từ DB để hiển thị mặc định, tránh quá tải bộ nhớ
+            ViewBag.listItem2 = new ItemSimilarDao().GetItemsByIDs(item2Ids);
             return View(model);
         }
         [HttpPost]
@@ -84,13 +117,14 @@ namespace PTE01.Controllers
             return PartialView("_FolderItem", listGroup);
         }
         [HttpPost]
-        public ActionResult CancelItem(string id1, string id2, string types)
+        public ActionResult CancelItem(long id)
         {
             var session = (UserLogin)Session[CommonConstants.USER_SESSION];
-            var check = new PermissionDao().CheckPermissionPRO("ManageItemSimilar", session.UserName);
+            bool check = new PermissionDao().CheckPermissionPRO("ManageDocumentCoreOfficial", session.UserName);
+
             if (check)
             {
-                bool ketqua = new ItemSimilarDao().Cancel(id1, id2, types);
+                bool ketqua = new ItemSimilarDao().Cancel(id);
                 if (ketqua == false)
                 {
                     TempData["Message"] = "0:Thất bại";
@@ -117,14 +151,31 @@ namespace PTE01.Controllers
             return View(model);
         }
         [HttpPost]
-        public JsonResult ApproveItemSimilar(string id1, string id2, string types)
+        public JsonResult ApproveItemSimilar(long id)
         {
             var session = (UserLogin)Session[CommonConstants.USER_SESSION];
             bool check = new PermissionDao().CheckPermissionPRO("ManageDocumentCoreOfficial", session.UserName);
             if (check)
             {
-                new ItemSimilarDao().Approve(id1, id2, types, session.UserName);
+                new ItemSimilarDao().Approve(id, session.UserName);
                 TempData["Message"] = "1: Thao tác thành công!";
+            }
+            else
+            {
+                TempData["Message"] = "0:Bạn không có quyền truy cập chức năng này";
+            }
+
+            return Json(new { success = true });
+        }
+        [HttpPost]
+        public JsonResult RejectItemSimilar(long id)
+        {
+            var session = (UserLogin)Session[CommonConstants.USER_SESSION];
+            bool check = new PermissionDao().CheckPermissionPRO("ManageDocumentCoreOfficial", session.UserName);
+            if (check)
+            {
+                new ItemSimilarDao().Reject(id, session.UserName);
+                TempData["Message"] = "1: Đã từ chối yêu cầu!";
             }
             else
             {
@@ -142,5 +193,13 @@ namespace PTE01.Controllers
             return View(model);
         }
 
+        [HttpGet]
+        public ActionResult MyRequests(string searching, int page = 1, int pageSize = 20)
+        {
+            var session = (UserLogin)Session[CommonConstants.USER_SESSION];
+            var model = new ItemSimilarDao().ListMyRequests(session.UserName, searching, page, pageSize);
+            ViewBag.SearchString = searching;
+            return View(model);
+        }
     }
 }

@@ -1,0 +1,77 @@
+﻿
+@model PagedList.IPagedList<Model.EF.ExamActionUser>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">List of quizzes joined</h3>
+                <div class="card-tools">
+                    <div style="float:left">
+                        @using (Html.BeginForm("IndexUser", "Exam", FormMethod.Get))
+                        {
+                            <div class="input-group " style="width: 200px;">
+                                <input type="text" value="@ViewBag.searchString" name="searchString" class="form-control float-right" placeholder="tìm kiếm">
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                                </div>
+                            </div>
+
+                        }
+                    </div>
+                </div>
+            </div>
+            <script src="~/Scripts/jquery-1.9.1.min.js"></script>
+            <div class="card-body">
+                <table class="table table-striped table-bordered table-hover">
+                    <thead>
+                        <tr>
+                            @*<th style="width:100px">ID</th>*@
+                            <th>Quiz name</th>
+                            <th style="max-width: 150px; ">Point</th>
+                            <th>Number of times</th>
+                            <th>Pass</th>
+                            <th style="width:90px">Ranking</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                @*<td>@item.IDExam</td>*@
+                                <td>@item.NameExam</td>
+                                <td style="font-size: 24px; font-weight: bold; color: #F44336; ">@item.Score <img src="/Assets/theme3/dist/img/icon-point.png" style="width: 30px;"></td>
+                                <td style="font-size: 24px; font-weight: bold; ">@item.CountAction <img src="/Assets/theme3/dist/img/icon-time-re.png" style="width: 30px;"></td>
+                                <td style="text-align:center">
+                                    @if (item.isPass == true)
+                                    {
+                                        <img src="/Assets/theme3/dist/img/icon-passed.png" style="height: 38px;">
+                                    }
+                                    else
+                                    {
+                                        <img src="/Assets/theme3/dist/img/icon-failed.png" style="height: 38px;">
+                                    }
+                                </td>
+
+                                <td><a href="/Exam/Rankings/@item.IDExam"><img src="/Assets/theme3/dist/img/icon-ranking.png"></a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <!-- The Modal -->
+
+            <div class="card-footer clearfix">
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("Index", new { page, @searchString = @ViewBag.searchString }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

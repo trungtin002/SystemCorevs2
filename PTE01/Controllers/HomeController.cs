@@ -52,8 +52,7 @@ namespace PTE01.Controllers
             { lmenuicon = new MenuIconDao().ListType("Home"); }
             ViewBag.lmenuiconnew = daom.ListType("New");
             ViewBag.lmenuicon = lmenuicon;
-            new DocumentCoreOfficialDao().GetSimilar();
-
+          
 
             return View();
         }

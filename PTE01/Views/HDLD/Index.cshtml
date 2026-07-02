@@ -1,0 +1,149 @@
+@model PagedList.IPagedList<Model.EF.HDLDView1>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Danh sách Hợp Đồng Lao Động";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title font-weight-bold"><i class="fa fa-file-contract mr-2"></i>DANH SÁCH HỢP ĐỒNG LAO ĐỘNG</h3>
+                <div class="card-tools">
+                    <div class="d-flex align-items-center" style="gap: 10px;">
+                        @using (Html.BeginForm("Index", "HDLD", FormMethod.Get))
+                        {
+                            <div class="input-group" style="width: 220px;">
+                                <input type="text" value="@ViewBag.SearchString" name="searchString" class="form-control" placeholder="Tìm theo mã, tên, số HĐ...">
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-success"><i class="fa fa-search"></i></button>
+                                </div>
+                            </div>
+                        }
+                        <a href="/HDLD/Nofication" class="btn btn-outline-success font-weight-bold">
+                            <i class="fa fa-clipboard-list mr-1"></i> Danh sách cần ký
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered table-hover" style="font-size: 0.9rem;">
+                        <thead class="thead-light">
+                            <tr>
+                                <th style="width:12%;">Số HĐ</th>
+                                <th style="width:8%;">Mã NV</th>
+                                <th style="width:15%;">Tên Nhân Viên</th>
+                                <th style="width:13%;">Loại Hợp Đồng</th>
+                                <th style="width:9%;">Người Ký</th>
+                                <th style="width:9%;">Chức Vụ Ký</th>
+                                <th style="width:9%; text-align:center;">Ngày Bắt Đầu</th>
+                                <th style="width:9%; text-align:center;">Ngày Kết Thúc</th>
+                                <th style="width:5%; text-align:center;">Xóa</th>
+                                <th style="width:6%; text-align:center;">Tải về</th>
+                                <th style="width:5%; text-align:center;">In</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td><span class="font-weight-bold text-success">@item.ID</span></td>
+                                    <td>@item.IDPer</td>
+                                    <td>@item.NamePer</td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(item.TypeName))
+                                        {
+                                            <span class="badge badge-info" style="font-size: 0.78rem; white-space: normal; text-align: left;">@item.TypeName</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+                                    <td>@(item.SignerName ?? "—")</td>
+                                    <td>@(item.SignerPosition ?? "—")</td>
+                                    <td class="text-center">@item.StartDate.Value.ToString("dd/MM/yyyy")</td>
+                                    @if (item.EndDate != null)
+                                    {
+                                        <td class="text-center">@item.EndDate.Value.ToString("dd/MM/yyyy")</td>
+                                    }
+                                    else
+                                    {
+                                        <td class="text-center text-muted"><em>Vô hạn</em></td>
+                                    }
+                                    <td class="text-center">
+                                        <a href="/HDLD/Delete?id=@item.ID" title="Xóa hợp đồng" onclick="return confirm('Bạn có chắc muốn xóa hợp đồng @item.ID?')">
+                                            <i class="fa fa-trash text-danger" style="font-size: 22px;"></i>
+                                        </a>
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="javascript:void(0);" onclick="downloadContractFiles('@item.ID')" title="Tải tất cả tài liệu (Word)">
+                                            <i class="fa fa-download text-success" style="font-size: 22px;"></i>
+                                        </a>
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="/HDLD/Print?id=@item.ID" target="_blank" title="In hợp đồng và phụ lục">
+                                            <i class="fa fa-print text-primary" style="font-size: 22px;"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer clearfix">
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("Index", new { page, @searchString = @ViewBag.SearchString }))
+                </div>
+                <small class="text-muted">Tổng: <strong>@Model.TotalItemCount</strong> hợp đồng</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function downloadContractFiles(contractId) {
+        $.ajax({
+            url: '/HDLD/GetPrintInfo',
+            type: 'GET',
+            data: { id: contractId },
+            success: function (res) {
+                if (!res.success) {
+                    alert(res.message || 'Có lỗi xảy ra khi tải thông tin hợp đồng.');
+                    return;
+                }
+
+                var downloadUrls = [];
+                if (res.hasContract) {
+                    downloadUrls.push('/HDLD/GetWordFile/' + res.contractId + '?type=contract');
+                }
+                if (res.hasAppendix) {
+                    downloadUrls.push('/HDLD/GetWordFile/' + res.contractId + '?type=appendix');
+                }
+
+                if (downloadUrls.length === 0) {
+                    alert('Không tìm thấy file mẫu hợp đồng hoặc phụ lục cho loại hợp đồng này.');
+                    return;
+                }
+
+                // Trigger download for each url sequentially to prevent browser popup block
+                downloadUrls.forEach(function(url, index) {
+                    setTimeout(function() {
+                        var link = document.createElement('a');
+                        link.href = url;
+                        link.setAttribute('target', '_blank'); 
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                    }, index * 400);
+                });
+            },
+            error: function () {
+                alert('Không thể kết nối đến máy chủ.');
+            }
+        });
+    }
+</script>

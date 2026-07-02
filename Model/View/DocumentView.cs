@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -19,7 +19,7 @@ namespace Model.View
         public DateTime? DateIssued { get; set; }
         public bool Feature { get; set; }
         public long DocID { get; set; }
-        public long TestID { get; set; }
+        public long? TestID { get; set; }
         public bool Readed { get; set; }
         public DateTime? DateReaded { get; set; }
     }
@@ -29,6 +29,7 @@ namespace Model.View
         public string Name { get; set; }
         public string Link { get; set; }
         public string Link2 { get; set; }
+        public bool Readed { get; set; }
     }
     public class DocumentReaded1
     {

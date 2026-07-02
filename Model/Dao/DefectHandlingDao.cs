@@ -1,4 +1,4 @@
-﻿using Model.EF;
+using Model.EF;
 using Model.View;
 using PagedList;
 using System;
@@ -28,6 +28,10 @@ namespace Model.Dao
         public DefectHandling ViewDetail(long id)
         {
             return db.DefectHandlings.Find(id);
+        }
+        public bool CheckComplete(long id)
+        {
+            return db.FixRequests.Find(id).Completed;
         }
         public int CountTicket(string user)
         {
@@ -89,7 +93,6 @@ namespace Model.Dao
         public IEnumerable<DefectHandlingIndex> GetIndex(string searching, int? type, int page, int pageSize)
         {
             var query = from d in db.DefectHandlings
-                        join e in db.Devices on d.DeviceID equals e.ID
                         join p in db.Personals on d.CreateBy equals p.ID
                         join pg in db.PersonalGroups on p.GroupID equals pg.ID
                         join f in db.FixRequests on d.FixRequestID equals f.ID into df
@@ -98,8 +101,7 @@ namespace Model.Dao
                         {
                             CreateImage = p.Image,
                             ID = d.ID,
-                            DeviceID = d.DeviceID,
-                            DeviceName = e.Name,
+                            DeviceName = d.DeviceName,
                             DefectType = d.DefectType,
                             Factory = d.Factory,
                             CreateBy = d.CreateBy,
@@ -109,7 +111,7 @@ namespace Model.Dao
                             ModifyBy = d.ModifyBy,
                             ModifyDate = d.ModifyDate,
                             GroupID = pg.ID,
-                            
+
                         };
 
             if (!string.IsNullOrEmpty(searching))
@@ -128,14 +130,13 @@ namespace Model.Dao
 
             return query.OrderByDescending(x => x.CreateDate).ToPagedList(page, pageSize);
         }
-        public IEnumerable<DefectHandlingIndex> GetIndexSearching(string searching, int? boPhan, string phanXuong, int? thietBi, int? loaiDefect, string nguoiPhatHien, string nguoiKhacPhuc, int? trangThai, DateTime? tuNgay, DateTime? denNgay, int page, int pageSize)
+        public IEnumerable<DefectHandlingIndex> GetIndexSearching(string searching, int? boPhan, string phanXuong, int? loaiDefect, string nguoiPhatHien, string nguoiKhacPhuc, int? trangThai, DateTime? tuNgay, DateTime? denNgay, int page, int pageSize)
         {
             //if(tuNgay == null && denNgay == null)
             //{
             //    return new List<DefectHandlingIndex>().ToPagedList(page, pageSize);
             //}
             var query = from d in db.DefectHandlings
-                        join e in db.Devices on d.DeviceID equals e.ID
                         join p in db.Personals on d.CreateBy equals p.ID
                         join pg in db.PersonalGroups on p.GroupID equals pg.ID
                         join f in db.FixRequests on d.FixRequestID equals f.ID into df
@@ -146,8 +147,7 @@ namespace Model.Dao
                         {
                             CreateImage = p.Image,
                             ID = d.ID,
-                            DeviceID = d.DeviceID,
-                            DeviceName = e.Name,
+                            DeviceName = d.DeviceName,
                             DefectType = d.DefectType,
                             Factory = d.Factory,
                             CreateBy = d.CreateBy,
@@ -157,16 +157,19 @@ namespace Model.Dao
                             ModifyBy = d.ModifyBy,
                             ModifyDate = d.ModifyDate,
                             GroupID = pg.ID,
-                            ModifyImage = us.Image
+                            ModifyImage = us.Image,
+                            FixRequestCompleted = fix.Completed
                         };
 
-            if (boPhan.HasValue) query = query.Where(x => x.GroupID == boPhan);
+            if (boPhan.HasValue)
+            {
+                var groupIds = db.PersonalGroups.Where(g => g.ID == boPhan.Value || g.ParentID == boPhan.Value).Select(g => g.ID).ToList();
+                query = query.Where(x => groupIds.Contains(x.GroupID));
+            }
 
             if (!string.IsNullOrEmpty(phanXuong)) query = query.Where(x => x.Factory == phanXuong);
 
             if (!string.IsNullOrEmpty(searching)) query = query.Where(x => x.ID.ToString() == searching);
-
-            if (thietBi.HasValue) query = query.Where(x => x.DeviceID == thietBi);
 
             if (loaiDefect.HasValue) query = query.Where(x => x.DefectType == loaiDefect);
 
@@ -176,7 +179,7 @@ namespace Model.Dao
             if (trangThai == 1) query = query.Where(x => x.ModifyBy == null);
             else if (trangThai == 2) query = query.Where(x => x.ModifyBy != null);
 
-            if(tuNgay != null && denNgay != null)
+            if (tuNgay != null && denNgay != null)
             {
                 query = query.Where(x => x.CreateDate >= tuNgay && x.CreateDate <= denNgay);
             }
@@ -184,13 +187,14 @@ namespace Model.Dao
             return query.OrderByDescending(x => x.CreateDate).ToPagedList(page, pageSize);
         }
 
-        public IEnumerable<DefectHandlingDashBoard> DashBoard( int? boPhan,  string phanXuong, int? thietBi, int? loaiDefect,  string nguoiPhatHien, string nguoiKhacPhuc,  int? trangThai, DateTime? tuNgay, DateTime? denNgay)
+        public IEnumerable<DefectHandlingDashBoard> DashBoard(int? boPhan, string phanXuong, int? loaiDefect, string nguoiPhatHien, string nguoiKhacPhuc, int? trangThai, DateTime? tuNgay, DateTime? denNgay)
         {
             var query = from d in db.DefectHandlings
-                        join e in db.Devices on d.DeviceID equals e.ID
                         join p in db.Personals on d.CreateBy equals p.ID
                         join pg in db.PersonalGroups on p.GroupID equals pg.ID
-                        select new 
+                        where p.GroupID2.CompareTo("1") >= 0
+                                && p.GroupID2.CompareTo("9") <= 0
+                        select new
                         {
                             GroupID = pg.ID,
                             GroupName = pg.Name,
@@ -198,85 +202,18 @@ namespace Model.Dao
                             Status = d.Status,
                             CreateDate = d.CreateDate,
                             CreateBy = d.CreateBy,
-                            DeviceID = e.ID,
                             Factory = d.Factory,
-                            ModifyBy = d.ModifyBy 
+                            ModifyBy = d.ModifyBy
                         };
 
             if (boPhan.HasValue)
-                query = query.Where(x => x.GroupID == boPhan.Value);
-
-            if (!string.IsNullOrEmpty(phanXuong))
-                query = query.Where(x => x.Factory == phanXuong);
-
-            if (thietBi.HasValue)
-                query = query.Where(x => x.DeviceID == thietBi.Value);
-
-            if (loaiDefect.HasValue)
-                query = query.Where(x => x.DefectType == loaiDefect.Value);
-
-            if (!string.IsNullOrEmpty(nguoiPhatHien))
-                query = query.Where(x => x.CreateBy == nguoiPhatHien);
-
-            if (!string.IsNullOrEmpty(nguoiKhacPhuc))
-                query = query.Where(x => x.ModifyBy == nguoiKhacPhuc);
-
-            if (trangThai.HasValue)
             {
-                if (trangThai == 2) 
-                    query = query.Where(x => x.Status == "Done");
-                else if (trangThai == 1) 
-                    query = query.Where(x => x.Status != "Done");
+                var groupIds = db.PersonalGroups.Where(g => g.ID == boPhan.Value || g.ParentID == boPhan.Value).Select(g => g.ID).ToList();
+                query = query.Where(x => groupIds.Contains(x.GroupID));
             }
 
-            if (tuNgay.HasValue)
-                query = query.Where(x => x.CreateDate >= tuNgay.Value);
-
-            if (denNgay.HasValue)
-                query = query.Where(x => x.CreateDate <= denNgay.Value);
-
-            var rawData = query.ToList();
-            var stats = rawData.GroupBy(x => x.GroupName)
-                .Select(g => new DefectHandlingDashBoard
-                {
-                    GroupName = g.Key,
-                    TotalDefects = g.Count(),
-                    AvgDefectsPerPerson = Math.Round((double)g.Count() / g.Select(x => x.CreateBy).Distinct().Count(), 2),
-                    SafetyDefects = g.Count(x => x.DefectType == 7),
-                    QualityDefects = g.Count(x => x.DefectType == 5),
-                    OpenDefectRate = Math.Round((double)g.Count(x => x.Status != "Done") / g.Count() * 100, 2),
-                    OpenDefectOver30Days = g.Count(x => x.Status != "Done" && (DateTime.Now - x.CreateDate).TotalDays > 30)
-                }).ToList();
-
-            return stats;
-        }
-        public List<DefectHandlingChart> GetDefectCountByEmployee( int? boPhan, string phanXuong,int? thietBi, int? loaiDefect, string nguoiPhatHien, string nguoiKhacPhuc,int? trangThai, DateTime? tuNgay, DateTime? denNgay)
-        {
-            var query = from d in db.DefectHandlings
-                        join p in db.Personals on d.CreateBy equals p.ID
-                        join pg in db.PersonalGroups on p.GroupID equals pg.ID
-                        join e in db.Devices on d.DeviceID equals e.ID
-                        select new
-                        {
-                            p.Name,
-                            p.ID,
-                            GroupID = pg.ID,
-                            Factory = d.Factory,
-                            DeviceID = e.ID,
-                            d.DefectType,
-                            d.Status,
-                            d.CreateDate,
-                            d.CreateBy,
-                            d.ModifyBy
-                        };
-            if (boPhan.HasValue)
-                query = query.Where(x => x.GroupID == boPhan.Value);
-
             if (!string.IsNullOrEmpty(phanXuong))
                 query = query.Where(x => x.Factory == phanXuong);
-
-            if (thietBi.HasValue)
-                query = query.Where(x => x.DeviceID == thietBi.Value);
 
             if (loaiDefect.HasValue)
                 query = query.Where(x => x.DefectType == loaiDefect.Value);
@@ -301,15 +238,93 @@ namespace Model.Dao
             if (denNgay.HasValue)
                 query = query.Where(x => x.CreateDate <= denNgay.Value);
 
-            var data = query
-                .GroupBy(x => x.Name)
-                .Select(g => new DefectHandlingChart
-                {
-                    Label = g.Key,
-                    Value = g.Count()
-                })
-                .OrderByDescending(x => x.Value)
-                .ToList();
+            var rawData = query.ToList();
+            var groupIdsInData = rawData.Select(x => x.GroupID).Distinct().ToList();
+
+            var employeeCounts = db.Personals
+                .Where(p => groupIdsInData.Contains(p.GroupID) && p.GroupID2.Length == 1 && string.Compare(p.GroupID2, "1") >= 0 && string.Compare(p.GroupID2, "9") <= 0 && p.Status == true)
+                .GroupBy(p => p.GroupID)
+                .Select(g => new { GroupID = g.Key, Count = g.Count() })
+                .ToDictionary(g => g.GroupID, g => g.Count);
+
+            var stats = rawData.GroupBy(x => new { x.GroupName, x.GroupID })
+                .Select(g => {
+                    int totalEmp = employeeCounts.ContainsKey(g.Key.GroupID) ? employeeCounts[g.Key.GroupID] : 0;
+                    double avg = totalEmp > 0 ? Math.Round((double)g.Count() / totalEmp, 2) : 0;
+
+                    return new DefectHandlingDashBoard
+                    {
+                        GroupName = g.Key.GroupName,
+                        GroupID = g.Key.GroupID,
+                        TotalDefects = g.Count(),
+                        AvgDefectsPerPerson = avg,
+                        SafetyDefects = g.Count(x => x.DefectType == 7),
+                        QualityDefects = g.Count(x => x.DefectType == 5),
+                        OpenDefectRate = g.Count() > 0 ? Math.Round((double)g.Count(x => x.Status != "Done") / g.Count() * 100, 2) : 0,
+                        OpenDefectOver30Days = g.Count(x => x.Status != "Done" && (DateTime.Now - x.CreateDate).TotalDays > 30)
+                    };
+                }).ToList();
+
+            return stats;
+        }
+        public List<DefectHandlingChart> GetDefectCountByEmployee(int? boPhan, string phanXuong, int? loaiDefect, string nguoiPhatHien, string nguoiKhacPhuc, int? trangThai, DateTime? tuNgay, DateTime? denNgay)
+        {
+            var personQuery = db.Personals
+                .Where(p => p.Status == true &&
+                            p.GroupID2.Length == 1 &&
+                            string.Compare(p.GroupID2, "1") >= 0 &&
+                            string.Compare(p.GroupID2, "9") <= 0);
+            if (boPhan.HasValue)
+            {
+                var groupIds = db.PersonalGroups.Where(g => g.ID == boPhan.Value || g.ParentID == boPhan.Value).Select(g => g.ID).ToList();
+                personQuery = personQuery.Where(p => groupIds.Contains(p.GroupID));
+            }
+            if (!string.IsNullOrEmpty(nguoiPhatHien))
+            {
+                personQuery = personQuery.Where(p => p.ID == nguoiPhatHien);
+            }
+
+            var persons = personQuery.Select(p => new { p.ID, p.Name }).ToList();
+
+            var defectQuery = db.DefectHandlings.AsQueryable();
+
+            if (!string.IsNullOrEmpty(phanXuong))
+                defectQuery = defectQuery.Where(x => x.Factory == phanXuong);
+
+            if (loaiDefect.HasValue)
+                defectQuery = defectQuery.Where(x => x.DefectType == loaiDefect.Value);
+
+            if (!string.IsNullOrEmpty(nguoiPhatHien))
+                defectQuery = defectQuery.Where(x => x.CreateBy == nguoiPhatHien);
+
+            if (!string.IsNullOrEmpty(nguoiKhacPhuc))
+                defectQuery = defectQuery.Where(x => x.ModifyBy == nguoiKhacPhuc);
+
+            if (trangThai.HasValue)
+            {
+                if (trangThai == 2)
+                    defectQuery = defectQuery.Where(x => x.Status == "Done");
+                else if (trangThai == 1)
+                    defectQuery = defectQuery.Where(x => x.Status != "Done");
+            }
+
+            if (tuNgay.HasValue)
+                defectQuery = defectQuery.Where(x => x.CreateDate >= tuNgay.Value);
+
+            if (denNgay.HasValue)
+                defectQuery = defectQuery.Where(x => x.CreateDate <= denNgay.Value);
+
+            var defectStats = defectQuery.GroupBy(d => d.CreateBy)
+                                         .Select(g => new { CreateBy = g.Key, Count = g.Count() })
+                                         .ToList();
+
+            var data = persons.Select(p => new DefectHandlingChart
+            {
+                Label = p.Name,
+                Value = defectStats.FirstOrDefault(d => d.CreateBy == p.ID)?.Count ?? 0
+            })
+            .OrderByDescending(x => x.Value)
+            .ToList();
 
             return data;
         }

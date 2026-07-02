@@ -1,0 +1,199 @@
+﻿@model PagedList.IPagedList<Model.View.ProposalToBuyView1>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    List<Model.View.Dropdownlist2> listnv = ViewBag.listnv;
+
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title"> @{Html.RenderAction("UMViewDetail", "UserManual", new { item = ViewBag.uManual }); }PR -Yêu cầu mua vật tư</h3>
+
+                <div class="card-tools">
+                    <div class="btn-group" style="height:37px">
+                        <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-toggle="dropdown">
+                            More
+                        </button>
+                        <div class="dropdown-menu float-right" role="menu">
+                            <a href="/ProposalToBuy/SearchAdvance1" style="color:black;" class="dropdown-item">Tìm kiếm nâng cao</a>
+                            <a href="/ProposalToBuy/SearchAdvanceCost" style="color:black;" class="dropdown-item">Report chi phí PR</a>
+                            <a href="/ProposalToBuy/CheckStatusAdvance" style="color:black;" class="dropdown-item">Check tiến dộ PR theo nhân viên Mua hàng</a>
+                            <a href="/ProposalToBuy/Index2" style="color:black;" class="dropdown-item">Duyệt giá cho từng dòng vật tư</a>
+                        </div>
+                        <a href="/ProposalToBuy/Create1" data-toggle="tooltip" title="Thêm mới "><i class="fa fa-plus-circle" style="font-size: 40px; color: red"></i></a>
+                    </div>
+                   
+                    <div style="float:left">
+                        @using (Html.BeginForm("Index", "ProposalToBuy", FormMethod.Get))
+                        {
+                            <div class="input-group " style="width: 200px;">
+                                <input type="text" value="@ViewBag.SearchString" name="searchString" class="form-control float-right" placeholder="tìm kiếm">
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                </div>
+            </div>
+            <div class="card-body">
+                <ul class="todo-list">
+                    <li style="text-align: center; font-style: italic;">
+                        <span>Danh sách phiếu do mình tạo và phiếu của nhân viên nhưng chưa hoàn tất, các phiếu khác ở nút More -> Tìm kiếm nâng cao</span>
+                    </li>
+                    @foreach (var item in Model)
+                    {
+                       
+                        <li class="itemList">
+                            <div class="tooltipImage" style="background: url('@item.Image');background-size: 35px;">
+                                <span>
+                                    <img src="@item.Image" style="width: 100px;">
+                                    <p>@item.FullName</p>
+                                </span>
+                            </div>
+                            @if (item.Urgent == true)
+                            {
+
+                                <img src="~/Assets/theme3/dist/img/icon-urgent.png" style="height:38px" />
+                            }
+                            @if (item.BOSSApproval == false)
+                            {
+                                if (item.Status == true)
+                                {
+                                    if (item.Type == "new")
+                                    {
+
+                                        if (item.BOSSApproval1 == true)
+                                        {
+                                            <a href="/ProposalToBuy/Edit1/@item.ID"><span>@item.Reason</span></a>
+                                        }
+                                        else
+                                        {
+                                            <a href="/ProposalToBuy/Edit2/@item.ID"><span>@item.Reason</span></a>
+                                        }
+                                    }
+                                    else
+                                    { <a href="/ProposalToBuy/Edit/@item.ID"><span>@item.Reason</span></a>}
+                            }
+                            else
+                            {
+                                <a href="/ProposalToBuy/View/@item.ID"> <span style="color:red"><del>@item.Reason</del> </span>(phiếu đã bị xóa)</a>
+                            }
+
+                        }
+                        else
+                        {
+                            <a href="/ProposalToBuy/View/@item.ID"><span>@item.Reason</span></a>
+                        }
+
+                            <br />
+                            <span class="badge badge-warning"><i class="fa fa-briefcase"></i> @item.Department </span>
+                            <span class="badge badge-info" data-toggle="modal" data-target="#nvMHModal" onclick=" $('#chonnvmh').attr('data-id', '@item.ID')"><i class="fa fa-user-secret"></i> @item.nvMH </span>
+                            @*<button type="button" class="btn btn-warning" data-toggle="modal" data-target="#nvMHModal" onclick=" $('#chonnvmh').attr('data-id', '@item.ID')">Thêm người tham gia họp </button>*@
+                            <a href="/ProposalToBuy/Edit1/@item.ID"><span class="badge badge-success"><i class="fa fa-shopping-bag"></i></span></a>
+                            <span class="badge badge-info"><i class="fa fa-clock-o"></i> @item.CreateDate.ToString("dd/MM/yyyy") </span>
+                            <span> <a href="/ProposalToBuy/EditA1/@item.ID"><span style="color:black">(<i class="fa fa-money" aria-hidden="true" style="font-size: 22px;color: #28a745;"></i> Số: @item.ID)</span></a></span>
+                            <span class="badge badge-warning"> <a href="/ProposalToBuy/CheckStatus/@item.ID">Check PO-GRN-WH</a></span>
+                            <span class="badge badge-light" style="border: 1px solid;"> <a href="/ProposalToMaterial/PRCreate/@item.ID"><i class="fa fa-random" aria-hidden="true"></i> YC Cấp</a></span>
+                            <br />
+                            <a class="btn btn-app float-right" style="min-width: 30px; height: 30px; padding: 5px 5px; border: none; margin-left: 8px; margin-right: 8px; ">
+                                <span class="badge bg-warning">Giám Đốc</span>
+                                @Html.Raw(item.BOSSApproval ? "<span class='fa fa-check-circle-o fa-2x' style='color: #0cb583;font-size: 30px;'></span>" : "<span class='fa fa-times-circle-o fa-2x' style='color: #f90d0d;font-size: 30px;'></span>")
+                            </a>
+                            <a class="btn btn-app float-right" style="min-width: 30px; height: 30px; padding: 5px 5px; border: none; margin-left: 8px; margin-right: 8px; ">
+                                <span class="badge bg-warning">Mua Hàng</span>
+                                @Html.Raw(item.PDApproval ? "<span class='fa fa-check-circle-o fa-2x' style='color: #0cb583;font-size: 30px;'></span>" : "<span class='fa fa-times-circle-o fa-2x' style='color: #f90d0d;font-size: 30px;'></span>")
+                            </a>
+                            <a class="btn btn-app float-right" style="min-width: 30px; height: 30px; padding: 5px 5px; border: none; margin-left: 8px; margin-right: 8px; ">
+                                <span class="badge bg-warning">Giám Đốc</span>
+                                @Html.Raw(item.BOSSApproval1 ? "<span class='fa fa-check-circle-o fa-2x' style='color: #0cb583;font-size: 30px;'></span>" : "<span class='fa fa-times-circle-o fa-2x' style='color: #f90d0d;font-size: 30px;'></span>")
+                            </a>
+                            @if (item.Sep1 != "cuong.tong")
+                            {
+                                <a class="btn btn-app float-right" style="min-width: 30px; height: 30px; padding: 5px 5px; border: none; margin-left: 8px; margin-right: 8px;">
+                                    <span class="badge bg-warning">BGĐ</span>
+                                    @Html.Raw(item.BGDApproval ? "<span class='fa fa-check-circle-o fa-2x' style='color: #0cb583;font-size: 30px;'></span>" : "<span class='fa fa-times-circle-o fa-2x' style='color: #f90d0d;font-size: 30px;'></span>")
+                                </a>
+
+                            }
+                            <a class="btn btn-app float-right" style="min-width: 30px; height: 30px; padding: 5px 5px; border: none; margin-left: 8px; margin-right: 8px; ">
+                                <span class="badge bg-warning">TBP</span>
+                                @Html.Raw(item.HODApproval ? "<span class='fa fa-check-circle-o fa-2x' style='color: #0cb583;font-size: 30px;'></span>" : "<span class='fa fa-times-circle-o fa-2x' style='color: #f90d0d;font-size: 30px;'></span>")
+                            </a>
+                            @*<span class="float-right">@Html.Raw(item.HODApproval ? "<span class='fa fa-check fa-2x' style='color: #0cb583;width: 30px;'></span>" : "<span class='fa fa-times fa-2x' style='color: #f90d0d;width: 30px;'></span>")</span>*@
+                            <br />
+
+                        </li>
+
+                    }
+
+                </ul>
+            </div>
+            <div class="card-footer clearfix">
+
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("Index", new { page, @searchString = @ViewBag.SearchString }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<form id="myFormAddU" method="post">
+    <div class="modal fade" id="nvMHModal" role="dialog" >
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" style="width: 70px; font-size: 20px;"><i class="fa fa-2x fa-times-circle-o" style=" color: #dc3545;"></i></button>
+                    <h4 class="modal-title" style="position: absolute;">Chọn NV Mua Hàng Phụ Trách Chính</h4>
+                </div>
+              
+                <div class="modal-body">
+                    <div class="row">
+
+                        <div class='col-md-12'>
+                            <select class="form-control select2" id="nvmn" name="nguoimoi" style="width:100%;">
+                                @foreach (var item in listnv)
+                                {
+                                    <option value="@item.ID">   @item.Name    </option>
+                                }
+                            </select>
+                        </div>
+
+                    </div>
+                </div>
+                <script>
+                    $(document).ready(function () {
+                        $("#chonnvmh").hover(function () {
+                            $('#chonnvmh').attr("data-nvmh", $("#nvmn option:selected").val());
+                        });
+                        $("#chonnvmh").click(function () {
+                            $('#chonnvmh').attr("data-nvmh", $("#nvmn option:selected").val());
+                        });
+
+                    });
+                </script>
+                <script>
+                    $(document).ready(function () {
+                        $('.closeM').click(function () {
+                            $('#nvMHModal').hide();
+                        });
+                    });
+                </script>
+
+                <div class="modal-footer">
+                    <a href="#" id="chonnvmh" class="chonnvmh" data-id="" style="background: red;    padding: 7px;  color: white;">Lưu thông tin</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</form>
+<script src="~/Scripts/PTBUpdateNVMH.js"></script>

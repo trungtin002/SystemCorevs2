@@ -1,0 +1,515 @@
+@model List<Model.EF.DashboardTransactionDto>
+@{
+    ViewBag.Title = "Lịch sử giao dịch";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    int currentPage = ViewBag.CurrentPage;
+    int totalPages = ViewBag.TotalPages;
+    int totalCount = ViewBag.TotalCount;
+    int pageSize = ViewBag.PageSize;
+    string searchString = ViewBag.SearchString ?? "";
+}
+
+<style>
+    .tx-history-container {
+    
+        margin: 0 auto;
+        padding: 24px 28px 40px;
+    }
+
+    /* Header */
+    .tx-history-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        animation: fadeInUp .4s ease both;
+    }
+
+    .tx-history-header-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .tx-back-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        border: 1px solid #e5e9f2;
+        background: #fff;
+        color: #4a5568;
+        text-decoration: none;
+        transition: all .2s;
+        box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+
+    .tx-back-btn:hover {
+        border-color: #bfdbfe;
+        color: #2563eb;
+        background: #eff6ff;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0,0,0,.07);
+    }
+
+    .tx-history-title {
+        font-family: 'IBM Plex Sans', sans-serif;
+        font-size: 22px;
+        font-weight: 800;
+        color: #1a1f36;
+        margin: 0;
+    }
+
+    .tx-history-subtitle {
+        font-size: 13px;
+        color: #9aa5be;
+        margin-top: 2px;
+    }
+
+    .tx-total-badge {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 6px 14px;
+        border-radius: 20px;
+        background: #eff6ff;
+        color: #2563eb;
+        border: 1px solid #bfdbfe;
+    }
+
+    /* Search */
+    .tx-search-bar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 16px;
+        animation: fadeInUp .4s .05s ease both;
+    }
+
+    .tx-filter-select-wrapper {
+        position: relative;
+        display: inline-block;
+    }
+
+    .tx-filter-select {
+        padding: 10px 36px 10px 16px;
+        border: 1px solid #e5e9f2;
+        border-radius: 10px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        color: #4a5568;
+        background: #fff;
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        outline: none;
+        transition: all .2s;
+        cursor: pointer;
+        min-width: 140px;
+    }
+
+    .tx-filter-select-wrapper::after {
+        content: "";
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 0;
+        height: 0;
+        border-left: 4px solid transparent;
+        border-right: 4px solid transparent;
+        border-top: 5px solid #9aa5be;
+        pointer-events: none;
+    }
+
+    .tx-filter-select:hover {
+        border-color: #bfdbfe;
+        color: #2563eb;
+    }
+
+    .tx-filter-select:focus {
+        border-color: #bfdbfe;
+        box-shadow: 0 0 0 3px rgba(37,99,235,.08);
+    }
+
+    .tx-search-input {
+        flex: 1;
+        max-width: 420px;
+        padding: 10px 16px 10px 40px;
+        border: 1px solid #e5e9f2;
+        border-radius: 10px;
+        font-family: inherit;
+        font-size: 13.5px;
+        color: #1a1f36;
+        background: #fff url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239aa5be' stroke-width='2' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") 14px center no-repeat;
+        transition: all .2s;
+        outline: none;
+    }
+
+    .tx-search-input:focus {
+        border-color: #bfdbfe;
+        box-shadow: 0 0 0 3px rgba(37,99,235,.08);
+    }
+
+    .tx-search-input::placeholder {
+        color: #c1c9d6;
+    }
+
+    .tx-search-btn {
+        padding: 10px 20px;
+        border-radius: 10px;
+        border: 1px solid #2563eb;
+        background: #2563eb;
+        color: #fff;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .2s;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .tx-search-btn:hover {
+        background: #1d4ed8;
+    }
+
+    .tx-search-clear {
+        padding: 10px 16px;
+        border-radius: 10px;
+        border: 1px solid #e5e9f2;
+        background: #fff;
+        color: #4a5568;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all .2s;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+    }
+
+    .tx-search-clear:hover {
+        border-color: #fecaca;
+        color: #dc2626;
+        background: #fef2f2;
+    }
+
+    /* Table Panel */
+    .tx-table-panel {
+        background: #fff;
+        border: 1px solid #e5e9f2;
+        border-radius: 14px;
+        box-shadow: 0 4px 12px rgba(0,0,0,.07), 0 1px 3px rgba(0,0,0,.04);
+        overflow: hidden;
+        animation: fadeInUp .4s .1s ease both;
+    }
+
+    .tx-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .tx-table thead th {
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: .09em;
+        text-transform: uppercase;
+        color: #9aa5be;
+        padding: 14px 18px;
+        border-bottom: 1px solid #e5e9f2;
+        background: #f8fafc;
+        text-align: left;
+    }
+
+    .tx-table tbody tr {
+        border-bottom: 1px solid #f1f5f9;
+        transition: background .15s;
+    }
+
+    .tx-table tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    .tx-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .tx-table tbody td {
+        padding: 14px 18px;
+        font-size: 13.5px;
+        color: #1a1f36;
+        vertical-align: middle;
+    }
+
+    /* Badge */
+    .tx-type-badge {
+        font-size: 10.5px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 20px;
+        white-space: nowrap;
+        border: 1px solid;
+        display: inline-block;
+    }
+
+    .tx-type-badge.transfer { background: #eff6ff; color: #2563eb; border-color: #bfdbfe; }
+    .tx-type-badge.upgrade { background: #ecfdf5; color: #059669; border-color: #a7f3d0; }
+    .tx-type-badge.create { background: #f5f3ff; color: #7c3aed; border-color: #ddd6fe; }
+    .tx-type-badge.maintain { background: #fffbeb; color: #d97706; border-color: #fde68a; }
+    .tx-type-badge.alert { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+    .tx-type-badge.edit { background: #f8fafc; color: #4a5568; border-color: #e2e8f0; }
+
+    /* Asset info cell */
+    .tx-asset-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .tx-asset-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+
+    .tx-asset-name {
+        font-weight: 600;
+        color: #1a1f36;
+        font-size: 13.5px;
+    }
+
+    .tx-asset-code {
+        font-size: 11px;
+        color: #9aa5be;
+        font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .tx-desc-text {
+        color: #4a5568;
+        font-size: 13px;
+    }
+
+    .tx-date-text {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 12px;
+        color: #9aa5be;
+        white-space: nowrap;
+    }
+
+    /* Pagination */
+    .tx-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 20px;
+        border-top: 1px solid #e5e9f2;
+    }
+
+    .tx-page-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 36px;
+        height: 36px;
+        padding: 0 10px;
+        border-radius: 9px;
+        border: 1px solid #e5e9f2;
+        background: #fff;
+        color: #4a5568;
+        font-size: 13px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all .2s;
+    }
+
+    .tx-page-btn:hover {
+        border-color: #bfdbfe;
+        color: #2563eb;
+        background: #eff6ff;
+    }
+
+    .tx-page-btn.active {
+        background: #2563eb;
+        color: #fff;
+        border-color: #2563eb;
+    }
+
+    .tx-page-btn.disabled {
+        opacity: .4;
+        pointer-events: none;
+    }
+
+    .tx-empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #9aa5be;
+    }
+
+    .tx-empty-state .icon {
+        font-size: 40px;
+        margin-bottom: 12px;
+    }
+
+    .tx-empty-state .text {
+        font-size: 15px;
+        font-weight: 500;
+    }
+
+
+</style>
+
+<div class="tx-history-container">
+
+    <div class="tx-history-header">
+        <div class="tx-history-header-left">
+            <a href="/Asset/DashBoard" class="tx-back-btn" title="Quay lại Dashboard">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6" /></svg>
+            </a>
+            <div>
+                <h1 class="tx-history-title">Lịch sử giao dịch</h1>
+                <div class="tx-history-subtitle">Tất cả hoạt động điều chuyển, nâng cấp, bảo trì tài sản</div>
+            </div>
+        </div>
+        <span class="tx-total-badge">Tổng: @totalCount giao dịch</span>
+    </div>
+
+    @using (Html.BeginForm("TransactionHistory", "Asset", FormMethod.Get, new { @class = "tx-search-bar" }))
+    {
+        <input type="text" name="searchString" value="@searchString" class="tx-search-input"
+               placeholder="Tìm kiếm theo tên hoặc mã tài sản..." autocomplete="off" />
+
+        <div class="tx-filter-select-wrapper">
+            <select name="month" class="tx-filter-select">
+                <option value="">-- Tất cả tháng --</option>
+                @for (int m = 1; m <= 12; m++)
+                {
+                    <option value="@m" @(ViewBag.SelectedMonth == m ? "selected" : "")>Tháng @m</option>
+                }
+            </select>
+        </div>
+
+        <div class="tx-filter-select-wrapper">
+            <select name="year" class="tx-filter-select">
+                <option value="">-- Tất cả năm --</option>
+                @for (int y = DateTime.Now.Year + 1; y >= 2020; y--)
+                {
+                    <option value="@y" @(ViewBag.SelectedYear == y ? "selected" : "")>Năm @y</option>
+                }
+            </select>
+        </div>
+
+        <input type="hidden" name="pageSize" value="@pageSize" />
+        <button type="submit" class="tx-search-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+            Tìm kiếm
+        </button>
+        if (!string.IsNullOrEmpty(searchString) || ViewBag.SelectedMonth != null || ViewBag.SelectedYear != null)
+        {
+            <a href="/Asset/TransactionHistory" class="tx-search-clear">✕ Xóa lọc</a>
+        }
+    }
+
+    <div class="tx-table-panel">
+        @if (Model != null && Model.Any())
+        {
+            <table class="tx-table">
+                <thead>
+                    <tr>
+                        <th style="width:25%">Tài sản</th>
+                        <th style="width:12%">Loại</th>
+                        <th style="width:40%">Mô tả</th>
+                        <th style="width:13%">Ngày</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var tx in Model)
+                    {
+                        string iconEmoji = "📝";
+                        string iconBg = "#f8fafc";
+                        string badgeClass = "edit";
+
+                        switch (tx.TransactionType)
+                        {
+                            case "Transfer":
+                                iconEmoji = "🚚"; iconBg = "#eff6ff"; badgeClass = "transfer"; break;
+                            case "Upgrade":
+                                iconEmoji = "⬆️"; iconBg = "#ecfdf5"; badgeClass = "upgrade"; break;
+                            case "Create":
+                                iconEmoji = "✨"; iconBg = "#f5f3ff"; badgeClass = "create"; break;
+                            case "Maintain":
+                                iconEmoji = "🔧"; iconBg = "#fffbeb"; badgeClass = "maintain"; break;
+                            case "Alert":
+                                iconEmoji = "❗"; iconBg = "#fef2f2"; badgeClass = "alert"; break;
+                        }
+
+                        <tr>
+                            <td data-label="Tài sản">
+                                <div class="tx-asset-info">
+                                    <div class="tx-asset-icon" style="background:@iconBg">@iconEmoji</div>
+                                    <div>
+                                        <div class="tx-asset-name">@tx.AssetName</div>
+                                        <div class="tx-asset-code">@tx.AssetCode</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td data-label="Loại">
+                                <span class="tx-type-badge @badgeClass">@tx.TransactionType</span>
+                            </td>
+                            <td data-label="Mô tả">
+                                <span class="tx-desc-text">@tx.Description</span>
+                            </td>
+                            <td data-label="Ngày">
+                                <span class="tx-date-text">@tx.FormattedDate</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="tx-empty-state">
+                <div class="icon">📭</div>
+                @if (!string.IsNullOrEmpty(searchString) || ViewBag.SelectedMonth != null || ViewBag.SelectedYear != null)
+                {
+                    <div class="text">Không tìm thấy giao dịch nào phù hợp với bộ lọc tìm kiếm</div>
+                }
+                else
+                {
+                    <div class="text">Chưa có giao dịch nào được ghi nhận</div>
+                }
+            </div>
+        }
+
+        @if (Model != null && Model.Any() && totalPages > 1)
+        {
+            <div class="tx-pagination">
+                <a href="/Asset/TransactionHistory?searchString=@Uri.EscapeDataString(searchString)&month=@ViewBag.SelectedMonth&year=@ViewBag.SelectedYear&page=@(currentPage - 1)&pageSize=@pageSize"
+                   class="tx-page-btn @(currentPage <= 1 ? "disabled" : "")">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6" /></svg>
+                </a>
+                @for (int i = 1; i <= totalPages && i <= 10; i++)
+                {
+                    <a href="/Asset/TransactionHistory?searchString=@Uri.EscapeDataString(searchString)&month=@ViewBag.SelectedMonth&year=@ViewBag.SelectedYear&page=@i&pageSize=@pageSize"
+                       class="tx-page-btn @(i == currentPage ? "active" : "")">@i</a>
+                }
+                <a href="/Asset/TransactionHistory?searchString=@Uri.EscapeDataString(searchString)&month=@ViewBag.SelectedMonth&year=@ViewBag.SelectedYear&page=@(currentPage + 1)&pageSize=@pageSize"
+                   class="tx-page-btn @(currentPage >= totalPages ? "disabled" : "")">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6" /></svg>
+                </a>
+            </div>
+        }
+    </div>
+</div>

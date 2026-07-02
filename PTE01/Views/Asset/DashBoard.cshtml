@@ -1,0 +1,312 @@
+@model Model.EF.AssetDashboardViewModel
+@{
+    ViewBag.Title = "Dashboard Tài sản";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    string searchString = ViewBag.SearchString ?? "";
+    int? selectedMonth = ViewBag.SelectedMonth;
+    int? selectedYear = ViewBag.SelectedYear;
+}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="~/CSS/DashBoard-Asset.css?v=@DateTime.Now.Ticks" rel="stylesheet" />
+<!-- Styles loaded from DashBoard-Asset.css -->
+
+<body>
+
+    <div class="page">
+
+        <!-- Thanh tìm kiếm & lọc Tháng/Năm -->
+        <div class="db-search-container">
+            <div class="db-search-bar">
+
+                @using (Html.BeginForm("DashBoard", "Asset", FormMethod.Get, new { @class = "db-filter-form", style = "display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0;padding:0;" }))
+                {
+                    <input type="hidden" name="searchString" value="@searchString" />
+
+                    <div class="db-filter-select-wrapper">
+                        <select name="month" class="db-filter-select" onchange="this.form.submit();">
+                            <option value="">-- Tất cả tháng --</option>
+                            @for (int m = 1; m <= 12; m++)
+                            {
+                                <option value="@m" @(selectedMonth == m ? "selected" : "")>Tháng @m</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="db-filter-select-wrapper">
+                        <select name="year" class="db-filter-select" onchange="this.form.submit();">
+                            <option value="">-- Tất cả năm --</option>
+                            @for (int y = DateTime.Now.Year + 1; y >= 2020; y--)
+                            {
+                                <option value="@y" @(selectedYear == y ? "selected" : "")>Năm @y</option>
+                            }
+                        </select>
+                    </div>
+
+                    if (!string.IsNullOrEmpty(searchString) || selectedMonth != null || selectedYear != null)
+                    {
+                        <a href="/Asset/DashBoard" class="db-search-clear">✕ Xóa lọc</a>
+                    }
+                }
+
+                @using (Html.BeginForm("Index", "Asset", FormMethod.Get, new { style = "display:flex;align-items:center;gap:10px;flex:1;min-width:240px;max-width:480px;margin:0;padding:0;" }))
+                {
+                    <div class="db-search-input-wrapper" style="flex:1;">
+                        <input type="text" name="searchString" value="@searchString" class="db-search-input"
+                               placeholder="Tìm kiếm tài sản theo tên hoặc mã..." autocomplete="off" />
+                    </div>
+                    <button type="submit" class="db-search-btn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+                        Tìm kiếm
+                    </button>
+                }
+
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <a class="stat-card" href="/Asset/Index?searchString=@searchString" style="text-decoration: none; color: inherit;">
+                <div class="stat-icon" style="background:var(--blue-bg)">📦</div>
+                <div class="stat-info">
+                    <div class="stat-label">Tổng tài sản</div>
+                    <div class="stat-value">@Model.TotalAssets</div>
+                    <div class="stat-delta delta-up">Tất cả tài sản</div>
+                </div>
+            </a>
+            <a class="stat-card" href="/Asset/Index?status=Active&searchString=@searchString" style="text-decoration: none; color: inherit;">
+                <div class="stat-icon" style="background:var(--green-bg)">✅</div>
+                <div class="stat-info">
+                    <div class="stat-label">Đang hoạt động</div>
+                    <div class="stat-value">@Model.ActiveAssets</div>
+                    <div class="stat-delta delta-up">@(Model.TotalAssets > 0 ? ((double)Model.ActiveAssets * 100 / Model.TotalAssets).ToString("F1") : "0")% tổng số</div>
+                </div>
+            </a>
+            <a class="stat-card" href="/Asset/Index?status=Maintenance&searchString=@searchString" style="text-decoration: none; color: inherit;">
+                <div class="stat-icon" style="background:var(--amber-bg)">🔧</div>
+                <div class="stat-info">
+                    <div class="stat-label">Đang bảo trì</div>
+                    <div class="stat-value">@Model.MaintenanceAssets</div>
+                    <div class="stat-delta delta-warn">Đang bảo trì</div>
+                </div>
+            </a>
+            <a class="stat-card" href="/Asset/Index?status=Broken&searchString=@searchString" style="text-decoration: none; color: inherit;">
+                <div class="stat-icon" style="background:var(--red-bg)">⚠️</div>
+                <div class="stat-info">
+                    <div class="stat-label">Cần xử lý</div>
+                    <div class="stat-value">@Model.BrokenAssets</div>
+                    <div class="stat-delta delta-down">Cần xử lý ngay</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="nav-grid" style="grid-template-columns: repeat(2, 1fr);">
+            <a class="nav-card" href="/Asset/Index?searchString=@searchString">
+                <div class="nav-icon" style="background:var(--blue-bg)">🗂️</div>
+                <div class="nav-title">Danh mục tài sản</div>
+                <div class="nav-desc">Quản lý danh sách, vị trí tài sản</div>
+            </a>
+            <a class="nav-card" href="/Asset/TransactionHistory?searchString=@searchString&month=@selectedMonth&year=@selectedYear">
+                <div class="nav-icon" style="background:var(--amber-bg)">🕐</div>
+                <div class="nav-title">Lịch sử giao dịch</div>
+                <div class="nav-desc">Nhật ký nâng cấp, điều chuyển</div>
+            </a>
+        </div>
+
+        <div class="bottom-grid">
+
+            <div class="panel">
+                <div class="panel-head">
+                    <div class="panel-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9" /><path d="M3 11V9a4 4 0 0 1 4-4h14" /><polyline points="7 23 3 19 7 15" /><path d="M21 13v2a4 4 0 0 1-4 4H3" /></svg>
+                        Giao dịch gần đây
+                    </div>
+                    <a class="panel-link" href="/Asset/TransactionHistory?searchString=@searchString&month=@selectedMonth&year=@selectedYear">Xem tất cả →</a>
+                </div>
+                <div>
+                    @if (Model.RecentTransactions != null && Model.RecentTransactions.Any())
+                    {
+                        foreach (var tx in Model.RecentTransactions)
+                        {
+                            // Xác định icon và color theo loại giao dịch
+                            string txIcon = "📝";
+                            string bgColor = "var(--blue-bg)";
+                            string badgeColor = "var(--blue)";
+                            string badgeBg = "var(--blue-bg)";
+                            string badgeBorder = "var(--blue-bd)";
+
+                            switch (tx.TransactionType)
+                            {
+                                case "Transfer":
+                                    txIcon = "🚚";
+                                    bgColor = "var(--blue-bg)";
+                                    badgeColor = "var(--blue)";
+                                    badgeBg = "var(--blue-bg)";
+                                    badgeBorder = "var(--blue-bd)";
+                                    break;
+                                case "Upgrade":
+                                    txIcon = "⬆️";
+                                    bgColor = "var(--green-bg)";
+                                    badgeColor = "var(--green)";
+                                    badgeBg = "var(--green-bg)";
+                                    badgeBorder = "var(--green-bd)";
+                                    break;
+                                case "Create":
+                                    txIcon = "✨";
+                                    bgColor = "#f5f3ff";
+                                    badgeColor = "#7c3aed";
+                                    badgeBg = "#f5f3ff";
+                                    badgeBorder = "#ddd6fe";
+                                    break;
+                                case "Maintain":
+                                    txIcon = "🔧";
+                                    bgColor = "var(--amber-bg)";
+                                    badgeColor = "var(--amber)";
+                                    badgeBg = "var(--amber-bg)";
+                                    badgeBorder = "var(--amber-bd)";
+                                    break;
+                                case "Alert":
+                                    txIcon = "❗";
+                                    bgColor = "var(--red-bg)";
+                                    badgeColor = "var(--red)";
+                                    badgeBg = "var(--red-bg)";
+                                    badgeBorder = "var(--red-bd)";
+                                    break;
+                            }
+
+                            <div class="tx-item">
+                                <div class="tx-ico" style="background:@bgColor">@txIcon</div>
+                                <div>
+                                    <div class="tx-name">@tx.AssetName</div>
+                                    <div class="tx-desc">@tx.Description</div>
+                                </div>
+                                <div class="tx-meta">
+                                    <span class="tx-badge" style="background:@badgeBg;color:@badgeColor;border-color:@badgeBorder">@tx.TransactionType</span>
+                                    <span class="tx-date">@tx.FormattedDate</span>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="tx-item" style="justify-content:center; padding:24px;">
+                            <div style="color:#94a3b8; font-size:16px;">Chưa có giao dịch nào</div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:14px">
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <div class="panel-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                            Trạng thái & Phân loại
+                        </div>
+                    </div>
+                    <div class="info-body">
+                        <div>
+                            <div class="info-group-label">Loại tài sản</div>
+                            <div class="tag-cloud">
+                                @if (Model.AssetTypeStats != null)
+                                {
+                                    foreach (var typeStat in Model.AssetTypeStats)
+                                    {
+                                        <span class="tag">@typeStat.Key <strong>(@typeStat.Value)</strong></span>
+                                    }
+                                }
+                                @if (Model.AssetTypeStats == null || !Model.AssetTypeStats.Any())
+                                {
+                                    <span class="tag" style="color:#94a3b8;">Chưa có dữ liệu</span>
+                                }
+                            </div>
+                        </div>
+                        <div>
+                            <div class="info-group-label">Trạng thái vận hành</div>
+                            <div class="tag-cloud">
+                                <a href="/Asset/Index?status=Active&searchString=@searchString" style="text-decoration:none"><span class="tag tag-active">Hoạt động <strong>(@Model.ActiveAssets)</strong></span></a>
+                                <a href="/Asset/Index?status=Maintenance&searchString=@searchString" style="text-decoration:none"><span class="tag tag-maint">Chưa hoạt động <strong>(@Model.MaintenanceAssets)</strong></span></a>
+                                <a href="/Asset/Index?status=Idle&searchString=@searchString" style="text-decoration:none"><span class="tag tag-idle">Idle <strong>(@Model.IdleAssets)</strong></span></a>
+                                <a href="/Asset/Index?status=Broken&searchString=@searchString" style="text-decoration:none"><span class="tag tag-broken">Hỏng <strong>(@Model.BrokenAssets)</strong></span></a>
+                                <a href="/Asset/Index?status=Disposed&searchString=@searchString" style="text-decoration:none"><span class="tag tag-grey">Chờ thanh lý <strong>(@Model.DisposedAssets)</strong></span></a>
+                            </div>
+                        </div>
+                        <div class="info-divider"></div>
+                        <div class="info-note">Dữ liệu đồng bộ theo thời gian thực</div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <div class="panel-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
+                            Thao tác nhanh
+                        </div>
+                    </div>
+                    <div style="padding:12px 14px;display:flex;flex-direction:column;gap:7px">
+                        <a href="/Asset/ExportExcel" class="qa-btn" style="background:var(--blue-bg);border-color:var(--blue-bd);color:var(--blue);text-decoration:none;text-align:center;"
+                           onmouseover="this.style.background='#dbeafe'" onmouseout="this.style.background='var(--blue-bg)'">
+                            <span>📋</span> Xuất báo cáo tài sản
+                        </a>
+                        <a href="/Asset/Create" class="qa-btn" style="background:var(--green-bg);border-color:var(--green-bd);color:var(--green);text-decoration:none;text-align:center;"
+                           onmouseover="this.style.background='#d1fae5'" onmouseout="this.style.background='var(--green-bg)'">
+                            <span>📦</span> Thêm tài sản mới
+                        </a>
+                        <a href="/Asset/Index?status=Broken&searchString=@searchString" class="qa-btn" style="background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber);text-decoration:none;text-align:center;"
+                           onmouseover="this.style.background='#fef3c7'" onmouseout="this.style.background='var(--amber-bg)'">
+                            <span>🔔</span> Xem cảnh báo (@Model.AlertCount)
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <nav class="mob-nav">
+        <div class="mob-nav-inner">
+            <button class="mob-btn active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /></svg>
+                Dashboard
+            </button>
+            <button class="mob-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></svg>
+                Tài sản
+            </button>
+            <button class="mob-btn" onclick="document.querySelector('.search-wrap input').focus()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+                Tìm kiếm
+            </button>
+            <button class="mob-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10" /><path d="M12 20V4" /><path d="M6 20v-6" /></svg>
+                Báo cáo
+            </button>
+            <button class="mob-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                Tài khoản
+            </button>
+        </div>
+    </nav>
+
+    <script>document.querySelectorAll('.mob-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.mob-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+function animateCount(el,target,duration=800){
+  let startTime=null;
+  (function step(ts){
+    if(!startTime)startTime=ts;
+    const p=Math.min((ts-startTime)/duration,1);
+    el.textContent=Math.floor((1-Math.pow(1-p,3))*target);
+    if(p<1)requestAnimationFrame(step);else el.textContent=target;
+  })(performance.now());
+}
+document.querySelectorAll('.stat-value').forEach(el=>{
+  const v=parseInt(el.textContent);
+  if(!isNaN(v))animateCount(el,v);
+});</script>
+</body>
+
+
+

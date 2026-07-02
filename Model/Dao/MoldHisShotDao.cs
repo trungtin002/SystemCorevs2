@@ -1,4 +1,4 @@
-﻿using Model.EF;
+using Model.EF;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,6 +21,10 @@ namespace Model.Dao
         public MoldHisShot GetHisLast()
         {
             return db.MoldHisShots.OrderByDescending(m => m.ID).FirstOrDefault();
+        }
+        public MoldHisShot GetLastByMold(string moldID)
+        {
+            return db.MoldHisShots.Where(x => x.MoldID == moldID).OrderByDescending(m => m.ID).FirstOrDefault();
         }
         public bool Insert1(MoldHisShot item)
         {

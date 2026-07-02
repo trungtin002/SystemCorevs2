@@ -11,7 +11,13 @@ namespace Model.EF
             : base("name=DataAccess")
         {
         }
-
+        public virtual DbSet<SoftwareRequest> SoftwareRequests { get; set; }
+        public virtual DbSet<AssetItem> AssetItems { get; set; }
+        public virtual DbSet<AssetComponer> AssetComponers { get; set; }
+        public virtual DbSet<M4MRequest3Lot> M4MRequest3Lots { get; set; }
+        public virtual DbSet<Asset> Assets { get; set; }
+        public virtual DbSet<AssetMove> AssetMoves { get; set; }
+        public virtual DbSet<CRMProjectWBS> CRMProjectWBSs { get; set; }
         public virtual DbSet<DefectHandling> DefectHandlings { get; set; }
         public virtual DbSet<ProjectProduct> ProjectProducts { get; set; }
         public virtual DbSet<MapDevice> MapDevices { get; set; }
@@ -181,6 +187,7 @@ namespace Model.EF
         public virtual DbSet<DetailPTMAuto> DetailPTMAutos { get; set; }
         public virtual DbSet<Config> Configs { get; set; }
         public virtual DbSet<TrainingPlan> TrainingPlans { get; set; }
+        public virtual DbSet<TrainingExamPlan> TrainingExamPlans { get; set; }
         public virtual DbSet<TrainingSubject> TrainingSubjects { get; set; }
         public virtual DbSet<Resignation> Resignations { get; set; }
         public virtual DbSet<StepProduction> StepProductions { get; set; }
@@ -219,6 +226,7 @@ namespace Model.EF
         public virtual DbSet<Vendor> Vendors { get; set; }
         public virtual DbSet<Dictionary> Dictionarys { get; set; }
         public virtual DbSet<HDLD> HDLDs { get; set; }
+        public virtual DbSet<HDLDType> HDLDTypes { get; set; }
         public virtual DbSet<Permission> Permissions { get; set; }
         public virtual DbSet<AcademicLevel> AcademicLevels { get; set; }
         public virtual DbSet<City> Citys { get; set; }

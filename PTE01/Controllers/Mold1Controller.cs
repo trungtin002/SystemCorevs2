@@ -1,4 +1,4 @@
-﻿using Model.Code;
+using Model.Code;
 using Model.Dao;
 using Model.EF;
 using System;
@@ -103,13 +103,14 @@ namespace PTE01.Controllers
             }
         }
         [HttpPost]
-        public ActionResult CreateM(MoldMaintenance mold)
+        public ActionResult CreateM(MoldMaintenance mold, int? ShotOld)
         {
             var session = (UserLogin)Session[CommonConstants.USER_SESSION];
             var check = new PermissionDao().CheckPermissionPRO("LoadMoldItem", session.UserName);
             if (check)
             {
                 new MoldMaintenanceDao().Insert(mold, session.UserID);
+                new Mold1Dao().ResetShot(mold.MoldID, ShotOld);
                 TempData["Message"] = "1:Thao tác thành công";
                 return RedirectToAction("Detail", new { id = mold.MoldID });
             }
@@ -120,8 +121,12 @@ namespace PTE01.Controllers
             }
         }
         [HttpGet]
-        public ActionResult CreateM()
+        public ActionResult CreateM(string moldID)
         {
+            if (!string.IsNullOrEmpty(moldID))
+            {
+                ViewBag.Mold = new Mold1Dao().GetMold(moldID);
+            }
             return PartialView("_CreateM");
         }
         [HttpGet]
@@ -202,7 +207,6 @@ namespace PTE01.Controllers
             if (check)
             {
                 new MoldMaintenanceDao().Update(mold, session.UserID);
-                var model = new Mold1Dao().ResetShot(mold.MoldID);
                 TempData["Message"] = "1:Thao tác thành công";
                 return RedirectToAction("Detail", new { id = mold.MoldID });
 

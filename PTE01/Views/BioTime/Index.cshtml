@@ -1,0 +1,530 @@
+@{
+    ViewBag.Title = "Xuất Báo Cáo Chấm Công BioTime";
+    var currentYear = ViewBag.CurrentYear as string ?? DateTime.Now.Year.ToString();
+    var currentMonth = ViewBag.CurrentMonth as string ?? DateTime.Now.Month.ToString();
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<div class="biotime-wrapper">
+    <div class="biotime-card">
+        <div class="biotime-card-header">
+            <div class="logo-badge">
+                <i class="time-icon">🕒</i>
+            </div>
+            <h1 id="biotime-title">Hệ Thống Xuất Báo Cáo Chấm Công</h1>
+            <p class="subtitle">Tải lên tệp Excel dữ liệu thô và đồng bộ lịch trình từ DB để tạo bảng chấm công Excel.</p>
+        </div>
+
+        <!-- Alert hiển thị lỗi nếu có -->
+        <div class="alert alert-danger-custom" id="biotime-alert-error" style="display: none;">
+            <span class="alert-icon">⚠️</span>
+            <span class="alert-message" id="error-message-text"></span>
+        </div>
+
+        <form id="export-biotime-form" class="biotime-form" enctype="multipart/form-data">
+            <div class="form-row">
+                <div class="form-group col-half">
+                    <label for="select-year">Chọn Năm</label>
+                    <div class="select-wrapper">
+                        <select name="year" id="select-year" class="custom-select">
+                            @for (int y = DateTime.Now.Year - 3; y <= DateTime.Now.Year + 1; y++)
+                            {
+                                <option value="@y" @(y.ToString() == currentYear ? "selected" : "")>Năm @y</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group col-half">
+                    <label for="select-month">Chọn Tháng</label>
+                    <div class="select-wrapper">
+                        <select name="month" id="select-month" class="custom-select">
+                            @for (int m = 1; m <= 12; m++)
+                            {
+                                <option value="@m" @(m.ToString() == currentMonth ? "selected" : "")>Tháng @m</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="input-holidays">Danh Sách Ngày Lễ Trong Tháng</label>
+                <input type="text" 
+                       name="holidays" 
+                       id="input-holidays" 
+                       placeholder="Ví dụ: 1, 2, 30 (Phân tách bằng dấu phẩy)" 
+                       class="custom-input" />
+            </div>
+
+            <!-- Tải lên tệp tin chấm công Excel -->
+            <div class="form-group">
+                <label for="file-attendance">Tệp Tin Chấm Công Excel thô (Bắt buộc)</label>
+                <div class="file-upload-wrapper">
+                    <input type="file" name="attendanceFile" id="file-attendance" accept=".xlsx, .xls" class="file-input" required />
+                    <div class="file-upload-design" id="upload-design-att">
+                        <span class="upload-icon">📂</span>
+                        <span class="upload-text" id="upload-text-att">Chọn tệp tin chấm công...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tải lên tệp tin nhân viên Excel -->
+            <div class="form-group">
+                <label for="file-employee">Tệp Tin Nhân Viên Excel (Không bắt buộc)</label>
+                <div class="file-upload-wrapper">
+                    <input type="file" name="employeeFile" id="file-employee" accept=".xlsx, .xls" class="file-input" />
+                    <div class="file-upload-design" id="upload-design-emp">
+                        <span class="upload-icon">👥</span>
+                        <span class="upload-text" id="upload-text-emp">Chọn tệp tin nhân viên...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tải lên tệp tin tăng ca Excel -->
+            <div class="form-group">
+                <label for="file-overtime">Tệp Tin Tăng Ca Excel thô (Không bắt buộc)</label>
+                <div class="file-upload-wrapper">
+                    <input type="file" name="overtimeFile" id="file-overtime" accept=".xlsx, .xls" class="file-input" />
+                    <div class="file-upload-design" id="upload-design-ot">
+                        <span class="upload-icon">📄</span>
+                        <span class="upload-text" id="upload-text-ot">Chọn tệp tin tăng ca (mặc định đọc Sheet 2)...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thanh tiến trình (Progress Bar) -->
+            <div class="progress-container" id="progress-wrapper" style="display: none;">
+                <div class="progress-header">
+                    <span class="progress-status" id="progress-status-text">Đang chuẩn bị dữ liệu...</span>
+                    <span class="progress-percentage" id="progress-pct-text">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progress-fill"></div>
+                </div>
+            </div>
+
+            <div class="form-action">
+                <button type="submit" id="btn-submit-export" class="btn-gradient-submit">
+                    <span class="btn-text" id="btn-submit-text">Bắt Đầu Tạo Báo Cáo</span>
+                    <span class="btn-glow"></span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("export-biotime-form");
+        const fileAtt = document.getElementById("file-attendance");
+        const fileOt = document.getElementById("file-overtime");
+        const fileEmp = document.getElementById("file-employee");
+        const progressWrapper = document.getElementById("progress-wrapper");
+        const progressFill = document.getElementById("progress-fill");
+        const progressPct = document.getElementById("progress-pct-text");
+        const progressStatus = document.getElementById("progress-status-text");
+        const btnSubmit = document.getElementById("btn-submit-export");
+        const btnText = document.getElementById("btn-submit-text");
+        const alertBox = document.getElementById("biotime-alert-error");
+        const errorMessage = document.getElementById("error-message-text");
+
+        // Hiển thị tên file đã chọn
+        fileAtt.addEventListener("change", function () {
+            const textEl = document.getElementById("upload-text-att");
+            if (this.files && this.files.length > 0) {
+                textEl.innerText = this.files[0].name;
+            } else {
+                textEl.innerText = "Chọn tệp tin chấm công...";
+            }
+        });
+
+        fileOt.addEventListener("change", function () {
+            const textEl = document.getElementById("upload-text-ot");
+            if (this.files && this.files.length > 0) {
+                textEl.innerText = this.files[0].name;
+            } else {
+                textEl.innerText = "Chọn tệp tin tăng ca (mặc định đọc Sheet 2)...";
+            }
+        });
+
+        fileEmp.addEventListener("change", function () {
+            const textEl = document.getElementById("upload-text-emp");
+            if (this.files && this.files.length > 0) {
+                textEl.innerText = this.files[0].name;
+            } else {
+                textEl.innerText = "Chọn tệp tin nhân viên...";
+            }
+        });
+
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            // Reset trạng thái
+            alertBox.style.display = "none";
+            progressWrapper.style.display = "block";
+            progressFill.style.width = "0%";
+            progressPct.innerText = "0%";
+            progressStatus.innerText = "Đang tải tệp tin lên server...";
+            btnSubmit.disabled = true;
+            btnText.innerText = "Đang xử lý...";
+
+            const formData = new FormData(form);
+
+            // Gửi tệp tin lên server để bắt đầu tiến trình chạy ngầm
+            fetch("/BioTime/StartExport", {
+                method: "POST",
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Bắt đầu polling lấy tiến trình chạy ngầm
+                    pollProgress(data.taskId);
+                } else {
+                    showError(data.message);
+                }
+            })
+            .catch(err => {
+                showError("Lỗi kết nối server: " + err.message);
+            });
+        });
+
+        function pollProgress(taskId) {
+            const interval = setInterval(function () {
+                fetch("/BioTime/GetProgress?taskId=" + taskId)
+                .then(res => res.json())
+                .then(data => {
+                    const progress = data.progress;
+                    if (progress === -1) {
+                        clearInterval(interval);
+                        showError("Lỗi xuất Excel Interop: " + (data.error || "Lỗi không xác định"));
+                    } else if (progress >= 100) {
+                        clearInterval(interval);
+                        progressFill.style.width = "100%";
+                        progressPct.innerText = "100%";
+                        progressStatus.innerText = "Xuất file thành công! Bắt đầu tải...";
+                        
+                        // Kích hoạt tải xuống file
+                        window.location.href = "/BioTime/DownloadFile?taskId=" + taskId;
+
+                        setTimeout(() => {
+                            btnSubmit.disabled = false;
+                            btnText.innerText = "Bắt Đầu Tạo Báo Cáo";
+                            progressWrapper.style.display = "none";
+                        }, 3000);
+                    } else {
+                        progressFill.style.width = progress + "%";
+                        progressPct.innerText = progress + "%";
+                        progressStatus.innerText = "Đang xử lý xuất tệp tin Interop...";
+                    }
+                })
+                .catch(err => {
+                    clearInterval(interval);
+                    showError("Lỗi kết nối kiểm tra tiến trình: " + err.message);
+                });
+            }, 600);
+        }
+
+        function showError(msg) {
+            alertBox.style.display = "flex";
+            errorMessage.innerText = msg;
+            btnSubmit.disabled = false;
+            btnText.innerText = "Bắt Đầu Tạo Báo Cáo";
+            progressWrapper.style.display = "none";
+        }
+    });
+</script>
+
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #db2777 100%);
+        --card-bg: rgba(255, 255, 255, 0.9);
+        --input-bg: #f9fafb;
+        --text-primary: #111827;
+        --text-secondary: #4b5563;
+        --border-color: #d1d5db;
+        --border-focus: #7c3aed;
+        --shadow-glow: rgba(124, 58, 237, 0.25);
+    }
+
+    body {
+        background: radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.04) 0%, rgba(219, 39, 119, 0.04) 90%);
+    }
+
+    .biotime-wrapper {
+        font-family: 'Outfit', sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 40px 15px;
+        min-height: 70vh;
+    }
+
+    .biotime-card {
+        background: var(--card-bg);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.01);
+        width: 100%;
+        max-width: 580px;
+        padding: 40px;
+        box-sizing: border-box;
+    }
+
+    .biotime-card-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .logo-badge {
+        width: 60px;
+        height: 60px;
+        border-radius: 16px;
+        background: var(--primary-gradient);
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 28px;
+        color: white;
+        margin-bottom: 15px;
+        box-shadow: 0 5px 15px rgba(124, 58, 237, 0.3);
+    }
+
+    #biotime-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0 0 8px 0;
+    }
+
+    .subtitle {
+        font-size: 14px;
+        color: var(--text-secondary);
+        line-height: 1.5;
+        margin: 0;
+    }
+
+    .biotime-form {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .form-row {
+        display: flex;
+        gap: 16px;
+    }
+
+    .col-half {
+        flex: 1;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .form-group label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-primary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .select-wrapper {
+        position: relative;
+    }
+
+    .custom-select, .custom-input {
+        width: 100%;
+        background: var(--input-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 11px 14px;
+        font-size: 14.5px;
+        color: var(--text-primary);
+        font-family: inherit;
+        outline: none;
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+    }
+
+    .custom-select {
+        cursor: pointer;
+        appearance: none;
+        -webkit-appearance: none;
+    }
+
+    .select-wrapper::after {
+        content: '▼';
+        font-size: 10px;
+        color: var(--text-secondary);
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
+
+    .custom-select:focus, .custom-input:focus {
+        border-color: var(--border-focus);
+        box-shadow: 0 0 0 3px var(--shadow-glow);
+        background: #fff;
+    }
+
+    /* File Upload Styling */
+    .file-upload-wrapper {
+        position: relative;
+        width: 100%;
+        height: 50px;
+        cursor: pointer;
+    }
+
+    .file-input {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+        z-index: 10;
+    }
+
+    .file-upload-design {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: var(--input-bg);
+        border: 1px dashed var(--border-color);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        padding: 0 16px;
+        box-sizing: border-box;
+        gap: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .file-input:hover + .file-upload-design {
+        border-color: var(--border-focus);
+        background: #fff;
+    }
+
+    .upload-icon {
+        font-size: 20px;
+    }
+
+    .upload-text {
+        font-size: 14px;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Progress Bar Styling */
+    .progress-container {
+        margin-top: 10px;
+        background: #f3f4f6;
+        border-radius: 12px;
+        padding: 15px;
+        border: 1px solid #e5e7eb;
+    }
+
+    .progress-header {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        font-weight: 550;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+    }
+
+    .progress-bar-bg {
+        width: 100%;
+        height: 8px;
+        background: #e5e7eb;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .progress-bar-fill {
+        width: 0%;
+        height: 100%;
+        background: var(--primary-gradient);
+        transition: width 0.3s ease;
+        border-radius: 4px;
+    }
+
+    .btn-gradient-submit {
+        width: 100%;
+        border: none;
+        border-radius: 12px;
+        background: var(--primary-gradient);
+        color: white;
+        padding: 14px 24px;
+        font-size: 15px;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 16px rgba(124, 58, 237, 0.25);
+    }
+
+    .btn-gradient-submit:hover {
+        transform: translateY(-1.5px);
+        box-shadow: 0 12px 20px rgba(124, 58, 237, 0.35);
+    }
+
+    .btn-gradient-submit:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+    .btn-glow {
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: 0.5s;
+    }
+
+    .btn-gradient-submit:hover:not(:disabled) .btn-glow {
+        left: 100%;
+        transition: 0.6s;
+    }
+
+    .alert-danger-custom {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background-color: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 10px;
+        padding: 12px 16px;
+        color: #991b1b;
+        font-size: 13.5px;
+        margin-bottom: 20px;
+    }
+
+    .alert-icon {
+        font-size: 16px;
+    }
+
+    .alert-message {
+        font-weight: 500;
+    }
+</style>

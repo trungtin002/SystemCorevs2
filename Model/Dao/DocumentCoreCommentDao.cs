@@ -1,4 +1,4 @@
-﻿using Model.EF;
+using Model.EF;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -119,6 +119,20 @@ namespace Model.Dao
             else if (doc.Any(x => x.Approve == null)) return 2;
             else if (doc.Any(x => x.Approve == true)) return 3;
             return 0;
+        }
+        public Dictionary<long, int> CheckApproveBatch(IEnumerable<long> docIDs)
+        {
+            var comments = db.DocumentCoreComments.Where(x => docIDs.Contains(x.IDDC)).ToList();
+            var result = new Dictionary<long, int>();
+            foreach (var id in docIDs)
+            {
+                var docComments = comments.Where(x => x.IDDC == id).ToList();
+                if (docComments.Any(x => x.Approve == false)) result[id] = 1;
+                else if (docComments.Any(x => x.Approve == null)) result[id] = 2;
+                else if (docComments.Any(x => x.Approve == true)) result[id] = 3;
+                else result[id] = 0;
+            }
+            return result;
         }
         public DocumentCoreComment ViewDetail(long id)
         {

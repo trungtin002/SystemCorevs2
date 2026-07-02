@@ -26,6 +26,7 @@
         public DateTime? ApprovalDate1 { get; set; }
         public string ERPID { get; set; }
         public string History { get; set; }
+        public string TaxCode1 { get; set; }
 
     }
 }

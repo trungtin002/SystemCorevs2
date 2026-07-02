@@ -1,4 +1,4 @@
-﻿using Model.Code;
+using Model.Code;
 using Model.Dao;
 using Model.EF;
 using System;
@@ -49,6 +49,10 @@ namespace PTE01.Controllers
         {
             var model = new DefectHandlingDao().ViewDetail(id);
             ViewBag.device = new DefectHandlingDao().ListNameDevice();
+            if (model.FixRequestID.HasValue)
+            {
+                ViewBag.Completed = new DefectHandlingDao().CheckComplete(model.FixRequestID.Value);
+            }
             return View(model);
         }
         [HttpPost]
@@ -56,19 +60,19 @@ namespace PTE01.Controllers
         {
             var session = (UserLogin)Session[CommonConstants.USER_SESSION];
             var model = new DefectHandlingDao().UpdateComplete(id, entity, fileComplete,session.UserID);
-            return RedirectToAction("Edit", "DefectHandling", new {id = id});
+            return RedirectToAction("Searching", "DefectHandling");
         }
-        public ActionResult DashBoard(int? boPhan, string phanXuong, int? thietBi, int? loaiDefect, string nguoiPhatHien, string nguoiKhacPhuc, int? trangThai, DateTime? tuNgay, DateTime? denNgay)
+        public ActionResult DashBoard(int? boPhan, string phanXuong,  int? loaiDefect, string nguoiPhatHien, string nguoiKhacPhuc, int? trangThai, DateTime? tuNgay, DateTime? denNgay)
         {
-            var model = new DefectHandlingDao().DashBoard(boPhan, phanXuong, thietBi, loaiDefect, nguoiPhatHien, nguoiKhacPhuc, trangThai, tuNgay, denNgay);
-            var chart = new DefectHandlingDao().GetDefectCountByEmployee(boPhan, phanXuong, thietBi, loaiDefect, nguoiPhatHien, nguoiKhacPhuc, trangThai, tuNgay, denNgay);
+            var model = new DefectHandlingDao().DashBoard(boPhan, phanXuong, loaiDefect, nguoiPhatHien, nguoiKhacPhuc, trangThai, tuNgay, denNgay);
+            var chart = new DefectHandlingDao().GetDefectCountByEmployee(boPhan, phanXuong, loaiDefect, nguoiPhatHien, nguoiKhacPhuc, trangThai, tuNgay, denNgay);
             ViewBag.Labels = Newtonsoft.Json.JsonConvert.SerializeObject(chart.Select(x => x.Label).ToList());
             ViewBag.Values = Newtonsoft.Json.JsonConvert.SerializeObject(chart.Select(x => x.Value).ToList());
             return View(model);
         }
-        public ActionResult Searching(string searching,int? boPhan, string phanXuong, int? thietBi, int? loaiDefect, string nguoiPhatHien, string nguoiKhacPhuc, int? trangThai, DateTime? tuNgay, DateTime? denNgay, int page = 1)
+        public ActionResult Searching(string searching,int? boPhan, string phanXuong, int? loaiDefect, string nguoiPhatHien, string nguoiKhacPhuc, int? trangThai, DateTime? tuNgay, DateTime? denNgay, int page = 1)
         {
-            var model = new DefectHandlingDao().GetIndexSearching(searching,boPhan, phanXuong, thietBi, loaiDefect, nguoiPhatHien, nguoiKhacPhuc, trangThai, tuNgay, denNgay, page, 20);
+            var model = new DefectHandlingDao().GetIndexSearching(searching,boPhan, phanXuong,  loaiDefect, nguoiPhatHien, nguoiKhacPhuc, trangThai, tuNgay, denNgay, page, 20);
             ViewBag.department = new PersonalGroupDao().ListAllBP();
             ViewBag.emp = new PersonalDao().ListUserOnline();
             ViewBag.device = new DefectHandlingDao().ListNameDevice();
@@ -76,13 +80,13 @@ namespace PTE01.Controllers
             ViewBag.searching = searching;
             ViewBag.boPhan = boPhan;
             ViewBag.phanXuong = phanXuong;
-            ViewBag.thietBi = thietBi;
+       
             ViewBag.loaiDefect = loaiDefect;
             ViewBag.nguoiPhatHien = nguoiPhatHien;
             ViewBag.nguoiKhacPhuc = nguoiKhacPhuc;
             ViewBag.trangThai = trangThai;
-            ViewBag.tuNgay = tuNgay?.ToString("yyyy-MM-dd");
-            ViewBag.denNgay = denNgay?.ToString("yyyy-MM-dd");
+            ViewBag.tuNgay = tuNgay?.ToString("yyyy-MM-dd HH:mm");
+            ViewBag.denNgay = denNgay?.ToString("yyyy-MM-dd HH:mm");
 
             ViewBag.HasDateFilter = tuNgay.HasValue && denNgay.HasValue;
             return View(model);

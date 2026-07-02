@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -49,7 +49,7 @@ namespace PTE01.Controllers
             model = new DocumentCoreOfficialDao().ViewListPage2(idgroup, searchString, page, pageSize);
             foreach (var item in model)
             {
-                item.ItemName = new ItemDao().GetName(item.ItemID);
+                if (string.IsNullOrEmpty(item.ItemName)) item.ItemName = new ItemDao().GetName(item.ItemID);
                 long idsftp = 0;
                 try { idsftp = Convert.ToInt64(item.LinkFile); } catch { }
                 item.TypeFile = new SFTPDao().GetTypeFile(idsftp);
@@ -107,6 +107,22 @@ namespace PTE01.Controllers
             ViewBag.Year = year;
             return View(model);
         }
+        public ActionResult IndexItemGroup(long idgroup, string itemid)
+        {
+            Session["CurrentLink"] = HttpContext.Request.Url.AbsoluteUri;
+            IEnumerable<DocumentCoreOfficialIndex> model = new DocumentCoreOfficialDao().ViewListGroupItem(itemid, idgroup);
+            foreach (var item in model)
+            {
+                if (string.IsNullOrEmpty(item.ItemName)) item.ItemName = new ItemDao().GetName(item.ItemID);
+                long idsftp = 0;
+                try { idsftp = Convert.ToInt64(item.LinkFile); } catch { }
+                item.TypeFile = new SFTPDao().GetTypeFile(idsftp);
+            }
+            ViewBag.itemid = itemid;
+            ViewBag.idgroup = idgroup;
+            ViewBag.model = model;
+            return View();
+        }
         public ActionResult IndexItem(string itemid)
         {
             Session["CurrentLink"] = HttpContext.Request.Url.AbsoluteUri;
@@ -122,8 +138,9 @@ namespace PTE01.Controllers
                 }
             }
             ViewBag.infoBOM = infoBOM;
-            var itemSimilars1 = new ItemSimilarDao().GetItemSimilar(itemid);
-            ViewBag.Similar1 = itemSimilars1;
+            var itemSimilars = new ItemSimilarDao().GetGroups(itemid);
+            ViewBag.SimilarList = itemSimilars;
+            ViewBag.Similar1 = itemSimilars.FirstOrDefault(); 
 
             try
             {
@@ -205,31 +222,6 @@ namespace PTE01.Controllers
                 });
             }
 
-        }
-        public ActionResult IndexItemGroup(long idgroup, string itemid)
-        {
-            Session["CurrentLink"] = HttpContext.Request.Url.AbsoluteUri;
-            var similarItem = new ItemSimilarDao().GetItemMain(itemid);
-            IEnumerable<DocumentCoreOfficialIndex> model = null;
-            if (similarItem != null)
-            {
-                model = new DocumentCoreOfficialDao().ViewListGroupItem(similarItem.ItemID1, idgroup);
-            }
-            else
-            {
-                model = new DocumentCoreOfficialDao().ViewListGroupItem(itemid, idgroup);
-            }
-            foreach (var item in model)
-            {
-                item.ItemName = new ItemDao().GetName(item.ItemID);
-                long idsftp = 0;
-                try { idsftp = Convert.ToInt64(item.LinkFile); } catch { }
-                item.TypeFile = new SFTPDao().GetTypeFile(idsftp);
-            }
-            ViewBag.itemid = itemid;
-            ViewBag.idgroup = idgroup;
-            ViewBag.model = model;
-            return View();
         }
         public ActionResult DashBoard()
         {
@@ -434,7 +426,22 @@ namespace PTE01.Controllers
                     Text = x.Name,
                     Selected = x.ID == docCore.ItemID
                 }).ToList();
-                return View();
+                var model = new DocumentCoreOfficial
+                {
+                    CoreID = idcore,
+                    PromulgateDate = DateTime.Now,
+                    ExpriedDate = DateTime.Now.AddYears(2),
+                    ReasonType = docCore.ReasonType,
+                    GroupID = docCore.GroupID,
+                    ItemID = docCore.ItemID,
+                    DocCode = docCore.DocCode,
+                    Description = docCore.Description,
+                    Tag = docCore.Tag,    
+                    Version = docCore.Version,
+                    LinkFileOrigin = "YES",
+                   
+                };
+                return View(model);
             }
             else
             {
@@ -577,7 +584,7 @@ namespace PTE01.Controllers
             bool check = new PermissionDao().CheckPermissionPRO("ManageDocumentCoreOfficial", session.UserName);
             if(check){
                 var model = new DocumentCoreOfficialDao().ReverseFile(id);
-                TempData["Message"] = "1:Thao tác thánh công";
+                TempData["Message"] = "1:Thao tác thành công";
             }
             else
             {
@@ -595,7 +602,7 @@ namespace PTE01.Controllers
                 var model = new DocumentCoreOfficialDao().Delete(linkFile, id);
                 if (model)
                 {
-                    TempData["Message"] = "1:Thao tác thánh công";
+                    TempData["Message"] = "1:Thao tác thành công";
                 }
                 else
                 {

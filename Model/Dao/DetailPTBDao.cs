@@ -1,4 +1,4 @@
-﻿using Model.EF;
+using Model.EF;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using PagedList;
 using Model.View;
+using System.Runtime.Remoting.Contexts;
 
 namespace Model.Dao
 {
@@ -23,6 +24,20 @@ namespace Model.Dao
             db.DetailPTBs.Add(item);
             db.SaveChanges();
             return item.ID;
+        }
+        public void UpdateNameUnit(string itemID, string itemName, string itemUM)
+        {
+            try
+            {
+                var listitem = db.DetailPTBs.Where(x =>x.ItemID == itemID).ToList();
+                foreach (var i in listitem)
+                {
+                    i.MaterialName = itemName;
+                    i.Unit = itemUM;
+                }
+                db.SaveChanges();
+            }
+            catch{ }
         }
         public DetailPTB ViewDetail(long id, int stt)
         {
@@ -137,20 +152,20 @@ namespace Model.Dao
             }
 
         }
-        //public bool UpdateCost(long id, int No, string linktype, string cost1, string cost2, string costSP)
-        //{
-        //    try
-        //    {
-        //        var cate = db.DetailPTBs.Find(id, No);
-        //        cate.LinkType1 = linktype;
-        //        cate.ID01 = cost1;
-        //        cate.ID02 = cost2;
-        //        cate.IDSP = costSP;
-        //        db.SaveChanges();
-        //        return true;
-        //    }
-        //    catch{  return false;}
-        //}
+        public bool UpdateCost(long id, int No, string linktype, string cost1, string cost2, string costSP)
+        {
+            try
+            {
+                var cate = db.DetailPTBs.Find(id, No);
+                cate.LinkType1 = linktype;
+                cate.ID01 = cost1;
+                cate.ID02 = cost2;
+                cate.IDSP = costSP;
+                db.SaveChanges();
+                return true;
+            }
+            catch{  return false;}
+        }
         public string GetItemID(long id, int No)
         {
             try
@@ -197,9 +212,34 @@ namespace Model.Dao
                     cate.LimitedDate = deadline;      
                     cate.Note = note;
                     db.SaveChanges();
-                }               
+                }
             }
             catch{}
+        }
+        public void UpdateCreater(long id, int No, DateTime? deadline, string note, decimal? price)
+        {
+            try
+            {
+                var cate = db.DetailPTBs.Find(id, No);
+                if (cate.Approve1 == false)
+                {
+                    cate.LimitedDate = deadline;
+                    cate.Note = note;
+                }
+                cate.EstimatePrice = price;
+                db.SaveChanges();
+            }
+            catch { }
+        }
+        public void UpdateEstimate(long id, int No,decimal? price)
+        {
+            try
+            {
+                var cate = db.DetailPTBs.Find(id, No);
+                cate.EstimatePrice = price;
+                db.SaveChanges();
+            }
+            catch { }
         }
 
 
@@ -330,261 +370,44 @@ namespace Model.Dao
             temp.CreateBy = con2.CreateBy;
             return temp;
         }
-        //public Report7 GetPrice(string mavt, int thang, int nam)
-        //{
-        //    Report7 temp = new Report7();
-        //    temp.Name = mavt;
-        //    temp.Name2 = "T" + thang;
-        //    try
-        //    {
-        //        temp.Value1 = Convert.ToDouble(db.DetailPTBs.Where(x => x.ItemID == mavt && x.ExpectedDate.Value.Month == thang && x.ExpectedDate.Value.Year == nam).FirstOrDefault().Price.Value);
-
-        //    }
-        //    catch
-        //    {
-        //        temp.Value1 = 0;
-        //    }
-
-        //    return temp;
-        //}
-        //public Report7 GetPrice(string mavt, int nam)
-        //{
-        //    Report7 temp = new Report7();
-        //    temp.Name = mavt;
-        //    temp.Name2 = nam.ToString();
-        //    try
-        //    {
-        //        temp.Value1 = Convert.ToDouble(db.DetailPTBs.Where(x => x.ItemID == mavt && x.ExpectedDate.Value.Year == nam).OrderByDescending(x => x.ID).FirstOrDefault().Price.Value);
-
-        //    }
-        //    catch
-        //    {
-        //        temp.Value1 = 0;
-        //    }
-
-        //    return temp;
-        //}
-        public IEnumerable<ProposalToBuyView4> ViewListPO1(string searchString, int page, int pageSize)
+      
+        //Thêm
+        /// <summary>
+        /// Lấy danh sách yêu cầu mua hàng (PR) của dự án, liên kết với đơn mua hàng (PO) qua ItemID
+        /// </summary>
+        public IEnumerable<DetailPTBProject> ViewListProject(string idPro, int pageIndex = 1, int pageSize = 1000)
         {
-
-            var model = (from a in db.DetailPTBs
-                         join b in db.Vendors
-                             on a.VendorID equals b.ID
-                         join c in db.ProposalToBuys
-                         on a.ID equals c.ID
-                         where c.BOSSApproval == true
-                         orderby a.VendorID descending
-                         select new ProposalToBuyView4
-                         {
-                             ID = a.ID,
-                             No = a.No,
-                             CreateBy = c.CreateBy,
-                             ExpectedDate = a.ExpectedDate,
-                             LimitedDate = c.LimitedDate,
-                             MaterialID = a.ItemID,
-                             MaterialName = a.MaterialName,
-                             Note = a.Note,
-                             Price = a.Price,
-                             Quantity = a.Quantity,
-                             Unit = a.Unit,
-                             VendorID = a.VendorID,
-                             VendorName = b.Name,
-                         });
-            if (!string.IsNullOrEmpty(searchString))
-            {
-                model = model.Where(x => x.CreateBy.Contains(searchString) || x.MaterialID.Contains(searchString) || x.MaterialName.Contains(searchString) || x.VendorName.Contains(searchString));
-            }
-            return model.ToPagedList(page, pageSize);
-
-        }
-        public IEnumerable<PRViewStatus2> Report2(string manv, string ngay1, string ngay2)
-        {
-            var model = (from de in db.DetailPTBs
-                         join p in db.ProposalToBuys
-                          on de.ID equals p.ID
-                         where p.Status == true &&p.BOSSApproval==true
-                         orderby p.CreateDate descending
-                         select new PRViewStatus2
-                         {
-                             PRApprove=p.BOSSApproval,
-                             PRCreateBy=p.CreateBy,
-                             PRCreateDate=p.CreateDate,
-                             PRID=de.ID,
-                             PRLine=de.No,
-                             QtyPR=de.Quantity,
-                             ItemID=de.ItemID,
-                             ItemName=de.MaterialName,
-                             UM=de.Unit,
-                         });
-
-            if (manv != null && manv != "")
-            {
-                model = model.Where(x => x.PRCreateBy == manv);
-            }
-            if (ngay1 != null && ngay1 != "null" && ngay1 != "")
-            {
-                DateTime temp = Convert.ToDateTime(ngay1);
-                model = model.Where(x => x.PRCreateDate >= temp);
-            }
-            if (ngay2 != null && ngay2 != "null" && ngay2 != "")
-            {
-                DateTime temp = Convert.ToDateTime(ngay2);
-                model = model.Where(x => x.PRCreateDate <= temp);
-            }
-
-            return model.ToList();
-
-        }
-        public IEnumerable<PRViewStatus2> CheckStatus(long id)
-        {
-            var model = (from de in db.DetailPTBs
-                         join p in db.ProposalToBuys
-                          on de.ID equals p.ID
-                         where p.ID==id
-                         select new PRViewStatus2
-                         {
-                             PRApprove = p.BOSSApproval,
-                             PRCreateBy = p.CreateBy,
-                             PRCreateDate = p.CreateDate,
-                             PRID = de.ID,
-                             PRLine = de.No,
-                             QtyPR = de.Quantity,
-                             ItemID = de.ItemID,
-                             ItemName = de.MaterialName,
-                             UM = de.Unit,
-                             PRDeadline=p.LimitedDate,
-                         });
-            return model.ToList();
-
-        }
-        public IEnumerable<PRViewStatus2> CheckStatus(DateTime ngay1, DateTime ngay2)
-        {
-            var model = (from de in db.DetailPTBs
-                         join p in db.ProposalToBuys
-                          on de.ID equals p.ID
-                         where p.CreateDate>= ngay1 && p.CreateDate <=ngay2 && p.Status==true && p.BOSSApproval1==true
-                         select new PRViewStatus2
-                         {
-                             PRApprove = p.BOSSApproval,
-                             PRCreateBy = p.CreateBy,
-                             PRCreateDate = p.CreateDate,
-                             PRID = de.ID,
-                             PRLine = de.No,
-                             QtyPR = de.Quantity,
-                             ItemID = de.ItemID,
-                             ItemName = de.MaterialName,
-                             UM = de.Unit,
-                             PRDeadline = p.LimitedDate,
-                         });
-            return model.ToList();
-        }
-        public IEnumerable<PRViewStatus2> CheckStatus(string nvmh,DateTime ngay1, DateTime ngay2)
-        {
-            if (nvmh == "all")
-            {
-                var model = (from de in db.DetailPTBs
-                             join p in db.ProposalToBuys
-                              on de.ID equals p.ID
-                             where p.CreateDate >= ngay1 && p.CreateDate <= ngay2 && p.Status == true && p.BOSSApproval1 == true
-                             select new PRViewStatus2
-                             {
-                                 PRApprove = p.BOSSApproval,
-                                 PRCreateBy = p.CreateBy,
-                                 PRCreateDate = p.CreateDate,
-                                 PRID = de.ID,
-                                 PRLine = de.No,
-                                 QtyPR = de.Quantity,
-                                 ItemID = de.ItemID,
-                                 ItemName = de.MaterialName,
-                                 UM = de.Unit,
-                                 PRDeadline = p.LimitedDate,
-                                 nvMHPIC=p.PurName,
-                             });
-                return model.ToList();
-            }
-            else
-            {
-                if(nvmh== "null") { nvmh = null; }
-                var model = (from de in db.DetailPTBs
-                             join p in db.ProposalToBuys
-                              on de.ID equals p.ID
-                             where p.CreateDate >= ngay1 && p.CreateDate <= ngay2 && p.Status == true && p.BOSSApproval1 == true && p.PurName==nvmh
-                             select new PRViewStatus2
-                             {
-                                 PRApprove = p.BOSSApproval,
-                                 PRCreateBy = p.CreateBy,
-                                 PRCreateDate = p.CreateDate,
-                                 PRID = de.ID,
-                                 PRLine = de.No,
-                                 QtyPR = de.Quantity,
-                                 ItemID = de.ItemID,
-                                 ItemName = de.MaterialName,
-                                 UM = de.Unit,
-                                 PRDeadline = p.LimitedDate,
-                                 nvMHPIC = p.PurName,
-                             });
-                return model.ToList();
-            }
-        }
-        public IEnumerable<DetailPTBProject> ViewListProject(string idPro)
-        {
-
-            var model = (from a in db.DetailPTBs
-                         join c in db.ProposalToBuys
-                         on a.ID equals c.ID
-                         where a.LinkType1=="P" && a.ID01== idPro
+            // Sử dụng AsNoTracking() để tối ưu hóa đọc dữ liệu
+            var model = (from a in db.DetailPTBs.AsNoTracking()
+                         join c in db.ProposalToBuys.AsNoTracking() on a.ID equals c.ID
+                         // Thực hiện LEFT JOIN với DetailPO qua PRID và ItemID để lấy thông tin đơn mua hàng
+                         join po in db.DetailPOs.AsNoTracking() on new { PRID = a.ID, ItemID = a.ItemID } equals new { PRID = po.PRID, ItemID = po.ItemID } into poGroup
+                         from po in poGroup.DefaultIfEmpty()
+                         where a.LinkType1 == "P" && a.ID01 == idPro
                          orderby c.CreateDate descending
                          select new DetailPTBProject
                          {
                              ID = a.ID,
                              CreateBy = c.CreateBy,
-                             MaterialCode= a.ItemID,
+                             MaterialCode = a.ItemID,
                              MaterialName = a.MaterialName,
                              Note = a.Note,
                              Price = a.Price,
                              Quantity = a.Quantity,
                              Unit = a.Unit,
-                             CreateDate=c.CreateDate,
-                             NvMH=a.NvMH,
-                             Approve1=a.Approve1,
-                             Approve1D=a.Approve1D,
-                             Approve1N=a.Approve1N
+                             CreateDate = c.CreateDate,
+                             NvMH = a.NvMH,
+                             Approve1 = a.Approve1,
+                             Approve1D = a.Approve1D,
+                             Approve1N = a.Approve1N,
+                             POID = po != null ? po.ID : (long?)null,
+                             POLine = po != null ? po.No : (int?)null,
+                             EstimatePrice = a.EstimatePrice,
+                             PricePO = po != null ? po.ItemPrice : (decimal?)null
                          });
-            return model.ToList();
+            // Áp dụng phân trang (Paging) phía Server để tối ưu hiệu năng
+            return model.Skip((pageIndex - 1) * pageSize).Take(pageSize).ToList();
         }
-        //public IEnumerable<DetailPTB3> ViewListPrice1(string searchString, int page, int pageSize)
-        //{
-
-        //    var model = (from a in db.DetailPTBs
-        //                 join c in db.ProposalToBuys
-        //                 on a.ID equals c.ID
-        //                 where c.Status == true && a.Price > 0 && a.Approve1 == false
-        //                 orderby c.CreateDate
-        //                 select new DetailPTB3
-        //                 {
-        //                     ID = a.ID,
-        //                     No = a.No,
-        //                     MaterialName = a.MaterialName,
-        //                     Note = a.Note,
-        //                     Price = a.Price,
-        //                     Quantity = a.Quantity,
-        //                     Unit = a.Unit,
-        //                     VendorID = a.VendorID,
-        //                     ItemID = a.ItemID,
-        //                     NoteMH = a.NoteMH,
-        //                     NvMH = a.NvMH,
-        //                     Reason = c.Reason,
-        //                     Status = c.Status,
-        //                     CreateBy = c.CreateBy,
-        //                     CreateDate = c.CreateDate,
-        //                 });
-        //    if (!string.IsNullOrEmpty(searchString))
-        //    {
-        //        model = model.Where(x => x.CreateBy.Contains(searchString) || x.Reason.Contains(searchString) || x.NvMH.Contains(searchString) || x.MaterialName.Contains(searchString));
-        //    }
-
-        //    return model.ToPagedList(page, pageSize);
-
-        //}
+     
     }
 }

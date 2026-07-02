@@ -1,0 +1,444 @@
+﻿@model List<Model.EF.ProjectReportVM>
+@using System.Text.Json
+@{
+    ViewBag.Title = "ReportKD2";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    //List<Model.EF.ProjectReportVM> projects = ViewBag.model;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Báo cáo 2 – Tiến độ dự án</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="~/CSS/ProjectReportKD2.css" rel="stylesheet" />
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <!-- Main -->
+    <main class="main">
+        <!-- Topbar -->
+        <div class="topbar">
+            <div class="topbar-left">
+                <span class="topbar-breadcrumb">Báo cáo</span>
+                <span class="topbar-sep"> / </span>
+                <span class="topbar-title">Tiến độ dự án</span>
+            </div>
+        </div>
+        <!-- Content -->
+        <div class="content">
+
+            <!-- Summary -->
+            <div class="summary-grid" id="summary"></div>
+
+            <!-- Filter bar -->
+            <div class="filterbar">
+                <div class="search-wrap">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+                    <input type="text" id="search" placeholder="Tìm kiếm dự án, khách hàng, project lead…" oninput="render()" />
+                </div>
+                <div class="filter-group">
+                    <label>Trạng thái</label>
+                    <select id="fStatus" onchange="render()">
+                        <option value="">Tất cả</option>
+                        <option value="On Track">On Track</option>
+                        <option value="At Risk">At Risk</option>
+                        <option value="Delayed">Delayed</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Khách hàng</label>
+                    <select id="fCustomer" onchange="render()"></select>
+                </div>
+                <div class="filter-group">
+                    <label>Sắp xếp</label>
+                    <select id="fSort" onchange="render()">
+                        <option value="sop">SOP sớm nhất</option>
+                        <option value="kickoff">Kick-off mới nhất</option>
+                        <option value="name">Tên A–Z</option>
+                        <option value="status">Trạng thái</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="table-wrap">
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Dự án</th>
+                                <th>Khách hàng</th>
+                                <th>Project Lead</th>
+                                <th class="center">Khuôn</th>
+                                <th class="center">Part</th>
+                                <th>Kick-off</th>
+                                <th>DFM/CAE</th>
+                                <th>Hoàn thành khuôn</th>
+                                <th>Ép mẫu T0</th>
+                                <th>SOP</th>
+                                <th>Tiến độ</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody"></tbody>
+                    </table>
+                </div>
+                <div class="pagination-bar">
+                    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                        <div class="pagination-info" id="count-info">Đang hiển thị 0 dự án</div>
+                        <div class="legend">
+                            <div class="leg"><div class="leg-dot" style="background:var(--green)"></div> On Track</div>
+                            <div class="leg"><div class="leg-dot" style="background:var(--amber)"></div> At Risk</div>
+                            <div class="leg"><div class="leg-dot" style="background:var(--red)"></div> Delayed</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+                        <div class="page-size-wrap">
+                            <label>Hiển thị</label>
+                            <select id="pageSize" onchange="changePageSize()">
+                                <option value="5">5</option>
+                                <option value="10" selected>10</option>
+                                <option value="20">20</option>
+                                <option value="50">50</option>
+                            </select>
+                            <span>/ trang</span>
+                        </div>
+                        <div class="pagination-controls" id="pagination"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+
+        const mappedProjects = @Html.Raw(JsonSerializer.Serialize(Model));
+
+        function formatDate(d) {
+            if (!d) return "";
+            return new Date(d).toISOString().split("T")[0];
+        }
+
+        const projects = mappedProjects.map(p => ({
+            code: p.ID,
+            name: p.ProjectName,
+            customer: p.Customer,
+            lead: p.ProjectLead,
+            khuon: p.MoldCount,
+            part: p.PartCount,
+            kickoff: formatDate(p.KickOff),
+            dfm: formatDate(p.DFMCAE),
+            hoanThanh: formatDate(p.CompleteMold),
+            ep: formatDate(p.T0),
+            sop: formatDate(p.SOP),
+            status: p.ProgressStatus
+        }));
+
+        //console.log(mappedProjects);
+        //console.log(projects);
+
+        //const projects = [
+        //    { code: 'ACB666888', name: 'Khuôn nhựa vỏ TV', customer: 'SHARP', lead: 'Phạm Thị Thanh Hương', khuon: 6, part: 8, kickoff: '2026-04-16', dfm: '2026-04-05', hoanThanh: '2026-06-07', ep: '2026-06-09', sop: '2026-07-09', status: 'On Track', progress: 62 },
+        //    { code: 'ACB555421', name: 'Khung máy lạnh A2', customer: 'SAMSUNG', lead: 'Nguyễn Văn Minh', khuon: 4, part: 5, kickoff: '2026-03-01', dfm: '2026-02-20', hoanThanh: '2026-05-15', ep: '2026-05-20', sop: '2026-06-10', status: 'At Risk', progress: 78 },
+        //    { code: 'ACB771009', name: 'Vỏ điều khiển từ xa', customer: 'SONY', lead: 'Lê Thị Hoa', khuon: 3, part: 4, kickoff: '2026-02-10', dfm: '2026-02-01', hoanThanh: '2026-04-01', ep: '2026-04-05', sop: '2026-05-01', status: 'Delayed', progress: 90 },
+        //    { code: 'ACB882345', name: 'Nắp pin remote', customer: 'PANASONIC', lead: 'Trần Minh Đức', khuon: 2, part: 3, kickoff: '2026-04-20', dfm: '2026-04-10', hoanThanh: '2026-06-20', ep: '2026-06-25', sop: '2026-07-15', status: 'On Track', progress: 35 },
+        //    { code: 'ACB993210', name: 'Khung màn hình tablet', customer: 'SHARP', lead: 'Phạm Thị Thanh Hương', khuon: 5, part: 7, kickoff: '2026-05-05', dfm: '2026-04-25', hoanThanh: '2026-07-10', ep: '2026-07-15', sop: '2026-08-10', status: 'At Risk', progress: 20 },
+        //    { code: 'ACB110034', name: 'Vỏ ngoài máy giặt', customer: 'LG', lead: 'Hoàng Thị Mai', khuon: 8, part: 12, kickoff: '2026-01-15', dfm: '2026-01-05', hoanThanh: '2026-03-20', ep: '2026-03-25', sop: '2026-04-15', status: 'On Track', progress: 100 },
+        //    { code: 'ACB220187', name: 'Khung lọc không khí', customer: 'DAIKIN', lead: 'Vũ Minh Tuấn', khuon: 3, part: 5, kickoff: '2026-03-10', dfm: '2026-03-01', hoanThanh: '2026-05-25', ep: '2026-05-30', sop: '2026-06-25', status: 'Delayed', progress: 55 },
+        //];
+
+        const statusMeta = {
+            'On Track': { cls: 'on-track', color: 'var(--green)' },
+            'At Risk': { cls: 'at-risk', color: 'var(--amber)' },
+            'Delayed': { cls: 'delayed', color: 'var(--red)' },
+        };
+
+        function fmt(d) {
+            if (!d) return '—';
+            const [y, m, day] = d.split('-');
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            return `${day}-${months[+m - 1]}-${y.slice(2)}`;
+        }
+       
+
+        function buildSummary() {
+            const total = projects.length;
+            const onTrack = projects.filter(p => p.status === 'On Track').length;
+            const atRisk = projects.filter(p => p.status === 'At Risk').length;
+            const delayed = projects.filter(p => p.status === 'Delayed').length;
+
+            document.getElementById('summary').innerHTML = `
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#e8eef5;">
+            <svg fill="none" stroke="${'var(--accent)'}" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          <div class="stat-num">${total}</div>
+          <div class="stat-label">Tổng dự án</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--green-bg);">
+            <svg fill="none" stroke="var(--green)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div class="stat-num" style="color:var(--green)">${onTrack}</div>
+          <div class="stat-label">On Track</div>
+          <div class="stat-delta" style="color:var(--green)">${Math.round(onTrack / total * 100)}% dự án</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--amber-bg);">
+            <svg fill="none" stroke="var(--amber)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div class="stat-num" style="color:var(--amber)">${atRisk}</div>
+          <div class="stat-label">At Risk</div>
+          <div class="stat-delta" style="color:var(--amber)">${Math.round(atRisk / total * 100)}% dự án</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--red-bg);">
+            <svg fill="none" stroke="var(--red)" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+          </div>
+          <div class="stat-num" style="color:var(--red)">${delayed}</div>
+          <div class="stat-label">Delayed</div>
+          <div class="stat-delta" style="color:var(--red)">${Math.round(delayed / total * 100)}% dự án</div>
+        </div>
+      `;
+        }
+
+        function buildCustomerFilter() {
+            const sel = document.getElementById('fCustomer');
+            const customers = [...new Set(projects.map(p => p.customer))].sort();
+            sel.innerHTML = '<option value="">Tất cả khách hàng</option>';
+            customers.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; sel.appendChild(o); });
+        }
+
+        function getMilestones(p) {
+            const now = new Date('2026-05-06');
+            const steps = [
+                { label: 'Kick-off', date: p.kickoff },
+                { label: 'DFM/CAE', date: p.dfm },
+                { label: 'Hoàn thành khuôn', date: p.hoanThanh },
+                { label: 'Ép mẫu T0', date: p.ep },
+                { label: 'SOP', date: p.sop },
+            ];
+            return steps.map(s => {
+                const d = new Date(s.date);
+                let state = d < now ? 'done' : 'pending';
+                if (p.status === 'Delayed' && d >= now) state = 'late';
+                if (p.status === 'At Risk' && d >= now) state = 'warning';
+                return { ...s, state };
+            });
+        }
+
+        function milestoneHtml(p) {
+            const ms = getMilestones(p);
+            return ms.map((m, i) => `
+        <span title="${m.label}: ${fmt(m.date)}" class="ms">
+          <span class="ms-dot ${m.state}"></span>
+          ${i < ms.length - 1 ? `<span class="ms-line ${m.state === 'done' ? 'done' : ''}"></span>` : ''}
+        </span>
+      `).join('');
+        }
+
+        function progColor(p) {
+            if (p.status === 'On Track') return 'var(--green)';
+            if (p.status === 'At Risk') return 'var(--amber)';
+            return 'var(--red)';
+        }
+
+        let currentPage = 1;
+        let filteredData = [];
+
+        function getPageSize() { return parseInt(document.getElementById('pageSize').value); }
+
+        function changePageSize() { currentPage = 1; renderTable(); }
+
+        function render() {
+            const q = document.getElementById('search').value.toLowerCase();
+            const fs = document.getElementById('fStatus').value;
+            const fc = document.getElementById('fCustomer').value;
+            const sort = document.getElementById('fSort').value;
+            function safe(v) {
+                return (v ?? "").toString().toLowerCase();
+            }
+            filteredData = projects.filter(p => {
+                const matchQ = !q || [p.name, p.customer, p.lead, p.code]
+                    .some(v => safe(v).includes(q));
+
+                return matchQ
+                    && (!fs || p.status === fs)
+                    && (!fc || p.customer === fc);
+            });
+
+            if (sort === 'sop') filteredData.sort((a, b) => a.sop.localeCompare(b.sop));
+            else if (sort === 'kickoff') filteredData.sort((a, b) => b.kickoff.localeCompare(a.kickoff));
+            else if (sort === 'name') filteredData.sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+            else if (sort === 'status') {
+                const order = { 'Delayed': 0, 'At Risk': 1, 'On Track': 2 };
+                filteredData.sort((a, b) => order[a.status] - order[b.status]);
+            }
+
+            currentPage = 1;
+            renderTable();
+        }
+
+        function renderTable() {
+            const pageSize = getPageSize();
+            const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const start = (currentPage - 1) * pageSize;
+            const pageData = filteredData.slice(start, start + pageSize);
+
+            const tbody = document.getElementById('tbody');
+
+            const from = filteredData.length === 0 ? 0 : start + 1;
+            const to = Math.min(start + pageSize, filteredData.length);
+            document.getElementById('count-info').textContent =
+                filteredData.length === 0
+                    ? 'Không có dự án nào'
+                    : `Hiển thị ${from}–${to} / ${filteredData.length} dự án`;
+
+            if (!pageData.length) {
+                tbody.innerHTML = `<tr><td colspan="12"><div class="empty">
+          <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <div>Không tìm thấy dự án phù hợp</div>
+        </div></td></tr>`;
+                renderPagination(0, 1);
+                return;
+            }
+
+            tbody.innerHTML = pageData.map((p, i) => `
+        <tr style="animation-delay:${i * 0.04}s" onclick="openDetail(${p.code})">
+          <td>
+            <div class="proj-name-cell">
+              <div class="name">${p.name}</div>
+              <div class="code">${p.code}</div>
+            </div>
+          </td>
+          <td><span class="customer-badge">${p.customer}</span></td>
+          <td>
+            <div class="lead-cell">
+              <span>${p.lead}</span>
+            </div>
+          </td>
+          <td class="center num-cell">${p.khuon}</td>
+          <td class="center num-cell">${p.part}</td>
+          <td class="date-cell">${fmt(p.kickoff)}</td>
+          <td class="date-cell">${fmt(p.dfm)}</td>
+          <td class="date-cell">${fmt(p.hoanThanh)}</td>
+          <td class="date-cell">${fmt(p.ep)}</td>
+          <td class="date-cell">${fmt(p.sop)}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="milestones">${milestoneHtml(p)}</div>
+            </div>
+            
+          </td>
+          <td>
+            <span class="status ${statusMeta[p.status].cls}">
+              <span class="status-dot"></span>${p.status}
+            </span>
+          </td>
+        </tr>
+      `).join('');
+
+            renderPagination(filteredData.length, totalPages);
+        }
+
+        function renderPagination(total, totalPages) {
+            const el = document.getElementById('pagination');
+            if (total === 0) { el.innerHTML = ''; return; }
+
+            const prevIcon = `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>`;
+            const nextIcon = `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>`;
+
+            let pages = [];
+
+            if (totalPages <= 7) {
+                for (let i = 1; i <= totalPages; i++) pages.push(i);
+            } else {
+                pages.push(1);
+                if (currentPage > 3) pages.push('...');
+                const start = Math.max(2, currentPage - 1);
+                const end = Math.min(totalPages - 1, currentPage + 1);
+                for (let i = start; i <= end; i++) pages.push(i);
+                if (currentPage < totalPages - 2) pages.push('...');
+                pages.push(totalPages);
+            }
+
+            el.innerHTML = `
+        <button class="page-btn" onclick="goPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>${prevIcon}</button>
+        ${pages.map(p => p === '...'
+                ? `<span style="padding:0 4px;color:var(--text3);font-size:13px;">…</span>`
+                : `<button class="page-btn${p === currentPage ? ' active' : ''}" onclick="goPage(${p})">${p}</button>`
+            ).join('')}
+        <button class="page-btn" onclick="goPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>${nextIcon}</button>
+      `;
+        }
+
+        function goPage(p) {
+            const pageSize = getPageSize();
+            const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
+            if (p < 1 || p > totalPages) return;
+            currentPage = p;
+            renderTable();
+            document.querySelector('.table-wrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function openDetail(code) {
+            const p = projects.find(x => x.code === code);
+            if (!p) return;
+            document.getElementById('m-name').textContent = p.name;
+            document.getElementById('m-code').textContent = p.code;
+            document.getElementById('m-customer').textContent = p.customer;
+            document.getElementById('m-lead').textContent = p.lead;
+            document.getElementById('m-khuon').textContent = p.khuon;
+            document.getElementById('m-part').textContent = p.part;
+            document.getElementById('m-compare').textContent = p.status === 'On Track' ? 'Đúng tiến độ' : p.status === 'At Risk' ? 'Có nguy cơ trễ' : 'Trễ so với kế hoạch';
+
+            const sm = statusMeta[p.status];
+            document.getElementById('m-status').innerHTML = `<span class="status ${sm.cls}"><span class="status-dot"></span>${p.status}</span>`;
+
+            const milestones = getMilestones(p);
+            document.getElementById('m-timeline').innerHTML = milestones.map((m, i) => {
+                const dotColor = m.state === 'done' ? 'var(--green)' : m.state === 'late' ? 'var(--red)' : m.state === 'warning' ? 'var(--amber)' : '#ccc';
+                return `<div class="tl-item">
+          <div class="tl-left">
+            <div class="tl-dot" style="background:${dotColor};"></div>
+            ${i < milestones.length - 1 ? '<div class="tl-line"></div>' : ''}
+          </div>
+          <div class="tl-content">
+            <div class="tl-name">${m.label}</div>
+            <div class="tl-date">${fmt(m.date)}</div>
+          </div>
+        </div>`;
+            }).join('');
+
+            document.getElementById('modal').classList.add('open');
+        }
+
+        function closeModal(e) { if (e.target.id === 'modal') closeModalDirect(); }
+        function closeModalDirect() { document.getElementById('modal').classList.remove('open'); }
+
+        function openAddModal() { alert('Chức năng thêm dự án – có thể tích hợp form tại đây.'); }
+
+        function exportCSV() {
+            const headers = ['Mã dự án', 'Tên dự án', 'Khách hàng', 'Project Lead', 'Số khuôn', 'Số part', 'Kick-off', 'DFM/CAE', 'Hoàn thành khuôn', 'Ép mẫu T0', 'SOP', 'Trạng thái'];
+            const rows = projects.map(p => [p.code, p.name, p.customer, p.lead, p.khuon, p.part, fmt(p.kickoff), fmt(p.dfm), fmt(p.hoanThanh), fmt(p.ep), fmt(p.sop), p.status]);
+            const csv = [headers, ...rows].map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+            const a = document.createElement('a');
+            a.href = 'data:text/csv;charset=utf-8,\uFEFF' + encodeURIComponent(csv);
+            a.download = 'bao_cao_tien_do.csv';
+            a.click();
+        }
+
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalDirect(); });
+
+        buildSummary();
+        buildCustomerFilter();
+        render();</script>
+</body>
+</html>
+

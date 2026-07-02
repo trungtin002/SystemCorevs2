@@ -1,0 +1,133 @@
+﻿@model Model.EF.Document
+
+@{
+    ViewBag.Title = "Thêm Tài Liệu Đào Tạo";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+
+@section jsFooter
+{
+    <script>
+        $(function () {
+            $('.select2').select2();
+        });
+    </script>
+}
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+
+<div class="container-fluid pt-3">
+    <div class="card card-primary card-outline shadow-sm">
+        <div class="card-header bg-light py-3">
+            <h3 class="card-title text-primary font-weight-bold">
+                <i class="fa fa-graduation-cap mr-2"></i> Thêm Mới Tài Liệu Đào Tạo
+            </h3>
+        </div>
+        
+        @using (Html.BeginForm("CreateTraining", "Document", FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+            @Html.HiddenFor(model => model.CateID)
+
+            <div class="card-body">
+                <!-- Cảnh báo / Thông báo nhóm tài liệu mặc định -->
+                <div class="alert alert-info bg-light-blue border-0 shadow-sm mb-4" style="border-left: 4px solid #007bff !important;">
+                    <i class="fa fa-info-circle mr-2 text-primary"></i> 
+                    Tài liệu này sẽ tự động được phân loại vào nhóm: <strong>Đào tạo nội bộ</strong>.
+                </div>
+
+                <div class="row">
+                    <!-- Tên tài liệu -->
+                    <div class="col-md-8 mb-3">
+                        <label class="font-weight-bold text-secondary">Tên tài liệu <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fa fa-file-text-o"></i></span>
+                            </div>
+                            @Html.TextBoxFor(model => model.Name, new { @class = "form-control", @placeholder = "Nhập tên tài liệu đào tạo...", @required = "required" })
+                        </div>
+                    </div>
+
+                    <!-- Nhóm tài liệu (Read-only) -->
+                    <div class="col-md-4 mb-3">
+                        <label class="font-weight-bold text-secondary">Nhóm tài liệu</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fa fa-folder-open-o"></i></span>
+                            </div>
+                            <input type="text" class="form-control" value="Đào tạo nội bộ" readonly style="background-color: #e9ecef; font-weight: bold; color: #495057;" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- File đính kèm -->
+                    <div class="col-md-6 mb-3">
+                        <label class="font-weight-bold text-secondary">File đính kèm</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fa fa-paperclip"></i></span>
+                            </div>
+                            <input type="file" id="fileUpload" name="fileUpload" class="form-control" />
+                        </div>
+                    </div>
+
+                    <!-- Link Video -->
+                    <div class="col-md-6 mb-3">
+                        <label class="font-weight-bold text-secondary">Link Video đào tạo</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fa fa-video-camera"></i></span>
+                            </div>
+                            @Html.TextBoxFor(model => model.Link2, new { @class = "form-control", @placeholder = "Nhập link video bài học (YouTube, Drive, v.v.)..." })
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Từ khóa -->
+                    <div class="col-md-12 mb-3">
+                        <label class="font-weight-bold text-secondary">Từ khóa tìm kiếm</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fa fa-tags"></i></span>
+                            </div>
+                            @Html.TextBoxFor(model => model.Keyword, new { @class = "form-control", @placeholder = "Nhập các từ khóa cách nhau bởi dấu phẩy..." })
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Ghi chú -->
+                    <div class="col-md-12 mb-4">
+                        <label class="font-weight-bold text-secondary">Ghi chú / Mô tả nội dung</label>
+                        @Html.TextAreaFor(model => model.Description, new { @class = "form-control", @rows = "4", @placeholder = "Nhập ghi chú hoặc tóm tắt nội dung tài liệu đào tạo..." })
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="row bg-light p-3 rounded mb-2">
+                    <!-- Người tạo -->
+                    <div class="col-md-6 mb-2 mb-md-0">
+                        <span class="text-muted"><i class="fa fa-user mr-1"></i> Người tạo:</span>
+                        <strong class="text-dark ml-1">@Model.CreateBy</strong>
+                    </div>
+                    <!-- Ngày tạo -->
+                    <div class="col-md-6 text-md-right">
+                        <span class="text-muted"><i class="fa fa-calendar mr-1"></i> Ngày tạo:</span>
+                        <strong class="text-dark ml-1">@Model.CreateDate.ToString("dd/MM/yyyy HH:mm")</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer bg-transparent border-top-0 d-flex justify-content-between pb-4">
+                <button type="submit" class="form-control btn btn-primary px-4 shadow-sm" onclick="openNav()">
+                    <i class="fa fa-save mr-1"></i> Lưu tài liệu
+                </button>
+            </div>
+        }
+    </div>
+</div>

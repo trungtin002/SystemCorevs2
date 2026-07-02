@@ -1,0 +1,104 @@
+﻿@model Model.EF.ExamSet
+@{
+    ViewBag.Title = "Edit";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    var ListQ = (List<Model.EF.ExamQuestion>)ViewBag.ListQ;
+    var ListA = (List<Model.EF.ExamAnswer>)ViewBag.ListA;
+
+    int sodem = 0;
+}
+
+@section jsFooter
+{
+    <script src="/Assets/plugin/ckfinder/ckfinder.js"></script>
+
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<script src="~/Scripts/Exam.js"></script>
+<link href="~/Assets/dist/css/mystyle.css" rel="stylesheet" />
+<style>
+    .row {
+        padding-top: 0;
+    }
+</style>
+<input type="hidden" value="@Model.ID" id="ID" />
+
+
+
+<div class="row" style="background: #d8dbdd;">
+    <div class="col-12 listquest">
+        @foreach (var q in ListQ)
+        {
+            { sodem = sodem + 1; }
+            <div class="card" id="SQ_@q.ID" style="margin-top: 15px;">
+                <div class="card-header">
+                    <h3 class="card-title" style="font-weight: bold; color: #E91E63;">CÂU HỎI SỐ @sodem</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn" style="float: left; background: #03A9F4;" onclick="NewAnswer(@q.ID)">Thêm đáp án <i class="fa fa-plus-circle"></i></button>
+                        <button type="button" class="btn" style="float: left; background: #f57d74;" onclick="Del(@q.ID)">Xóa câu hỏi <i class="fa fa-trash"></i></button>                       
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row" id="Ques_@q.ID">
+                        <div class="col-8">
+                            <div class="row">
+                                <label>Nội dung Câu hỏi</label>
+                                <input class="form-control question" value="@q.Name" type="text" id="Q_@q.ID" placeholder="Câu hỏi" onchange="UpdateNameQ(@q.ID)" />
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="row">
+                                <div class="col-4">
+                                    <label>Điểm</label>
+                                    <input class="form-control" type="number" min="1" id="P_@q.ID" value="@q.Point" style="font-weight: bold; background: #8fd7f7" onchange="UpdatePointQ(@q.ID)" />
+                                    <input type="number" id="L_@q.ID" value="1" style="display:none" />
+                                </div>
+                                <div class="col-8">
+                                    <label>Hình ảnh </label> <br />
+                                    <div class="input-group mb-3">
+                                        <input type="text" id="I_@q.ID" class="form-control" value="@q.Img"  onchange="UpdateImageQ(@q.ID)"/>
+                                        <div class="input-group-prepend" onclick="UploadCKfinder(@q.ID)">
+                                            <span class="input-group-text"><i class="fa fa-upload"></i></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 ">
+                            <div class="row listanw_@q.ID">
+                                @foreach (var A in ListA.Where(x => x.IDQuestion == q.ID))
+                                {
+                                    string idA = q.ID + "_" + A.ID;
+                                    <div class="col-6 CountA_@q.ID" id="Ans_@idA">
+                                        <div class="input-group">
+                                            <input id="A_@idA" type="text" class="form-control answer" value="@A.Desciption" placeholder="Đáp án" style="background: #b9f5bb;" onchange="UpdateNameA(@A.ID,@q.ID)" />
+                                            <div class="input-group-prepend">
+                                                <div class="input-group-text">
+                                                    @if (A.Correct == 1)
+                                                    {
+                                                        <input type="checkbox" id="C_@idA" checked style="width: 30px; height: 30px;" onchange="UpdateCorrectA(@A.ID,@q.ID)">}
+                                                    else
+                                                    { <input type="checkbox" id="C_@idA" style="width: 30px; height: 30px;" onchange="UpdateCorrectA(@A.ID,@q.ID)">}
+                                                </div>
+                                                <div class="input-group-text"><i class="fa fa-trash" style="color: red; font-size: 30px;" onclick="DelA(@q.ID,@A.ID)"></i></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+    </div>
+    <div class="col-12">
+        <div class="row">
+            <div class="col-12">
+                <button type="button" class="btn" style="width: 100%; font-size: 24px; background: #03A9F4;" onclick="NewQuestion()">THÊM CÂU HỎI <i class="fa fa-plus-circle"></i></button>
+            </div>            
+        </div>
+    </div>
+</div>

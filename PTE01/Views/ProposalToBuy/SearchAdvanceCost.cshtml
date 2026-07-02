@@ -1,0 +1,349 @@
+﻿@model List<Model.View.ProposalToBuyView5>
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    DateTime homnay = DateTime.Now;
+    string ngaythangnam = "ReportMH" + DateTime.Now.ToUniversalTime();
+    string listUser = "tatca";
+
+    List<Model.View.Dropdownlist2> cItemProject = ViewBag.cItemProject;
+    List<Model.EF.CostElement> cElement = ViewBag.cElement;
+    Model.View.Dropdownlist2 cCenter1 = ViewBag.cCenter1;
+    List<Model.View.Dropdownlist2> cCenter2 = ViewBag.cCenter2;
+    List<Model.View.Dropdownlist5> cProject1 = ViewBag.cProject1;
+    List<Model.View.Dropdownlist5> cProject2 = ViewBag.cProject2;
+    List<Model.View.Dropdownlist2> cUser = ViewBag.cUser;
+
+    List<SelectListItem> listItem = new List<SelectListItem>();
+    listItem.Add(new SelectListItem
+    {
+        Text = "chưa chọn",
+        Value = "",
+    });
+    foreach (var item in cItemProject)
+    {
+        listItem.Add(new SelectListItem
+        {
+            Text = item.ID + " - " + item.Name,
+            Value = item.ID,
+        });
+    }
+
+    foreach (var item in cUser)
+    {
+        listUser = listUser + "," + item.ID;
+    }
+    List<SelectListItem> listCU = new List<SelectListItem>();
+    listCU.Add(new SelectListItem
+    {
+        Text = "chưa chọn",
+        Value = "",
+    });
+    foreach (var item in cUser)
+    {
+        listCU.Add(new SelectListItem
+        {
+            Text = item.Name,
+            Value = item.ID,
+        });
+    }
+
+    List<SelectListItem> listCE = new List<SelectListItem>();
+    listCE.Add(new SelectListItem
+    {
+        Text = "chưa chọn",
+        Value = "",
+    });
+    foreach (var item in cElement)
+    {
+        listCE.Add(new SelectListItem
+        {
+            Text = item.Name + " - " + item.ID,
+            Value = item.ID,
+        });
+    }
+    List<SelectListItem> listCC = new List<SelectListItem>();
+    listCC.Add(new SelectListItem
+    {
+        Text = "chưa chọn",
+        Value = "",
+    });
+    listCC.Add(new SelectListItem
+    {
+        Text = "(C)" + cCenter1.Name + " - " + cCenter1.ID,
+        Value = cCenter1.ID,
+    });
+
+    foreach (var item in cCenter2)
+    {
+        listCC.Add(new SelectListItem
+        {
+            Text = "(C)" + item.Name + " - " + item.ID,
+            Value = item.ID,
+        });
+    }
+
+    foreach (var item in cProject1)
+    {
+        listCC.Add(new SelectListItem
+        {
+            Text = "(P)" + item.Name + " - " + item.ID,
+            Value = item.ID.ToString(),
+        });
+    }
+    foreach (var item in cProject2)
+    {
+        listCC.Add(new SelectListItem
+        {
+            Text = "(P)" + item.Name + " - " + item.ID,
+            Value = item.ID.ToString(),
+        });
+    }
+    List<SelectListItem> listType = new List<SelectListItem>();
+
+    listType.Add(new SelectListItem
+    {
+        Text = "Cost Center",
+        Value = "C",
+    });
+    listType.Add(new SelectListItem
+    {
+        Text = "Project",
+        Value = "P",
+    });
+}
+
+@section jsFooter
+{
+
+    <script src="/Assets/theme3/plugins/timepicker/bootstrap-timepicker.min.js"></script>
+    <script>
+        $(function () {
+            $("#ngay1").datepicker();
+            $("#ngay2").datepicker();
+            $('input[type="checkbox"].flat-green, input[type="radio"].flat-green').iCheck({
+                checkboxClass: 'icheckbox_flat-green',
+                radioClass: 'iradio_flat-green'
+            })
+            $('.select2').select2()
+           
+        })
+    </script>
+
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<div class="card card-primary">
+    <div class="card-header">
+        <h3 class="card-title">Tìm kiếm nâng cao</h3>
+        
+    </div>
+
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="callout callout-info">
+                    <label class="control-label" style="color: #FF5722;">Người tạo</label><br>
+                    @*<input type="text" class="form-control" id="nguoitao" name="nguoitao" />*@
+                    @Html.DropDownList("nguoitao", listCU, new { @class = "form-control select2" })
+                    <label class="control-label" style="color: #FF5722;">Mã vật tư</label><br>
+                    <input type="text" class="form-control" id="mavt" name="mavt" placeholder="Mã vật tư A0000...." />
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="callout callout-info">
+                    <span style="display:none"> @Html.DropDownList("loaic", listType, new { @class = "form-control" })</span>
+                    <label class="control-label" style="color: #FF5722;">Cost Center / Project</label><br>
+                    @Html.DropDownList("cost1", listCC, new { @class = "form-control select2" })
+                    <label class="control-label" style="color: #FF5722;">Danh mục chi Phí</label><br>
+                    @Html.DropDownList("cost2", listCE, new { @class = "form-control select2" })
+                    <label class="control-label" style="color: #FF5722;">Cost Product</label><br>
+                    @Html.DropDownList("costsp", listItem, new { @class = "form-control select2" })
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="callout callout-info">
+                    <label class="control-label" style="color: #FF5722;">Ngày tạo phiếu</label>
+                    <div class="bootstrap-timepicker">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <label>Từ:</label><input type="text" id="ngay1" name="ngay1" class="time1 form-control" readonly="readonly" value="@DateTime.Now.AddDays(-7).ToShortDateString()"><br>
+                                <div class="input-group-append">
+                                    <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bootstrap-timepicker">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <label>Đến:</label> <input type="text" id="ngay2" name="ngay2" class="time1 form-control" readonly="readonly"><br>
+                                <div class="input-group-append">
+                                    <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12 text-center">
+                <div class="form-group">
+                    <a class="btn btn-primary" id="inbaocao">Tìm kiếm</a>
+                </div>
+            </div>
+        </div>
+        <script src="~/Scripts/jquery-1.9.1.min.js"></script>
+        <script>
+            $(document).ready(function () {
+                var nguoitao = $("#nguoitao").val();
+                var mavt = $("#mavt").val();
+                var loaic = $("#loaic").val();
+                var cost1 = $("#cost1").val();
+                var cost2 = $("#cost2").val();
+                var costsp = $("#costsp").val();
+                var ngay1 = $('#ngay1').val();
+                var ngay2 = $('#ngay2').val();
+                $('#inbaocao').attr("href", '/ProposalToBuy/SearchAdvanceCost?nguoitao=' + nguoitao + '&mavt=' + mavt + '&loaic=' + loaic + '&cost1=' + cost1 + '&cost2=' + cost2 + '&costsp=' + costsp + '&ngay1=' + ngay1 + '&ngay2=' + ngay2);
+
+                $("#inbaocao").focus(function () {
+                    var nguoitao = $("#nguoitao").val();
+                    var mavt = $("#mavt").val();
+                    var loaic = $("#loaic").val();
+                    var cost1 = $("#cost1").val();
+                    var cost2 = $("#cost2").val();
+                    var costsp = $("#costsp").val();
+                    var ngay1 = $('#ngay1').val();
+                    var ngay2 = $('#ngay2').val();
+                    $('#inbaocao').attr("href", '/ProposalToBuy/SearchAdvanceCost?nguoitao=' + nguoitao + '&mavt=' + mavt + '&loaic=' + loaic + '&cost1=' + cost1 + '&cost2=' + cost2 + '&costsp=' + costsp + '&ngay1=' + ngay1 + '&ngay2=' + ngay2);                  
+                });
+                $('#cost1').change(function () {
+                    var typeC = $('#cost1').find(":selected").text().substring(1,2);
+                    document.getElementById('loaic').value = typeC;
+                });
+               
+            });
+
+        </script>
+    </div>
+    <div class="card-footer">
+
+    </div>
+
+</div>
+
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Kết quả</h3>
+                <div class="card-tools">
+                    <div class="btn-group" style="height:40px">
+                        <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-toggle="dropdown">
+                            Tool
+                        </button>
+                        <div class="dropdown-menu float-right" role="menu">
+                            <span class="dropdown-item" onclick="exportTableToExcel('inputdata', '@ngaythangnam')">Export to Excel</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="card-body">
+                @if (Model != null)
+                {
+                    <script>
+                        function exportTableToExcel(tableID, filename) {
+                            var downloadLink;
+                            var dataType = 'application/vnd.ms-excel';
+                            var tableSelect = document.getElementById(tableID);
+                            var tableHTML = tableSelect.outerHTML.replace(/ /g, '%20');
+                            filename = filename ? filename + '.xls' : 'excel_data.xls';
+                            downloadLink = document.createElement("a");
+                            document.body.appendChild(downloadLink);
+                            if (navigator.msSaveOrOpenBlob) {
+                                var blob = new Blob(['\ufeff', tableHTML], {
+                                    type: dataType
+                                });
+                                navigator.msSaveOrOpenBlob(blob, filename);
+                            } else {
+                                downloadLink.href = 'data:' + dataType + ', ' + tableHTML;
+                                downloadLink.download = filename;
+                                downloadLink.click();
+                            }
+                        }
+                    </script>
+               
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="inputdata">
+                            <thead>
+                                <tr>
+                                    <th>Số phiếu</th>
+                                    <th>STT</th>
+                                    <th>Mã vật tư</th>
+                                    <th>Tên vật tư</th>
+                                    <th>Ghi chú</th>
+                                    <th>Số lượng</th>
+                                    <th>DVT</th>
+                                    <th>Người tạo</th>
+                                    <th>Ngày tạo</th>
+                                    <th>Giá</th>
+                                    <th>Loại Cost</th>
+                                    <th>Center / Project</th>
+                                    <th>Cost Element</th>
+                                    <th>Cost Product</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+
+                                    <tr id="row_@item.ID">
+                                        <td>@item.ID</td>
+                                        <td>@item.No</td>
+                                        <td>@item.MaterialID</td>
+                                        <td>@item.MaterialName</td>
+                                        <td>@item.Note</td>
+                                        <td>@item.Quantity</td>
+                                        <td>@item.Unit</td>
+                                        <td>@item.CreateBy</td>
+                                        <td>@item.CreateDate.ToString("dd/MM/yyyy")</td>
+                                        <td>@if (item.Price != null)
+                                        {<span>@item.Price</span>}
+                                    else
+                                    {<span>0 giá</span>}</td>
+                                        <td>@item.TypeC</td>
+                                        <td>@item.Cost1</td>
+                                        <td>@item.Cost2</td>
+                                        <td>@item.CostSP</td>
+                                    </tr>
+                                }
+
+
+                            </tbody>
+                        </table>
+                     
+
+                    </div>
+                }
+                else
+                {
+                    <span>chưa có kết quả nào</span>
+                }
+            </div>
+            <div class="card-footer clearfix">
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+

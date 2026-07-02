@@ -1,0 +1,225 @@
+@model Model.EF.SoftwareRequest
+
+@{
+    ViewBag.Title = "Chỉnh sửa Yêu cầu Phần mềm";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    var creator = ViewBag.Creator as Model.EF.Personal;
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+@section jsFooter{
+<script>
+        $(document).ready(function () {
+            $('.select2').select2();
+          
+        });
+    </script>
+}
+ 
+<style>
+    :root {
+        --font-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    .req-edit-container {
+        margin: 0 auto;
+        padding: clamp(14px, 3vw, 24px) clamp(12px, 3vw, 28px) 40px;
+        max-width: 800px;
+        font-family: var(--font-base);
+    }
+
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #475569;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 500;
+        margin-bottom: 20px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1.5px solid #e2e6f0;
+        background: #fff;
+        transition: all .2s;
+    }
+
+    .back-btn:hover {
+        border-color: #bfdbfe;
+        color: #2563eb;
+        background: #eff6ff;
+    }
+
+    .form-card {
+        background: #fff;
+        border: 1.5px solid #e2e6f0;
+        border-radius: 14px;
+        box-shadow: 0 4px 12px rgba(0,0,0,.04);
+        padding: 28px;
+        animation: fadeInUp .4s ease both;
+    }
+
+    .form-card-title {
+        font-size: 18px;
+        font-weight: 800;
+        color: #0f172a;
+        margin: 0 0 4px 0;
+    }
+
+    .form-card-subtitle {
+        font-size: 13px;
+        color: #94a3b8;
+        margin-bottom: 24px;
+        border-bottom: 1.5px solid #f1f5f9;
+        padding-bottom: 16px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .form-label span {
+        color: #dc2626;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 10px 14px;
+        font-size: 13.5px;
+        border: 1.5px solid #e2e6f0;
+        border-radius: 8px;
+        outline: none;
+        transition: all .2s;
+        box-sizing: border-box;
+    }
+
+    .form-control:focus {
+        border-color: #bfdbfe;
+        box-shadow: 0 0 0 3px rgba(37,99,235,.08);
+    }
+
+    .btn-submit {
+        width: 100%;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 700;
+        color: #fff;
+        background: #2563eb;
+        border: none;
+        cursor: pointer;
+        transition: all .2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .btn-submit:hover {
+        background: #1d4ed8;
+        box-shadow: 0 4px 12px rgba(37,99,235,.2);
+    }
+
+    .info-box {
+        background: #f8fafc;
+        border: 1.5px solid #e2e6f0;
+        border-radius: 10px;
+        padding: 14px;
+        margin-bottom: 20px;
+        font-size: 13px;
+        color: #475569;
+    }
+
+    .info-box strong {
+        color: #0f172a;
+    }
+
+    @@keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<div class="req-edit-container">
+    <a href="/SoftwareRequest/Details/@Model.ID" class="back-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
+        Quay lại chi tiết
+    </a>
+
+    <div class="form-card">
+        <h1 class="form-card-title">Chỉnh sửa Yêu cầu Phần mềm</h1>
+        <div class="form-card-subtitle">Cập nhật nội dung và gửi lại yêu cầu phê duyệt cho Trưởng bộ phận</div>
+
+        @if (creator != null)
+        {
+            <div class="info-box">
+                <div>👤 Người đề xuất: <strong>@creator.Name</strong> (Mã NV: @creator.ID)</div>
+                <div style="margin-top: 4px;">🏢 Sau khi gửi, yêu cầu sẽ quay trở về <strong>Bước 2: Chờ Trưởng bộ phận duyệt</strong> và các thông tin duyệt cũ sẽ được xóa đi.</div>
+            </div>
+        }
+
+        @using (Html.BeginForm("Edit", "SoftwareRequest", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(model => model.ID)
+
+            <div class="form-group">
+                <label class="form-label">Tên yêu cầu phát triển phần mềm <span>*</span></label>
+                <input type="text" name="Title" value="@Model.Title" class="form-control" placeholder="Ví dụ: Bổ sung tính năng phân quyền theo khu vực..." required />
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Lý do phát triển / Mô tả chi tiết vấn đề <span>*</span></label>
+                <textarea name="Reason" class="form-control" rows="4" placeholder="Nhập lý do hoặc vấn đề hiện tại cần giải quyết..." required>@Model.Reason</textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Số tiền tiết kiệm dự kiến (nếu có - VNĐ)</label>
+                <input type="number" name="SaveMoney" value="@Model.SaveMoney" class="form-control" min="0" step="1000" placeholder="Ví dụ: 10000000" />
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Mô tả chi tiết cách tính chi phí tiết kiệm</label>
+                <textarea name="DescriptionSave" class="form-control" rows="3" placeholder="Cách thức tối ưu hóa chi phí hoặc gia tăng hiệu suất từ phần mềm mới...">@Model.DescriptionSave</textarea>
+            </div>
+
+            <div class="form-group" style="display: flex; align-items: center; gap: 8px;">
+                <input type="checkbox" id="HasDecision" name="HasDecision" value="true" @(Model.HasDecision == true ? "checked" : "") style="width: auto; height: 16px; margin: 0;" />
+                <label for="HasDecision" class="form-label" style="margin-bottom: 0; cursor: pointer;">Có Quyết định (QĐ) không?</label>
+            </div>
+
+            <div class="form-group" id="decision-no-group" style="display: @(Model.HasDecision == true ? "block" : "none");">
+                <label class="form-label">Số Quyết định (QĐ) <span>*</span></label>
+                <input type="text" name="DecisionNo" id="DecisionNo" value="@Model.DecisionNo" class="form-control" placeholder="Nhập số quyết định..." @(Model.HasDecision == true ? "required" : "") />
+            </div>
+
+            <script type="text/javascript">
+                $(document).ready(function() {
+                    $('#HasDecision').change(function() {
+                        if(this.checked) {
+                            $('#decision-no-group').slideDown();
+                            $('#DecisionNo').prop('required', true);
+                        } else {
+                            $('#decision-no-group').slideUp();
+                            $('#DecisionNo').val('').prop('required', false);
+                        }
+                    });
+                });
+            </script>
+
+            <button type="submit" class="btn-submit">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Cập nhật & Gửi lại yêu cầu duyệt
+            </button>
+        }
+    </div>
+</div>

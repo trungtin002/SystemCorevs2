@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="..\packages\EntityFramework.6.5.0\build\build\net6.0\EntityFramework.props" Condition="Exists('..\packages\EntityFramework.6.5.0\build\build\net6.0\EntityFramework.props')" />
   <Import Project="..\packages\EntityFramework.6.5.0\build\build\EntityFramework.props" Condition="Exists('..\packages\EntityFramework.6.5.0\build\build\EntityFramework.props')" />
@@ -110,7 +110,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Code\AuthorizeAttribute.cs" />
-    <Compile Include="Code\CallExec.cs" />
+    <Compile Include="Code\APIERP.cs" />
     <Compile Include="Code\CommonConstants.cs" />
     <Compile Include="Code\DropDownSys.cs" />
     <Compile Include="Code\Encryptor.cs" />
@@ -123,6 +123,12 @@
     <Compile Include="Code\UserLogin.cs" />
     <Compile Include="Code\UserSession.cs" />
     <Compile Include="Code\WriteLog.cs" />
+    <Compile Include="Dao\AssetItemDao.cs" />
+    <Compile Include="Dao\AssetMoveDao.cs" />
+    <Compile Include="Dao\AssetsDao.cs" />
+    <Compile Include="Dao\AssetComponerDao.cs" />
+    <Compile Include="Dao\CategoryDocumentDao.cs" />
+    <Compile Include="Dao\CRMProjectWBSDao.cs" />
     <Compile Include="Dao\BOMApproveDao.cs" />
     <Compile Include="Dao\BOMItemDao.cs" />
     <Compile Include="Dao\BOMItemDetailDao.cs" />
@@ -136,6 +142,15 @@
     <Compile Include="Dao\CRMCustomerNDADao.cs" />
     <Compile Include="Dao\DefectHandlingDao.cs" />
     <Compile Include="Dao\DetailPTBDao.cs" />
+    <Compile Include="Dao\DocumentDao.cs" />
+    <Compile Include="Dao\DocumentPersonalDao.cs" />
+    <Compile Include="Dao\DocumentPositionDao.cs" />
+    <Compile Include="Dao\ExamAchievementDao.cs" />
+    <Compile Include="Dao\ExamActionDao.cs" />
+    <Compile Include="Dao\ExamAnswerDao.cs" />
+    <Compile Include="Dao\ExamDao.cs" />
+    <Compile Include="Dao\ExamQuestionDao.cs" />
+    <Compile Include="Dao\ExamSetDao.cs" />
     <Compile Include="Dao\FactoryMapsDao.cs" />
     <Compile Include="Dao\CommentAllDao.cs" />
     <Compile Include="Dao\ContractSignDao.cs" />
@@ -153,6 +168,8 @@
     <Compile Include="Dao\DocumentCoreOfficialItemDao.cs" />
     <Compile Include="Dao\FactoryDao.cs" />
     <Compile Include="Dao\FixRequestDao.cs" />
+    <Compile Include="Dao\HDLDDao.cs" />
+    <Compile Include="Dao\HDLDTypeDao.cs" />
     <Compile Include="Dao\ItemImageDao.cs" />
     <Compile Include="Dao\ItemGroupDao.cs" />
     <Compile Include="Dao\InfoComDao.cs" />
@@ -169,6 +186,7 @@
     <Compile Include="Dao\M4MCheckDao.cs" />
     <Compile Include="Dao\M4MProposeDao.cs" />
     <Compile Include="Dao\M4MQuestionDao.cs" />
+    <Compile Include="Dao\M4MRequest3LotDao.cs" />
     <Compile Include="Dao\M4MRequestDao.cs" />
     <Compile Include="Dao\MapDeviceDao.cs" />
     <Compile Include="Dao\MaterialUsedDao.cs" />
@@ -185,6 +203,7 @@
     <Compile Include="Dao\PInOutCustomerDao.cs" />
     <Compile Include="Dao\PInOutDao.cs" />
     <Compile Include="Dao\PositionDao.cs" />
+    <Compile Include="Dao\TrainingExamPlanDao.cs" />
     <Compile Include="Dao\ProjectDao.cs" />
     <Compile Include="Dao\ProjectFileDao.cs" />
     <Compile Include="Dao\ProjectMemberDao.cs" />
@@ -197,8 +216,27 @@
     <Compile Include="Dao\TicketITDao.cs" />
     <Compile Include="Dao\TodoListDao.cs" />
     <Compile Include="Dao\UserDao.cs" />
+    <Compile Include="Dao\SoftwareRequestDao.cs" />
     <Compile Include="Dao\wc_mstDao.cs" />
     <Compile Include="Dao\WorkCenterDao.cs" />
+    <Compile Include="EFBioTime\AttAttSchedule.cs" />
+    <Compile Include="EFBioTime\AttDepartmentSchedule.cs" />
+    <Compile Include="EFBioTime\AttEmployee.cs" />
+    <Compile Include="EFBioTime\AttendanceRecords.cs" />
+    <Compile Include="EFBioTime\Employee.cs" />
+    <Compile Include="EFBioTime\Employee1.cs" />
+    <Compile Include="EFBioTime\EmpolyeeSchedule.cs" />
+    <Compile Include="EFBioTime\GroupSchedule.cs" />
+    <Compile Include="EFBioTime\Iclock_transaction.cs" />
+    <Compile Include="EFBioTime\OverTime.cs" />
+    <Compile Include="EFBioTime\OverTime1.cs" />
+    <Compile Include="EFBioTime\TemporarySchedule.cs" />
+    <Compile Include="EFBioTime\TimeInterval.cs" />
+    <Compile Include="EFBioTime\TimeKeeping.cs" />
+    <Compile Include="EF\Asset.cs" />
+    <Compile Include="EF\AssetComponer.cs" />
+    <Compile Include="EF\AssetItem.cs" />
+    <Compile Include="EF\AssetMove.cs" />
     <Compile Include="EF\BOMApprove.cs" />
     <Compile Include="EF\BOS.cs" />
     <Compile Include="EF\BOSAction.cs" />
@@ -214,6 +252,7 @@
     <Compile Include="EF\ContractSign.cs" />
     <Compile Include="EF\CRMCustomerNDA.cs" />
     <Compile Include="EF\CRMVisitCus.cs" />
+    <Compile Include="EF\CRMProjectWBS.cs" />
     <Compile Include="EF\DefectHandling.cs" />
     <Compile Include="EF\DetailPInOutCus.cs" />
     <Compile Include="EF\DocumentCoreOfficial.cs" />
@@ -226,6 +265,7 @@
     <Compile Include="EF\M4MPropose.cs" />
     <Compile Include="EF\M4MQuestion.cs" />
     <Compile Include="EF\M4MRequest.cs" />
+    <Compile Include="EF\M4MRequest3Lot.cs" />
     <Compile Include="EF\MapDevice.cs" />
     <Compile Include="EF\MoldAndProduct.cs" />
     <Compile Include="EF\MoldHisShot.cs" />
@@ -237,6 +277,7 @@
     <Compile Include="EF\PInOutCustomer.cs" />
     <Compile Include="EF\ProjectProduct.cs" />
     <Compile Include="EF\PTE_baocom.cs" />
+    <Compile Include="EF\SoftwareRequest.cs" />
     <Compile Include="EF\TimeSheet2.cs" />
     <Compile Include="EF\Visit.cs" />
     <Compile Include="EF\DetailCO.cs" />
@@ -413,6 +454,7 @@
     <Compile Include="EF\Education.cs" />
     <Compile Include="EF\FixRequest.cs" />
     <Compile Include="EF\HDLD.cs" />
+    <Compile Include="EF\HDLDType.cs" />
     <Compile Include="EF\Item.cs" />
     <Compile Include="EF\ItemPrice.cs" />
     <Compile Include="EF\JobDesc.cs" />
@@ -439,6 +481,7 @@
     <Compile Include="EF\TestQuestion.cs" />
     <Compile Include="EF\Training.cs" />
     <Compile Include="EF\TrainingPlan.cs" />
+    <Compile Include="EF\TrainingExamPlan.cs" />
     <Compile Include="EF\TrainingSubject.cs" />
     <Compile Include="EF\User.cs" />
     <Compile Include="EF\Vendor.cs" />
@@ -454,9 +497,14 @@
     <Compile Include="ERP\job_mst.cs" />
     <Compile Include="ERP\job_sch_mst.cs" />
     <Compile Include="ERP\wc_mst.cs" />
+    <Compile Include="GetDataBioTime\FileService.cs" />
+    <Compile Include="GetDataBioTime\GetDataBioTime.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="View\BaseView.cs" />
+    <Compile Include="View\DocumentView.cs" />
     <Compile Include="View\FixRequestView.cs" />
+    <Compile Include="View\HDLDDetail.cs" />
+    <Compile Include="View\HLDView1.cs" />
     <Compile Include="View\ItemIndexDoc.cs" />
     <Compile Include="View\ItemView.cs" />
     <Compile Include="View\PersonalView.cs" />
@@ -464,6 +512,7 @@
     <Compile Include="View\ProposalToBuyView.cs" />
     <Compile Include="View\TaskView.cs" />
     <Compile Include="View\UserView.cs" />
+    <Compile Include="View\TrainingExamPlanView.cs" />
   </ItemGroup>
   <ItemGroup>
     <WCFMetadata Include="Connected Services\" />
@@ -472,6 +521,8 @@
     <None Include="App.config" />
     <None Include="Model.csproj" />
     <None Include="packages.config" />
+    <Content Include="EF\Exam.js" />
+    <Content Include="EF\ExamAction.js" />
     <Content Include="tessdata\eng.traineddata" />
     <Content Include="tessdata\vie.traineddata" />
   </ItemGroup>

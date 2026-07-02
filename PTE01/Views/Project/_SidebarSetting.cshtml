@@ -1,8 +1,9 @@
-﻿@model Model.EF.Task
+@model Model.EF.Task
 @{
 
     var nguoitao = (bool)ViewBag.creater;
     var nguoithuchien = (bool)ViewBag.nguoithuchien;
+    var hasCrud = ViewBag.hasCrud != null ? (bool)ViewBag.hasCrud : false;
     var nguoinhan = new List<SelectListItem>();
     nguoinhan.Add(new SelectListItem
     {
@@ -69,9 +70,26 @@
         Text = "(3 điểm)Quan trọng và Cần gấp",
         Value = "3",
     });
+
+    // Quyền chỉnh sửa cho các trường của Owner (Đính kèm file, Ghi chú thực hiện, 4 checkbox)
+    bool canEditOwnerFields = hasCrud || nguoithuchien;
+
+    var refuseAttrs = new Dictionary<string, object> { { "class", "flat-red" } };
+    if (!canEditOwnerFields) { refuseAttrs.Add("disabled", "disabled"); }
+
+    var finishAttrs = new Dictionary<string, object> { { "class", "flat-green" } };
+    if (!canEditOwnerFields) { finishAttrs.Add("disabled", "disabled"); }
+
+    var pausedAttrs = new Dictionary<string, object> { { "class", "flat-red" } };
+    if (!canEditOwnerFields) { pausedAttrs.Add("disabled", "disabled"); }
+
+    var canceledAttrs = new Dictionary<string, object> { { "class", "flat-green" } };
+    if (!canEditOwnerFields) { canceledAttrs.Add("disabled", "disabled"); }
+
+    var imqualifiedAttrs = new Dictionary<string, object> { { "class", "form-control" } };
+    if (!hasCrud) { imqualifiedAttrs.Add("disabled", "disabled"); }
 }
 
-<script src="~/Scripts/jquery-3.4.1.min.js"></script>
 <link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
 
 <script src="/Assets/theme3/plugins/datepicker/js/bootstrap-datetimepicker.js"></script>
@@ -124,167 +142,201 @@
         $("body").removeClass("modal-open");
     }
 
+    $(document).ready(function () {
+        // Khởi tạo iCheck nếu chưa có
+        if (typeof $.fn.iCheck === 'function') {
+            $('input[type="checkbox"].flat-red, input[type="radio"].flat-red').iCheck({
+                checkboxClass: 'icheckbox_flat-red',
+                radioClass: 'iradio_flat-red'
+            });
+            $('input[type="checkbox"].flat-green, input[type="radio"].flat-green').iCheck({
+                checkboxClass: 'icheckbox_flat-green',
+                radioClass: 'iradio_flat-green'
+            });
+        }
+
+        // Xử lý để các checkbox trạng thái không được chọn cùng lúc
+        const statusCheckboxes = ['#Finish', '#Refuse', '#Paused', '#Canceled'];
+        
+        statusCheckboxes.forEach(selector => {
+            // Hỗ trợ cả checkbox thường (change) và iCheck (ifChecked)
+            $(selector).on('change ifChecked', function(event) {
+                // Nếu là sự kiện check (hoặc change thành checked)
+                const isChecked = (event.type === 'ifChecked') || (event.type === 'change' && this.checked);
+                
+                if (isChecked) {
+                    statusCheckboxes.forEach(s => {
+                        if (s !== selector) {
+                            if (typeof $.fn.iCheck === 'function') {
+                                $(s).iCheck('uncheck');
+                            }
+                            $(s).prop('checked', false);
+                        }
+                    });
+                }
+            });
+        });
+    });
+
 </script>
 
 <!-- Custom Tabs -->
 <div class="my-partial-scope" style="font-size:13px">
     <div class="card-body">
-        @using (Html.BeginForm("CompleteTask", "Project", FormMethod.Post, new { enctype = "multipart/form-data" }))
-        {
-            @Html.AntiForgeryToken()
-            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
-            <input type="hidden" value="@Model.ID" name="ID" />
-            <div class="row">
+       
+            <form id="formFinishTask" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                <input type="hidden" value="@Model.ID" name="ID" />
+                <div class="row">
 
-                <div class='col-md-12'>
-                    <label class="control-label">Đính kèm file</label>
-                    <div class='input-group'>
-
-
+                    <div class='col-md-12'>
+                        <label class="control-label">Đính kèm file</label>
                         <div class='input-group'>
-                            @if (Model.File2 != null)
-                            {
-                                <a href="@Url.Content(Model.File2)" style="cursor:pointer" class="form-control" target="_blank"><input class="form-control" name="fileName2" id="a1" readonly type="text" value="@Model.File2" style="background: #f9d7d4;" /></a>
-                            }
-                            else
-                            {
-                                <input class="form-control" id="a1" readonly name="fileName2" type="text" value="" style="background: #f9d7d4;" />
-                            }
-
-                            <div class=" input-group-append">
-                                <div class="input-group-text" style="padding:0">
-                                    <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
-                                        <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
-                                        <input type='file' id="files1" accept="application/pdf" name="fileName2">
-                                    </div>
-
-                                </div>
-                            </div>
-                        </div>
-
-                        <script>
-                            $(document).ready(function () {
-
-                                $("#files1").change(function () {
-
-                                    var data = new FormData();
-                                    var files = $("#files1").get(0).files;
-                                    for (i = 0; i < files.length; i++) {
-                                        data.append("files" + i, files[i]);
-                                    }
-
-                                    var namefile = files[0].name;
-                                    var typefile = namefile.split('.').pop();
-
-                                    document.getElementById("a1").value = namefile;
 
 
-
-                                });
-
-                            });
-                        </script>
-
-                    </div>
-
-                </div>
-
-                <div class="col-md-12" style="margin-bottom: 10px;">
-                    <div class="form-group">
-                        <label>Ghi chú thực hiện</label>
-                        <textarea name="note"
-                                  id="Note"
-                                  class="form-control"
-                                  rows="2">@Model.Note</textarea>
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="form-group">
-
-                        @Html.CheckBoxFor(model => model.Refuse, new { @class = "flat-red" })
-                        Từ chối
-
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="form-group">
-
-                        @Html.CheckBoxFor(model => model.Finish, new { @class = "flat-green" })
-                        Đã hoàn thành
-
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="form-group">
-
-                        @Html.CheckBoxFor(model => model.Paused, new { @class = "flat-red" })
-                        Tạm ngưng nhiệm vụ
-
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="form-group">
-
-                        @Html.CheckBoxFor(model => model.Canceled, new { @class = "flat-green" })
-                        Hủy nhiêm vụ
-
-                    </div>
-                </div>
-                @if (nguoitao)
-                {
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label>Ngày hoàn thành:<span style="font-size:12px; color:red; font-style:italic">(task creator)</span></label>
-                            <div style="display:flex">
-
-
-                                @if (@Model.FinishDate != null)
-                                {<input class="date form-control" type="text" id="FinishDate" name="FinishDate" readonly value="@Model.FinishDate.Value.ToString("MM/dd/yyyy HH:mm")" autocomplete="off">
+                            <div class='input-group'>
+                                @if (Model.File2 != null)
+                                {
+                                    <a href="@Url.Content(Model.File2)" style="cursor:pointer" class="form-control" target="_blank"><input class="form-control" name="fileName2" id="a1" readonly type="text" value="@Model.File2" style="background: #f9d7d4;" /></a>
                                 }
                                 else
-                                { <input class="date form-control" type="text" id="FinishDate" name="FinishDate" value="" readonly autocomplete="off">
+                                {
+                                    <input class="form-control" id="a1" readonly name="fileName2" type="text" value="" style="background: #f9d7d4;" />
                                 }
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+
+                                <div class=" input-group-append">
+                                    <div class="input-group-text" style="padding:0">
+                                        <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                            <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
+                                            <input type='file' id="files1" accept="application/pdf" name="fileName2" @(canEditOwnerFields ? "" : "disabled=\"disabled\"")>
+                                        </div>
+
+                                    </div>
                                 </div>
+                               
                             </div>
+
 
                         </div>
 
                     </div>
 
-                }
-                <div class='col-md-6 col-12'>
-                    <label class="control-label">Đánh giá kết quả<span style="font-size:12px; color:red; font-style:italic">(task creator)</span></label>
-                    @Html.DropDownListFor(model => model.Imqualified, danhgia, new { @class = "form-control", })
-                </div>
-                <div class="col-md-12">
-                    <div class="form-group">
-                        <label class="control-label col-md-12" style="font-weight:bold; font-style:italic; color:blue">Phụ thuộc (Nếu có)</label>
-                        <select class="form-control select2" onchange="dependTask(@Model.ID,this)" name="TaskCode">
-                            <option value="">--Chon phụ thuộc (nếu có)--</option>
-                            @foreach (var item in ViewBag.task)
-                            {
-                                <option value="@item.ID" @(Model.IDDep.ToString() == item.ID ? "selected" : "")>@item.Name</option>
-                            }
-                        </select>
+                    <div class="col-md-12" style="margin-bottom: 10px;">
+                        <div class="form-group">
+                            <label>Ghi chú thực hiện</label>
+                            <textarea name="note"
+                                      id="Note"
+                                      class="form-control"
+                                      rows="2"
+                                      @(canEditOwnerFields ? "" : "disabled=\"disabled\"")>@Model.Note</textarea>
+                        </div>
                     </div>
-                </div>
-                <div class="col-md-12" style="margin-bottom: 10px;">
-                    <div class="form-group">
-                        <label class="control-label col-md-12">Ghi chú đánh giá kết quả<span style="font-size:12px; color:red; font-style:italic">(task creator)</span></label>
-                        <textarea name="Review"
-                                  id="Note"
-                                  class="form-control"
-                                  rows="2">@Model.Review</textarea>
-                    </div>
-                </div>
-                <div class="col-md-12">
-                    <button type="submit" class="btn btn-success" style="width: 100%; font-size: 18px;">Lưu thông tin</button>
-                </div>
-            </div>
-        }
+                    <div class="col-md-6">
+                        <div class="form-group">
 
-    </div><!-- /.card-body -->
+                            @Html.CheckBoxFor(model => model.Refuse, refuseAttrs)
+                            Từ chối
+
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+
+                            @Html.CheckBoxFor(model => model.Finish, finishAttrs)
+                            Đã hoàn thành
+
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+
+                            @Html.CheckBoxFor(model => model.Paused, pausedAttrs)
+                            Tạm ngưng nhiệm vụ
+
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+
+                            @Html.CheckBoxFor(model => model.Canceled, canceledAttrs)
+                            Hủy nhiêm vụ
+
+                        </div>
+                    </div>
+                    @if (hasCrud || nguoitao)
+                    {
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Ngày hoàn thành:<span style="font-size:12px; color:red; font-style:italic">(task creator)</span></label>
+                                <div style="display:flex">
+
+
+                                    @if (@Model.FinishDate != null)
+                                    {<input class="date form-control" type="text" id="FinishDate" name="FinishDate" readonly value="@Model.FinishDate.Value.ToString("MM/dd/yyyy HH:mm")" autocomplete="off" @(hasCrud ? "" : "disabled=\"disabled\"")>
+                                    }
+                                    else
+                                    { <input class="date form-control" type="text" id="FinishDate" name="FinishDate" value="" readonly autocomplete="off" @(hasCrud ? "" : "disabled=\"disabled\"")>
+                                    }
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    }
+                    <div class='col-md-6 col-12'>
+                        <label class="control-label">Đánh giá kết quả<span style="font-size:12px; color:red; font-style:italic">(task creator)</span></label>
+                        @Html.DropDownListFor(model => model.Imqualified, danhgia, imqualifiedAttrs)
+                    </div>
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label class="control-label col-md-12" style="font-weight:bold; font-style:italic; color:blue">Phụ thuộc (Nếu có)</label>
+                            <select class="form-control select2" onchange="dependTask(@Model.ID,this)" name="TaskCode" @(hasCrud ? "" : "disabled=\"disabled\"")>
+                                <option value="">--Chon phụ thuộc (nếu có)--</option>
+                                @foreach (var item in ViewBag.task)
+                                {
+                                    <option value="@item.ID" @(Model.IDDep != null && Model.IDDep.ToString() == item.ID ? "selected" : "")>@item.Name</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-12" style="margin-bottom: 10px;">
+                        <div class="form-group">
+                            <label class="control-label col-md-12">Ghi chú đánh giá kết quả<span style="font-size:12px; color:red; font-style:italic">(task creator)</span></label>
+                            <textarea name="Review"
+                                      id="Note"
+                                      class="form-control"
+                                      rows="2"
+                                      @(hasCrud ? "" : "disabled=\"disabled\"")>@Model.Review</textarea>
+                        </div>
+                    </div>
+                    @if (hasCrud && Model.IDPar == null)
+                    {
+                    <div class="col-md-12">
+                        <hr style="margin: 15px 0; border-top: 1px dashed #007bff;" />
+                        <label style="color: #007bff; font-weight: bold; margin-bottom: 10px; display: block; font-size: 14px;">
+                            <i class="fa fa-plus-circle"></i> THÊM MỤC CON
+                        </label>
+                        <div class="d-flex" style="gap: 10px; margin-bottom: 20px;">
+                            <button type="button" class="btn btn-outline-primary btn-sm flex-grow-1" onclick="addChildDirect(@Model.ID, @(Model.IDKey ?? 0), 'Task')">
+                                <i class="fa fa-tasks"></i> + Thêm Task
+                            </button>
+                            <button type="button" class="btn btn-outline-info btn-sm flex-grow-1" onclick="addChildDirect(@Model.ID, @(Model.IDKey ?? 0), 'Key')">
+                                <i class="fa fa-flag"></i> + Thêm Key
+                            </button>
+                        </div>
+                    </div>
+                    }
+                    <div class="col-md-12">
+                        <button type="button" onclick="submitCompleteTask()" class="btn btn-success" style="width: 100%; font-size: 18px;" @(canEditOwnerFields ? "" : "disabled=\"disabled\"")>Lưu thông tin</button>
+                    </div>
+                </div>
+            </form>
+         
+
+        </div><!-- /.card-body -->
 </div>
-

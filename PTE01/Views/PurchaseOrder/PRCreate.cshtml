@@ -1,0 +1,301 @@
+﻿@model Model.View.FullPO
+@{
+    ViewBag.Title = "View";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    var dspoline = (List<Model.EF.DetailPO>)ViewBag.dspoline;
+    int lenght = dspoline.Count;
+    var vendorid = (string)ViewBag.vendorid;
+    var vendorname = (string)ViewBag.vendorname;
+    var listW = (List<Model.EF.Warehouse>)ViewBag.ListW;
+
+    #region kho
+    List<SelectListItem> kho = new List<SelectListItem>();
+    foreach (var item in listW)
+    {
+        kho.Add(new SelectListItem
+        {
+            Text = item.Name,
+            Value = item.ID,
+        });
+    }
+    #endregion
+    #region phuong thuc thanh toan
+    List<SelectListItem> ppthanhtoan = new List<SelectListItem>();
+    ppthanhtoan.Add(new SelectListItem
+    {
+        Text = "No Term",
+        Value = "NT",
+    });
+    ppthanhtoan.Add(new SelectListItem
+    {
+        Text = "Thanh toán ngay khi nhận hàng",
+        Value = "COD",
+    });
+    #endregion
+    #region loaitien
+    List<SelectListItem> loaitien = new List<SelectListItem>();
+    loaitien.Add(new SelectListItem
+    {
+        Text = "VND",
+        Value = "VND",
+    });
+    loaitien.Add(new SelectListItem
+    {
+        Text = "USD",
+        Value = "USD",
+    });
+    loaitien.Add(new SelectListItem
+    {
+        Text = "EUR",
+        Value = "EUR",
+    });
+    #endregion
+    #region kho
+
+    #endregion
+    #region thue
+    List<SelectListItem> thue = new List<SelectListItem>();
+    thue.Add(new SelectListItem
+    {
+        Text = "10%",
+        Value = "HH-10",
+    });
+    thue.Add(new SelectListItem
+    {
+        Text = "8%",
+        Value = "HH-08",
+    });
+    thue.Add(new SelectListItem
+    {
+        Text = "0%",
+        Value = "HH-00",
+    });
+    #endregion
+}
+@section jsFooter
+{
+    <script src="/Assets/theme3/plugins/timepicker/bootstrap-timepicker.min.js"></script>
+    <script>
+        $(function () {
+            $(".time1").datepicker();
+            $('.select2').select2()
+
+        })
+    </script>
+    <script>
+        $(document).ready(function () {
+
+            $('#luutt').hover(function () {
+                var nhacungcap = $("#item_VendorID").val();
+
+                if (nhacungcap =="not found") {
+                    $('#luutt').text("Hãy chọn nhà cung cấp phù hợp");
+                    $('#luutt').attr("type", "button");
+                    $('#luutt').attr("class", "btn btn-block btn-secondary");
+                }
+                else {
+                    $('#luutt').text("Lưu thông tin");
+                    $('#luutt').attr("type", "submit");
+                    $('#luutt').attr("class", "btn btn-block btn-success");
+                }
+            });     
+            
+        });
+    </script>
+    <script type="text/javascript">
+        $('button[type!=submit]').click(function () {
+            // code to cancel changes
+            return false;
+        });
+    </script>
+}
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script src="~/Scripts/FormatInput-VND.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<div class="card card-primary">
+    <div class="card-header">
+        <h3 class="card-title">Purchase Order</h3>
+    </div>
+    @using (Html.BeginForm("PRCreate", "PurchaseOrder", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+<div class="card-body">
+    <div class="row">
+        <div class="col-md-2">
+            <label class="control-label col-md-12">Vendor ID</label>
+            <input class="form-control" id="item_VendorID" name="item.VendorID" readonly="true" style="width:80%;float:left;" type="text" value="@vendorid">
+            <span class="badge bg-primary editVendor" id="editVendor" onclick="EditVendor()"><i class="fa fa-pencil"></i></span>
+        </div>
+        <div class="col-md-4">
+            <label class="control-label col-md-12">Vendor Name</label>
+            <input class="form-control" id="item_VendorName" readonly="true" type="text" value="@vendorname">          
+        </div>
+        <div class="col-md-6">
+            <label class="control-label col-md-12">Description</label>
+            @Html.TextBoxFor(model => model.item.Description, new { @class = "form-control" })
+        </div>
+        <div class='col-md-2'>
+            <label class="control-label">PO Date</label>
+            <div class="bootstrap-timepicker">
+                <div class="form-group">
+                    <div class="input-group">
+                        <input type="text" id="item_OrderDate" name="item.OrderDate" class="time1 form-control" style="background: #f9d7d4;" value="@DateTime.Now.ToShortDateString()"><br>
+                        <div class="input-group-append">
+                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class='col-md-1'>
+            <label class="control-label">Currency</label>
+            @Html.DropDownListFor(model => model.item.CurrencyID, loaitien, new { @class = "form-control", @style = "background: #f9d7d4;" })
+        </div>
+        <div class='col-md-4'>
+            <label class="control-label">Terms</label>
+            @Html.DropDownListFor(model => model.item.TermsID, ppthanhtoan, new { @class = "form-control", @style = "background: #f9d7d4;" })
+        </div>
+        <div class='col-md-2'>
+            <label class="control-label">Warehouse</label>
+            @Html.DropDownListFor(model => model.item.WarehouseID, kho, new { @class = "form-control", @style = "background: #f9d7d4;" })
+        </div>
+        <div class='col-md-3'>
+            <label class="control-label">Vendor PO/Contract Code</label>
+            @Html.TextBoxFor(model => model.item.ContractID, new { @class = "form-control" })
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function () {
+            $(window).keydown(function (event) {
+                if (event.keyCode == 13) {
+                    event.preventDefault();
+                    return false;
+                }
+            });
+            $('.itemidetail').change(function () {
+                var btn = $(this);
+                var itemid = btn.val();
+                var donge = btn.attr('data-ide');            
+                $.ajax({
+                    url: "/PurchaseOrder/ChangeItemLine",
+                    data: { itemid: itemid},
+                    dataType: "json",
+                    type: "POST",
+                    success: function (response) {
+                        console.log(response);
+                        if (response.status != null) {
+                            $('#detail_' + donge + '__MaterialName').val(response.status); 
+                        }
+                        else {
+                            btn.val('not found');
+                            $('#detail_' + donge + '__MaterialName').val('not found');
+                        }
+                    }
+                });
+            });
+            $('#item_VendorID').change(function () {
+                var btn = $(this);
+                var venid = btn.val();         
+                $.ajax({
+                    url: "/PurchaseOrder/ChangeVendor",
+                    data: { venid: venid },
+                    dataType: "json",
+                    type: "POST",
+                    success: function (response) {
+                        console.log(response);
+                        if (response.status != null) {
+                            $('#item_VendorName').val(response.status);
+                        }
+                        else {
+                            btn.val('not found');
+                            $('#item_VendorName').val('not found');
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+    <script>
+        function EditItem(e)
+        {
+            $('#detail_' + e + '__ItemID').removeAttr("readonly");
+                 
+        }
+        function EditVendor() {
+            $('#item_VendorID').removeAttr("readonly");
+
+        }
+       
+    </script>
+
+    <div class="row">
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered table-hover">
+                <thead>
+                    <tr>
+                        <th>PR</th>
+                        <th>PR Line</th>
+                        <th style="min-width: 140px; width: 170px;">Item code</th>
+                        <th style="min-width: 200px;">Item Name</th>
+                        <th style="min-width: 100px; width: 100px;">Quantity</th>
+                        <th style="min-width: 70px; width: 60px;">Unit</th>
+                        <th style="min-width: 140px; width: 140px;">Price</th>
+                        <th style="min-width: 100px; width: 100px;">TaxCode</th>
+                        <th style="min-width: 150px;">Ghi chú</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int e = 0; e < lenght; e++)
+                    {
+                        <tr id="dong_@(e)">
+                            <td>
+                                @dspoline[e].PRID
+                            </td>
+                            <td>
+                                @dspoline[e].PRLine
+                            </td>
+                            <td>
+                                <input class="itemidetail form-control" id="detail_@(e)__ItemID" name="detail[@e].ItemID" readonly="true" data-ide="@e" style="width:130px;float:left;" type="text" value="@dspoline[e].ItemID">
+                                <span class="badge bg-primary edititem" id="edit_@(e)__ItemID" onclick="EditItem(@e)"><i class="fa fa-pencil"></i></span>
+                            </td>
+                            <td>
+                                <input class="form-control" id="detail_@(e)__MaterialName" name="detail[@e].MaterialName" readonly="true" type="text" value="@dspoline[e].MaterialName">
+                            </td>
+                            <td>
+                                <input class="form-control" id="detail_@(e)__Quantity" name="detail[@e].Quantity" style="width: 100px; float: left; background: #f9d7d4;" step="0.000001" type="number" value="@dspoline[e].Quantity">
+                            </td>
+                            <td>
+                                <input class="form-control" id="detail_@(e)__Unit" name="detail[@e].Unit" readonly="true" style="width:60px;float:left;" type="text" value="@dspoline[e].Unit">
+                            </td>
+                            <td>
+                                <input class="form-control" id="detail_@(e)__ItemPrice" name="detail[@e].ItemPrice" style="width: 130px; float: left; " step="0.000001" type="number" value="@dspoline[e].ItemPrice">
+                                @*<input class="vnd form-control" style="background: #f9d7d4; font-size: 20px; padding: 0 10px;" value="" data-link="detail_@(e)__ItemPrice">*@
+                                @*@Html.TextBoxFor(model => model.Price2, new { @class = "form-control", @type = "number", @min = "0", @step = "1", @style = "display:none" })*@
+                            </td>
+                            <td>
+                                @Html.DropDownListFor(model => model.detail[e].TaxCode, thue, new { @class = "form-control", @style = "background: #f9d7d4;" })
+                            </td>
+                            <td>
+                                <input class="form-control" id="detail_@(e)__Note" name="detail[@e].Note" type="text" value="@dspoline[e].Note">
+                                <input class="form-control" id="detail_@(e)__PRID" name="detail[@e].PRID" style="display:none" type="text" value="@dspoline[e].PRID">
+                                <input class="form-control" id="detail_@(e)__PRLine" name="detail[@e].PRLine" style="display:none" type="text" value="@dspoline[e].PRLine">
+                            </td>
+
+                        </tr>
+
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+        <div class="card-footer">
+            <button type="submit" id="luutt" class="btn btn-block btn-success" onclick="openNav()" style="font-size:24px; width:100%">Lưu thông tin</button>
+        </div>
+    }
+</div>
+

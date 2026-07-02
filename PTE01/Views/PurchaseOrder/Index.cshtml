@@ -1,0 +1,89 @@
+﻿@model PagedList.IPagedList<Model.View.PurchaseOrderIndex>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    bool UpdatedERP = ViewBag.UpdatedERP;
+}
+<script>   
+    function UpdateToERP(id) {
+         openNav();
+         $.ajax({
+             url: "/PurchaseOrder/UpdateToERP",
+             data: { id: id },
+             dataType: "json",
+             type: "POST",
+             success: function (response) {
+                 location.reload();
+             }
+         });
+     }
+</script>
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title"> @{Html.RenderAction("UMViewDetail", "UserManual", new { item = ViewBag.uManual }); }Purchase Order List</h3>
+                <div class="card-tools">
+                    <div class="btn-group" style="height:37px">
+                        <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-toggle="dropdown">
+                            More
+                        </button>
+                        <div class="dropdown-menu float-right" role="menu">
+                            @*<a href="/ProposalToBuy/" style="color:black;" class="dropdown-item">Normal</a>*@
+                        </div>
+                        <a href="/PurchaseOrder/Create" data-toggle="tooltip" title="Thêm mới "><i class="fa fa-plus-circle" style="font-size: 40px; color: red"></i></a>
+                    </div>
+                    <div style="float:left">
+                        @using (Html.BeginForm("Index", "PurchaseOrder", FormMethod.Get))
+                        {
+                            <div class="input-group " style="width: 200px;">
+                                <input type="text" value="@ViewBag.SearchString" name="searchString" class="form-control float-right" placeholder="tìm kiếm">
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <ul class="todo-list">
+                    @foreach (var item in Model)
+                    {
+                        <li>
+                            <div class="tooltipImage" style="background: url('@item.Image');background-size: 35px;">
+                                <span>
+                                    <img src="@item.Image" style="width: 100px;">
+                                    <p>@item.FullName (@item.SLPOLine : @item.SLPOLineERP)</p>
+                                </span>
+                            </div>
+                            <span class="badge badge-info"><i class="fa fa-clock-o"></i> @item.CreateDate.ToString("dd/MM/yyyy") </span>
+                            <a href="/PurchaseOrder/Edit/@item.ID">(PO Số: @item.ID ) - @item.VendorName <span>. @item.Reason</span></a>
+                            <a class="btn btn-app float-right" style="min-width: 30px; height: 30px; padding: 5px 5px; border: none; margin-left: 8px; margin-right: 8px; ">
+                                <span class="badge bg-warning">Duyệt</span>
+                                @Html.Raw(item.Approval1 ? "<span class='fa fa-check-circle-o fa-2x' style='color: #0cb583;font-size: 30px;'></span>" : "<span class='fa fa-times-circle-o fa-2x' style='color: #f90d0d;font-size: 30px;'></span>")
+                            </a>
+                            @if (UpdatedERP == true)
+                            {
+                               if (item.SLPOLine == item.SLPOLineERP)
+                                {
+                                    <span class="float-right"> <span>@item.ERPID</span> <img src="~/Assets/theme3/dist/img/icon-erpinfor.jpg" style="height: 40px; margin-top: -10px; padding-right: 10px;" /> </span>
+                                }
+                                else
+                                {<span class="float-right">  <img src="/Assets/theme3/dist/img/iconf-waring.gif" style="width:32px"> </span> <span class="float-right" onclick="UpdateToERP(@item.ID)"><img src="~/Assets/theme3/dist/img/icon-update.png" style="width:32px"></span>}
+
+                            }<br />
+                        </li>
+                    }
+                </ul>
+            </div>
+            <div class="card-footer clearfix">
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("Index", new { page, @searchString = @ViewBag.SearchString }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

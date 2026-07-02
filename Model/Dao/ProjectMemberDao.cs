@@ -1,4 +1,4 @@
-﻿using Model.EF;
+using Model.EF;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -83,6 +83,18 @@ namespace Model.Dao
             {
                 var mem = db.ProjectMembers.Find(id, user);
                 return mem.Write;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+        public bool IsMember(long id, string user)
+        {
+            try
+            {
+                var mem = db.ProjectMembers.Find(id, user);
+                return mem != null;
             }
             catch
             {

@@ -1,0 +1,68 @@
+﻿@model Model.EF.CRMProjectWBS
+@{
+    ViewBag.Title = "Cập nhật WBS";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    var listProject = (List<Model.EF.Project>)ViewBag.ListProject;
+}
+@section jsFooter{
+    <script>
+        $(document).ready(function () {
+            $('.select2').select2({
+                placeholder: "Chọn dự án",
+                allowClear: true
+            });
+
+            // Set selected values based on hidden input
+            var existingList = $('#hiddenListProject').val();
+            if (existingList) {
+                var valuesArray = existingList.split(',');
+                $('#selectProject').val(valuesArray).trigger('change');
+            }
+
+            $('#formEditWBS').on('submit', function () {
+                var selectedValues = $('#selectProject').val();
+                if (selectedValues) {
+                    $('#hiddenListProject').val(selectedValues.join(','));
+                } else {
+                    $('#hiddenListProject').val('');
+                }
+            });
+        });
+    </script>
+}  
+<div class="card card-warning card-outline">
+    <div class="card-header">
+        <h3 class="card-title">Cập nhật WBS</h3>
+    </div>
+    <div class="card-body">
+        @using (Html.BeginForm("EditWBS", "Project", FormMethod.Post, new { id = "formEditWBS" }))
+        {
+            @Html.HiddenFor(m => m.ID)
+            @Html.HiddenFor(m => m.CreateBy)
+            @Html.HiddenFor(m => m.CreateDate)
+            
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <label>Tên WBS</label>
+                    <input class="form-control" name="NameWBS" value="@Model.NameWBS" required />
+                </div>
+                <div class="col-md-12 mb-3">
+                    <label>Chọn dự án</label>
+                    <select id="selectProject" class="select2 form-control" multiple="multiple" style="width: 100%;">
+                        @if (listProject != null)
+                        {
+                            foreach (var item in listProject)
+                            {
+                                <option value="@item.ID">@item.Name</option>
+                            }
+                        }
+                    </select>
+                    <input type="hidden" id="hiddenListProject" name="ListProject" value="@Model.ListProject" />
+                </div>
+                <div class="col-md-12">
+                    <button type="submit" class="form-control btn btn-success">Lưu Thông Tin</button>
+                </div>
+            </div>
+        }
+    </div>
+</div>

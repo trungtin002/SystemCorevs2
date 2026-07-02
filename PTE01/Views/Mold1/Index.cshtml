@@ -1,4 +1,4 @@
-﻿@model  PagedList.IPagedList<Model.EF.MoldIndex>
+@model  PagedList.IPagedList<Model.EF.MoldIndex>
 @using PagedList.Mvc;
 @{
     ViewBag.Title = "Index";
@@ -13,7 +13,9 @@
     $(document).on("click", ".open-createM", function (e) {
         e.preventDefault();
         var id = $(this).data("id");
+        var shotwcur = $(this).data("shotwcur");
         $('#MoldID').val(id);
+        $('#ShotOld').val(shotwcur);
         console.log(id);
         $("#createMModal").modal("show");
     });
@@ -156,7 +158,7 @@
                                         </span>
                                     </td>
                                     <td style="text-align: center;"><a href="" data-id="@item.ID" class="open-createR"><img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/cmms04.jpg" /></a></td>
-                                    <td style="text-align: center;"><a href="" data-id="@item.ID" class="open-createM"><img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/cmms05.jpg" /></a></td>
+                                    <td style="text-align: center;"><a href="" data-id="@item.ID" data-shotwcur="@item.ShotWarranty" class="open-createM"><img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/cmms05.jpg" /></a></td>
                                     <td style="text-align: center;"><a href="/Mold1/Detail/@item.ID"><img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/icon-viewmore.png" /></a></td>
                                 </tr>
                             }
@@ -207,6 +209,12 @@
                                                 </div>
                                             </div>
 
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6" style="margin-bottom: 9px;">
+                                        <div class="form-group">
+                                            <label>Số Shot Old</label>
+                                            <input class="form-control" type="number" name="ShotOld" id="ShotOld" value="" style="background:#fffde7" required="required" />
                                         </div>
                                     </div>
                                 </div>

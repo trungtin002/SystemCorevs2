@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -73,6 +73,7 @@ namespace Model.View
         public DateTime? BirthDay { get; set; }
         public DateTime? StartDate { get; set; }
         public string Position { get; set; }
+        public long DepID { get; set; }
     }
     public class Personal3
     {
@@ -275,4 +276,30 @@ namespace Model.View
 
     }
 
+    public class ContractDatesInfo
+    {
+        public DateTime StartDate { get; set; }
+        public DateTime? EndDate { get; set; }
+        public string StartDateStr { get; set; }
+        public string EndDateStr { get; set; }
+        public bool IsManualInput { get; set; }
+    }
+
+    public class TrackingSigningView
+    {
+        public string EmployeeId { get; set; }
+        public string EmployeeName { get; set; }
+        public string DepartmentName { get; set; }
+        public string PositionName { get; set; }
+        public DateTime? StartDate { get; set; }
+        
+        public string ContractId1 { get; set; }
+        public bool? Signed1 { get; set; }
+        
+        public string ContractId2 { get; set; }
+        public bool? Signed2 { get; set; }
+        
+        public string ContractId3 { get; set; }
+        public bool? Signed3 { get; set; }
+    }
 }

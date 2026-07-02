@@ -1,0 +1,190 @@
+@{
+    ViewBag.Title = "Thêm kế hoạch thi mới";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    
+    var examList = ViewBag.ExamList as IEnumerable<Model.View.Dropdownlist5> ?? new List<Model.View.Dropdownlist5>();
+    var deptList = ViewBag.DepartmentList as IEnumerable<Model.EF.PersonalGroup> ?? new List<Model.EF.PersonalGroup>();
+    var posList = ViewBag.PositionList as IEnumerable<Model.EF.Position> ?? new List<Model.EF.Position>();
+    var empList = ViewBag.EmployeeList as IEnumerable<Model.View.Personal2> ?? new List<Model.View.Personal2>();
+    
+    string defaultDeadline = DateTime.Today.AddDays(7).ToString("yyyy-MM-dd");
+}
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h3 class="card-title font-weight-bold"><i class="fa fa-plus-circle"></i> Thêm kế hoạch đào tạo kiểm tra</h3>
+            </div>
+            
+            @using (Html.BeginForm("Create", "TrainingExamPlan", FormMethod.Post, new { id = "createPlanForm" }))
+            {
+                @Html.AntiForgeryToken()
+                <div class="card-body">
+                    
+                    @if (TempData["Message"] != null)
+                    {
+                        var msg = TempData["Message"].ToString();
+                        var type = msg.Split(':')[0];
+                        var text = msg.Split(':')[1];
+                        <div class="alert alert-@(type == "1" ? "success" : "danger") alert-dismissible fade show" role="alert">
+                            <i class="fa @(type == "1" ? "fa-check-circle" : "fa-exclamation-triangle") mr-2"></i> @text
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                    }
+
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label font-weight-bold text-secondary">Chọn bài thi <span class="text-danger">*</span></label>
+                        <div class="col-sm-9">
+                            <select class="form-control select2" name="idExam" style="width: 100%;" required>
+                                <option value="">-- Chọn bài thi --</option>
+                                @foreach (var exam in examList)
+                                {
+                                    <option value="@exam.ID">@exam.Name</option>
+                                }
+                            </select>
+                            <small class="form-text text-muted">Lựa chọn bài thi trắc nghiệm cần phân công.</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label font-weight-bold text-secondary">Hạn chót hoàn thành <span class="text-danger">*</span></label>
+                        <div class="col-sm-9">
+                            <input type="date" name="deadline" value="@defaultDeadline" class="form-control" required min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                            <small class="form-text text-muted">Thời hạn nhân viên bắt buộc phải hoàn thành bài thi.</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label font-weight-bold text-secondary">Phân bổ theo <span class="text-danger">*</span></label>
+                        <div class="col-sm-9">
+                            <div class="d-flex mt-2">
+                                <div class="custom-control custom-radio mr-4">
+                                    <input class="custom-control-input" type="radio" id="targetEmp" name="targetType" value="Employee" checked>
+                                    <label for="targetEmp" class="custom-control-label font-weight-normal text-dark">Nhân viên cụ thể</label>
+                                </div>
+                                <div class="custom-control custom-radio mr-4">
+                                    <input class="custom-control-input" type="radio" id="targetDept" name="targetType" value="Department">
+                                    <label for="targetDept" class="custom-control-label font-weight-normal text-dark">Bộ phận</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="targetPos" name="targetType" value="Position">
+                                    <label for="targetPos" class="custom-control-label font-weight-normal text-dark">Chức vụ / Vị trí</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Khu vực chọn đích cụ thể tùy thuộc Target Type -->
+                    <div id="employeeSelectionContainer" class="form-group row target-container">
+                        <label class="col-sm-3 col-form-label font-weight-bold text-secondary">Chọn nhân viên <span class="text-danger">*</span></label>
+                        <div class="col-sm-9">
+                            <select class="form-control select2" name="selectedEmployees" id="employeeSelect" multiple="multiple" data-placeholder="Nhập tên hoặc mã nhân viên..." style="width: 100%;">
+                                @foreach (var emp in empList)
+                                {
+                                    <option value="@emp.ID">@emp.ID - @emp.Name</option>
+                                }
+                            </select>
+                            <small class="form-text text-muted">Có thể chọn một hoặc nhiều nhân viên để phân bổ trực tiếp.</small>
+                        </div>
+                    </div>
+
+                    <div id="departmentSelectionContainer" class="form-group row target-container" style="display: none;">
+                        <label class="col-sm-3 col-form-label font-weight-bold text-secondary">Chọn bộ phận <span class="text-danger">*</span></label>
+                        <div class="col-sm-9">
+                            <select class="form-control select2" name="selectedDepartments" id="departmentSelect" multiple="multiple" data-placeholder="Chọn một hoặc nhiều bộ phận..." style="width: 100%;">
+                                @foreach (var dept in deptList)
+                                {
+                                    <option value="@dept.ID">@dept.Name</option>
+                                }
+                            </select>
+                            <small class="form-text text-muted">Hệ thống sẽ tự động quét và phân bổ bài thi cho tất cả nhân viên thuộc các bộ phận đã chọn.</small>
+                        </div>
+                    </div>
+
+                    <div id="positionSelectionContainer" class="form-group row target-container" style="display: none;">
+                        <label class="col-sm-3 col-form-label font-weight-bold text-secondary">Chọn chức vụ <span class="text-danger">*</span></label>
+                        <div class="col-sm-9">
+                            <select class="form-control select2" name="selectedPositions" id="positionSelect" multiple="multiple" data-placeholder="Chọn một hoặc nhiều chức vụ..." style="width: 100%;">
+                                @foreach (var pos in posList)
+                                {
+                                    <option value="@pos.ID">@pos.Name</option>
+                                }
+                            </select>
+                            <small class="form-text text-muted">Hệ thống sẽ tự động quét và phân bổ bài thi cho tất cả nhân viên giữ chức vụ đã chọn.</small>
+                        </div>
+                    </div>
+
+                </div>
+                
+                <div class="card-footer bg-light d-flex justify-content-between">
+                  
+                    <button type="submit" class="form-control btn btn-primary btn-sm font-weight-bold">
+                        <i class="fa fa-save"></i> Lưu kế hoạch
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        // Khởi tạo Select2 cho các thẻ dropdown
+        $('.select2').select2();
+
+        // Xử lý chuyển đổi loại đối tượng đích phân bổ
+        $('input[name="targetType"]').on('change', function () {
+            var value = $(this).val();
+            
+            // Ẩn tất cả các vùng chọn
+            $('.target-container').hide();
+            
+            // Bỏ require bắt buộc trên các thẻ select không dùng
+            $('#employeeSelect').prop('required', false);
+            $('#departmentSelect').prop('required', false);
+            $('#positionSelect').prop('required', false);
+
+            // Hiển thị vùng chọn tương ứng và đặt bắt buộc nhập
+            if (value === 'Employee') {
+                $('#employeeSelectionContainer').fadeIn(300);
+                $('#employeeSelect').prop('required', true);
+            } else if (value === 'Department') {
+                $('#departmentSelectionContainer').fadeIn(300);
+                $('#departmentSelect').prop('required', true);
+            } else if (value === 'Position') {
+                $('#positionSelectionContainer').fadeIn(300);
+                $('#positionSelect').prop('required', true);
+            }
+        });
+
+        // Kích hoạt mặc định require cho Employee select
+        $('#employeeSelect').prop('required', true);
+
+        // Validation phía client trước khi nộp
+        $('#createPlanForm').on('submit', function (e) {
+            var targetType = $('input[name="targetType"]:checked').val();
+            var isValid = true;
+
+            if (targetType === 'Employee' && (!$('#employeeSelect').val() || $('#employeeSelect').val().length === 0)) {
+                alert('Vui lòng chọn ít nhất một nhân viên!');
+                isValid = false;
+            } else if (targetType === 'Department' && (!$('#departmentSelect').val() || $('#departmentSelect').val().length === 0)) {
+                alert('Vui lòng chọn ít nhất một bộ phận!');
+                isValid = false;
+            } else if (targetType === 'Position' && (!$('#positionSelect').val() || $('#positionSelect').val().length === 0)) {
+                alert('Vui lòng chọn ít nhất một chức vụ!');
+                isValid = false;
+            }
+
+            if (!isValid) {
+                e.preventDefault();
+            }
+        });
+    });
+</script>

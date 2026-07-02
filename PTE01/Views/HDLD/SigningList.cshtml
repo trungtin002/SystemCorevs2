@@ -1,0 +1,255 @@
+﻿@model PagedList.IPagedList<Model.View.TrackingSigningView>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Theo dõi ký Hợp Đồng";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    int currentTab = ViewBag.Tab ?? 0;
+    string maHDLD = DateTime.Now.DayOfYear + "-" + DateTime.Now.Year + "-HDLD_";
+}
+
+<style>
+    /* Premium aesthetics details */
+    .signing-tab-link {
+        font-weight: 700;
+        border-radius: 4px 4px 0 0 !important;
+        padding: 12px 20px !important;
+        transition: all 0.3s ease;
+    }
+    .signing-tab-link:hover {
+        background-color: rgba(40, 167, 69, 0.05);
+    }
+    .signing-tab-link.active {
+        color: #28a745 !important;
+        border-bottom: 3px solid #28a745 !important;
+    }
+    .btn-create-contract {
+        font-weight: 600;
+        border-radius: 30px;
+        box-shadow: 0 2px 4px rgba(40, 167, 69, 0.15);
+        transition: all 0.2s ease;
+    }
+    .btn-create-contract:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+    }
+    .contract-checkbox {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        accent-color: #28a745;
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title font-weight-bold" style="font-size: 1.25rem;">
+                    <i class="fa fa-clipboard-list text-success mr-2"></i>THEO DÕI TÌNH TRẠNG KÝ HỢP ĐỒNG
+                </h3>
+            </div>
+            
+            <div class="card-body">
+                <!-- Bộ lọc & Ô Tìm kiếm -->
+                <div class="row mb-4 align-items-center" style="background-color: #f4f6f9; padding: 15px; margin-left: 0; margin-right: 0; border-radius: 6px;">
+                    <div class="col-md-8 p-0">
+                        @using (Html.BeginForm("SigningList", "HDLD", FormMethod.Get, new { @class = "form-inline" }))
+                        {
+                            <input type="hidden" name="tab" value="@currentTab" />
+                            <div class="input-group" style="width: 300px;">
+                                <input type="text" value="@ViewBag.SearchString" name="searchString" class="form-control" placeholder="Tìm kiếm theo mã, tên nhân viên...">
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-success"><i class="fa fa-search"></i></button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Tabs chọn lần ký -->
+                <ul class="nav nav-tabs" id="signingTabs" role="tablist" style="border-bottom: 2px solid #e9ecef; margin-bottom: 20px;">
+                    <li class="nav-item">
+                        <a class="nav-link signing-tab-link @(currentTab == 0 ? "active" : "")" href="/HDLD/SigningList?tab=0&searchString=@ViewBag.SearchString">
+                            <i class="fa fa-users mr-1"></i> TẤT CẢ
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link signing-tab-link @(currentTab == 1 ? "active text-danger" : "")" href="/HDLD/SigningList?tab=1&searchString=@ViewBag.SearchString">
+                            <i class="fa fa-user-clock mr-1"></i> CHƯA KÝ LẦN 1
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link signing-tab-link @(currentTab == 2 ? "active text-warning" : "")" href="/HDLD/SigningList?tab=2&searchString=@ViewBag.SearchString">
+                            <i class="fa fa-user-clock mr-1"></i> CHƯA KÝ LẦN 2
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link signing-tab-link @(currentTab == 3 ? "active text-primary" : "")" href="/HDLD/SigningList?tab=3&searchString=@ViewBag.SearchString">
+                            <i class="fa fa-user-clock mr-1"></i> CHƯA KÝ LẦN 3
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Bảng danh sách -->
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered table-hover">
+                        <thead class="bg-light text-dark">
+                            <tr>
+                                <th style="width: 10%; text-align: center;">Mã NV</th>
+                                <th style="width: 20%;">Họ Tên</th>
+                                <th style="width: 15%;">Bộ Phận</th>
+                                <th style="width: 15%;">Chức Vụ</th>
+                                <th style="width: 10%; text-align: center;">Ngày Vào Làm</th>
+                                <th style="width: 10%; text-align: center; background-color: rgba(40, 167, 69, 0.05);">Đã Ký Lần 1</th>
+                                <th style="width: 10%; text-align: center; background-color: rgba(255, 193, 7, 0.05);">Đã Ký Lần 2</th>
+                                <th style="width: 10%; text-align: center; background-color: rgba(0, 123, 255, 0.05);">Đã Ký Lần 3</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                foreach (var item in Model)
+                                {
+                                    <tr id="row_@item.EmployeeId">
+                                        <td class="text-center font-weight-bold text-secondary">@item.EmployeeId</td>
+                                        <td class="font-weight-bold text-dark">@item.EmployeeName</td>
+                                        <td>@item.DepartmentName</td>
+                                        <td>@item.PositionName</td>
+                                        <td class="text-center">@(item.StartDate.HasValue ? item.StartDate.Value.ToString("dd/MM/yyyy") : "-")</td>
+                                        
+                                        <!-- Cột Ký Lần 1 -->
+                                        <td class="text-center" style="background-color: rgba(40, 167, 69, 0.02);">
+                                            @if (item.ContractId1 != null)
+                                            {
+                                                <input type="checkbox" class="contract-checkbox" data-id="@item.ContractId1" @(item.Signed1 == true ? "checked" : "") onclick="toggleSigned(this, 1, '@item.EmployeeId')" />
+                                            }
+                                            else
+                                            {
+                                                <a href="/HDLD/CreateHD/@maHDLD@item.EmployeeId?signTime=1" class="btn btn-xs btn-success btn-create-contract">
+                                                    <i class="fa fa-plus mr-1"></i> Tạo HĐ
+                                                </a>
+                                            }
+                                        </td>
+                                        
+                                        <!-- Cột Ký Lần 2 -->
+                                        <td class="text-center" style="background-color: rgba(255, 193, 7, 0.02);">
+                                            @if (item.ContractId2 != null)
+                                            {
+                                                <input type="checkbox" class="contract-checkbox" data-id="@item.ContractId2" @(item.Signed2 == true ? "checked" : "") onclick="toggleSigned(this, 2, '@item.EmployeeId')" />
+                                            }
+                                            else
+                                            {
+                                                // Chỉ cho tạo HĐ Lần 2 khi đã hoàn thành ký HĐ Lần 1
+                                                if (item.Signed1 == true)
+                                                {
+                                                    <a href="/HDLD/CreateHD/@maHDLD@item.EmployeeId?signTime=2" class="btn btn-xs btn-warning text-white btn-create-contract">
+                                                        <i class="fa fa-plus mr-1"></i> Tạo HĐ
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted small"><i class="fa fa-lock mr-1"></i> Chờ lần 1</span>
+                                                }
+                                            }
+                                        </td>
+                                        
+                                        <!-- Cột Ký Lần 3 -->
+                                        <td class="text-center" style="background-color: rgba(0, 123, 255, 0.02);">
+                                            @if (item.ContractId3 != null)
+                                            {
+                                                <input type="checkbox" class="contract-checkbox" data-id="@item.ContractId3" @(item.Signed3 == true ? "checked" : "") onclick="toggleSigned(this, 3, '@item.EmployeeId')" />
+                                            }
+                                            else
+                                            {
+                                                // Chỉ cho tạo HĐ Lần 3 khi đã hoàn thành ký HĐ Lần 2
+                                                if (item.Signed2 == true)
+                                                {
+                                                    <a href="/HDLD/CreateHD/@maHDLD@item.EmployeeId?signTime=3" class="btn btn-xs btn-primary btn-create-contract">
+                                                        <i class="fa fa-plus mr-1"></i> Tạo HĐ
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted small"><i class="fa fa-lock mr-1"></i> Chờ lần 2</span>
+                                                }
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="8" class="text-center text-muted py-4">
+                                        <i class="fa fa-info-circle mr-1"></i> Không có nhân viên nào trong danh mục này.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer clearfix bg-white">
+                <div class="dataTables_paginate paging_simple_numbers float-right">
+                    @Html.PagedListPager(Model, page => Url.Action("SigningList", new { page, @tab = currentTab, @searchString = ViewBag.SearchString }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section jsFooter {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+    <script>
+        toastr.options = {
+            "closeButton": true,
+            "progressBar": true,
+            "positionClass": "toast-top-right",
+            "timeOut": "2000"
+        };
+
+        function toggleSigned(checkbox, round, employeeId) {
+            var contractId = $(checkbox).data('id');
+            var isSigned = $(checkbox).is(':checked');
+            
+            // Hiển thị trạng thái đang cập nhật
+            $(checkbox).css('opacity', '0.5');
+            
+            $.post('/HDLD/UpdateSignedStatus', { contractId: contractId, signed: isSigned }, function (data) {
+                $(checkbox).css('opacity', '1');
+                if (data.status) {
+                    toastr.success("Cập nhật trạng thái ký thành công!");
+                    
+                    // Nếu đang ở Tab lọc chưa ký, sau khi tích chọn thì dòng sẽ được ẩn đi mượt mà
+                    var activeTab = @currentTab;
+                    if ((activeTab == 1 && round == 1 && isSigned) ||
+                        (activeTab == 2 && round == 2 && isSigned) ||
+                        (activeTab == 3 && round == 3 && isSigned)) {
+                        
+                        $('#row_' + employeeId).fadeOut(600, function() {
+                            $(this).remove();
+                            // Reload nhẹ lại trang nếu bảng trống
+                            if ($('tbody tr').length == 0) {
+                                location.reload();
+                            }
+                        });
+                    } else {
+                        // Tải lại nhẹ trang để cập nhật khóa mở các cột tạo HĐ tiếp theo
+                        setTimeout(function() {
+                            location.reload();
+                        }, 1000);
+                    }
+                } else {
+                    toastr.error(data.message || "Cập nhật thất bại. Vui lòng thử lại!");
+                    // Reset checkbox về trạng thái trước đó
+                    $(checkbox).prop('checked', !isSigned);
+                }
+            }).fail(function() {
+                $(checkbox).css('opacity', '1');
+                toastr.error("Có lỗi xảy ra kết nối mạng!");
+                $(checkbox).prop('checked', !isSigned);
+            });
+        }
+    </script>
+}

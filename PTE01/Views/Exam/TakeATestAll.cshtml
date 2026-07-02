@@ -1,0 +1,345 @@
+﻿@model Model.EF.Exam
+@{
+    ViewBag.Title = "Edit";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    var ListQ = (List<Model.EF.ExamQuestion>
+    )ViewBag.ListQ;
+    var ListA = (List<Model.EF.ExamAnswer>
+        )ViewBag.ListA;
+    var Level = new List<SelectListItem>
+        ();
+    for (var i = 1; i <= 5; i++)
+    {
+        Level.Add(new SelectListItem
+        {
+            Text = "Cấp " + i,
+            Value = i.ToString(),
+        });
+    }
+}
+@section jsFooter
+{
+    <script src="/Assets/plugin/ckfinder/ckfinder.js"></script>
+    <script>
+        var score = 0;
+        const TimeID = new Date().getTime();
+        const TimeCount = document.getElementById("TimeCount").value;
+        var distance = TimeCount * 1000 + 1000;
+        $body = $("body");
+        $(document).on({
+            ajaxStart: function () { $body.addClass("loading"); },
+            ajaxStop: function () { $body.removeClass("loading"); }
+        });
+        $(document).ready(function () {
+
+            var divsToHide = document.getElementsByClassName("not-print"); //divsToHide is an array
+            for (var i = 0; i < divsToHide.length; i++) {
+                divsToHide[i].style.display = "none";
+            }
+        });
+        function Save() {
+            clearInterval(x);
+            let count = 0;
+            let data = new FormData();
+            data.append("IDE", document.getElementById("IDExam").value);
+            data.append("Time", (TimeCount- distance/1000));
+            data.append("TimeID", TimeID);
+            document.querySelectorAll(".CountQ").forEach(Q => {
+                let idQ = Q.id.split("_")[1];
+                data.append("IDQ_"+count, idQ);
+                document.getElementById("ListAns_" + idQ).querySelectorAll(".chooseA").forEach(A => {
+                    let idA = A.id.split("_")[1];
+                    data.append(`A_${idQ}_${idA}`, idA);
+                });
+                count++;
+            });
+            data.append("Count", count);
+            $.ajax({
+                type: 'POST',
+                url: "@Url.Action("Upload")",
+                data: data,
+                contentType: false,
+                processData: false,
+                success: function (data) {
+                    var benchmark = document.getElementById("Benchmark").value;
+                    score = data;
+                    if (Number(benchmark) < Number(data)) {
+                        FinalText(1);
+                    }
+                    else {
+                        FinalText(0);
+                    }
+                    document.getElementById("body").style.display = "none";
+                    document.getElementById("showCong").style.display = "";
+                },
+            });
+        }
+    </script>
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<link href="~/Assets/theme3/dist/css/Exam.css" rel="stylesheet" />
+<script src="~/Scripts/ExamAction.js"></script>
+@{Html.RenderAction("Notification", "Home");}
+<div id="body">
+    <div class="card card-header" style="background-image: linear-gradient(to right, #0043ff, #48d566) ">
+        <div class="row" style="text-align:center">
+            <div class="col-12">
+                <h1>@Model.Name</h1>
+                <input id="TimeCount" value="@Model.CountTime" type="hidden" />
+                <input id="IDExam" value="@ViewBag.IDExam" type="hidden" />
+                <input id="Benchmark" value="@Model.Benchmark" type="hidden" />
+            </div>
+            <div class="col-12">
+                <h4>@Model.Desciption</h4>
+            </div>
+        </div>
+    </div>
+    <div class="card card-primary">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-12">
+                    @for (var q = 0; q < ListQ.Count(); q++)
+                    {
+                        int temp = 0;
+                        <div class="row CountQ" id="Ques_@ListQ[q].ID" style="margin:20px">
+                            <div class="col-12" id="SQ_@ListQ[q].ID">
+                                <label style="font-size: 24px;" id="Q_@ListQ[q].ID">Câu hỏi @(q+1): @ListQ[q].Name</label>
+                            </div>
+                            <div class="col-12 row" style="text-align:left" id="ListAns_@ListQ[q].ID">
+                                @foreach (var item in ListA.Where(x => x.IDQuestion == ListQ[q].ID))
+                                {
+                                    temp++;
+                                    <div class="col-12 checkbox-wrapper" id="Answer_@item.ID" onclick="ChooseAns(@item.ID)">
+                                        <label style="margin:10px">
+                                            <input type="checkbox" id="checkbox_@item.ID" onclick="ChooseAns(@item.ID)" />
+                                            <span class="checkbox"></span>
+                                        </label>
+                                        <p class="Answ" id="Answ_@item.ID">@(temp) : @item.Desciption</p>
+
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <button type="button" id="BtnSave" class="btn btn-success" style="width:100%; margin:20px" onclick="Save()">Submit</button>
+        </div>
+    </div>
+    <div class="countDowntime" id="divCountTime">
+        <label id="countDowntime"></label>
+
+        <script>
+            // Set the date we're counting down to
+
+            // Update the count down every 1 second
+            var x = setInterval(function () {
+                distance = distance - 1000;
+
+                // Time calculations for days, hours, minutes and seconds
+                var hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                var seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                if (minutes < 10) {
+                    minutes = "0" + minutes;
+                }
+                if (seconds < 10) {
+                    seconds = "0" + seconds;
+                }
+                if (hours < 10) {
+                    hours = "0" + hours;
+                }
+                // Display the result in the element with id="demo"
+                document.getElementById("countDowntime").innerHTML = hours + ":"
+                    + minutes + ":" + seconds;
+
+                // If the count down is finished, write some text
+                if (distance < 0) {
+                    clearInterval(x);
+                    document.getElementById("countDowntime").innerHTML = "Hết giờ";
+                    document.getElementById("BtnSave").click();
+                }
+            }, 1000);
+        </script>
+    </div>
+</div>
+<div id="showCong" style="display:none">
+    <div class="congrats" id="congratsContainer">
+        <i class="iconE fa" id="icon"></i>
+        <img id="imgcongr" src="~/Data/Exam/trophy.jpg" />
+        <h2 class="titleE" id="title"></h2>
+        <h4 id="desc"></h4>
+        <h4 id="score">Your score: </h4>
+        <div class="row">
+            <div class="col-6">
+                <a href="/" class="btn btn-secondary" id="gohome"><i class="fa fa-2x fa-home"></i>HOME</a>
+            </div>
+            <div class="col-6">
+                <a href="/Exam" class="btn btn-info" id="retry"><i class="fa fa-2x fa-repeat"></i>Retry</a>
+            </div>
+        </div>
+
+    </div>
+    <canvas id="birthday"></canvas>
+    <script>
+        // helper functions
+        const PI2 = Math.PI * 2
+        const random = (min, max) => Math.random() * (max - min + 1) + min | 0
+        const timestamp = _ => new Date().getTime()
+
+        // container
+        class Birthday {
+            constructor() {
+                this.resize()
+
+                // create a lovely place to store the firework
+                this.fireworks = []
+                this.counter = 0
+
+            }
+
+            resize() {
+                this.width = canvas.width = window.innerWidth
+                let center = this.width / 2 | 0
+                this.spawnA = center - center / 4 | 0
+                this.spawnB = center + center / 4 | 0
+
+                this.height = canvas.height = window.innerHeight
+                this.spawnC = this.height * .1
+                this.spawnD = this.height * .5
+
+            }
+
+            onClick(evt) {
+                let x = evt.clientX || evt.touches && evt.touches[0].pageX
+                let y = evt.clientY || evt.touches && evt.touches[0].pageY
+
+                let count = random(3, 5)
+                for (let i = 0; i < count; i++) this.fireworks.push(new Firework(
+                    random(this.spawnA, this.spawnB),
+                    this.height,
+                    x,
+                    y,
+                    random(0, 260),
+                    random(30, 110)))
+
+                this.counter = -1
+
+            }
+
+            update(delta) {
+                ctx.globalCompositeOperation = 'hard-light'
+                ctx.fillStyle = `rgba(20,20,20,${7 * delta})`
+                ctx.fillRect(0, 0, this.width, this.height)
+
+                ctx.globalCompositeOperation = 'lighter'
+                for (let firework of this.fireworks) firework.update(delta)
+
+                // if enough time passed... create new new firework
+                this.counter += delta * 3 // each second
+                if (this.counter >= 1) {
+                    this.fireworks.push(new Firework(
+                        random(this.spawnA, this.spawnB),
+                        this.height,
+                        random(0, this.width),
+                        random(this.spawnC, this.spawnD),
+                        random(0, 360),
+                        random(30, 110)))
+                    this.counter = 0
+                }
+
+                // remove the dead fireworks
+                if (this.fireworks.length > 1000) this.fireworks = this.fireworks.filter(firework => !firework.dead)
+
+            }
+        }
+
+        class Firework {
+            constructor(x, y, targetX, targetY, shade, offsprings) {
+                this.dead = false
+                this.offsprings = offsprings
+
+                this.x = x
+                this.y = y
+                this.targetX = targetX
+                this.targetY = targetY
+
+                this.shade = shade
+                this.history = []
+            }
+            update(delta) {
+                if (this.dead) return
+
+                let xDiff = this.targetX - this.x
+                let yDiff = this.targetY - this.y
+                if (Math.abs(xDiff) > 3 || Math.abs(yDiff) > 3) { // is still moving
+                    this.x += xDiff * 2 * delta
+                    this.y += yDiff * 2 * delta
+
+                    this.history.push({
+                        x: this.x,
+                        y: this.y
+                    })
+
+                    if (this.history.length > 20) this.history.shift()
+
+                } else {
+                    if (this.offsprings && !this.madeChilds) {
+
+                        let babies = this.offsprings / 2
+                        for (let i = 0; i < babies; i++) {
+                            let targetX = this.x + this.offsprings * Math.cos(PI2 * i / babies) | 0
+                            let targetY = this.y + this.offsprings * Math.sin(PI2 * i / babies) | 0
+
+                            birthday.fireworks.push(new Firework(this.x, this.y, targetX, targetY, this.shade, 0))
+
+                        }
+
+                    }
+                    this.madeChilds = true
+                    this.history.shift()
+                }
+
+                if (this.history.length === 0) this.dead = true
+                else if (this.offsprings) {
+                    for (let i = 0; this.history.length > i; i++) {
+                        let point = this.history[i]
+                        ctx.beginPath()
+                        ctx.fillStyle = 'hsl(' + this.shade + ',100%,' + i + '%)'
+                        ctx.arc(point.x, point.y, 1, 0, PI2, false)
+                        ctx.fill()
+                    }
+                } else {
+                    ctx.beginPath()
+                    ctx.fillStyle = 'hsl(' + this.shade + ',100%,50%)'
+                    ctx.arc(this.x, this.y, 1, 0, PI2, false)
+                    ctx.fill()
+                }
+
+            }
+        }
+
+        let canvas = document.getElementById('birthday')
+        let ctx = canvas.getContext('2d')
+        let then = timestamp()
+
+        let birthday = new Birthday
+        window.onresize = () => birthday.resize()
+        document.onclick = evt => birthday.onClick(evt)
+        document.ontouchstart = evt => birthday.onClick(evt)
+
+            ; (function loop() {
+                requestAnimationFrame(loop)
+
+                let now = timestamp()
+                let delta = now - then
+
+                then = now
+                birthday.update(delta / 1000)
+
+            })()
+    </script>
+</div>

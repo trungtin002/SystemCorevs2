@@ -1,0 +1,1805 @@
+@model List<Model.EF.ProjectReportVM>
+@using System.Text.Json
+@{
+    ViewBag.Title = "ReportTask";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Quản Lý Dự Án</title>
+    <link href="~/CSS/ProjectReport.css" rel="stylesheet" />
+</head>
+<body>
+   <style>
+       *{
+           font-size:13px !important;
+       }
+
+        /* --- PROGRESS REPORT SPECIFIC STYLE --- */
+        :root {
+            --kd-green: #2e7d32;
+            --kd-green-bg: #edf7ee;
+            --kd-amber: #b45309;
+            --kd-amber-bg: #fef3e0;
+            --kd-red: #b91c1c;
+            --kd-red-bg: #fef2f2;
+            --kd-accent: #0d6efd;
+            --kd-accent-light: #e9f0ff;
+            --kd-border: rgba(0,0,0,0.09);
+        }
+
+        .filterbar-kd {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+            background: #fff;
+            padding: 8px 10px;
+            border-radius: 6px;
+        }
+
+        .search-wrap-kd {
+            position: relative;
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .search-wrap-kd input {
+            width: 100%;
+            padding: 5px 12px 5px 32px;
+            border: 1px solid #ced4da;
+            border-radius: 20px;
+            font-size: 12px;
+            outline: none;
+            background: #f8f9fa;
+            transition: all 0.2s ease;
+            height: 34px;
+        }
+
+        .search-wrap-kd input:focus {
+            border-color: #0d6efd;
+            background: #fff;
+            box-shadow: 0 0 0 0.2rem rgba(13,110,253,.15);
+        }
+
+        .icon-search-kd {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+            font-size: 13px;
+        }
+
+        .filter-group-kd {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-group-kd label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #6c757d;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .filter-group-kd select {
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 4px 12px;
+            font-size: 12px;
+            color: #212529;
+            background: #f8f9fa;
+            outline: none;
+            cursor: pointer;
+            height: 34px;
+        }
+
+        .filter-group-kd select:focus {
+            border-color: #0d6efd;
+            background: #fff;
+        }
+
+        .table-wrap-kd {
+            background: #fff;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .table-scroll-kd {
+            overflow-x: auto;
+        }
+
+        .table-kd {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            min-width: 950px;
+        }
+
+        .table-kd thead th {
+            padding: 10px 12px;
+            text-align: left;
+            font-size: 10px;
+            font-weight: 600;
+            color: #6c757d;
+            text-transform: uppercase;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            white-space: nowrap;
+        }
+
+        .table-kd thead th.center {
+            text-align: center;
+        }
+
+        .table-kd tbody tr {
+            border-bottom: 1px solid #f1f3f5;
+            transition: all 0.12s ease;
+            cursor: pointer;
+        }
+
+        .table-kd tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .table-kd td {
+            padding: 10px 12px;
+            vertical-align: middle;
+            font-size: 12px;
+        }
+
+        .table-kd td.center {
+            text-align: center;
+        }
+
+        .proj-name-cell .name {
+            font-weight: 600;
+            font-size: 12px;
+            color: #212529;
+        }
+
+        .proj-name-cell .code {
+            font-family: monospace;
+            font-size: 10px;
+            color: #6c757d;
+            margin-top: 2px;
+        }
+
+        .customer-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            background: var(--kd-accent-light);
+            color: var(--kd-accent);
+        }
+
+        .lead-cell {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .date-cell {
+            font-family: monospace;
+            font-size: 11px;
+            color: #495057;
+            white-space: nowrap;
+        }
+
+        .num-cell {
+            font-family: monospace;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        /* --- Status --- */
+        .status-kd {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .status-dot-kd {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .on-track-kd {
+            background: var(--kd-green-bg);
+            color: var(--kd-green);
+        }
+        .on-track-kd .status-dot-kd {
+            background: var(--kd-green);
+        }
+
+        .at-risk-kd {
+            background: var(--kd-amber-bg);
+            color: var(--kd-amber);
+        }
+        .at-risk-kd .status-dot-kd {
+            background: var(--kd-amber);
+        }
+
+        .delayed-kd {
+            background: var(--kd-red-bg);
+            color: var(--kd-red);
+        }
+        .delayed-kd .status-dot-kd {
+            background: var(--kd-red);
+        }
+
+        /* --- Milestones --- */
+        .milestones-kd {
+            display: flex;
+            align-items: center;
+            gap: 0;
+        }
+
+        .ms-kd {
+            display: flex;
+            align-items: center;
+            gap: 0;
+        }
+
+        .ms-dot-kd {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 2px solid;
+            flex-shrink: 0;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .ms-dot-kd.done {
+            background: var(--kd-green);
+            border-color: var(--kd-green);
+        }
+
+        .ms-dot-kd.pending {
+            background: #fff;
+            border-color: #ccc;
+        }
+
+        .ms-dot-kd.warning {
+            background: var(--kd-amber);
+            border-color: var(--kd-amber);
+        }
+
+        .ms-dot-kd.late {
+            background: var(--kd-red);
+            border-color: var(--kd-red);
+        }
+
+        .ms-line-kd {
+            width: 14px;
+            height: 2px;
+            background: #ddd;
+            flex-shrink: 0;
+        }
+
+        .ms-line-kd.done {
+            background: var(--kd-green);
+        }
+
+        /* --- Pagination --- */
+        .pagination-bar-kd {
+            padding: 10px 14px;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f8f9fa;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .pagination-info-kd {
+            font-size: 11px;
+            color: #6c757d;
+        }
+
+        .legend-kd {
+            display: flex;
+            gap: 12px;
+        }
+
+        .leg-kd {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            color: #6c757d;
+        }
+
+        .leg-dot-kd {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .pagination-controls-kd {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .page-btn-kd {
+            min-width: 30px;
+            height: 30px;
+            padding: 0 6px;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            background: #fff;
+            color: #495057;
+            font-size: 11px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+
+        .page-btn-kd:hover:not(:disabled) {
+            background: #e9f0ff;
+            border-color: #0d6efd;
+            color: #0d6efd;
+        }
+
+        .page-btn-kd:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        .page-btn-kd.active {
+            background: #0d6efd;
+            color: #fff;
+            border-color: #0d6efd;
+            font-weight: 600;
+        }
+
+        .page-btn-kd svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        .page-size-wrap-kd {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: #6c757d;
+        }
+
+        .page-size-wrap-kd select {
+            padding: 3px 8px;
+            font-size: 11px;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            background: #fff;
+            outline: none;
+        }
+
+        /* --- Modal Timeline --- */
+        .modal-overlay-kd {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay-kd.open {
+            display: flex;
+        }
+
+        .modal-kd {
+            background: #fff;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 540px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            animation: modalInKD 0.22s ease-out;
+        }
+
+        @@keyframes modalInKD {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header-kd {
+            padding: 16px 20px;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            background: #f8f9fa;
+        }
+
+        .modal-title-kd {
+            font-size: 15px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .modal-code-kd {
+            font-family: monospace;
+            font-size: 11px;
+            color: #6c757d;
+            margin-top: 3px;
+        }
+
+        .modal-close-kd {
+            width: 26px;
+            height: 26px;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+            background: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #6c757d;
+            transition: all 0.15s ease;
+            line-height: 1;
+        }
+
+        .modal-close-kd:hover {
+            background: #e9ecef;
+            color: #212529;
+        }
+
+        .modal-body-kd {
+            padding: 16px 20px;
+        }
+
+        .modal-grid-kd {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 18px;
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+        }
+
+        .modal-field-kd label {
+            font-size: 10px;
+            font-weight: 700;
+            color: #6c757d;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .modal-field-kd span {
+            font-size: 12px;
+            color: #212529;
+            font-weight: 500;
+        }
+
+        .timeline-title-kd {
+            font-size: 11px;
+            font-weight: 700;
+            color: #6c757d;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            border-left: 3px solid #0d6efd;
+            padding-left: 8px;
+        }
+
+        .timeline-list-kd {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            padding-left: 6px;
+        }
+
+        .tl-item-kd {
+            display: flex;
+            align-items: stretch;
+            gap: 12px;
+        }
+
+        .tl-left-kd {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .tl-dot-kd {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+
+        .tl-line-kd {
+            width: 2px;
+            background: #dee2e6;
+            flex: 1;
+            margin: 4px 0;
+            min-height: 24px;
+        }
+
+        .tl-content-kd {
+            padding-bottom: 12px;
+            flex: 1;
+        }
+
+        .tl-name-kd {
+            font-size: 12px;
+            font-weight: 600;
+            color: #212529;
+        }
+
+        .tl-date-kd {
+            font-size: 11px;
+            color: #6c757d;
+            font-family: monospace;
+            margin-top: 1px;
+        }
+
+        /* --- Premium Custom Select2 Styling --- */
+        .select2-container--default .select2-selection--single {
+            border: 1px solid #dee2e6 !important;
+            border-radius: 6px !important;
+            height: 34px !important;
+            padding: 3px 6px !important;
+            background-color: #f8f9fa !important;
+            display: flex;
+            align-items: center;
+            transition: all 0.2s ease-in-out;
+            outline: none !important;
+            box-shadow: none !important;
+        }
+        .select2-container--default .select2-selection--single:focus,
+        .select2-container--default.select2-container--focus .select2-selection--single {
+            border-color: #0d6efd !important;
+            background-color: #fff !important;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15) !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            color: #212529 !important;
+            padding-left: 6px !important;
+            padding-right: 24px !important;
+            font-size: 13px !important;
+            line-height: normal !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__placeholder {
+            color: #6c757d !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 32px !important;
+            right: 8px !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__arrow b {
+            border-color: #6c757d transparent transparent transparent !important;
+            border-width: 5px 4px 0 4px !important;
+        }
+        .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
+            border-color: transparent transparent #6c757d transparent !important;
+            border-width: 0 4px 5px 4px !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__clear {
+            margin-right: 5px !important;
+            color: #dc3545 !important;
+            font-size: 14px !important;
+            font-weight: bold !important;
+        }
+        .select2-dropdown {
+            border: 1px solid #dee2e6 !important;
+            border-radius: 6px !important;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08) !important;
+            z-index: 9999 !important;
+            overflow: hidden;
+        }
+        .select2-container--default .select2-search--dropdown {
+            padding: 6px 8px !important;
+            background-color: #f8f9fa !important;
+        }
+        .select2-container--default .select2-search--dropdown .select2-search__field {
+            border: 1px solid #dee2e6 !important;
+            border-radius: 4px !important;
+            padding: 5px 10px !important;
+            font-size: 12px !important;
+            outline: none !important;
+            background-color: #fff !important;
+        }
+        .select2-container--default .select2-results__option {
+            padding: 6px 12px !important;
+            font-size: 13px !important;
+            transition: background-color 0.15s, color 0.15s;
+        }
+        .select2-container--default .select2-results__option--highlighted[aria-selected] {
+            background-color: #0d6efd !important;
+            color: #fff !important;
+        }
+        .select2-container--default .select2-results__option[aria-selected="true"] {
+            background-color: #e9f0ff !important;
+            color: #0d6efd !important;
+            font-weight: 600;
+        }
+   </style>
+    <div class="page-wrap">
+
+        <!-- ===== FILTER BAR ===== -->
+        <div class="filter-bar">
+            <div class="fg" style="flex-direction: row; gap: 8px; margin-right: 5px;">
+                <a href="/Project/IndexWBS" class="q-btn" title="Danh sách WBS" style="display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0;">
+                    <i class="fa fa-sitemap" style="font-size: 16px; color: #0d6efd;"></i>
+                </a>
+                <a href="/Project/IndexProKD" class="q-btn" title="Danh sách Dự án" style="display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0;">
+                    <i class="fa fa-list-ul" style="font-size: 16px; color: #198754;"></i>
+                </a>
+            </div>
+            <div class="fg">
+                
+                <select id="fYear" onchange="applyFilter()">
+                    @for (int i = 2026; i <= DateTime.Now.Year; i++)
+                    {
+                        <option value="@i" >@i</option>
+                    }
+
+                </select>
+            </div>
+            <div class="fg">
+               
+                <select id="fMonth" onchange="applyFilter()">
+                    <option value="0">Tất cả tháng</option>
+                    <option value="1">Tháng 1</option>
+                    <option value="2">Tháng 2</option>
+                    <option value="3">Tháng 3</option>
+                    <option value="4" >Tháng 4</option>
+                    <option value="5">Tháng 5</option>
+                    <option value="6">Tháng 6</option>
+                    <option value="7">Tháng 7</option>
+                    <option value="8">Tháng 8</option>
+                    <option value="9">Tháng 9</option>
+                    <option value="10">Tháng 10</option>
+                    <option value="11">Tháng 11</option>
+                    <option value="12">Tháng 12</option>
+                </select>
+            </div>
+            <div class="fg" style="min-width: 220px;">
+                <select id="fCustomer" class="select2" style="width: 100%;">
+                    <option value="">Tất cả khách hàng</option>
+                    @if (ViewBag.listProjectCus != null)
+                    {
+                        foreach (var cus in (List<string>)ViewBag.listProjectCus)
+                        {
+                            <option value="@cus">@cus</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="fg" style="min-width: 180px;">
+                <select id="fCreator" class="select2" style="width: 100%;">
+                    <option value="">Tất cả người tạo</option>
+                    @if (ViewBag.listProjectCreators != null)
+                    {
+                        foreach (var creator in (List<Model.View.Dropdownlist2>)ViewBag.listProjectCreators)
+                        {
+                            <option value="@creator.ID">@creator.Name</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="period-tag" id="periodTag">
+                Đang xem: <span id="periodLabel">Tháng 4 / 2026</span>
+            </div>
+
+            <!-- SEARCH BAR -->
+            <div class="fg" style="margin-left: auto;">
+                <form action="/Project/IndexProKD" method="get" style="display: flex; gap: 4px; align-items: center;">
+                    <input type="text" name="searchString" id="dashboardSearch" placeholder="Tìm tên dự án..."
+                           style="border-radius: 20px; border: 1px solid #ced4da; padding: 5px 15px; font-size: 13px; width: 220px; outline: none; background: #fff; height: 34px;">
+                    <input type="hidden" name="year" id="hidYear" value="" />
+                    <input type="hidden" name="month" id="hidMonth" value="" />
+                    <button type="submit" class="q-btn" style="border-radius: 50%; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; padding: 0; background: #e9ecef; border: 1px solid #ced4da; cursor: pointer;">
+                        <i class="fa fa-search" style="color: #495057; font-size: 14px;"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ===== BÁO CÁO 1 ===== -->
+        <div><span class="sec-badge">Báo cáo — Thống kê dự án</span></div>
+
+        <!-- KPI row -->
+        <div class="card mb-2 border-0 shadow-sm">
+            <div class="card-body py-2 px-3">
+                <div class="row align-items-center g-0" id="kpiContainer">
+
+                    <!-- Tổng dự án -->
+                    <div class="col kpi-card border-0 shadow-none" onclick="goToDetail(null)" style="cursor:pointer">
+                        <div class="kpi-lbl">Tổng dự án</div>
+                        <div class="kpi-val v-blue" id="kTong">--</div>
+                        <div class="kpi-sub" id="kPeriod">--</div>
+                    </div>
+
+                    <div class="col-auto px-2"><div class="kpi-divider"></div></div>
+
+                    <!-- Đã hoàn thành -->
+                    <div class="col kpi-card border-0 shadow-none" onclick="goToDetail(1)" style="cursor:pointer">
+                        <div class="kpi-lbl">Đã hoàn thành</div>
+                        <div class="kpi-val v-green" id="kHT">--</div>
+                        <div class="kpi-sub" id="kHTPct">--</div>
+                    </div>
+
+                    <div class="col-auto px-2"><div class="kpi-divider"></div></div>
+
+                    <!-- Đang thực hiện (On track) -->
+                    <div class="col kpi-card border-0 shadow-none" onclick="goToDetail(0)" style="cursor:pointer">
+                        <div class="kpi-lbl">Đang thực hiện</div>
+                        <div class="kpi-val v-amber" id="kTH">--</div>
+                        <div class="kpi-sub" id="kTHPct">--</div>
+                    </div>
+
+                    <div class="col-auto px-2"><div class="kpi-divider"></div></div>
+
+                    <!-- Trễ hạn -->
+                    <div class="col kpi-card border-0 shadow-none" onclick="goToDetail(2)" style="cursor:pointer">
+                        <div class="kpi-lbl">Trễ hạn</div>
+                        <div class="kpi-val v-red" id="kDelay">--</div>
+                        <div class="kpi-sub" id="kDelayPct">--</div>
+                    </div>
+
+                    <div class="col-auto px-2"><div class="kpi-divider"></div></div>
+
+                    <!-- Rủi ro -->
+                    <div class="col kpi-card border-0 shadow-none" onclick="goToDetail(5)" style="cursor:pointer">
+                        <div class="kpi-lbl">Rủi ro</div>
+                        <div class="kpi-val v-amber" style="color: #fd7e14;" id="kAtRisk">--</div>
+                        <div class="kpi-sub" id="kAtRiskPct">--</div>
+                    </div>
+
+                    <div class="col-auto px-2"><div class="kpi-divider"></div></div>
+
+                    <!-- Đang Hold -->
+                    <div class="col kpi-card border-0 shadow-none" onclick="goToDetail(4)" style="cursor:pointer">
+                        <div class="kpi-lbl">Đang Hold</div>
+                        <div class="kpi-val v-red" id="kHold">--</div>
+                        <div class="kpi-sub" id="kHoldPct">--</div>
+                    </div>
+
+                    <div class="col-auto px-2"><div class="kpi-divider"></div></div>
+
+                    <!-- Tổng khuôn -->
+                    <div class="col kpi-card border-0 shadow-none">
+                        <div class="kpi-lbl">Tổng khuôn</div>
+                        <div class="kpi-val v-blue" id="kKhuon">--</div>
+                        <div class="kpi-sub" id="kKhuonSub">--</div>
+                    </div>
+
+                    <div class="col-auto px-2"><div class="kpi-divider"></div></div>
+
+                    <!-- Khuôn đang làm -->
+                    <div class="col kpi-card border-0 shadow-none">
+                        <div class="kpi-lbl">Khuôn đang làm</div>
+                        <div class="kpi-val v-amber" id="kKhuonDL">--</div>
+                        <div class="kpi-sub" id="kKhuonDLPct">--</div>
+                    </div>
+
+                    <div class="col-auto px-2"><div class="kpi-divider"></div></div>
+
+                    <!-- Tổng part mới -->
+                    <div class="col kpi-card border-0 shadow-none">
+                        <div class="kpi-lbl">Tổng part mới</div>
+                        <div class="kpi-val v-blue" id="kPart">--</div>
+                        <div class="kpi-sub" id="kPartSub">--</div>
+                    </div>
+
+                    <div class="col-auto px-2"><div class="kpi-divider"></div></div>
+
+                    <!-- Part đang làm -->
+                    <div class="col kpi-card border-0 shadow-none">
+                        <div class="kpi-lbl">Part đang làm</div>
+                        <div class="kpi-val v-amber" id="kPartDL">--</div>
+                        <div class="kpi-sub" id="kPartDLPct">--</div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart row -->
+        <div class="row g-2 mb-3">
+            <div class="col-6">
+                <div class="chart-card">
+                    <div class="chart-card-title">Phân loại dự án</div>
+                    <div class="leg">
+                        <span><span class="leg-dot" style="background:#198754"></span>Hoàn thành</span>
+                        <span><span class="leg-dot" style="background:#f39c12"></span>Đang thực hiện</span>
+                        <span><span class="leg-dot" style="background:#dc3545"></span>Hold</span>
+                        <span><span class="leg-dot" style="background:#ff0000"></span>Trễ hạn</span>
+                        <span><span class="leg-dot" style="background:#fd7e14"></span>Rủi ro</span>
+                    </div>
+                    <div style="position:relative;height:150px;">
+                        <canvas id="cStatus"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="chart-card">
+                    <div class="chart-card-title">Tiến độ khuôn &amp; part</div>
+                    <div class="leg">
+                        <span><span class="leg-dot" style="background:#198754"></span>Hoàn thành</span>
+                        <span><span class="leg-dot" style="background:#adb5bd"></span>Đang làm</span>
+                    </div>
+                    <div style="position:relative;height:150px;">
+                        <canvas id="cMold"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+
+
+        <!-- ===== BÁO CÁO 3 ===== -->
+        <div><span class="sec-badge green">Báo cáo — Nguồn lực</span></div>
+
+        <!-- KPI row BC3 -->
+        <div class="card mb-2 border-0 shadow-sm">
+            <div class="card-body py-2 px-3">
+                <div class="row align-items-center g-0">
+                    <div class="col kpi-card border-0 shadow-none">
+                        <div class="kpi-lbl">Tổng bộ phận</div>
+                        <div class="kpi-val v-blue" id="kDept"></div>
+                    </div>
+                    <div class="col-auto px-2"><div class="kpi-divider"></div></div>
+                    <div class="col kpi-card border-0 shadow-none">
+                        <div class="kpi-lbl">Tổng PIC</div>
+                        <div class="kpi-val v-blue" id="kPIC"></div>
+                    </div>
+                    <div class="col-auto px-2"><div class="kpi-divider"></div></div>
+                    <div class="col kpi-card border-0 shadow-none">
+                        <div class="kpi-lbl">DA đang thực hiện</div>
+                        <div class="kpi-val v-amber" id="kTask"></div>
+                    </div>
+                   
+                </div>
+            </div>
+        </div>
+ <!-- Table + Chart BC3 -->
+        <div class="row g-2" style=" margin-bottom: 15px;">
+            <div class="col-7">
+                <div class="chart-card">
+                    <div class="d-flex justify-content-between align-items-center chart-card-title mb-2">
+                        <span>Chi tiết PIC</span>
+                        <span id="pgInfo" class="text-muted" style="font-size:10px;font-weight:400;"></span>
+                    </div>
+                    <div id="tbl-wrap">
+                        <table class="rtbl">
+                            <colgroup><col style="width:28%"><col style="width:40%"><col style="width:32%"></colgroup>
+                            <thead>
+                                <tr><th>Bộ phận</th><th>PIC</th><th>Số DA đang thực hiện</th></tr>
+                            </thead>
+                            <tbody id="picTbody"></tbody>
+                        </table>
+                    </div>
+                    <div class="d-flex justify-content-end align-items-center gap-1 mt-2" id="pgControls"></div>
+                </div>
+            </div>
+            <div class="col-5">
+                <div class="chart-card">
+                    <div class="chart-card-title">Phân bổ DA theo bộ phận</div>
+                    <div class="leg">
+                        <span><span class="leg-dot" style="background:#0d6efd"></span>Kỹ thuật</span>
+                        <span><span class="leg-dot" style="background:#20c997"></span>Thiết kế</span>
+                        <span><span class="leg-dot" style="background:#ffc107"></span>QA/QC</span>
+                        <span><span class="leg-dot" style="background:#fd7e14"></span>Sản xuất</span>
+                        <span><span class="leg-dot" style="background:#6c757d"></span>Mua hàng</span>
+                    </div>
+                    <div style="position:relative;height:175px;">
+                        <canvas id="cResource"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- ===== BÁO CÁO 2: TIẾN ĐỘ DỰ ÁN ===== -->
+        <div><span class="sec-badge" style="background:#1400fb99">Báo cáo — Tiến độ dự án</span></div>
+     
+        <div class="card mb-3 border-0 shadow-sm progress-report-card">
+            <div class="card-body p-3">
+                <!-- Filter bar -->
+                <div class="filterbar-kd">
+                    <div class="search-wrap-kd">
+                        <i class="fa fa-search icon-search-kd"></i>
+                        <input type="text" id="search-kd" placeholder="Tìm tên dự án, mã dự án, khách hàng, project lead…" oninput="renderKD()" />
+                    </div>
+                    <div class="filter-group-kd">
+                        <label>Trạng thái</label>
+                        <select id="fStatus-kd" onchange="renderKD()">
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="On Track">On Track</option>
+                            <option value="At Risk">At Risk</option>
+                            <option value="Delayed">Delayed</option>
+                        </select>
+                    </div>
+                    <div class="filter-group-kd">
+                        <label>Khách hàng</label>
+                        <select id="fCustomer-kd" onchange="renderKD()"></select>
+                    </div>
+                    <div class="filter-group-kd">
+                        <label>Sắp xếp</label>
+                        <select id="fSort-kd" onchange="renderKD()">
+                            <option value="sop">SOP sớm nhất</option>
+                            <option value="kickoff">Kick-off mới nhất</option>
+                            <option value="name">Tên A–Z</option>
+                            <option value="status">Trạng thái</option>
+                        </select>
+                    </div>
+                    <button class="q-btn btn-export-kd" onclick="exportCSV_KD()" style="margin-left: auto; display: flex; align-items: center; gap: 6px; font-weight: 600;">
+                        <i class="fa fa-file-excel-o"></i> Xuất Excel (CSV)
+                    </button>
+                </div>
+
+                <!-- Table -->
+                <div class="table-wrap-kd">
+                    <div class="table-scroll-kd">
+                        <table class="table-kd">
+                            <thead>
+                                <tr>
+                                    <th>Dự án</th>
+                                    <th>Khách hàng</th>
+                                    <th>Project Lead</th>
+                                    <th class="center">Khuôn</th>
+                                    <th class="center">Part</th>
+                                    <th>Kick-off</th>
+                                    <th>DFM/CAE</th>
+                                    <th>Hoàn thành khuôn</th>
+                                    <th>Ép mẫu T0</th>
+                                    <th>SOP</th>
+                                    <th>Tiến độ</th>
+                                    <th>Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-kd"></tbody>
+                        </table>
+                    </div>
+                    <div class="pagination-bar-kd">
+                        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                            <div class="pagination-info-kd" id="count-info-kd">Đang hiển thị 0 dự án</div>
+                            <div class="legend-kd">
+                                <div class="leg-kd"><div class="leg-dot-kd" style="background:#2e7d32"></div> On Track</div>
+                                <div class="leg-kd"><div class="leg-dot-kd" style="background:#b45309"></div> At Risk</div>
+                                <div class="leg-kd"><div class="leg-dot-kd" style="background:#b91c1c"></div> Delayed</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+                            <div class="page-size-wrap-kd">
+                                <label>Hiển thị</label>
+                                <select id="pageSize-kd" onchange="changePageSizeKD()">
+                                    <option value="5">5</option>
+                                    <option value="10" selected>10</option>
+                                    <option value="20">20</option>
+                                    <option value="50">50</option>
+                                </select>
+                                <span>/ trang</span>
+                            </div>
+                            <div class="pagination-controls-kd" id="pagination-kd"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+       
+
+    </div>
+
+    <!-- Modal Chi tiết Tiến độ Dự án -->
+    <div class="modal-overlay-kd" id="modal-kd" onclick="closeModalKD(event)">
+        <div class="modal-kd">
+            <div class="modal-header-kd">
+                <div>
+                    <div class="modal-title-kd" id="m-name-kd">Tên dự án</div>
+                    <div class="modal-code-kd" id="m-code-kd">Mã dự án</div>
+                </div>
+                <button class="modal-close-kd" onclick="closeModalDirectKD()">&times;</button>
+            </div>
+            <div class="modal-body-kd">
+                <div class="modal-grid-kd">
+                    <div class="modal-field-kd">
+                        <label>Khách hàng</label>
+                        <span id="m-customer-kd">—</span>
+                    </div>
+                    <div class="modal-field-kd">
+                        <label>Project Lead</label>
+                        <span id="m-lead-kd">—</span>
+                    </div>
+                    <div class="modal-field-kd">
+                        <label>Số khuôn</label>
+                        <span id="m-khuon-kd">—</span>
+                    </div>
+                    <div class="modal-field-kd">
+                        <label>Số part</label>
+                        <span id="m-part-kd">—</span>
+                    </div>
+                    <div class="modal-field-kd">
+                        <label>Đánh giá chung</label>
+                        <span id="m-compare-kd">—</span>
+                    </div>
+                    <div class="modal-field-kd">
+                        <label>Trạng thái</label>
+                        <div id="m-status-kd">—</div>
+                    </div>
+                </div>
+                <div class="timeline-title-kd">Mốc tiến độ (Milestones)</div>
+                <div class="timeline-list-kd" id="m-timeline-kd"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        /* ─── Dataset per period ───────────────────────────────────────────────── */
+        // Structure: year → month (0=all) → data object
+
+        $(function () {
+            loadDashboard();
+
+        })
+        let picData = []; 
+        function loadDashboard() {
+
+            let year = document.getElementById('fYear').value;
+            let month = document.getElementById('fMonth').value;
+            let customer = document.getElementById('fCustomer').value;
+            let creator = document.getElementById('fCreator').value;
+            const now = new Date();
+
+            // nếu rỗng hoặc null thì lấy hiện tại
+            year = year ? parseInt(year) : now.getFullYear();
+            month = month ? parseInt(month) : (now.getMonth() + 1); // tháng +1 vì JS tính từ 0
+            
+            // Sync hidden inputs for search form
+            if(document.getElementById('hidYear')) document.getElementById('hidYear').value = year;
+            if(document.getElementById('hidMonth')) document.getElementById('hidMonth').value = month;
+
+            updatePeriodLabel(year, month);
+            fetch(`/Project/GetDashboard?year=${year}&month=${month}&customer=${encodeURIComponent(customer)}&creator=${encodeURIComponent(creator)}`)
+                .then(res => res.json())
+                .then(d => {
+
+                    // ===== KPI =====
+                    animKPI('kTong', d.Tong);
+                    animKPI('kHT', d.HoanThanh);
+                    animKPI('kTH', d.DangThucHien);
+                    animKPI('kDelay', d.Delay);
+                    animKPI('kAtRisk', d.AtRisk);
+                    animKPI('kHold', d.Hold);
+
+                    let pctHT = d.Tong > 0 ? ((d.HoanThanh / d.Tong) * 100).toFixed(1) : 0;
+                    let pctTH = d.Tong > 0 ? ((d.DangThucHien / d.Tong) * 100).toFixed(1) : 0;
+                    let pctDelay = d.Tong > 0 ? ((d.Delay / d.Tong) * 100).toFixed(1) : 0;
+                    let pctAtRisk = d.Tong > 0 ? ((d.AtRisk / d.Tong) * 100).toFixed(1) : 0;
+                    let pctHold = d.Tong > 0 ? ((d.Hold / d.Tong) * 100).toFixed(1) : 0;
+
+                    document.getElementById('kHTPct').innerText = pctHT + '%';
+                    document.getElementById('kTHPct').innerText = pctTH + '%';
+                    document.getElementById('kDelayPct').innerText = pctDelay + '%';
+                    document.getElementById('kAtRiskPct').innerText = pctAtRisk + '%';
+                    document.getElementById('kHoldPct').innerText = pctHold + '%';
+
+                    animKPI('kKhuon', d.TotalMold);
+                    animKPI('kKhuonDL', d.MoldDoing);
+
+                    animKPI('kPart', d.TotalPart);
+                    animKPI('kPartDL', d.PartDoing);
+
+                    renderCharts(d);
+                    renderPIC(d.PICs);
+                    renderExtraKPI(d.PICs);
+                    renderKPI(d, year, month);
+                    picData = (d.PICs || []).map(x => ({
+                        bp: x.Department,
+                        pic: x.PIC,
+                        da: x.TotalTask 
+                    }));
+                    renderTable(false, picData)
+                   
+                    // ===== TABLE PIC =====
+                });
+        }
+        function percent(value, total) {
+            if (!total) return "0%";
+            return ((value / total) * 100).toFixed(1) + "%";
+        }
+        function renderExtraKPI(PICs) {
+
+            if (!Array.isArray(PICs)) PICs = [];
+
+            // ===== Tổng bộ phận =====
+            const departments = new Set(PICs.map(x => x.Department));
+            const totalDept = departments.size;
+
+            // ===== Tổng PIC =====
+            const pics = new Set(PICs.map(x => x.PIC));
+            const totalPIC = pics.size;
+
+            // ===== Tổng dự án đang làm =====
+            const totalTask = PICs.reduce((sum, x) => sum + (x.TotalTask || 0), 0);
+
+            // ===== GÁN UI =====
+            document.getElementById('kDept').innerText = totalDept;
+            document.getElementById('kPIC').innerText = totalPIC;
+            document.getElementById('kTask').innerText = totalTask;
+        }
+        function renderKPI(d, year, month) {
+
+            // ===== Tổng =====
+            animKPI('kTong', d.Tong);
+            document.getElementById('kPeriod').innerText = `Tháng ${month}/${year}`;
+
+            // ===== Project =====
+            animKPI('kHT', d.HoanThanh);
+            document.getElementById('kHTPct').innerText = percent(d.HoanThanh, d.Tong);
+
+            animKPI('kTH', d.DangThucHien);
+            document.getElementById('kTHPct').innerText = percent(d.DangThucHien, d.Tong);
+
+            animKPI('kHold', d.Hold);
+            document.getElementById('kHoldPct').innerText = percent(d.Hold, d.Tong);
+
+            // ===== Mold =====
+            animKPI('kKhuon', d.TotalMold);
+            document.getElementById('kKhuonSub').innerText = `HT: ${d.TotalMold - d.MoldDoing}`;
+
+            animKPI('kKhuonDL', d.MoldDoing);
+            document.getElementById('kKhuonDLPct').innerText = percent(d.MoldDoing, d.TotalMold);
+
+            // ===== Part =====
+            animKPI('kPart', d.TotalPart);
+            document.getElementById('kPartSub').innerText = `HT: ${d.TotalPart - d.PartDoing}`;
+
+            animKPI('kPartDL', d.PartDoing);
+            document.getElementById('kPartDLPct').innerText = percent(d.PartDoing, d.TotalPart);
+        }
+        function renderPIC(data) {
+            const tbody = document.getElementById('picTbody');
+
+            tbody.innerHTML = data.map(x => `
+                <tr>
+                    <td>${x.Department || ''}</td>
+                    <td>${x.PIC}</td>
+                    <td>${x.TotalTask}</td>
+                </tr>
+            `).join('');
+        }
+        const MONTH_NAMES = ['', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12'];
+
+        /* ─── State ─── */
+        const now = new Date();
+
+        let curYear = now.getFullYear();
+        let curMonth = now.getMonth() + 1;
+
+        /* ─── Charts ─── */
+        let chartStatus, chartMold, chartResource;
+        const base = { responsive: true, maintainAspectRatio: false };
+        const tc = 'rgba(0,0,0,0.4)', gc = 'rgba(0,0,0,0.06)';
+
+        function initCharts() {
+            
+            // ===== STATUS =====
+            chartStatus = new Chart(document.getElementById('cStatus'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Completed', 'In Progress', 'On Hold', 'Delay', 'At Risk'],
+                    datasets: [{ 
+                        data: [0, 0, 0, 0, 0],
+                        backgroundColor: ['#198754', '#f39c12', '#dc3545', '#ff0000', '#fd7e14']
+                    }]
+                },
+                options: { ...base, cutout: '68%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.label}: ${c.parsed} dự án` } } } }
+
+            });
+
+            // ===== MOLD =====
+            chartMold = new Chart(document.getElementById('cMold'), {
+                type: 'bar',
+                data: {
+                    labels: ['Khuôn', 'Part'],
+                    datasets: [
+                        { label: 'Hoàn thành', data: [0, 0], backgroundColor: '#198754' },
+                        { label: 'Đang làm', data: [0, 0], backgroundColor: '#adb5bd' }
+                    ]
+                },
+                options: { ...base, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: tc, font: { size: 10 } }, grid: { display: false }, border: { display: false } }, y: { ticks: { color: tc, font: { size: 10 } }, grid: { color: gc }, border: { display: false } } } }
+
+            });
+            chartResource = new Chart(document.getElementById('cResource'), {
+                type: 'bar',
+                data: { labels: ['Kỹ thuật', 'Thiết kế', 'QA/QC', 'Sản xuất', 'Mua hàng'], datasets: [{ data: [6, 4, 3, 2, 1], backgroundColor: ['#0d6efd', '#20c997', '#ffc107', '#fd7e14', '#6c757d'], borderRadius: 4 }] },
+                options: { indexAxis: 'y', ...base, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: tc, font: { size: 10 }, stepSize: 1 }, grid: { color: gc }, border: { display: false } }, y: { ticks: { color: tc, font: { size: 10 } }, grid: { display: false }, border: { display: false } } } }
+            });
+        }
+        function renderCharts(d) {
+
+            // ===== STATUS =====
+            chartStatus.data.datasets[0].data = [
+                d.HoanThanh || 0,
+                d.DangThucHien || 0,
+                d.Hold || 0,
+                d.Delay || 0,
+                d.AtRisk || 0
+            ];
+            chartStatus.data.labels = ['Hoàn thành', 'Đang thực hiện', 'Hold', 'Trễ hạn', 'Rủi ro'];
+            chartStatus.update();
+
+            // ===== MOLD =====
+            chartMold.data.datasets[0].data = [
+                (d.TotalMold - d.MoldDoing) || 0,
+                (d.TotalPart - d.PartDoing) || 0
+            ];
+
+            chartMold.data.datasets[1].data = [
+                d.MoldDoing || 0,
+                d.PartDoing || 0
+            ];
+            chartMold.update();
+
+            // ===== RESOURCE =====
+            const group = {};
+
+            (d.PICs || []).forEach(x => {
+                if (!group[x.Department]) group[x.Department] = 0;
+                group[x.Department] += x.TotalTask;
+            });
+
+            chartResource.data.labels = Object.keys(group);
+            chartResource.data.datasets[0].data = Object.values(group);
+
+            chartResource.update();
+        }
+        /* ─── Animate KPI value change ─── */
+        function animKPI(id, val, text) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('kpi-pop');
+            void el.offsetWidth; // reflow
+            el.textContent = text !== undefined ? text : val;
+            el.classList.add('kpi-pop');
+        }
+
+        /* ─── Get data for current selection ─── */
+        function getData() {
+            const yr = DB[curYear];
+            if (!yr) return null;
+            // Quarter mode: aggregate months
+            if (curQuarter > 0) {
+                const qMonths = { 1: [1, 2, 3], 2: [4, 5, 6], 3: [7, 8, 9], 4: [10, 11, 12] }[curQuarter];
+                let agg = { tong: 0, ht: 0, th: 0, hold: 0, khuon: 0, khuonHT: 0, khuonDL: 0, part: 0, partHT: 0, partDL: 0, onTrack: 0, atRisk: 0, delayed: 0 };
+                let count = 0;
+                qMonths.forEach(m => {
+                    const d = yr[m] || {}; count++;
+                    ['tong', 'ht', 'th', 'hold', 'khuon', 'khuonHT', 'khuonDL', 'part', 'partHT', 'partDL'].forEach(k => agg[k] += (d[k] || 0));
+                    agg.onTrack += (d.onTrack || 0); agg.atRisk += (d.atRisk || 0); agg.delayed += (d.delayed || 0);
+                });
+                if (count > 0) { agg.onTrack = Math.round(agg.onTrack / count); agg.atRisk = Math.round(agg.atRisk / count); agg.delayed = Math.round(agg.delayed / count); }
+                return agg;
+            }
+            // Month 0 = full year
+            if (curMonth === 0) return yr[0] || null;
+            // Specific month
+            return yr[curMonth] || yr[0] || null;
+        }
+
+        /* ─── Render period label ─── */
+        function getPeriodLabel() {
+            if (curQuarter > 0) return `Q${curQuarter} / ${curYear}`;
+            if (curMonth === 0) return `Cả năm ${curYear}`;
+            return `Tháng ${curMonth} / ${curYear}`;
+        }
+        function updatePeriodLabel(year, month) {
+
+            const label = document.getElementById('periodLabel');
+
+            if (month === 0) {
+                label.innerText = `Năm ${year}`;
+            } else {
+                label.innerText = `Tháng ${month} / ${year}`;
+            }
+        }
+        /* ─── Update everything ─── */
+        function update() {
+            const d = getData();
+            if (!d) return;
+            const label = getPeriodLabel();
+
+            // Period tag + KPI sub
+            document.getElementById('periodLabel').textContent = label;
+            document.getElementById('kPeriod').textContent = label;
+
+            // KPIs with pop animation
+            animKPI('kTong', d.tong, d.tong);
+            animKPI('kHT', d.ht, d.ht);
+            animKPI('kTH', d.th, d.th);
+            animKPI('kHold', d.hold, d.hold);
+            animKPI('kKhuon', d.khuon, d.khuon);
+            animKPI('kKhuonDL', d.khuonDL, d.khuonDL);
+            animKPI('kPart', d.part, d.part);
+            animKPI('kPartDL', d.partDL, d.partDL);
+
+            const pct = v => d.tong ? Math.round(v / d.tong * 100) : 0;
+            document.getElementById('kHTPct').textContent = pct(d.ht) + '%';
+            document.getElementById('kTHPct').textContent = pct(d.th) + '%';
+            document.getElementById('kHoldPct').textContent = pct(d.hold) + '%';
+            document.getElementById('kKhuonSub').textContent = 'HT: ' + d.khuonHT;
+            document.getElementById('kKhuonDLPct').textContent = d.khuon ? Math.round(d.khuonDL / d.khuon * 100) + '%' : '0%';
+            document.getElementById('kPartSub').textContent = 'HT: ' + d.partHT;
+            document.getElementById('kPartDLPct').textContent = d.part ? Math.round(d.partDL / d.part * 100) + '%' : '0%';
+
+            // Status donut
+            chartStatus.data.datasets[0].data = [d.onTrack, d.atRisk, d.delayed];
+            chartStatus.update('active');
+
+            // Mold/Part bar
+            chartMold.data.datasets[0].data = [d.khuonHT, d.partHT];
+            chartMold.data.datasets[1].data = [d.khuonDL, d.partDL];
+            chartMold.update('active');
+
+            // Quarter/Month trend chart
+            if (curMonth === 0 || curQuarter > 0) {
+                // Show quarterly view
+                const qData = DB[curYear][0];
+                if (qData && qData.qtr) {
+                    chartQuarter.data.labels = ['Q1', 'Q2', 'Q3', 'Q4'];
+                    chartQuarter.data.datasets[0].data = qData.qtr[0].d;
+                    chartQuarter.data.datasets[1].data = qData.qtr[1].d;
+                    document.getElementById('cQuarterTitle').textContent = `Dự án theo Quý — ${curYear}`;
+                }
+            } else {
+                // Show monthly view for selected year
+                const yr = DB[curYear];
+                const months = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+                const htArr = months.map(m => (yr[m] || {}).ht || 0);
+                const thArr = months.map(m => (yr[m] || {}).th || 0);
+                chartQuarter.data.labels = months.map(m => 'T' + m);
+                chartQuarter.data.datasets[0].data = htArr;
+                chartQuarter.data.datasets[1].data = thArr;
+                document.getElementById('cQuarterTitle').textContent = `Dự án theo Tháng — ${curYear}`;
+            }
+            chartQuarter.update('active');
+        }
+
+        /* ─── Filter triggers ─── */
+        function applyFilter() {
+            curYear = parseInt(document.getElementById('fYear').value);
+            curMonth = parseInt(document.getElementById('fMonth').value);
+            curQuarter = 0;
+
+            // Sync hidden inputs for search form
+            if(document.getElementById('hidYear')) document.getElementById('hidYear').value = curYear;
+            if(document.getElementById('hidMonth')) document.getElementById('hidMonth').value = curMonth;
+            
+            loadDashboard();
+        }
+
+        function setQuarter(q) {
+            curQuarter = q;
+            curYear = parseInt(document.getElementById('fYear').value);
+            // reset month select to "all" if quarter picked
+            if (q > 0) {
+                curMonth = 0;
+                document.getElementById('fMonth').value = '0';
+            }
+        
+            update();
+        }
+
+        /* ─── Pagination (unchanged) ─── */
+      
+        const PAGE_SIZE = 5; let curPage = 1; let animating = false;
+        const totalPages = (picData) => Math.ceil(picData.length / PAGE_SIZE);
+
+        function injectRows(rows, picData) {
+            const tbody = document.getElementById('picTbody');
+            
+            tbody.innerHTML = rows.map((r, i) => `<tr class="row-in" style="animation-delay:${i * 35}ms"><td>${r.bp}</td><td>${r.pic}</td><td>${r.da}</td></tr>`).join('');
+            document.getElementById('pgInfo').textContent = `Trang ${curPage} / ${totalPages(picData)} — ${picData.length} PIC`;
+        }
+        function renderTable(animate,picData) {
+            const start = (curPage - 1) * PAGE_SIZE;
+            const rows = picData.slice(start, start + PAGE_SIZE);
+            console.log(rows);
+            if (!animate) { injectRows(rows, picData); renderPager(picData); return; }
+            if (animating) return; animating = true;
+            const tbody = document.getElementById('picTbody');
+            Array.from(tbody.rows).forEach((tr, i) => { tr.style.animationDelay = i * 25 + 'ms'; tr.classList.add('row-out'); });
+            setTimeout(() => { injectRows(rows, picData); renderPager(picData); animating = false; }, 180);
+        }
+      
+        function renderPager(picData) {
+            const ctrl = document.getElementById('pgControls'); const tp = totalPages(picData);
+            let html = `<button class="pg-btn" onclick="goPage(${curPage - 1})" ${curPage === 1 ? 'disabled' : ''}>‹ Trước</button>`;
+            for (let i = 1; i <= tp; i++) html += `<button class="pg-btn ${i === curPage ? 'active' : ''}" onclick="goPage(${i})">${i}</button>`;
+            html += `<button class="pg-btn" onclick="goPage(${curPage + 1})" ${curPage === tp ? 'disabled' : ''}>Sau ›</button>`;
+            ctrl.innerHTML = html;
+        }
+        function goPage(p) { const tp = totalPages(picData); if (p < 1 || p > tp || p === curPage) return; curPage = p; renderTable(true, picData); }
+
+        function goToDetail(status) {
+            const year = document.getElementById('fYear').value;
+            const month = document.getElementById('fMonth').value;
+            let url = `/Project/IndexProKD?year=${year}&month=${month}`;
+            if (status !== null && status !== undefined && status !== '') {
+                url += `&status=${status}`;
+            }
+            window.location.href = url;
+        }
+        /* ─── BÁO CÁO TIẾN ĐỘ DỰ ÁN (KD2) ─── */
+        const mappedProjects = @Html.Raw(JsonSerializer.Serialize(Model));
+        console.log("=== DEBUG PROGRESS REPORT (KD2) ===");
+        console.log("mappedProjects từ Razor:", mappedProjects);
+
+        function formatDateKD(d) {
+            if (!d) return "";
+            try {
+                const date = new Date(d);
+                if (isNaN(date.getTime())) return "";
+                return date.toISOString().split("T")[0];
+            } catch (e) {
+                console.error("Lỗi formatDateKD cho giá trị:", d, e);
+                return "";
+            }
+        }
+
+        const projectsKD = (mappedProjects || []).map((p, idx) => {
+            try {
+                return {
+                    code: p.ID,
+                    name: p.ProjectName,
+                    customer: p.Customer,
+                    lead: p.ProjectLead,
+                    khuon: p.MoldCount,
+                    part: p.PartCount,
+                    kickoff: formatDateKD(p.KickOff),
+                    dfm: formatDateKD(p.DFMCAE),
+                    hoanThanh: formatDateKD(p.CompleteMold),
+                    ep: formatDateKD(p.T0),
+                    sop: formatDateKD(p.SOP),
+                    status: p.ProgressStatus
+                };
+            } catch (e) {
+                console.error(`Lỗi khi mapping dự án tại chỉ mục ${idx}:`, p, e);
+                return null;
+            }
+        }).filter(Boolean);
+
+        console.log("projectsKD sau khi mapping thành công:", projectsKD);
+
+        // Hiển thị thông tin lên khối debug UI
+        try {
+            document.getElementById('db-mapped-count').textContent = mappedProjects ? mappedProjects.length : "null";
+            document.getElementById('db-kd-count').textContent = projectsKD.length;
+        } catch (err) {
+            console.error("Lỗi khi cập nhật UI debug:", err);
+        }
+
+        const statusMetaKD = {
+            'On Track': { cls: 'on-track-kd', color: 'var(--kd-green)' },
+            'At Risk': { cls: 'at-risk-kd', color: 'var(--kd-amber)' },
+            'Delayed': { cls: 'delayed-kd', color: 'var(--kd-red)' },
+        };
+
+        function fmtKD(d) {
+            if (!d) return '—';
+            try {
+                const parts = d.split('-');
+                if (parts.length < 3) return d;
+                const [y, m, day] = parts;
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                const monthIdx = parseInt(m) - 1;
+                if (isNaN(monthIdx) || monthIdx < 0 || monthIdx > 11) return d;
+                return `${day}-${months[monthIdx]}-${y.slice(2)}`;
+            } catch (e) {
+                return d;
+            }
+        }
+
+        function buildCustomerFilterKD() {
+            const sel = document.getElementById('fCustomer-kd');
+            if(!sel) return;
+            const customers = [...new Set(projectsKD.map(p => p.customer))].filter(Boolean).sort();
+            sel.innerHTML = '<option value="">Tất cả khách hàng</option>';
+            customers.forEach(c => { 
+                const o = document.createElement('option'); 
+                o.value = c; 
+                o.textContent = c; 
+                sel.appendChild(o); 
+            });
+        }
+
+        function getMilestonesKD(p) {
+            const now = new Date('2026-05-06');
+            const steps = [
+                { label: 'Kick-off', date: p.kickoff },
+                { label: 'DFM/CAE', date: p.dfm },
+                { label: 'Hoàn thành khuôn', date: p.hoanThanh },
+                { label: 'Ép mẫu T0', date: p.ep },
+                { label: 'SOP', date: p.sop },
+            ];
+            return steps.map(s => {
+                if (!s.date) return { ...s, state: 'pending' };
+                try {
+                    const d = new Date(s.date);
+                    if (isNaN(d.getTime())) return { ...s, state: 'pending' };
+                    let state = d < now ? 'done' : 'pending';
+                    if (p.status === 'Delayed' && d >= now) state = 'late';
+                    if (p.status === 'At Risk' && d >= now) state = 'warning';
+                    return { ...s, state };
+                } catch (e) {
+                    return { ...s, state: 'pending' };
+                }
+            });
+        }
+
+        function milestoneHtmlKD(p) {
+            const ms = getMilestonesKD(p);
+            return ms.map((m, i) => `
+                <span title="${m.label}: ${fmtKD(m.date)}" class="ms-kd">
+                    <span class="ms-dot-kd ${m.state}"></span>
+                    ${i < ms.length - 1 ? `<span class="ms-line-kd ${m.state === 'done' ? 'done' : ''}"></span>` : ''}
+                </span>
+            `).join('');
+        }
+
+        let currentPageKD = 1;
+        let filteredDataKD = [];
+
+        function getPageSizeKD() { 
+            return parseInt(document.getElementById('pageSize-kd').value); 
+        }
+
+        function changePageSizeKD() { 
+            currentPageKD = 1; 
+            renderTableKD(); 
+        }
+
+        function renderKD() {
+            const q = document.getElementById('search-kd').value.toLowerCase();
+            const fs = document.getElementById('fStatus-kd').value;
+            const fc = document.getElementById('fCustomer-kd').value;
+            const sort = document.getElementById('fSort-kd').value;
+            
+            function safeKD(v) {
+                return (v ?? "").toString().toLowerCase();
+            }
+            
+            filteredDataKD = projectsKD.filter(p => {
+                const matchQ = !q || [p.name, p.customer, p.lead, p.code]
+                    .some(v => safeKD(v).includes(q));
+
+                return matchQ
+                    && (!fs || p.status === fs)
+                    && (!fc || p.customer === fc);
+            });
+
+            if (sort === 'sop') filteredDataKD.sort((a, b) => a.sop.localeCompare(b.sop));
+            else if (sort === 'kickoff') filteredDataKD.sort((a, b) => b.kickoff.localeCompare(a.kickoff));
+            else if (sort === 'name') filteredDataKD.sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+            else if (sort === 'status') {
+                const order = { 'Delayed': 0, 'At Risk': 1, 'On Track': 2 };
+                filteredDataKD.sort((a, b) => order[a.status] - order[b.status]);
+            }
+
+            currentPageKD = 1;
+            renderTableKD();
+        }
+
+        function renderTableKD() {
+            console.log("--- DEBUG: Gọi renderTableKD() ---");
+            console.log("Tổng số dự án lọc được (filteredDataKD.length):", filteredDataKD.length);
+            const pageSize = getPageSizeKD();
+            const totalPages = Math.max(1, Math.ceil(filteredDataKD.length / pageSize));
+            if (currentPageKD > totalPages) currentPageKD = totalPages;
+
+            const start = (currentPageKD - 1) * pageSize;
+            const pageData = filteredDataKD.slice(start, start + pageSize);
+
+            const tbody = document.getElementById('tbody-kd');
+
+            const from = filteredDataKD.length === 0 ? 0 : start + 1;
+            const to = Math.min(start + pageSize, filteredDataKD.length);
+            document.getElementById('count-info-kd').textContent =
+                filteredDataKD.length === 0
+                    ? 'Không có dự án nào'
+                    : `Hiển thị ${from}–${to} / ${filteredDataKD.length} dự án`;
+
+            if (!pageData.length) {
+                tbody.innerHTML = `<tr><td colspan="12"><div class="empty">
+                    <i class="fa fa-search" style="font-size:32px;color:#ccc;margin-bottom:8px;display:block;"></i>
+                    <div>Không tìm thấy dự án phù hợp</div>
+                </div></td></tr>`;
+                renderPaginationKD(0, 1);
+                return;
+            }
+
+            tbody.innerHTML = pageData.map((p, i) => `
+                <tr style="animation-delay:${i * 0.04}s" onclick="openDetailKD(${p.code})">
+                    <td>
+                        <div class="proj-name-cell">
+                            <div class="name">${p.name}</div>
+                            <div class="code">${p.code}</div>
+                        </div>
+                    </td>
+                    <td><span class="customer-badge">${p.customer || '—'}</span></td>
+                    <td>
+                        <div class="lead-cell">
+                            <span>${p.lead || '—'}</span>
+                        </div>
+                    </td>
+                    <td class="center num-cell">${p.khuon}</td>
+                    <td class="center num-cell">${p.part}</td>
+                    <td class="date-cell">${fmtKD(p.kickoff)}</td>
+                    <td class="date-cell">${fmtKD(p.dfm)}</td>
+                    <td class="date-cell">${fmtKD(p.hoanThanh)}</td>
+                    <td class="date-cell">${fmtKD(p.ep)}</td>
+                    <td class="date-cell">${fmtKD(p.sop)}</td>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <div class="milestones-kd">${milestoneHtmlKD(p)}</div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="status-kd ${statusMetaKD[p.status] ? statusMetaKD[p.status].cls : 'on-track-kd'}">
+                            <span class="status-dot-kd"></span>${p.status || 'On Track'}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+
+            renderPaginationKD(filteredDataKD.length, totalPages);
+        }
+
+        function renderPaginationKD(total, totalPages) {
+            const el = document.getElementById('pagination-kd');
+            if (total === 0) { el.innerHTML = ''; return; }
+
+            const prevIcon = `<i class="fa fa-angle-left"></i>`;
+            const nextIcon = `<i class="fa fa-angle-right"></i>`;
+
+            let pages = [];
+
+            if (totalPages <= 7) {
+                for (let i = 1; i <= totalPages; i++) pages.push(i);
+            } else {
+                pages.push(1);
+                if (currentPageKD > 3) pages.push('...');
+                const start = Math.max(2, currentPageKD - 1);
+                const end = Math.min(totalPages - 1, currentPageKD + 1);
+                for (let i = start; i <= end; i++) pages.push(i);
+                if (currentPageKD < totalPages - 2) pages.push('...');
+                pages.push(totalPages);
+            }
+
+            el.innerHTML = `
+                <button class="page-btn-kd" onclick="goPageKD(${currentPageKD - 1})" ${currentPageKD === 1 ? 'disabled' : ''}>${prevIcon}</button>
+                ${pages.map(p => p === '...'
+                    ? `<span style="padding:0 4px;color:#a09f9a;font-size:12px;">…</span>`
+                    : `<button class="page-btn-kd${p === currentPageKD ? ' active' : ''}" onclick="goPageKD(${p})">${p}</button>`
+                ).join('')}
+                <button class="page-btn-kd" onclick="goPageKD(${currentPageKD + 1})" ${currentPageKD === totalPages ? 'disabled' : ''}>${nextIcon}</button>
+            `;
+        }
+
+        function goPageKD(p) {
+            const pageSize = getPageSizeKD();
+            const totalPages = Math.max(1, Math.ceil(filteredDataKD.length / pageSize));
+            if (p < 1 || p > totalPages) return;
+            currentPageKD = p;
+            renderTableKD();
+            document.querySelector('.progress-report-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function openDetailKD(code) {
+            const p = projectsKD.find(x => x.code === code);
+            if (!p) return;
+            document.getElementById('m-name-kd').textContent = p.name;
+            document.getElementById('m-code-kd').textContent = p.code;
+            document.getElementById('m-customer-kd').textContent = p.customer || '—';
+            document.getElementById('m-lead-kd').textContent = p.lead || '—';
+            document.getElementById('m-khuon-kd').textContent = p.khuon;
+            document.getElementById('m-part-kd').textContent = p.part;
+            document.getElementById('m-compare-kd').textContent = p.status === 'On Track' ? 'Đúng tiến độ' : p.status === 'At Risk' ? 'Có nguy cơ trễ' : 'Trễ so với kế hoạch';
+
+            const sm = statusMetaKD[p.status] || { cls: 'on-track-kd', color: 'var(--kd-green)' };
+            document.getElementById('m-status-kd').innerHTML = `<span class="status-kd ${sm.cls}"><span class="status-dot-kd"></span>${p.status || 'On Track'}</span>`;
+
+            const milestones = getMilestonesKD(p);
+            document.getElementById('m-timeline-kd').innerHTML = milestones.map((m, i) => {
+                const dotColor = m.state === 'done' ? 'var(--kd-green)' : m.state === 'late' ? 'var(--kd-red)' : m.state === 'warning' ? 'var(--kd-amber)' : '#ccc';
+                return `<div class="tl-item-kd">
+                    <div class="tl-left-kd">
+                        <div class="tl-dot-kd" style="background:${dotColor};"></div>
+                        ${i < milestones.length - 1 ? '<div class="tl-line-kd"></div>' : ''}
+                    </div>
+                    <div class="tl-content-kd">
+                        <div class="tl-name-kd">${m.label}</div>
+                        <div class="tl-date-kd">${fmtKD(m.date)}</div>
+                    </div>
+                </div>`;
+            }).join('');
+
+            document.getElementById('modal-kd').classList.add('open');
+        }
+
+        function closeModalKD(e) { 
+            if (e.target.id === 'modal-kd') closeModalDirectKD(); 
+        }
+        
+        function closeModalDirectKD() { 
+            document.getElementById('modal-kd').classList.remove('open'); 
+        }
+
+        function exportCSV_KD() {
+            const headers = ['Mã dự án', 'Tên dự án', 'Khách hàng', 'Project Lead', 'Số khuôn', 'Số part', 'Kick-off', 'DFM/CAE', 'Hoàn thành khuôn', 'Ép mẫu T0', 'SOP', 'Trạng thái'];
+            const rows = projectsKD.map(p => [p.code, p.name, p.customer, p.lead, p.khuon, p.part, fmtKD(p.kickoff), fmtKD(p.dfm), fmtKD(p.hoanThanh), fmtKD(p.ep), fmtKD(p.sop), p.status]);
+            const csv = [headers, ...rows].map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+            const a = document.createElement('a');
+            a.href = 'data:text/csv;charset=utf-8,\uFEFF' + encodeURIComponent(csv);
+            a.download = 'bao_cao_tien_do.csv';
+            a.click();
+        }
+
+        /* ─── Init ─── */
+        //renderTable(false,);
+        initCharts();
+        // setQuarter(0); // default: "Tất cả" button active
+        // update();
+
+        // Khởi tạo Báo cáo Tiến độ (Báo cáo 2)
+        buildCustomerFilterKD();
+        renderKD();
+
+        // Lắng nghe phím Escape để đóng modal chi tiết
+        document.addEventListener('keydown', e => { 
+            if (e.key === 'Escape') closeModalDirectKD(); 
+        });
+    </script>
+</body>
+</html>
+
+@section jsFooter {
+    <script>
+        $(document).ready(function () {
+            // Khởi tạo select2 cho khách hàng có ô tìm kiếm và giữ tùy chọn "Tất cả" trong danh sách
+            $('#fCustomer').select2().on('change', function() {
+                applyFilter();
+            });
+
+            // Khởi tạo select2 cho người tạo có ô tìm kiếm và giữ tùy chọn "Tất cả" trong danh sách
+            $('#fCreator').select2().on('change', function() {
+                applyFilter();
+            });
+        });
+    </script>
+}

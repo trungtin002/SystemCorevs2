@@ -1,4 +1,4 @@
-﻿@model Model.EF.DocumentCore
+@model Model.EF.DocumentCore
 @{
     ViewBag.Title = "Create";
     Layout = "~/Views/Shared/_Theme3.cshtml";
@@ -14,9 +14,10 @@
     List<string> mTagPer = new List<string>() { };
     if (!string.IsNullOrEmpty(Model.ListPer)) { mTagPer = Model.ListPer.Split(',').ToList(); }
 
-    var checkAppBP = ViewBag.checkAppBP ?? false;
-    var approve1 = (ViewBag.docCore != null ? ViewBag.docCore.Approve1 : "");
-    var approve2 = (ViewBag.docCore != null ? ViewBag.docCore.Approve2 : "");
+    var checkAppBPVal = ViewBag.checkAppBP;
+    var checkAppBP = (checkAppBPVal != null && (checkAppBPVal == 3 || checkAppBPVal == 0));
+    var approve1 = (ViewBag.docCore != null && ViewBag.docCore.Approve1 == true);
+    var approve2 = (ViewBag.docCore != null && ViewBag.docCore.Approve2 == true);
 
 
     List<string> mTag = new List<string>();
@@ -122,6 +123,10 @@
     <script src="/Assets/plugin/ckfinder/ckfinder.js"></script>
     <script>
         $('.select2').select2()
+        $('#selectTag').select2({
+            tags: true,
+            tokenSeparators: [',']
+        });
         function groupchange() {
             var grptext = $("#groupSelect :selected").text();
             var temp = grptext.substr(0, 2);
@@ -504,6 +509,16 @@
                             else
                             {
                                 <option value="@item">@item</option>
+                            }
+                        }
+                        @if (mTag != null)
+                        {
+                            foreach (var item in mTag)
+                            {
+                                if (!mTagListDefault.Contains(item))
+                                {
+                                    <option value="@item" selected>@item</option>
+                                }
                             }
                         }
                     </select>

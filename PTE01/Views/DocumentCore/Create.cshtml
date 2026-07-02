@@ -1,4 +1,4 @@
-﻿@model Model.EF.DocumentCore
+@model Model.EF.DocumentCore
 
 @{
     ViewBag.Title = "Create";
@@ -160,10 +160,18 @@
                 });
 
             }
-        });
-
-        $("#selectTag").change(function () {
-            $('#Tag').val($("#selectTag").val());
+            $('#selectTag').select2({
+                tags: true,
+                tokenSeparators: [',']
+            });
+            $("#selectTag").change(function () {
+                var selectedTags = $("#selectTag").val();
+                if (selectedTags) {
+                    $('#Tag').val(selectedTags.join(','));
+                } else {
+                    $('#Tag').val('');
+                }
+            });
         });
 
     </script>
@@ -194,8 +202,10 @@
             else { $("#Code1").removeAttr("disabled"); }
             if (grptext.includes("vẽ") && !grptext.includes("CAE") && !grptext.includes("DFM")) {
                 $('#isType').show();
+                $('#noteDrawing').show();
             } else {
                 $('#isType').hide();
+                $('#noteDrawing').hide();
             }
         }
         function autoItem() {
@@ -424,6 +434,7 @@
                     <label>Mã tài liệu <strong style="color:red" id="example"></strong></label>
                     <input type="text" name="DocCode" id="docCode" class="form-control" style="background: #f9d7d4;" value="@(doc != null ? Model.DocCode : null)" required />
                 </div>
+               
                 <div class='col-md-2'>
                     <label class="control-label">File đính kèm</label>
                     <div class='input-group'>
@@ -566,16 +577,19 @@
                 </div>
                 <div class='col-md-4'>
                     <label>Gắn Tag - key word</label>
-                    <select id="selectTag" class="form-control select2" multiple="multiple" data-placeholder="Empty" style="width: 100%; ">
+                    <select id="selectTag" class="form-control select2" multiple="multiple" data-placeholder="Chọn hoặc nhập Tag" style="width: 100%; ">
                         @foreach (var item in mTagListDefault)
                         {
-                            if (mTag.Contains(item) == true)
+                            <option value="@item" @(mTag.Contains(item) ? "selected" : "")>@item</option>
+                        }
+                        @if (mTag != null)
+                        {
+                            foreach (var item in mTag)
                             {
-                                <option value="@item" selected>@item</option>
-                            }
-                            else
-                            {
-                                <option value="@item">@item</option>
+                                if (!mTagListDefault.Contains(item))
+                                {
+                                    <option value="@item" selected>@item</option>
+                                }
                             }
                         }
                     </select>
@@ -599,6 +613,9 @@
 
                         <label>Lý do yêu cầu</label>
                     }@Html.TextAreaFor(model => model.ReasonDesc, new { @class = "form-control", @required = "required", @rows = "5" })
+                </div>
+                 <div class="col-md-12" id="noteDrawing" style="display:none;">
+                    <h2 style="color:red; font-weight:bold; text-align:center;">Version theo bản bản vẽ khách hàng</h2>
                 </div>
             </div>
         </div>

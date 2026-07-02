@@ -1,0 +1,812 @@
+@model Model.EF.CRMProjectWBS
+@using System.Text.Json
+@{
+    ViewBag.Title = "Báo cáo - Thống kê WBS Khách hàng: " + Model.NameWBS;
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    List<Model.EF.ProjectReportVM> itemProjects = ViewBag.ProjectReportVM;
+
+    var projects = (List<Model.EF.Project>)ViewBag.Projects ?? new List<Model.EF.Project>();
+
+    // Tính toán số liệu thống kê bằng logic chuẩn từ ListAllPagingKD
+    var db = new Model.EF.DataAccess();
+    var projectIdsNullable = projects.Select(x => (long?)x.ID).ToList();
+    var tasks = db.Tasks.Where(x => projectIdsNullable.Contains(x.IDPro) && x.Finish == false && x.Canceled == false).ToList();
+    var projectStatuses = new Dictionary<long, string>();
+
+    foreach (var p in projects)
+    {
+        string progressStatus = "In Progress";
+        if (p.Status == 1)
+        {
+            progressStatus = "Completed";
+        }
+        else if (p.Status == 4)
+        {
+            progressStatus = "On hold";
+        }
+        else if (p.Status == 3)
+        {
+            progressStatus = "Canceled";
+        }
+        else
+        {
+            if (DateTime.Now > p.EndDate)
+            {
+                progressStatus = "Late";
+            }
+            else
+            {
+                var pTasks = tasks.Where(x => x.IDPro == p.ID).ToList();
+                bool isAtRisk = false;
+                
+                var delayedTasks = pTasks.Where(x => DateTime.Now > x.Deadline).ToList();
+                if (delayedTasks.Any(x => x.LinkType == "KDK" || (x.IDKey != null && x.IDKey > 0)))
+                {
+                    isAtRisk = true;
+                }
+                else if (pTasks.Count > 0)
+                {
+                    var maxDeadlineTask = pTasks.OrderByDescending(x => x.Deadline).FirstOrDefault();
+                    if (maxDeadlineTask != null && DateTime.Now > maxDeadlineTask.Deadline)
+                    {
+                        isAtRisk = true;
+                    }
+                }
+
+                if (isAtRisk)
+                {
+                    progressStatus = "At Risk";
+                }
+                else
+                {
+                    progressStatus = "In Progress";
+                }
+            }
+        }
+        projectStatuses[p.ID] = progressStatus;
+    }
+
+    int totalProject = projects.Count;
+    int doneProject = projects.Count(p => projectStatuses.ContainsKey(p.ID) && projectStatuses[p.ID] == "Completed");
+    int inProgressProject = projects.Count(p => projectStatuses.ContainsKey(p.ID) && projectStatuses[p.ID] == "In Progress");
+    int lateProject = projects.Count(p => projectStatuses.ContainsKey(p.ID) && projectStatuses[p.ID] == "Late");
+    int atRiskProject = projects.Count(p => projectStatuses.ContainsKey(p.ID) && projectStatuses[p.ID] == "At Risk");
+    int holdProject = projects.Count(p => projectStatuses.ContainsKey(p.ID) && projectStatuses[p.ID] == "On hold");
+    int canceledProject = projects.Count(p => projectStatuses.ContainsKey(p.ID) && projectStatuses[p.ID] == "Canceled");
+
+    double percentDone = totalProject > 0 ? (double)doneProject / totalProject * 100 : 0;
+    double percentInProgress = totalProject > 0 ? (double)inProgressProject / totalProject * 100 : 0;
+    double percentLate = totalProject > 0 ? (double)lateProject / totalProject * 100 : 0;
+    double percentAtRisk = totalProject > 0 ? (double)atRiskProject / totalProject * 100 : 0;
+    double percentHold = totalProject > 0 ? (double)holdProject / totalProject * 100 : 0;
+    double percentCanceled = totalProject > 0 ? (double)canceledProject / totalProject * 100 : 0;
+
+    int totalMold = projects.Sum(p => p.TotalMold);
+    int moldDone = projects.Where(p => p.Status == 1).Sum(p => p.TotalMold);
+    int moldDoing = totalMold - moldDone;
+
+    int totalPart = projects.Sum(p => p.TotalPart);
+    int partDone = projects.Where(p => p.Status == 1).Sum(p => p.TotalPart);
+    int partDoing = totalPart - partDone;
+
+    string monthYear = DateTime.Now.ToString("'Tháng' M/yyyy");
+}
+
+<style>
+    .dashboard-container {
+        background: #f4f6f9;
+        padding: 15px;
+    }
+
+    .dashboard-header {
+        background: #1a73e8;
+        color: #fff;
+        padding: 6px 16px;
+        display: inline-block;
+        font-weight: bold;
+        font-size: 14px;
+        margin-bottom: 10px;
+        border-radius: 4px;
+    }
+
+    .stat-card-row {
+        display: flex;
+        flex-wrap: wrap;
+        background: #fff;
+        border-radius: 8px;
+        border: 1px solid #e0e0e0;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .stat-item {
+        flex: 1;
+        padding: 20px;
+        border-right: 1px solid #eee;
+        text-align: left;
+        min-width: 150px;
+    }
+
+        .stat-item:last-child {
+            border-right: none;
+        }
+
+    .stat-item.clickable {
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .stat-item.clickable:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        background-color: #fcfcfc;
+    }
+
+    .stat-label {
+        font-size: 13px;
+        color: #7f8c8d;
+        margin-bottom: 8px;
+        font-weight: 500;
+    }
+
+    .stat-value {
+        font-size: 28px;
+        font-weight: bold;
+        margin-bottom: 4px;
+        line-height: 1;
+    }
+
+    .stat-sub {
+        font-size: 12px;
+        color: #95a5a6;
+    }
+
+        .stat-sub.text-success {
+            color: #2ecc71 !important;
+        }
+
+    .val-primary {
+        color: #3498db;
+    }
+
+    .val-success {
+        color: #2ecc71;
+    }
+
+    .val-warning {
+        color: #f39c12;
+    }
+
+    .val-danger {
+        color: #e74c3c;
+    }
+
+    .charts-row {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .chart-box {
+        flex: 1;
+        min-width: 400px;
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .chart-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: #2c3e50;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 15px;
+        margin-bottom: 15px;
+    }
+
+    /* ==== ORG CHART ==== */
+    .wbs-org-box {
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,.05);
+        margin-bottom: 20px;
+        overflow-x: auto;
+    }
+
+    .org-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 10px 0 20px;
+    }
+
+    .org-root {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+    }
+
+    .org-root-box {
+        background: linear-gradient(135deg,#1a73e8,#0d47a1);
+        color: #fff;
+        border-radius: 10px;
+        padding: 12px 28px;
+        font-size: 15px;
+        font-weight: 700;
+        box-shadow: 0 5px 18px rgba(26,115,232,.35);
+        cursor: default;
+        transition: transform .2s,box-shadow .2s;
+    }
+
+        .org-root-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 9px 26px rgba(26,115,232,.45);
+        }
+
+    .org-root::after {
+        content: '';
+        display: block;
+        width: 2px;
+        height: 30px;
+        background: #b0bec5;
+        margin: 0 auto;
+    }
+
+    .org-children-wrap {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        position: relative;
+        flex-wrap: wrap;
+    }
+
+        .org-children-wrap::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 20px;
+            height: 2px;
+            background: #b0bec5;
+            width: calc(100% - 40px);
+        }
+
+        .org-children-wrap.single-child::before {
+            display: none;
+        }
+
+    .org-child {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 0 12px;
+    }
+
+        .org-child::before {
+            content: '';
+            display: block;
+            width: 2px;
+            height: 30px;
+            background: #b0bec5;
+        }
+
+    .org-project-card {
+        background: #fff;
+        border-radius: 8px;
+        padding: 12px 16px;
+        min-width: 130px;
+        max-width: 180px;
+        text-align: center;
+        box-shadow: 0 2px 10px rgba(0,0,0,.1);
+        border-top: 4px solid #3498db;
+        text-decoration: none;
+        color: inherit;
+        display: block;
+        transition: transform .2s,box-shadow .2s;
+        animation: fadeUp .4s ease both;
+    }
+
+        .org-project-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(0,0,0,.18);
+            color: inherit;
+            text-decoration: none;
+        }
+
+    .pc-icon {
+        font-size: 22px;
+        display: block;
+        margin-bottom: 6px;
+    }
+
+    .pc-name {
+        font-weight: 600;
+        font-size: 12px;
+        color: #2c3e50;
+        line-height: 1.4;
+        margin-bottom: 5px;
+        word-break: break-word;
+    }
+
+    .pc-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 600;
+        color: #fff;
+    }
+
+    /* CSS Statuses mới */
+    .status.completed {
+        background: rgba(40, 167, 69, 0.12);
+        color: #28a745;
+    }
+    .status.completed .status-dot {
+        background: #28a745;
+    }
+    .status.on-hold {
+        background: rgba(185, 116, 250, 0.12);
+        color: #b974faff;
+    }
+    .status.on-hold .status-dot {
+        background: #b974faff;
+    }
+    .status.canceled {
+        background: rgba(108, 117, 125, 0.12);
+        color: #6c757d;
+    }
+    .status.canceled .status-dot {
+        background: #6c757d;
+    }
+    .status.in-progress {
+        background: rgba(255, 193, 7, 0.12);
+        color: #ffc107;
+    }
+    .status.in-progress .status-dot {
+        background: #ffc107;
+    }
+    .status.late {
+        background: rgba(220, 53, 69, 0.12);
+        color: #dc3545;
+    }
+    .status.late .status-dot {
+        background: #dc3545;
+    }
+    .status.at-risk {
+        background: rgba(253, 126, 20, 0.12);
+        color: #fd7e14;
+    }
+    .status.at-risk .status-dot {
+        background: #fd7e14;
+    }
+</style>
+<link href="~/CSS/ProjectReportKD2.css" rel="stylesheet" />
+
+<div class="dashboard-container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="card-title" style="font-weight: bold; font-style: italic;">BÁO CÁO - THỐNG KÊ WBS KHÁCH HÀNG: @Model.NameWBS</h3>
+        <div>
+            <button class="btn btn-sm btn-success mr-2" onclick="exportCSV()"><i class="fa fa-file-excel-o"></i> Xuất Excel (CSV)</button>
+            <a href="/Project/IndexWBSCus" class="btn btn-sm btn-secondary"><i class="fa fa-arrow-left"></i> Quay lại</a>
+        </div>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="stat-card-row">
+        <a href="/Project/IndexProKD?listProject=@Model.ListProject" class="stat-item clickable" style="text-decoration: none; color: inherit; min-width: 130px; padding: 15px 10px;">
+            <div class="stat-label">Tổng dự án</div>
+            <div class="stat-value val-primary" style="font-size: 24px;">@totalProject</div>
+            <div class="stat-sub">@monthYear</div>
+        </a>
+        <a href="/Project/IndexProKD?listProject=@Model.ListProject&status=1" class="stat-item clickable" style="text-decoration: none; color: inherit; min-width: 130px; padding: 15px 10px;">
+            <div class="stat-label">Đã hoàn thành</div>
+            <div class="stat-value val-success" style="font-size: 24px;">@doneProject</div>
+            <div class="stat-sub">@percentDone.ToString("0.0")%</div>
+        </a>
+        <a href="/Project/IndexProKD?listProject=@Model.ListProject&status=0" class="stat-item clickable" style="text-decoration: none; color: inherit; min-width: 130px; padding: 15px 10px;">
+            <div class="stat-label">Đang thực hiện</div>
+            <div class="stat-value val-warning" style="font-size: 24px;">@inProgressProject</div>
+            <div class="stat-sub">@percentInProgress.ToString("0.0")%</div>
+        </a>
+        <a href="/Project/IndexProKD?listProject=@Model.ListProject&status=2" class="stat-item clickable" style="text-decoration: none; color: inherit; min-width: 130px; padding: 15px 10px;">
+            <div class="stat-label">Trễ hạn</div>
+            <div class="stat-value val-danger" style="font-size: 24px;">@lateProject</div>
+            <div class="stat-sub">@percentLate.ToString("0.0")%</div>
+        </a>
+        <a href="/Project/IndexProKD?listProject=@Model.ListProject&status=5" class="stat-item clickable" style="text-decoration: none; color: inherit; min-width: 130px; padding: 15px 10px;">
+            <div class="stat-label">Rủi ro</div>
+            <div class="stat-value" style="color: #fd7e14; font-size: 24px;">@atRiskProject</div>
+            <div class="stat-sub">@percentAtRisk.ToString("0.0")%</div>
+        </a>
+        <a href="/Project/IndexProKD?listProject=@Model.ListProject&status=4" class="stat-item clickable" style="text-decoration: none; color: inherit; min-width: 130px; padding: 15px 10px;">
+            <div class="stat-label">Đang Hold</div>
+            <div class="stat-value" style="color: #b974faff; font-size: 24px;">@holdProject</div>
+            <div class="stat-sub">@percentHold.ToString("0.0")%</div>
+        </a>
+        <a href="/Project/IndexProKD?listProject=@Model.ListProject&status=3" class="stat-item clickable" style="text-decoration: none; color: inherit; min-width: 130px; padding: 15px 10px;">
+            <div class="stat-label">Hủy bỏ</div>
+            <div class="stat-value" style="color: #6c757d; font-size: 24px;">@canceledProject</div>
+            <div class="stat-sub">@percentCanceled.ToString("0.0")%</div>
+        </a>
+        <a href="/Project/IndexProKD?listProject=@Model.ListProject" class="stat-item clickable" style="text-decoration: none; color: inherit; min-width: 130px; padding: 15px 10px;">
+            <div class="stat-label">Tổng khuôn</div>
+            <div class="stat-value val-primary" style="font-size: 24px;">@totalMold</div>
+            <div class="stat-sub">Đang làm: <span class="val-warning" style="font-weight:bold;">@moldDoing</span></div>
+        </a>
+        <a href="/Project/IndexProKD?listProject=@Model.ListProject" class="stat-item clickable" style="text-decoration: none; color: inherit; min-width: 130px; padding: 15px 10px;">
+            <div class="stat-label">Tổng part mới</div>
+            <div class="stat-value val-primary" style="font-size: 24px;">@totalPart</div>
+            <div class="stat-sub">Đang làm: <span class="val-warning" style="font-weight:bold;">@partDoing</span></div>
+        </a>
+    </div>
+
+    <!-- ORG CHART -->
+    <div class="wbs-org-box">
+        <div class="chart-title"><i class="fa fa-sitemap mr-2"></i>Sơ đồ WBS - Cây Dự Án Theo Khách Hàng</div>
+        <div class="org-container">
+            <div class="org-root">
+                <div class="org-root-box"><i class="fa fa-users mr-1"></i> Khách hàng: @Model.NameWBS</div>
+            </div>
+            @if (projects.Any())
+            {
+                <div class="org-children-wrap @(projects.Count == 1 ? "single-child" : "")">
+                    @foreach (var p in projects)
+                    {
+                        // Tính toán ProgressStatus đồng bộ với IndexProKD.cshtml và logic ListAllPagingKD
+                        string progressStatus = projectStatuses.ContainsKey(p.ID) ? projectStatuses[p.ID] : "In Progress";
+                        string color = "#ffc107";
+                        string label = "Đang thực hiện";
+
+                        if (progressStatus == "Completed")
+                        {
+                            color = "#28a745";
+                            label = "Hoàn thành";
+                        }
+                        else if (progressStatus == "On hold")
+                        {
+                            color = "#b974faff";
+                            label = "Hold";
+                        }
+                        else if (progressStatus == "Canceled")
+                        {
+                            color = "#6c757d";
+                            label = "Hủy bỏ";
+                        }
+                        else if (progressStatus == "Late")
+                        {
+                            color = "#dc3545";
+                            label = "Trễ hạn";
+                        }
+                        else if (progressStatus == "At Risk")
+                        {
+                            color = "#fd7e14";
+                            label = "Rủi ro";
+                        }
+                        else
+                        {
+                            color = "#ffc107";
+                            label = "Đang thực hiện";
+                        }
+
+                        <div class="org-child">
+                            <a href="/Project/IndexKD/@p.ID" class="org-project-card" style="border-top-color:@color" title="@p.Name">
+                                <span class="pc-icon" style="color:@color"><i class="fa fa-folder-open"></i></span>
+                                <div class="pc-name">@p.Name</div>
+                                <span class="pc-badge" style="background:@color">@label</span>
+                            </a>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-muted mt-3"><i class="fa fa-info-circle"></i> Khách hàng này chưa có dự án nào.</div>
+            }
+        </div>
+    </div>
+
+    <div class="content" style="padding:0">
+        <!-- Filter bar -->
+        <div class="filterbar">
+            <div class="search-wrap">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+                <input type="text" id="search" placeholder="Tìm kiếm dự án, project lead…" oninput="render()" />
+            </div>
+            <div class="filter-group">
+                <label>Trạng thái</label>
+                <select id="fStatus" onchange="render()">
+                    <option value="">Tất cả</option>
+                    <option value="In Progress">Đang thực hiện</option>
+                    <option value="Completed">Hoàn thành</option>
+                    <option value="Late">Trễ hạn</option>
+                    <option value="At Risk">Rủi ro</option>
+                    <option value="Canceled">Hủy bỏ</option>
+                    <option value="On hold">Hold</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Sắp xếp</label>
+                <select id="fSort" onchange="render()">
+                    <option value="sop">SOP sớm nhất</option>
+                    <option value="kickoff">Kick-off mới nhất</option>
+                    <option value="name">Tên A–Z</option>
+                    <option value="status">Trạng thái</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrap">
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Dự án</th>
+                            <th>Khách hàng</th>
+                            <th>Project Lead</th>
+                            <th class="center">Khuôn</th>
+                            <th class="center">Part</th>
+                            <th>Kick-off</th>
+                            <th>DFM/CAE</th>
+                            <th>Hoàn thành khuôn</th>
+                            <th>Ép mẫu T0</th>
+                            <th>SOP</th>
+                            <th>Tiến độ</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody"></tbody>
+                </table>
+            </div>
+            <div class="pagination-bar">
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <div class="pagination-info" id="count-info">Đang hiển thị 0 dự án</div>
+                    <div class="legend">
+                        <div class="leg"><div class="leg-dot" style="background:#28a745"></div> Hoàn thành</div>
+                        <div class="leg"><div class="leg-dot" style="background:#ffc107"></div> Đang thực hiện</div>
+                        <div class="leg"><div class="leg-dot" style="background:#dc3545"></div> Trễ hạn</div>
+                        <div class="leg"><div class="leg-dot" style="background:#fd7e14"></div> Rủi ro</div>
+                        <div class="leg"><div class="leg-dot" style="background:#b974faff"></div> Hold</div>
+                        <div class="leg"><div class="leg-dot" style="background:#6c757d"></div> Hủy bỏ</div>
+                    </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+                    <div class="page-size-wrap">
+                        <label>Hiển thị</label>
+                        <select id="pageSize" onchange="changePageSize()">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                        </select>
+                        <span>/ trang</span>
+                    </div>
+                    <div class="pagination-controls" id="pagination"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const projectStatuses = @Html.Raw(JsonSerializer.Serialize(projectStatuses));
+    const mappedProjects = @Html.Raw(JsonSerializer.Serialize(itemProjects));
+
+    function formatDate(d) {
+        if (!d) return "";
+        return new Date(d).toISOString().split("T")[0];
+    }
+
+    const projects = mappedProjects.map(p => ({
+        code: p.ID,
+        name: p.ProjectName,
+        customer: p.Customer,
+        lead: p.ProjectLead,
+        khuon: p.MoldCount,
+        part: p.PartCount,
+        kickoff: formatDate(p.KickOff),
+        dfm: formatDate(p.DFMCAE),
+        hoanThanh: formatDate(p.CompleteMold),
+        ep: formatDate(p.T0),
+        sop: formatDate(p.SOP),
+        status: projectStatuses[p.ID] || "In Progress"
+    }));
+
+    const statusMeta = {
+        'In Progress': { cls: 'in-progress', color: '#ffc107' },
+        'Completed': { cls: 'completed', color: '#28a745' },
+        'Late': { cls: 'late', color: '#dc3545' },
+        'At Risk': { cls: 'at-risk', color: '#fd7e14' },
+        'Canceled': { cls: 'canceled', color: '#6c757d' },
+        'On hold': { cls: 'on-hold', color: '#b974faff' }
+    };
+
+    function fmt(d) {
+        if (!d) return '—';
+        const [y, m, day] = d.split('-');
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return `${day}-${months[+m - 1]}-${y.slice(2)}`;
+    }
+
+    function getMilestones(p) {
+        const now = new Date('2026-05-06');
+        const steps = [
+            { label: 'Kick-off', date: p.kickoff },
+            { label: 'DFM/CAE', date: p.dfm },
+            { label: 'Hoàn thành khuôn', date: p.hoanThanh },
+            { label: 'Ép mẫu T0', date: p.ep },
+            { label: 'SOP', date: p.sop },
+        ];
+        return steps.map(s => {
+            const d = new Date(s.date);
+            let state = d < now ? 'done' : 'pending';
+            if (p.status === 'Late' && d >= now) state = 'late';
+            if (p.status === 'At Risk' && d >= now) state = 'warning';
+            return { ...s, state };
+        });
+    }
+
+    function milestoneHtml(p) {
+        const ms = getMilestones(p);
+        return ms.map((m, i) => `
+            <span title="${m.label}: ${fmt(m.date)}" class="ms">
+              <span class="ms-dot ${m.state}"></span>
+              ${i < ms.length - 1 ? `<span class="ms-line ${m.state === 'done' ? 'done' : ''}"></span>` : ''}
+            </span>
+        `).join('');
+    }
+
+    let currentPage = 1;
+    let filteredData = [];
+
+    function getPageSize() { return parseInt(document.getElementById('pageSize').value); }
+
+    function changePageSize() { currentPage = 1; renderTable(); }
+
+    function render() {
+        const q = document.getElementById('search').value.toLowerCase();
+        const fs = document.getElementById('fStatus').value;
+        const sort = document.getElementById('fSort').value;
+        
+        function safe(v) {
+            return (v ?? "").toString().toLowerCase();
+        }
+        
+        filteredData = projects.filter(p => {
+            const matchQ = !q || [p.name, p.customer, p.lead, p.code]
+                .some(v => safe(v).includes(q));
+
+            return matchQ && (!fs || p.status === fs);
+        });
+
+        if (sort === 'sop') filteredData.sort((a, b) => a.sop.localeCompare(b.sop));
+        else if (sort === 'kickoff') filteredData.sort((a, b) => b.kickoff.localeCompare(a.kickoff));
+        else if (sort === 'name') filteredData.sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+        else if (sort === 'status') {
+            const order = { 'Late': 0, 'At Risk': 1, 'In Progress': 2, 'On hold': 3, 'Canceled': 4, 'Completed': 5 };
+            filteredData.sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
+        }
+
+        currentPage = 1;
+        renderTable();
+    }
+
+    function renderTable() {
+        const pageSize = getPageSize();
+        const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
+        if (currentPage > totalPages) currentPage = totalPages;
+
+        const start = (currentPage - 1) * pageSize;
+        const pageData = filteredData.slice(start, start + pageSize);
+
+        const tbody = document.getElementById('tbody');
+
+        const from = filteredData.length === 0 ? 0 : start + 1;
+        const to = Math.min(start + pageSize, filteredData.length);
+        document.getElementById('count-info').textContent =
+            filteredData.length === 0
+                ? 'Không có dự án nào'
+                : `Hiển thị ${from}–${to} / ${filteredData.length} dự án`;
+
+        if (!pageData.length) {
+            tbody.innerHTML = `<tr><td colspan="12"><div class="empty">
+              <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <div>Không tìm thấy dự án phù hợp</div>
+            </div></td></tr>`;
+            renderPagination(0, 1);
+            return;
+        }
+
+        tbody.innerHTML = pageData.map((p, i) => `
+            <tr style="animation-delay:${i * 0.04}s" onclick="location.href='/Project/IndexKD/${p.code}'" style="cursor:pointer">
+              <td>
+                <div class="proj-name-cell">
+                  <div class="name">${p.name}</div>
+                  <div class="code">${p.code}</div>
+                </div>
+              </td>
+              <td><span class="customer-badge">${p.customer}</span></td>
+              <td>
+                <div class="lead-cell">
+                  <span>${p.lead}</span>
+                </div>
+              </td>
+              <td class="center num-cell">${p.khuon}</td>
+              <td class="center num-cell">${p.part}</td>
+              <td class="date-cell">${fmt(p.kickoff)}</td>
+              <td class="date-cell">${fmt(p.dfm)}</td>
+              <td class="date-cell">${fmt(p.hoanThanh)}</td>
+              <td class="date-cell">${fmt(p.ep)}</td>
+              <td class="date-cell">${fmt(p.sop)}</td>
+              <td>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <div class="milestones">${milestoneHtml(p)}</div>
+                </div>
+              </td>
+              <td>
+                <span class="status ${statusMeta[p.status].cls}">
+                  <span class="status-dot"></span>${p.status}
+                </span>
+              </td>
+            </tr>
+        `).join('');
+
+        renderPagination(filteredData.length, totalPages);
+    }
+
+    function renderPagination(total, totalPages) {
+        const el = document.getElementById('pagination');
+        if (total === 0) { el.innerHTML = ''; return; }
+
+        const prevIcon = `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>`;
+        const nextIcon = `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>`;
+
+        let pages = [];
+
+        if (totalPages <= 7) {
+            for (let i = 1; i <= totalPages; i++) pages.push(i);
+        } else {
+            pages.push(1);
+            if (currentPage > 3) pages.push('...');
+            const start = Math.max(2, currentPage - 1);
+            const end = Math.min(totalPages - 1, currentPage + 1);
+            for (let i = start; i <= end; i++) pages.push(i);
+            if (currentPage < totalPages - 2) pages.push('...');
+            pages.push(totalPages);
+        }
+
+        el.innerHTML = `
+            <button class="page-btn" onclick="goPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>${prevIcon}</button>
+            ${pages.map(p => p === '...'
+                ? `<span style="padding:0 4px; color:var(--text3); font-size:13px;">…</span>`
+                : `<button class="page-btn${p === currentPage ? ' active' : ''}" onclick="goPage(${p})">${p}</button>`
+            ).join('')}
+            <button class="page-btn" onclick="goPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>${nextIcon}</button>
+        `;
+    }
+
+    function goPage(p) {
+        const pageSize = getPageSize();
+        const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
+        if (p < 1 || p > totalPages) return;
+        currentPage = p;
+        renderTable();
+        document.querySelector('.table-wrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function exportCSV() {
+        const headers = ['Mã dự án', 'Tên dự án', 'Khách hàng', 'Project Lead', 'Số khuôn', 'Số part', 'Kick-off', 'DFM/CAE', 'Hoàn thành khuôn', 'Ép mẫu T0', 'SOP', 'Trạng thái'];
+        const rows = projects.map(p => [p.code, p.name, p.customer, p.lead, p.khuon, p.part, fmt(p.kickoff), fmt(p.dfm), fmt(p.hoanThanh), fmt(p.ep), fmt(p.sop), p.status]);
+        const csv = [headers, ...rows].map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+        const a = document.createElement('a');
+        a.href = 'data:text/csv;charset=utf-8,\uFEFF' + encodeURIComponent(csv);
+        a.download = 'bao_cao_wbs_khach_hang_' + encodeURIComponent('@Model.NameWBS') + '.csv';
+        a.click();
+    }
+
+    render();
+</script>

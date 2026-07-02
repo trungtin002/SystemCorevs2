@@ -1,4 +1,4 @@
-﻿@model PagedList.IPagedList<Model.EF.M4MRequest1>
+@model PagedList.IPagedList<Model.EF.M4MRequest1>
 @using PagedList.Mvc;
 @{
     ViewBag.Title = "Index";
@@ -38,7 +38,7 @@
                             <a class="dropdown-item" href="/M4MRequest/PendingCreateBy"> Danh sách người tạo chưa hoàn thành</a>
                             @if (ViewBag.check == true)
                             {
-                                <a class="dropdown-item" href="/M4MRequest/indexshow">Show Audit</a>
+                                <a class="dropdown-item" href="/M4MRequest/indexshow">Thống kê 4M</a>
                             }
                             <a class="dropdown-item" href="/M4MRequest?searchString=IsMyTask">My Task</a>
                             <a class="dropdown-item" href="/M4MRequest/ChangeStageChart">Report</a>
@@ -50,7 +50,7 @@
                         @using (Html.BeginForm("Index", "M4MRequest", FormMethod.Get, new { id = "searchForm" }))
                         {
                             <div class="input-group" style="width: 500px;" data-toggle="tooltip" title="Tìm bằng mã phiếu, người lập">
-                                <input type="text" value="@ViewBag.SearchString" name="searchString" class="form-control float-right" placeholder="search by ....">
+                                <input type="text" value="@ViewBag.SearchString" name="searchString" class="form-control float-right" placeholder="Mã phiếu, tên người, mã SP, nội dung, khách hàng...">
                                 <select class="form-control" name="type" id="Status" style="background: #e5ffe6;">
                                     <option value="">Tất cả</option>
                                     <option value="Pending" @(selectedType == "Pending" ? "selected" : "")>Inprocess</option>
@@ -59,10 +59,12 @@
                                 </select>
                                 <select class="form-control" name="type1" id="Status" style="background: #e5ffe6;">
                                     <option value="">Tất cả</option>
-                                    <option value="TBP" @(selectedType1 == "TBP" ? "selected" : "")>TBP chưa duyệt</option>
                                     <option value="QA" @(selectedType1 == "QA" ? "selected" : "")>QA chưa duyệt</option>
                                     <option value="RD" @(selectedType1 == "RD" ? "selected" : "")>R&D chưa duyệt</option>
                                     <option value="BOD" @(selectedType1 == "BOD" ? "selected" : "")>BOD chưa duyệt</option>
+                                    <option value="No3Lot" @(selectedType1 == "No3Lot" ? "selected" : "")>Chưa có 3Lot</option>
+                                    <option value="3LotNotEvaluated" @(selectedType1 == "3LotNotEvaluated" ? "selected" : "")>3Lot chưa đánh giá</option>
+                                    <option value="NoEvidenceFile" @(selectedType1 == "NoEvidenceFile" ? "selected" : "")>Chưa có file approve KH</option>
                                 </select>
                                 <div class="input-group-append">
                                     <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
@@ -199,7 +201,7 @@
             </div>
             <div class="card-footer clearfix">
                 <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
-                    @Html.PagedListPager(Model, page => Url.Action("Index", new { page, @searchString = @ViewBag.SearchString, @type = ViewBag.Type, @pendingTBP = ViewBag.pendingTBP, @pendingTBPC = ViewBag.PendingTBPC }))
+                    @Html.PagedListPager(Model, page => Url.Action("Index", new { page, @searchString = @ViewBag.SearchString, @type = ViewBag.Type, @type1 = ViewBag.Type1, @pendingTBP = ViewBag.pendingTBP, @pendingTBPC = ViewBag.PendingTBPC }))
                 </div>
             </div>
         </div>

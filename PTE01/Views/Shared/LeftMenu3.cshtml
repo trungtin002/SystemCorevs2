@@ -1,4 +1,4 @@
-﻿@{
+@{
     var infoUser = (Model.EF.User)ViewBag.infoUser;
     string avartar =(string)ViewBag.avatar;
     Model.EF.InfoCom infocom= ViewBag.infoCom;
@@ -130,6 +130,22 @@
                     </a>
                     <ul class="nav nav-treeview">
                         <li class="nav-item">
+                            <a href="~/TrainingExamPlan/Dashboard" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-success"></i><p>Dashboard thống kê</p>
+                            </a>
+                        </li>
+                        @{
+                            var checkManageExam = new Model.Dao.PermissionDao().CheckPermissionPRO("ManageExam", infoUser.Username);
+                        }
+                        @if (checkManageExam)
+                        {
+                            <li class="nav-item">
+                                <a href="~/TrainingExamPlan/TrainerDashboard" class="nav-link">
+                                    <i class="fa fa-circle-o nav-icon text-info"></i><p>Dashboard Quản lý</p>
+                                </a>
+                            </li>
+                        }
+                        <li class="nav-item">
                             <a href="~/Document/Index" class="nav-link">
                                 <i class="fa fa-circle-o nav-icon text-danger"></i><p>Tài liệu</p>
                             </a>
@@ -137,6 +153,11 @@
                         <li class="nav-item">
                             <a href="~/DoTestQuestion/Index" class="nav-link">
                                 <i class="fa fa-circle-o nav-icon text-danger"></i><p>Làm Trắc Nghiệm</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="~/TrainingExamPlan/Index" class="nav-link">
+                                <i class="fa fa-circle-o nav-icon text-danger"></i><p>Kế hoạch thi</p>
                             </a>
                         </li>
                         <li class="nav-item">

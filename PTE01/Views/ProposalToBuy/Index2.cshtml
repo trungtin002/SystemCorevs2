@@ -1,0 +1,224 @@
+﻿@*@model  Model.View.ListString*@
+@model PagedList.IPagedList<Model.View.DetailPTB3>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Edit";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    //  List<Model.View.DetailPTB3> detail = ViewBag.detail;
+    //  var lenght = detail.Count();
+    var lenght = Model.Count();
+
+}
+@section jsFooter
+{
+    <script>
+        $(function () {
+            $('.select2').select2()
+        })
+    </script>
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<style>
+    input[type=checkbox], input[type=radio] {
+        height: 40px;
+        width: 40px;
+    }
+</style>
+<div class="card card-primary">
+    <div class="card-header">
+        <h3 class="card-title">Approve quotation PR line details</h3>
+        <div class="card-tools">
+            <div style="float:left">
+                @using (Html.BeginForm("Index2", "ProposalToBuy", FormMethod.Get))
+                {
+                    <div class="input-group " style="width: 200px;">
+                        <input type="text" value="@ViewBag.SearchString" name="searchString" class="form-control float-right" placeholder="tìm kiếm">
+                        <div class="input-group-append">
+                            <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                        </div>
+                    </div>
+                }
+            </div>
+
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="table-responsive">
+                <table class="table table-bordered parent">
+                    <thead>
+                        <tr>
+                            <th width="30px"><input type="checkbox" class="checkall"></th>
+                            <th style="min-width: 110px;width:110px">Selected Price</th>
+                            <th style="min-width: 100px;width:100px">Selected Vendor</th>
+                            <th style="min-width: 130px;width:130px">Purchasing Staff</th>
+                            <th style="min-width: 250px;width:250px">Vật tư</th>
+                            <th style="min-width: 82px;width:82px">Quantity</th>
+                            <th style="min-width: 50px;width:50px">Unit</th>
+                            <th style="min-width: 140px;width:140px">List Price</th>
+                            <th style="min-width: 140px;width:140px">Purchase History</th>
+                            <th>Purchasing Staff Notes</th>
+                            <th style="min-width: 600px;width:600px">PR Info</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @for (int i = 0; i < lenght; i++)
+                        {
+                            bool giatot = true;
+                            <tr id="row">
+
+                                @if (Model[i].listvendor != null)
+                                {
+                                    foreach (var item in Model[i].listvendor)
+                                    {
+                                        if (item.Price < Model[i].Price)
+                                        { giatot = false; }
+
+                                    }
+                                }
+                                <td><input type="checkbox" class="abc" name="@Model[i].ID$@Model[i].No"></td>
+                                @if (@Model[i].Price != null)
+                                {
+                                    if (giatot)
+                                    {
+                                        <td style="background: #c2f9cf;font-weight:bold;">
+                                            @Model[i].Price.Value.ToString("N0")
+                                        </td>
+                                    }
+                                    else
+                                    {
+                                        <td style="background: #f3bbc1; font-weight: bold;">
+                                            @Model[i].Price.Value.ToString("N0")
+                                        </td>
+                                    }
+                                }
+                                else
+                                {
+                                    <td> no price</td>
+                                }
+                                <td> @Model[i].VendorID</td>
+                                <td> @Model[i].NvMH</td>
+                                <td> @Model[i].MaterialName <span style="font-size:11px">(@Model[i].ItemID) </span> </td>
+                                <td> @Model[i].Quantity.ToString("N0")  </td>
+                                <td> @Model[i].Unit </td>
+                                <td>
+                                    <select class="form-control">
+                                        @if (Model[i].listvendor != null)
+                                        {
+                                            foreach (var item in Model[i].listvendor)
+                                            {
+                                                <option>(@item.Price.ToString("N0")) @item.Name-@item.ID </option>
+                                            }
+                                        }
+                                    </select>
+                                </td>
+                                <td>
+                                    <select class="form-control">
+                                        @if (Model[i].historyprice != null)
+                                        {
+                                            foreach (var item in Model[i].historyprice)
+                                            {
+                                                if (item.Price != null && item.ImportDate != null)
+                                                {
+                                                    <option>(@item.Price.Value.ToString("N0"))@item.VendorName - @item.ImportDate.Value.ToString("MM/dd/yyyy")</option>
+                                                }
+                                            }
+                                        }
+                                    </select>
+                                </td>
+
+                                <td>@Model[i].NoteMH</td>
+                                <td><a href="/ProposalToBuy/Edit1/@Model[i].ID "><i class="fa fa-external-link-square" style="font-size: 24px;"></i></a>@Model[i].CreateBy create: @Model[i].CreateDate.ToString("MM/dd/yyyy") ,PR-num:@Model[i].ID ,reason: @Model[i].Reason  </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("Index2", new { page, @searchString = @ViewBag.SearchString }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@using (Html.BeginForm("ApprovalList", "ProposalToBuy", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+
+    <div class="muahang" style="display:none">
+        <div class="not-print" style="position:fixed; bottom:200px;right:30px;">
+            <button type="submit" style="height: 100px; width: 100px; border: none; background: transparent; background-image: url(/Assets/theme3/dist/img/icon-Approved.png); "></button>
+        </div>
+        <span id="fileinput" style="display:none">
+            <input type="text" id="chuoi_0" name="chuoi[0]" value="saf" />
+        </span>
+    </div>
+}
+<script>
+    $(document).ready(function () {
+        var temp1 = "u999";
+        var temp2 = "";
+        var temp3 = "@ViewBag.lines";
+        $(".luulai1").hover(function () {
+            var lydo1 = $("#reasonDT option:selected").val();
+            var lydo2 = $("#reasonNote").val();
+            temp1 = lydo1;
+            temp2 = lydo2;
+            GetValueModel();
+        });
+        $(".luulai1").click(function () {
+            var lydo1 = $("#reasonDT option:selected").val();
+            var lydo2 = $("#reasonNote").val();
+            temp1 = lydo1;
+            temp2 = lydo2;
+            GetValueModel();
+        });
+
+        $(".abc").change(function () {
+            GetValueModel();
+        });
+        $(".checkall").change(function () {
+
+            if ($('.checkall:checked').val() !== undefined) {
+                $('.abc').prop('checked', 'checked');
+            }
+            else {
+                $('.abc').prop('checked', false);
+            }
+            GetValueModel();
+        });
+        function GetValueModel() {
+
+            var names = $('.parent input:checked').map(function () { return this.name; }).get();
+            $(".ketqua").text(names);
+            $(".ketqua").val(names);
+            if (names.length > 0) {
+                $(".muahang").attr("style", "display:inherit");
+                var arr = names;
+                var i = 0; var e = 0;
+                /*var oper = $("#oper").val();*/
+                $('#fileinput').html('');
+                //$('#fileinput').html($('#fileinput').html() + '<input type="text" id="chuoi_' + 0 + '"  name="chuoi[' + 0 + ']" value="' + temp1 + '"/>');
+                //$('#fileinput').html($('#fileinput').html() + '<input type="text" id="chuoi_' + 1 + '"  name="chuoi[' + 1 + ']" value="' + temp2 + '"/>');
+                //$('#fileinput').html($('#fileinput').html() + '<input type="text" id="chuoi_' + 2 + '"  name="chuoi[' + 2 + ']" value="' + temp3 + '"/>');
+                for (i = 0; i < names.length; i++) {
+                    $('#fileinput').html($('#fileinput').html() + '<input type="text" id="chuoi_' + e + '"  name="chuoi[' + e + ']" value="' + arr[i] + '"/>');
+                    e = e + 1;
+                }
+            }
+            else {
+                $(".muahang").attr("style", "display:none");
+            }
+        };
+    });
+</script>
+
+
+
+
+
+
+
+

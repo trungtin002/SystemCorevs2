@@ -1,4 +1,4 @@
-﻿@model IEnumerable<Model.View.TaskView1>
+@model IEnumerable<Model.View.TaskView1>
 
 @{
     ViewBag.Title = "ExperimentResult";
@@ -9,9 +9,13 @@
         .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
         .Select(x => x.Trim())
         .ToList();
+
+    var userSession = ViewBag.user;
+    bool hasApprove4Permission = userSession != null && new Model.Dao.PermissionDao().CheckPermissionPRO("4MApprove4", userSession.UserName);
 }
 
     <script>
+        var hasApprove4Permission = @(hasApprove4Permission ? "true" : "false");
         $(document).ready(function () {
             $('.select2').select2();
             initMethodSelect1();
@@ -96,6 +100,31 @@
         left: 50%;
         transform: translate(-50%, -50%);
     }
+    .custom-checkbox input[type="checkbox"] {
+        display: none;
+    }
+    .custom-checkbox label {
+        display: inline-block;
+        width: 40px;
+        height: 40px;
+        border: 2px solid #555;
+        border-radius: 4px;
+        cursor: pointer;
+        position: relative;
+    }
+    .custom-checkbox input[type="checkbox"]:checked + label {
+        background-color: #2196F3; 
+        border-color: #2196F3;
+    }
+    .custom-checkbox input[type="checkbox"]:checked + label::after {
+        content: "✓";
+        position: absolute;
+        font-size: 25px;
+        color: white;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
 </style>
 
 <div class="row">
@@ -148,6 +177,37 @@
         </div>
     </div>
     <div class="col-md-12">
+        <div class="card card-info">
+            <div class="card-header" style="background: #17a2b8;">
+                <h3 class="card-title" style="font-weight:bold">Yêu cầu minh chứng & 3Lot</h3>
+            </div>
+            <div class="card-body" style="padding:0;font-size:22px">
+                <div class="table-responsive">
+                    <table class="table" style="text-align:center; margin:0">
+                        <thead style="background: #ade4ed;">
+                            <tr>
+                                <th width="50%">Có minh chứng KH</th>
+                                <th>Có chạy thử 3Lot</th>
+                            </tr>
+                        </thead>
+                        <tbody style=" background: #daeeff;">
+                            <tr>
+                                <td class="custom-checkbox" style="padding-bottom: 8px; padding-top: 8px;">
+                                    <input type="checkbox" id="chkAddEvidence" @(request.AddEvidence == true ? "checked" : "") />
+                                    <label for="chkAddEvidence" title="Có minh chứng KH" style="margin:0"></label>
+                                </td>
+                                <td class="custom-checkbox" style="padding-bottom: 8px; padding-top: 8px;">
+                                    <input type="checkbox" id="chkAdd3Lot" @(request.Add3Lot == true ? "checked" : "") />
+                                    <label for="chkAdd3Lot" title="Có chạy thử 3Lot" style="margin:0"></label>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
         <div class="card" style="background: #d8ffe1">
             <div class="card-header d-flex justify-content-center" style="background: #9cf148">
                 <h3 class="card-title">KÝ DUYỆT</h3>
@@ -157,7 +217,9 @@
                     <table class="table" style="text-align: center;font-size: 21px;">
                         <thead>
                             <tr>
-                                <th style=" width: 33%;">QA</th>
+                                <th style=" width: 33%;">
+                                    QA
+                                </th>
                                 <th style=" width: 33%;">RD</th>
                                 <th style=" width: 33%;">BGD</th>
                             </tr>
@@ -354,118 +416,373 @@
         }
 
     }
-    @if (request.FromChange == "2")
-    {
-        using (Html.BeginForm("FileProof", "M4MRequest", FormMethod.Post, new { @class = "form-control" , enctype = "multipart/form-data" }))
-        {
-            <input  type="hidden" name="id" value="@request.ID"/>
-            <div class="col-md-12">
-                <div class="row">
-                    <div class="col-md-6">
-                        <label>Theo dõi 3 lot</label>
-                        <div class='input-group'>
-                            @if (request.File3Lot != null)
-                            {
-                                <a href="@Url.Content(request.File3Lot)" style="width: 90.9%;" name="File3Lot" target="_blank"><input class="form-control" id="a3lot" readonly type="text" value="@request.File3Lot" style="background: #f9d7d4;" /></a>
-
-                            }
-                            else
-                            {
-                                <input class="form-control" id="a3lot" readonly type="text" value="" name="File3Lot" style="background: #f9d7d4;" />
-                            }
-                            <div class=" input-group-append">
-                                <div class="input-group-text" style="padding:0">
-                                    <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
-                                        <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
-                                        <input type='file' id="filesFile3Lot" accept="application/pdf" name="File3Lot" >
+    <div class="col-md-12" id="proofContainer" style="display: @( request.AddEvidence == true ? "block" : "none"); margin-top:20px; padding:0;">
+        <div class="card card-warning card-outline" style="border-radius:12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+            <div class="card-header" style="background:#fff3cd;">
+                <h3 class="card-title font-weight-bold" style="color:#664d03;"><i class="fa fa-paperclip"></i> Minh chứng phê duyệt của khách hàng</h3>
+            </div>
+            <div class="card-body">
+                @using (Html.BeginForm("FileProof", "M4MRequest", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                {
+                    <input type="hidden" name="id" value="@request.ID" />
+                    <div class="row">
+                        <div class="col-md-12">
+                            <label class="font-weight-bold">Bằng chứng approve của khách (PDF)</label>
+                            <div class='input-group'>
+                                @if (request.FileRecord != null)
+                                {
+                                    <a href="@Url.Content(request.FileRecord)" style="width: 90.9%;" name="FileRecord" target="_blank">
+                                        <input class="form-control" id="aFileRecord" readonly type="text" value="@System.IO.Path.GetFileName(request.FileRecord)" style="background: #f9d7d4; cursor:pointer;" />
+                                    </a>
+                                }
+                                else
+                                {
+                                    <input class="form-control" id="aFileRecord" readonly type="text" value="" name="FileRecord" style="background: #f9d7d4;" />
+                                }
+                                <div class="input-group-append">
+                                    <div class="input-group-text" style="padding:0">
+                                        <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
+                                            <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
+                                            <input type='file' id="filesFileRecord" accept="application/pdf" name="FileRecord">
+                                        </div>
                                     </div>
-
                                 </div>
                             </div>
-                        </div>
-
-                        <div style="display:none">
-                            @*@Html.TextBoxFor(mode => mode.FileBefore1, new { @type = "text" })*@
-                            <input type="text"  name="File3Lot" id="File3Lot" value=""/>
-                        </div>
-                        <script>
-                            $(document).ready(function () {
-
-                                $("#filesFile3Lot").change(function () {
-
-                                    var data = new FormData();
-                                    var files = $("#filesFile3Lot").get(0).files;
-                                    for (i = 0; i < files.length; i++) {
-                                        data.append("files" + i, files[i]);
-                                    }
-
-                                    var namefile = files[0].name;
-                                    var typefile = namefile.split('.').pop();
-                                    document.getElementById("File3Lot").value = namefile;
-                                    document.getElementById("a3lot").value = namefile;
-
-
-
-                                });
-
-                            });
-                        </script>
-                    </div>
-                    <div class="col-md-6">
-                        <label>Bằng chứng approve của khách</label>
-                        <div class='input-group'>
-                            @if (request.FileRecord != null)
-                            {
-                                <a href="@Url.Content(request.FileRecord )" style="width: 90.9%;" name="FileRecord" target="_blank"><input class="form-control" id="aFileRecord" readonly type="text" value="@request.FileRecord" style="background: #f9d7d4;" /></a>
-
-                            }
-                            else
-                            {
-                                <input class="form-control" id="aFileRecord" readonly type="text" value="" name="FileRecord" style="background: #f9d7d4;" />
-                            }
-                            <div class=" input-group-append">
-                                <div class="input-group-text" style="padding:0">
-                                    <div class="btn btn-default btn-file" style="padding: 0 4px; background: none; border-right: solid 2px #ccc">
-                                        <img src="/Assets/theme3/dist/img/icon-cloud-upfile.png" style="height: 32px">
-                                        <input type='file' id="filesFileRecord" accept="application/pdf" name="FileRecord">
-                                    </div>
-
-                                </div>
+                            <div style="display:none">
+                                <input type="text" name="FileRecord" id="FileRecord" value="" />
                             </div>
                         </div>
-
-                        <div style="display:none">
-                            @*@Html.TextBoxFor(mode => mode.FileBefore1, new { @type = "text" })*@
-                            <input type="text" name="FileRecord" id="FileRecord" value="" />
+                        <div class="col-md-12 mt-3">
+                            <button class="btn btn-success form-control" style="font-weight:bold; font-size:16px;" type="submit">Lưu file minh chứng</button>
                         </div>
-                        <script>
-                            $(document).ready(function () {
-
-                                $("#filesFileRecord").change(function () {
-
-                                    var data = new FormData();
-                                    var files = $("#filesFileRecord").get(0).files;
-                                    for (i = 0; i < files.length; i++) {
-                                        data.append("files" + i, files[i]);
-                                    }
-
-                                    var namefile = files[0].name;
-                                    var typefile = namefile.split('.').pop();
-                                    document.getElementById("FileRecord").value = namefile;
-                                    document.getElementById("aFileRecord").value = namefile;
-                                });
-
-                            });
-                        </script>
                     </div>
-                    <div class="col-md-12">
-                        <button class="btn btn-success form-control" style="margin-top:15px" type="submit">Lưu thông tin</button>
-                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Khu vực quản lý 3Lot động -->
+    <div class="col-md-12" id="panel3Lot" style="display: @( request.Add3Lot == true ? "block" : "none"); margin-top:20px; padding:0;">
+        <div class="card card-primary card-outline" style="border-radius:12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow:hidden;">
+            <div class="card-header d-flex align-items-center" style="background: #ade4ed; padding: 12px 20px;">
+                <h3 class="card-title font-weight-bold mb-0" style="color:#0a58ca; font-size:18px;"><i class="fa fa-cubes"></i> Danh sách 3Lot liên quan</h3>
+                <button type="button" class="btn btn-sm btn-success ml-auto" onclick="openCreate3LotModal()" style="border-radius:20px; font-weight:bold; padding: 6px 15px; box-shadow: 0 2px 6px rgba(40,167,69,0.3); transition: all 0.2s ease;"><i class="fa fa-plus-circle"></i> Thêm 3Lot</button>
+            </div>
+            <div class="card-body" style="padding:15px;">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover mb-0" id="tbl3Lot" style="border-radius: 8px; overflow: hidden;">
+                        <thead>
+                            <tr style="background:#e5ffe6; text-align:center;">
+                                <th style="width:5%">STT</th>
+                                <th style="width:45%">Nội dung</th>
+                                <th style="width:10%">OK</th>
+                                <th style="width:10%">NG</th>
+                                <th style="width:15%">Người tạo</th>
+                                <th style="width:15%">File đính kèm</th>
+                                <th style="width:10%">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody3LotList">
+                            <!-- Load qua Ajax -->
+                        </tbody>
+                    </table>
                 </div>
             </div>
+        </div>
+    </div>
+
+<!-- Modal 3Lot Dynamic -->
+<div class="modal fade" id="modal3Lot" tabindex="-1" role="dialog" aria-labelledby="modal3LotLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document" style="border-radius:12px; overflow:hidden;">
+        <div class="modal-content">
+            <div class="modal-header" style="background:#ade4ed;">
+                <h5 class="modal-title font-weight-bold" id="modal3LotLabel" style="color:#0a58ca;">Thông tin 3Lot</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="width:40px; font-size:24px; border:none; background:transparent;">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="form3Lot" enctype="multipart/form-data">
+                    <input type="hidden" id="3lotId" name="ID" />
+                    <input type="hidden" id="3lotIdRequest" name="IDRequest" value="@request.ID" />
+                    <div class="form-group mb-3">
+                        <label class="form-label font-weight-bold">Nội dung 3Lot</label>
+                        <textarea class="form-control" id="3lotContent" name="Content" rows="4" required placeholder="Nhập nội dung chi tiết..."></textarea>
+                    </div>
+                    <input type="hidden" id="3lotType" name="Type" />
+                    <div class="form-group mb-3">
+                        <label class="form-label font-weight-bold">File đính kèm</label>
+                        <div class="input-group">
+                            <input type="file" class="form-control" id="3lotFile" name="fileUpload" accept="application/pdf,image/*" />
+                        </div>
+                        <small class="text-muted" id="lblCurrentFile" style="display:block; margin-top:5px; color:#664d03;"></small>
+                    </div>
+                    <div class="mt-4 text-right">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal" style="border-radius:20px;">Đóng</button>
+                        <button type="button" class="btn btn-primary" onclick="save3Lot()" style="border-radius:20px; font-weight:bold; padding:6px 20px;">Lưu thông tin</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        // Sự kiện checkbox thay đổi trạng thái cho minh chứng KH
+        $('#chkAddEvidence').change(function () {
+            var isChecked = $(this).is(':checked');
+            $.ajax({
+                url: '/M4MRequest/UpdateAddEvidence',
+                type: 'POST',
+                data: { id: @request.ID, addEvidence: isChecked },
+                success: function (res) {
+                    if (res.success) {
+                        if (isChecked) {
+                            $('#proofContainer').slideDown(400);
+                        } else {
+                            $('#proofContainer').slideUp(400);
+                        }
+                    } else {
+                        alert('Đã xảy ra lỗi khi lưu trạng thái minh chứng!');
+                    }
+                },
+                error: function () {
+                    alert('Lỗi kết nối máy chủ!');
+                }
+            });
+        });
+
+        // Sự kiện checkbox thay đổi trạng thái cho chạy thử 3Lot
+        $('#chkAdd3Lot').change(function () {
+            var isChecked = $(this).is(':checked');
+            $.ajax({
+                url: '/M4MRequest/UpdateAdd3Lot',
+                type: 'POST',
+                data: { id: @request.ID, add3Lot: isChecked },
+                success: function (res) {
+                    if (res.success) {
+                        if (isChecked) {
+                            $('#panel3Lot').slideDown(400);
+                            load3LotData();
+                        } else {
+                            $('#panel3Lot').slideUp(400);
+                        }
+                    } else {
+                        alert('Đã xảy ra lỗi khi lưu trạng thái 3Lot!');
+                    }
+                },
+                error: function () {
+                    alert('Lỗi kết nối máy chủ!');
+                }
+            });
+        });
+
+        // Tải dữ liệu ban đầu nếu được bật
+        if (@(request.Add3Lot == true ? "true" : "false")) {
+            load3LotData();
         }
 
+        // Đọc tên file khi thay đổi input file minh chứng
+        $("#filesFileRecord").change(function () {
+            var files = $(this).get(0).files;
+            if (files.length > 0) {
+                var namefile = files[0].name;
+                $("#FileRecord").val(namefile);
+                $("#aFileRecord").val(namefile);
+            }
+        });
+    });
+
+    // Load danh sách 3Lot qua AJAX
+    function load3LotData() {
+        var tbody = $('#tbody3LotList');
+        tbody.html('<tr><td colspan="7" class="text-center text-muted"><i class="fa fa-spinner fa-spin"></i> Đang tải dữ liệu...</td></tr>');
+        
+        $.ajax({
+            url: '/M4MRequest3Lot/Index',
+            type: 'GET',
+            data: { requestId: @request.ID, page: 1, pageSize: 100 },
+            success: function (res) {
+                if (res.success && res.data && res.data.length > 0) {
+                    var html = '';
+                    $.each(res.data, function (index, item) {
+                        var fileLink = '-';
+                        if (item.File) {
+                            fileLink = '<a href="/Data/M4MRequest3Lots/' + item.File + '" target="_blank" class="badge badge-info p-2" style="text-decoration:none; font-size:12px;"><i class="fa fa-download"></i> Xem File</a>';
+                        }
+                        
+                        var dateStr = item.CreateDate ? formatDate(item.CreateDate) : '-';
+                        
+                        // Xây dựng radio button OK/NG với phân quyền
+                        var okChecked = item.Type === true ? 'checked' : '';
+                        var ngChecked = item.Type === false ? 'checked' : '';
+                        var isDisabled = !hasApprove4Permission ? 'disabled' : '';
+                        var cursorStyle = hasApprove4Permission ? 'pointer' : 'not-allowed';
+                        
+                        var okRadio = '<input type="radio" name="type_3lot_' + item.ID + '" value="true" ' + okChecked + ' ' + isDisabled + ' onchange="update3LotType(' + item.ID + ', true)" style="width: 18px; height: 18px; cursor: ' + cursorStyle + '; vertical-align: middle;" />';
+                        var ngRadio = '<input type="radio" name="type_3lot_' + item.ID + '" value="false" ' + ngChecked + ' ' + isDisabled + ' onchange="update3LotType(' + item.ID + ', false)" style="width: 18px; height: 18px; cursor: ' + cursorStyle + '; vertical-align: middle;" />';
+
+                        html += '<tr style="transition: all 0.2s ease;">' +
+                            '<td class="text-center">' + (index + 1) + '</td>' +
+                            '<td>' + item.Content + '</td>' +
+                            '<td class="text-center">' + okRadio + '</td>' +
+                            '<td class="text-center">' + ngRadio + '</td>' +
+                            '<td class="text-center"><b>' + item.CreateBy + '</b><br/><span style="font-size:11px; color:#888;">' + dateStr + '</span></td>' +
+                            '<td class="text-center">' + fileLink + '</td>' +
+                            '<td class="text-center">' +
+                            '  <div class="btn-group">' +
+                            '    <button type="button" class="btn btn-xs btn-primary mr-1" onclick="openEdit3LotModal(' + item.ID + ')" style="border-radius:4px;"><i class="fa fa-edit"></i></button>' +
+                            '    <button type="button" class="btn btn-xs btn-danger" onclick="delete3Lot(' + item.ID + ')" style="border-radius:4px;"><i class="fa fa-trash"></i></button>' +
+                            '  </div>' +
+                            '</td>' +
+                            '</tr>';
+                    });
+                    tbody.html(html);
+                } else {
+                    tbody.html('<tr><td colspan="7" class="text-center text-muted"><i class="fa fa-info-circle"></i> Chưa có bản ghi 3Lot nào được tạo.</td></tr>');
+                }
+            },
+            error: function () {
+                tbody.html('<tr><td colspan="7" class="text-center text-danger"><i class="fa fa-exclamation-triangle"></i> Lỗi khi tải dữ liệu!</td></tr>');
+            }
+        });
     }
+
+    // Cập nhật trạng thái OK/NG (chỉ dành cho Approve4)
+    function update3LotType(id, type) {
+        $.ajax({
+            url: '/M4MRequest3Lot/UpdateType',
+            type: 'POST',
+            data: { id: id, type: type },
+            success: function (res) {
+                if (res.success) {
+                    console.log(res.message);
+                } else {
+                    alert(res.message);
+                    load3LotData();
+                }
+            },
+            error: function () {
+                alert('Lỗi kết nối máy chủ khi cập nhật đánh giá!');
+                load3LotData();
+            }
+        });
+    }
+
+    // Mở modal thêm 3Lot
+    function openCreate3LotModal() {
+        $('#form3Lot')[0].reset();
+        $('#3lotId').val('');
+        $('#3lotType').val('');
+        $('#lblCurrentFile').text('');
+        $('#modal3LotLabel').text('Thêm mới thông tin 3Lot');
+        $('#modal3Lot').modal('show');
+    }
+
+    // Mở modal sửa 3Lot
+    function openEdit3LotModal(id) {
+        $.ajax({
+            url: '/M4MRequest3Lot/Detail',
+            type: 'GET',
+            data: { id: id },
+            success: function (res) {
+                if (res.success && res.data) {
+                    $('#3lotId').val(res.data.ID);
+                    $('#3lotIdRequest').val(res.data.IDRequest);
+                    $('#3lotContent').val(res.data.Content);
+                    $('#3lotType').val(res.data.Type !== null ? res.data.Type : '');
+                    
+                    if (res.data.File) {
+                        $('#lblCurrentFile').text('File hiện tại: ' + res.data.File);
+                    } else {
+                        $('#lblCurrentFile').text('');
+                    }
+
+                    $('#modal3LotLabel').text('Chỉnh sửa thông tin 3Lot');
+                    $('#modal3Lot').modal('show');
+                } else {
+                    alert('Không tìm thấy thông tin bản ghi!');
+                }
+            },
+            error: function () {
+                alert('Đã xảy ra lỗi khi lấy thông tin chi tiết!');
+            }
+        });
+    }
+
+    // Lưu thông tin 3Lot (Thêm mới / Cập nhật)
+    function save3Lot() {
+        var content = $('#3lotContent').val().trim();
+        if (!content) {
+            alert('Vui lòng nhập nội dung 3Lot!');
+            return;
+        }
+
+        var form = $('#form3Lot')[0];
+        var formData = new FormData(form);
+        
+        var id = $('#3lotId').val();
+        var url = id ? '/M4MRequest3Lot/Edit' : '/M4MRequest3Lot/Create';
+
+        $.ajax({
+            url: url,
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (res) {
+                if (res.success) {
+                    $('#modal3Lot').modal('hide');
+                    load3LotData();
+                    alert(res.message);
+                } else {
+                    alert(res.message);
+                }
+            },
+            error: function () {
+                alert('Có lỗi xảy ra trong quá trình lưu dữ liệu!');
+            }
+        });
+    }
+
+    // Xóa bản ghi 3Lot
+    function delete3Lot(id) {
+        if (confirm('Bạn có chắc chắn muốn xóa bản ghi 3Lot này không?')) {
+            $.ajax({
+                url: '/M4MRequest3Lot/Delete',
+                type: 'POST',
+                data: { id: id },
+                success: function (res) {
+                    if (res.success) {
+                        load3LotData();
+                        alert(res.message);
+                    } else {
+                        alert(res.message);
+                    }
+                },
+                error: function () {
+                    alert('Lỗi kết nối máy chủ khi xóa!');
+                }
+            });
+        }
+    }
+
+    // Định dạng ngày
+    function formatDate(msDate) {
+        if (!msDate) return '';
+        var date;
+        if (typeof msDate === 'string' && msDate.indexOf('/Date(') !== -1) {
+            date = new Date(parseInt(msDate.replace(/\/Date\((-?\d+)\)\//, '$1')));
+        } else {
+            date = new Date(msDate);
+        }
+        var day = ("0" + date.getDate()).slice(-2);
+        var month = ("0" + (date.getMonth() + 1)).slice(-2);
+        var year = date.getFullYear();
+        return day + '/' + month + '/' + year;
+    }
+</script>
 
 
 </div>

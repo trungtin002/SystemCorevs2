@@ -1,0 +1,515 @@
+
+@model PagedList.IPagedList<Model.EF.ExamIndex>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    string username = ViewBag.username;
+}
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title"> Quiz</h3>
+                <div class="card-tools">
+                    <a href="/Exam/Create" data-toggle="tooltip" title="New Quiz"><i class="fa fa-plus-circle" style="font-size: 40px; color: red"></i></a>
+                    <div style="float:left">
+                        @using (Html.BeginForm("Index", "Exam", FormMethod.Get))
+                        {
+                            <div class="input-group " style="width: 150px;">
+                                <input type="text" value="@ViewBag.searchString" name="searchString" class="form-control float-right" placeholder="search...">
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                                </div>
+                            </div>
+
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Quiz Name</th>
+                            <th style="width:90px;">Document</th>
+                            <th style="width:90px;">Status</th>
+                            <th style="width:100px;">Benchmark</th>
+                            <th style="width:90px">Copy Link</th>
+                            <th style="width:90px">Ranking</th>
+                            <th style="width:90px">Owner</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td style="font-weight:bold;">
+                                    <a href="/Exam/Action1/@item.ID" class="start-exam-btn" data-id="@item.ID" data-name="@item.Name" data-docs='@Html.Raw(Json.Encode(item.ListDoc.Select(d => new { d.ID, d.Name, d.Link, d.Link2, d.Readed })))'><img src="/Assets/theme3/dist/img/icon-go.png"> @item.Name</a>
+                                </td>
+                                <td>
+                                    @if (item.ListDoc != null && item.ListDoc.Count > 0)
+                                    {
+                                        <div class="btn-group" style="height:48px">
+                                            <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-toggle="dropdown" style=" background: transparent; border: none;">
+                                                <img src="/Assets/theme3/dist/img/projectfile.png">
+                                            </button>
+                                            <div class="dropdown-menu float-left" role="menu" style="min-width: 280px; padding: 8px;">
+                                                @foreach (var doc in item.ListDoc)
+                                                {
+                                                    <div class="dropdown-item d-flex justify-content-between align-items-center" style="white-space: normal; padding: 4px 8px;">
+                                                        <span style="font-size: 13px; max-width: 180px; word-wrap: break-word;">
+                                                            @if (doc.Readed)
+                                                            {
+                                                                <i class="status-icon fa fa-check-circle text-success mr-1" data-docid="@doc.ID" title="Đã xem"></i>
+                                                            }
+                                                            else
+                                                            {
+                                                                <i class="status-icon fa fa-circle-o text-secondary mr-1" data-docid="@doc.ID" title="Chưa xem"></i>
+                                                            }
+                                                            @doc.Name
+                                                        </span>
+                                                        <span class="ml-2" style="white-space: nowrap;">
+                                                            @if (doc.Link != null && doc.Link.Length > 10)
+                                                            {
+                                                                <a href="@doc.Link" class="view-doc-link mr-1" data-docid="@doc.ID" data-docname="@doc.Name" data-type="pdf"><img src="~/Assets/theme3/dist/img/icon-pdf.png" style="width: 20px; height: 20px;" /></a>
+                                                            }
+                                                            @if (doc.Link2 != null && doc.Link2.Length > 10)
+                                                            {
+                                                                <a href="@doc.Link2" class="view-doc-link" data-docid="@doc.ID" data-docname="@doc.Name" data-type="video"><img src="~/Assets/theme3/dist/img/icon-video.png" style="width: 20px; height: 20px;" /></a>
+                                                            }
+                                                        </span>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+
+
+                                </td>
+                                <td>
+                                    @if (item.Status == 1)
+                                    {<span>Open</span>}
+                                    else if (item.Status == 0)
+                                    {
+                                        {<span>Close</span>}
+                                    }
+                                    else if (item.Status == 2)
+                                    {
+                                        {<span>Once</span>}
+                                    }
+                                    else if (item.Status == 3)
+                                    {
+                                        {<span>Period</span>}
+                                    }
+                                </td>
+                                <td style=" font-size: 24px;">
+                                    @item.Benchmark<img src="/Assets/theme3/dist/img/icon-point.png" style="width: 30px;">
+                                </td>
+                                <td>
+                                    <span onclick="copylink('/Exam/Action1/@item.ID')"><img src="/Assets/theme3/dist/img/icon-copy.png"></span>
+                                </td>
+
+                                <td><a href="/Exam/Rankings/@item.ID"><img src="/Assets/theme3/dist/img/icon-ranking.png"></a></td>
+                                <td>
+                                    @if (item.CreateBy == username)
+                                    {
+                                        <a href="/Exam/Edit/@item.ID"><img src="/Assets/theme3/dist/img/icon-editer.png"></a>
+                                    }
+                                    else
+                                    { <span>@item.CreateBy</span>}
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <!-- The Modal -->
+            <script>
+                function copylink(link) {
+                    var origin = window.location.origin;
+                    /* alert(origin);*/
+                    navigator.clipboard.writeText(origin + link);
+                    Mymsg('Đã copy link vào clipboard', 2000);
+                }
+                function Mymsg(msg, duration, vtop, vleft) {
+                    var alt = document.createElement("div");
+                    alt.setAttribute("style", "position:absolute;top:100px;left:40%;padding:10px 30px;font-weight:bold;background:#FFC107;border-radius: 25px;");
+                    alt.innerHTML = msg;
+                    setTimeout(function () {
+                        alt.parentNode.removeChild(alt);
+                    }, duration);
+                    document.body.appendChild(alt);
+                }
+
+            </script>
+
+            <!-- Modal 1: Yêu cầu xem tài liệu -->
+            <div class="modal fade" id="documentRequirementModal" tabindex="-1" role="dialog" aria-labelledby="documentRequirementModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+                <div class="modal-dialog modal-dialog-centered" role="document">
+                    <div class="modal-content" style="border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); border: none;">
+                        <div class="modal-header bg-warning text-dark" style="border-top-left-radius: 12px; border-top-right-radius: 12px; border-bottom: none;">
+                            <h5 class="modal-title font-weight-bold" id="documentRequirementModalLabel" style="font-size: 18px;">
+                                <i class="fa fa-exclamation-triangle mr-2 text-danger"></i> YÊU CẦU ĐỌC TÀI LIỆU & VIDEO
+                            </h5>
+                            <button type="button" class="close text-dark" data-dismiss="modal" aria-label="Close" style="opacity: 0.8;">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body" style="padding: 20px;">
+                            <p class="text-secondary" style="font-size: 14px; line-height: 1.5;">
+                                Bạn cần phải xem hết các tài liệu và video hướng dẫn dưới đây trước khi bắt đầu bài thi: 
+                                <br><strong id="reqExamName" class="text-dark" style="font-size: 16px;"></strong>
+                            </p>
+                            <div class="list-group" id="reqDocList" style="margin-top: 15px; max-height: 250px; overflow-y: auto;">
+                                <!-- Sẽ được hiển thị bằng JS -->
+                            </div>
+                        </div>
+                        <div class="modal-footer" style="background-color: #f8f9fa; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; border-top: 1px solid #dee2e6;">
+                            <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal" style="border-radius: 6px;">Hủy bỏ</button>
+                            <a id="btnStartExam" href="#" class="btn btn-success btn-sm disabled" style="pointer-events: none; opacity: 0.6; border-radius: 6px; font-weight: bold;">
+                                <i class="fa fa-play mr-1"></i> Bắt đầu làm bài thi
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal 2: Trình xem tài liệu / video trực tiếp -->
+            <div class="modal fade" id="documentViewerModal" tabindex="-1" role="dialog" aria-labelledby="documentViewerModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+                <div class="modal-dialog modal-lg modal-dialog-centered" role="document" id="docViewerDialog" style="max-width: 900px; transition: max-width 0.3s ease;">
+                    <div class="modal-content" style="border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); border: none;">
+                        <div class="modal-header bg-primary text-white" style="border-top-left-radius: 12px; border-top-right-radius: 12px; border-bottom: none;">
+                            <h5 class="modal-title font-weight-bold" id="documentViewerModalLabel" style="font-size: 16px;">
+                                <i class="fa fa-file-text-o mr-2"></i> Trình xem tài liệu
+                            </h5>
+                            <button type="button" class="close text-white" id="btnCloseDocViewer" aria-label="Close" style="opacity: 0.9;">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body" id="docViewerBody" style="padding: 15px; max-height: 600px; overflow-y: auto; background-color: #f1f3f5;">
+                            <div id="viewerContent" style="width: 100%; height: 500px; background-color: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                                <!-- Iframe hoặc video player sẽ chèn vào đây -->
+                            </div>
+                            <div class="mt-3 p-3 bg-white border rounded" style="box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                                <p class="text-danger font-weight-bold mb-1" style="font-size: 13px;">
+                                    <i class="fa fa-info-circle mr-1"></i> Hướng dẫn:
+                                </p>
+                                <p class="text-muted mb-0" style="font-size: 12.5px; line-height: 1.4;">
+                                    Để xác nhận, vui lòng **cuộn xuống hết cuối trang** của hộp thoại này và **chờ đếm ngược kết thúc** để nút "Xác nhận đã đọc" được kích hoạt.
+                                </p>
+                            </div>
+                            <div style="height: 120px;"></div> <!-- Tạo khoảng trống bắt buộc phải cuộn -->
+                        </div>
+                        <div class="modal-footer d-flex justify-content-between align-items-center" style="background-color: #f8f9fa; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; border-top: 1px solid #dee2e6;">
+                            <span class="text-danger font-weight-bold" id="scrollWarningText" style="font-size: 13px;">
+                                <i class="fa fa-arrow-down mr-1"></i> Vui lòng cuộn xuống dưới cùng và chờ đợi...
+                            </span>
+                            <div>
+                                <button type="button" class="btn btn-secondary btn-sm mr-2" id="btnCancelDocViewer" style="border-radius: 6px;">Đóng</button>
+                                <button type="button" class="btn btn-success btn-sm disabled" id="btnConfirmRead" disabled style="border-radius: 6px; font-weight: bold;">
+                                    Xác nhận đã đọc (5s)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                $(document).ready(function () {
+                    var docReadTimes = {}; // Lưu trữ thời gian đọc của từng tài liệu { docId: seconds }
+                    var currentDocId = null;
+                    var currentDocStartTime = null;
+                    var countdownTimer = null;
+                    var secondsLeft = 5;
+                    var hasScrolledToBottom = false;
+
+                    // Hàm cập nhật trạng thái đã đọc vào danh sách cục bộ của các nút làm bài thi
+                    function updateLocalDocStatus(docId, status) {
+                        $('.start-exam-btn').each(function () {
+                            var docsStr = $(this).attr('data-docs');
+                            if (docsStr) {
+                                var docs = JSON.parse(docsStr);
+                                var updated = false;
+                                for (var i = 0; i < docs.length; i++) {
+                                    if (docs[i].ID === docId) {
+                                        docs[i].Readed = status;
+                                        updated = true;
+                                    }
+                                }
+                                if (updated) {
+                                    $(this).attr('data-docs', JSON.stringify(docs));
+                                }
+                            }
+                        });
+                    }
+
+                    // Hàm kiểm tra xem toàn bộ tài liệu trong modal hiện tại đã được đọc hết chưa
+                    function checkAllDocsRead() {
+                        var allChecked = true;
+                        $('.doc-checkbox').each(function () {
+                            if (!$(this).is(':checked')) {
+                                allChecked = false;
+                            }
+                        });
+
+                        if (allChecked) {
+                            $('#btnStartExam').removeClass('disabled').css({ 'pointer-events': 'auto', 'opacity': '1' });
+                        } else {
+                            $('#btnStartExam').addClass('disabled').css({ 'pointer-events': 'none', 'opacity': '0.6' });
+                        }
+                    }
+
+                    // Xử lý khi click vào nút xem tài liệu/video từ bảng hoặc từ modal yêu cầu
+                    $(document).on('click', '.view-doc-link', function (e) {
+                        e.preventDefault();
+                        var docId = $(this).data('docid');
+                        var docName = $(this).data('docname');
+                        var docLink = $(this).attr('href');
+                        var type = $(this).data('type');
+
+                        currentDocId = docId;
+                        currentDocStartTime = new Date().getTime();
+                        secondsLeft = 5;
+                        hasScrolledToBottom = false;
+
+                        // Chèn viewer tùy loại tài liệu
+                        var $viewer = $('#viewerContent');
+                        $viewer.empty();
+ 
+                        if (type === 'video') {
+                            $('#docViewerDialog').css({
+                                'max-width': '900px',
+                                'width': '',
+                                'margin': ''
+                            });
+                            $('#docViewerBody').css('max-height', '600px');
+                            $viewer.css('height', '500px');
+
+                            // Nếu là link video youtube, thay thế để embed
+                            var embedLink = docLink;
+                            if (docLink.indexOf('youtube.com/watch') !== -1) {
+                                var urlParams = new URLSearchParams(new URL(docLink).search);
+                                var videoId = urlParams.get('v');
+                                if (videoId) {
+                                    embedLink = 'https://www.youtube.com/embed/' + videoId;
+                                }
+                            } else if (docLink.indexOf('youtu.be/') !== -1) {
+                                var videoId = docLink.substring(docLink.lastIndexOf('/') + 1);
+                                if (videoId) {
+                                    embedLink = 'https://www.youtube.com/embed/' + videoId;
+                                }
+                            }
+                            $viewer.html('<iframe src="' + embedLink + '" style="width:100%; height:100%; border:none;" allowfullscreen></iframe>');
+                        } else {
+                            $('#docViewerDialog').css({
+                                'max-width': '98%',
+                                'width': '98%',
+                                'margin': '10px auto'
+                            });
+                            $('#docViewerBody').css('max-height', '88vh');
+                            $viewer.css('height', '80vh'); // Trình đọc PDF cao 80% chiều cao màn hình
+
+                            // PDF viewer
+                            $viewer.html('<iframe src="' + docLink + '#toolbar=0" style="width:100%; height:100%; border:none;"></iframe>');
+                        }
+
+                        // Thiết lập lại giao diện Viewer Modal
+                        $('#documentViewerModalLabel').html('<i class="fa fa-file-text-o mr-2"></i> Đang xem: ' + docName);
+                        $('#btnConfirmRead').addClass('disabled').prop('disabled', true).text('Xác nhận đã đọc (5s)');
+                        $('#scrollWarningText').html('<i class="fa fa-arrow-down mr-1"></i> Vui lòng cuộn xuống dưới cùng và chờ đợi...');
+                        
+                        // Reset scroll position của modal body về đỉnh
+                        $('#docViewerBody').scrollTop(0);
+
+                        // Kích hoạt bộ đếm thời gian
+                        clearInterval(countdownTimer);
+                        countdownTimer = setInterval(function () {
+                            secondsLeft--;
+                            if (secondsLeft > 0) {
+                                if (hasScrolledToBottom) {
+                                    $('#btnConfirmRead').text('Xác nhận đã đọc (' + secondsLeft + 's)');
+                                } else {
+                                    $('#btnConfirmRead').text('Đang đếm ngược (' + secondsLeft + 's)');
+                                }
+                            } else {
+                                clearInterval(countdownTimer);
+                                checkRequirementsMet();
+                            }
+                        }, 1000);
+
+                        // Hiển thị modal xem tài liệu
+                        $('#documentViewerModal').modal('show');
+                    });
+
+                    // Theo dõi hành vi cuộn của modal-body trình xem tài liệu
+                    $('#docViewerBody').on('scroll', function () {
+                        var scrollTop = $(this).scrollTop();
+                        var innerHeight = $(this).innerHeight();
+                        var scrollHeight = this.scrollHeight;
+
+                        // Nếu người dùng cuộn đến cách đáy dưới 25px
+                        if (scrollHeight - scrollTop - innerHeight <= 25) {
+                            hasScrolledToBottom = true;
+                            checkRequirementsMet();
+                        }
+                    });
+
+                    // Hàm kiểm tra các điều kiện để kích hoạt nút Xác nhận
+                    function checkRequirementsMet() {
+                        if (hasScrolledToBottom && secondsLeft <= 0) {
+                            $('#btnConfirmRead').removeClass('disabled').prop('disabled', false).text('Xác nhận đã đọc');
+                            $('#scrollWarningText').html('<i class="fa fa-check text-success mr-1"></i> Đã đủ điều kiện xác nhận!');
+                        } else if (!hasScrolledToBottom && secondsLeft <= 0) {
+                            $('#scrollWarningText').html('<i class="fa fa-arrow-down text-danger mr-1"></i> Hãy cuộn xuống dưới cùng để xác nhận.');
+                        } else if (hasScrolledToBottom && secondsLeft > 0) {
+                            $('#scrollWarningText').html('<i class="fa fa-clock-o text-warning mr-1"></i> Vui lòng chờ đếm ngược ' + secondsLeft + ' giây...');
+                        }
+                    }
+
+                    // Xử lý khi bấm nút "Xác nhận đã đọc"
+                    $('#btnConfirmRead').on('click', function () {
+                        if ($(this).hasClass('disabled') || $(this).prop('disabled')) return;
+
+                        // Tính thời gian xem tài liệu hiện tại và cộng dồn
+                        var viewDuration = Math.round((new Date().getTime() - currentDocStartTime) / 1000);
+                        docReadTimes[currentDocId] = (docReadTimes[currentDocId] || 0) + viewDuration;
+
+                        var docId = currentDocId;
+
+                        // Gọi AJAX để cập nhật trạng thái đã đọc vào database
+                        $.ajax({
+                            url: '/Document/ChangeStatusRead',
+                            type: 'POST',
+                            data: { id: docId },
+                            success: function (response) {
+                                if (response && response.status === true) {
+                                    // Cập nhật biểu tượng check tích ngoài bảng chính
+                                    var $statusIcons = $('.status-icon[data-docid="' + docId + '"]');
+                                    $statusIcons.removeClass('fa-circle-o text-secondary').addClass('fa-check-circle text-success').attr('title', 'Đã xem');
+
+                                    // Cập nhật checkbox trong modal danh sách tài liệu
+                                    var $checkboxes = $('.doc-checkbox[data-docid="' + docId + '"]');
+                                    $checkboxes.prop('checked', true);
+
+                                    // Cập nhật JSON data cục bộ
+                                    updateLocalDocStatus(docId, true);
+
+                                    // Ẩn modal xem tài liệu và kiểm tra mở khóa thi
+                                    $('#documentViewerModal').modal('hide');
+                                    checkAllDocsRead();
+                                } else {
+                                    alert('Không thể cập nhật trạng thái đọc, vui lòng thử lại.');
+                                }
+                            },
+                            error: function () {
+                                alert('Đã xảy ra lỗi kết nối. Không thể lưu trạng thái.');
+                            }
+                        });
+                    });
+
+                    // Xử lý khi hủy xem hoặc đóng modal xem
+                    $('#btnCloseDocViewer, #btnCancelDocViewer').on('click', function () {
+                        clearInterval(countdownTimer);
+                        // Vẫn cộng dồn thời gian xem tài liệu dù họ có bấm xác nhận hay không
+                        if (currentDocStartTime) {
+                            var viewDuration = Math.round((new Date().getTime() - currentDocStartTime) / 1000);
+                            docReadTimes[currentDocId] = (docReadTimes[currentDocId] || 0) + viewDuration;
+                        }
+                        $('#documentViewerModal').modal('hide');
+                    });
+
+                    // Khi người dùng bấm nút làm bài thi
+                    $('.start-exam-btn').on('click', function (e) {
+                        var examId = $(this).data('id');
+                        var examName = $(this).data('name');
+                        var docsStr = $(this).attr('data-docs');
+                        var docs = docsStr ? JSON.parse(docsStr) : [];
+
+                        // Lọc tài liệu chưa đọc
+                        var unreadDocs = docs.filter(function (d) { return !d.Readed; });
+
+                        if (unreadDocs.length > 0) {
+                            e.preventDefault(); // Ngăn chặn bắt đầu thi ngay lập tức
+
+                            // Hiển thị tên bài thi trong modal cảnh báo
+                            $('#reqExamName').text(examName);
+
+                            // Cấu hình nút Bắt đầu làm bài thi
+                            $('#btnStartExam').attr('href', '/Exam/Action1/' + examId);
+
+                            // Render danh sách tài liệu trong modal cảnh báo
+                            var $docList = $('#reqDocList');
+                            $docList.empty();
+
+                            docs.forEach(function (doc) {
+                                var itemHtml = '<div class="list-group-item d-flex justify-content-between align-items-center" style="border-left: 4px solid ' + (doc.Readed ? '#28a745' : '#ffc107') + '; padding: 10px 15px;">';
+                                itemHtml += '<div class="d-flex align-items-center">';
+                                itemHtml += '<input type="checkbox" class="doc-checkbox mr-2" data-docid="' + doc.ID + '" ' + (doc.Readed ? 'checked disabled' : 'disabled') + ' style="width: 16px; height: 16px;">';
+                                itemHtml += '<span class="font-weight-bold" style="font-size: 13.5px; color:#333;">' + doc.Name + '</span>';
+                                itemHtml += '</div>';
+                                itemHtml += '<div>';
+
+                                if (doc.Link && doc.Link.length > 10) {
+                                    itemHtml += '<a href="' + doc.Link + '" class="btn btn-outline-danger btn-xs view-doc-link mr-1" data-docid="' + doc.ID + '" data-docname="' + doc.Name + '" data-type="pdf" style="font-size:11px; padding: 2px 6px;"><i class="fa fa-file-pdf-o"></i> Đọc PDF</a>';
+                                }
+                                if (doc.Link2 && doc.Link2.length > 10) {
+                                    itemHtml += '<a href="' + doc.Link2 + '" class="btn btn-outline-info btn-xs view-doc-link" data-docid="' + doc.ID + '" data-docname="' + doc.Name + '" data-type="video" style="font-size:11px; padding: 2px 6px;"><i class="fa fa-video-camera"></i> Xem Video</a>';
+                                }
+
+                                itemHtml += '</div>';
+                                itemHtml += '</div>';
+
+                                $docList.append(itemHtml);
+                            });
+
+                            checkAllDocsRead();
+                            $('#documentRequirementModal').modal('show');
+                        } else {
+                            // Nếu đã đọc hết, gắn tham số readDuration vào link trước khi chuyển hướng
+                            e.preventDefault();
+                            var totalDuration = 0;
+                            // Tính tổng thời gian xem tài liệu tích lũy của các tài liệu thuộc bài thi này
+                            docs.forEach(function (doc) {
+                                if (docReadTimes[doc.ID]) {
+                                    totalDuration += docReadTimes[doc.ID];
+                                }
+                            });
+                            window.location.href = '/Exam/Action1/' + examId + '?readDuration=' + totalDuration;
+                        }
+                    });
+
+                    // Khi bấm nút Bắt đầu làm bài thi trong modal cảnh báo (khi đã xem hết tài liệu)
+                    $('#btnStartExam').on('click', function (e) {
+                        e.preventDefault();
+                        var examId = $(this).attr('href').split('/').pop();
+                        var totalDuration = 0;
+                        
+                        // Trích xuất danh sách tài liệu từ start link tương ứng với bài thi này
+                        var $startBtn = $('.start-exam-btn[data-id="' + examId + '"]');
+                        var docsStr = $startBtn.attr('data-docs');
+                        var docs = docsStr ? JSON.parse(docsStr) : [];
+                        
+                        docs.forEach(function (doc) {
+                            if (docReadTimes[doc.ID]) {
+                                totalDuration += docReadTimes[doc.ID];
+                            }
+                        });
+
+                        window.location.href = '/Exam/Action1/' + examId + '?readDuration=' + totalDuration;
+                    });
+                });
+            </script>
+
+            <div class="card-footer clearfix">
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("Index", new { page, @searchString = @ViewBag.searchString }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

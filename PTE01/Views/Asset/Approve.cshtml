@@ -1,0 +1,1226 @@
+@model Model.EF.Asset
+@{
+    ViewBag.Title = "Phê duyệt tài sản";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+
+<style>
+    /* ─── Design Tokens ─── */
+    :root {
+        --font-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+        --accent:        #2563eb;
+        --accent-light:  #eff6ff;
+        --accent-dark:   #1d4ed8;
+        --green:         #10b981;
+        --green-light:   #ecfdf5;
+        --red:           #ef4444;
+        --red-dark:      #dc2626;
+        --red-light:     #fef2f2;
+        --amber:         #f59e0b;
+        --amber-light:   #fffbeb;
+        --border:        #e2e8f0;
+        --text-muted:    #64748b;
+        --text-base:     #0f172a;
+        --surface:       #f8fafc;
+        --radius-sm:     8px;
+        --radius-md:     14px;
+        --radius-lg:     20px;
+        --shadow-sm:     0 2px 8px rgba(0,0,0,.06);
+        --shadow-md:     0 6px 24px rgba(0,0,0,.08);
+        --shadow-lg:     0 16px 48px rgba(0,0,0,.12);
+    }
+
+    .ap-wrap, .ap-wrap * { font-family: var(--font-base); box-sizing: border-box; }
+
+    .ap-wrap {
+        margin: 0 auto;
+        padding: clamp(14px, 3vw, 28px) clamp(12px, 3vw, 24px) 60px;
+
+    }
+
+    /* ── Hero Header ── */
+    .ap-hero {
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #1d4ed8 100%);
+        border-radius: var(--radius-lg);
+        padding: 28px 32px;
+        margin-bottom: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        position: relative;
+        overflow: hidden;
+        box-shadow: var(--shadow-lg);
+    }
+    .ap-hero::before {
+        content: '';
+        position: absolute; inset: 0;
+        background: radial-gradient(ellipse at 80% 50%, rgba(37,99,235,.3) 0%, transparent 60%);
+        pointer-events: none;
+    }
+    .ap-hero-left { display: flex; align-items: center; gap: 16px; position: relative; z-index: 1; }
+    .ap-hero-icon {
+        width: 52px; height: 52px;
+        background: rgba(255,255,255,.12);
+        backdrop-filter: blur(8px);
+        border: 1.5px solid rgba(255,255,255,.2);
+        border-radius: 14px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+    .ap-hero-title {
+        font-size: clamp(18px, 3vw, 22px);
+        font-weight: 800;
+        color: #fff;
+        margin: 0 0 4px;
+    }
+    .ap-hero-sub {
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .ap-hero-code {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        background: rgba(255,255,255,.12);
+        color: #bfdbfe;
+        padding: 3px 10px;
+        border-radius: 6px;
+        border: 1px solid rgba(255,255,255,.15);
+        font-weight: 600;
+    }
+    .ap-hero-badge {
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 20px;
+        letter-spacing: .04em;
+    }
+    .ap-hero-badge.all-done { background: rgba(16,185,129,.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,.3); }
+    .ap-hero-badge.pending  { background: rgba(245,158,11,.2);  color: #fcd34d; border: 1px solid rgba(245,158,11,.3); }
+    .ap-hero-badge.rejected { background: rgba(239,68,68,.2);   color: #fca5a5; border: 1px solid rgba(239,68,68,.3); }
+    .back-btn {
+        position: relative; z-index: 1;
+        display: flex; align-items: center; gap: 6px;
+        padding: 9px 18px;
+        background: rgba(255,255,255,.1);
+        backdrop-filter: blur(8px);
+        border: 1.5px solid rgba(255,255,255,.2);
+        border-radius: var(--radius-sm);
+        color: #e2e8f0;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all .2s;
+        cursor: pointer;
+    }
+    .back-btn:hover { background: rgba(255,255,255,.18); color: #fff; transform: translateY(-1px); }
+
+    /* ── Layout Grid ── */
+    .ap-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    /* ── Panel ── */
+    .panel {
+        background: #fff;
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+    }
+    .panel-header {
+        padding: 15px 20px;
+        border-bottom: 1.5px solid var(--border);
+        display: flex; align-items: center; justify-content: space-between;
+        background: var(--surface);
+    }
+    .panel-header-left { display: flex; align-items: center; gap: 10px; }
+    .panel-icon {
+        width: 32px; height: 32px;
+        border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 15px;
+        background: var(--accent-light);
+        color: var(--accent);
+        flex-shrink: 0;
+    }
+    .panel-title { font-size: 14px; font-weight: 700; color: var(--text-base); }
+    .panel-body { padding: 20px; }
+
+    /* ── New Detail Layout ── */
+    .detail-layout {
+        display: flex;
+        gap: 24px;
+        align-items: stretch;
+    }
+    @@media (max-width: 920px) {
+        .detail-layout {
+            flex-direction: column;
+        }
+    }
+    .detail-image-col {
+        flex: 0 0 240px;
+        max-width: 240px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--surface);
+        border-radius: var(--radius-md);
+        border: 1.5px solid var(--border);
+        padding: 16px;
+        overflow: hidden;
+    }
+    .detail-image-col img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        border-radius: 8px;
+    }
+    .detail-fields-col {
+        flex: 1;
+        min-width: 0;
+    }
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+    }
+    @@media (max-width: 1200px) {
+        .detail-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+    @@media (max-width: 768px) {
+        .detail-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    @@media (max-width: 480px) {
+        .detail-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .detail-field {
+        background: var(--surface);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 12px 16px;
+        transition: all 0.2s ease;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .detail-field:hover {
+        border-color: #cbd5e1;
+        background: #f1f5f9;
+        transform: translateY(-1px);
+    }
+    .detail-field.span-2 {
+        grid-column: span 2;
+    }
+    @@media (max-width: 480px) {
+        .detail-field.span-2 {
+            grid-column: span 1;
+        }
+    }
+    .detail-field-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 5px;
+    }
+    .detail-field-value {
+        font-size: 16px;
+        font-weight: 750;
+        color: var(--text-base);
+        line-height: 1.4;
+        word-break: break-word;
+    }
+    .detail-field-value.mono {
+        font-family: var(--font-mono);
+        font-size: 14px;
+    }
+    .detail-desc-box {
+        grid-column: 1 / -1;
+        background: #fff;
+        border: 1.5px dashed var(--border);
+        border-radius: var(--radius-sm);
+        padding: 14px 18px;
+        margin-top: 4px;
+    }
+    .detail-desc-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 6px;
+    }
+    .detail-desc-text {
+        font-size: 15px;
+        color: #334155;
+        line-height: 1.6;
+    }
+
+    /* ── FAST ID Banner Row ── */
+    .fast-field-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: linear-gradient(135deg, #eff6ff, #f0fdf4);
+        border: 1.5px dashed #93c5fd;
+        border-radius: var(--radius-md);
+        padding: 18px 24px;
+        margin-bottom: 4px;
+        gap: 20px;
+    }
+    @@media (max-width: 768px) {
+        .fast-field-row {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+            padding: 14px 18px;
+        }
+    }
+    .fast-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .fast-icon {
+        font-size: 24px;
+    }
+    .fast-title-wrap {
+        display: flex;
+        flex-direction: column;
+    }
+    .fast-title {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: #1e3a8a;
+    }
+    .fast-desc {
+        font-size: 12px;
+        color: #1d4ed8;
+        margin-top: 1px;
+    }
+    .fast-input-wrapper {
+        flex: 0 0 280px;
+    }
+    @@media (max-width: 768px) {
+        .fast-input-wrapper {
+            flex: 1;
+        }
+    }
+    .fast-input {
+        width: 100%;
+        padding: 10px 16px;
+        border: 1.5px solid #bfdbfe;
+        border-radius: var(--radius-sm);
+        font-size: 14px;
+        font-family: var(--font-mono);
+        font-weight: 600;
+        outline: none;
+        transition: all .2s;
+        background: #fff;
+        color: var(--text-base);
+    }
+    .fast-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+
+    /* ── Stepper Grid ── */
+    .steps-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+    @@media (max-width: 992px) {
+        .steps-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+    }
+
+    /* ── Step Card ── */
+    .step-card {
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-md);
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        transition: all 0.25s ease;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 0 !important;
+        overflow: hidden;
+    }
+    .step-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+    .step-card.step-approved { border-color: #a7f3d0; background: #f0fdf4; }
+    .step-card.step-rejected { border-color: #fecaca; background: #fff5f5; }
+    .step-card.step-pending  { border-color: #fde68a; background: #fffbeb; }
+
+    .step-card-header {
+        padding: 16px 20px;
+        border-bottom: 1.5px dashed var(--border);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .step-approved .step-card-header { border-bottom-color: #d1fae5; }
+    .step-rejected .step-card-header { border-bottom-color: #fee2e2; }
+    .step-pending .step-card-header  { border-bottom-color: #fef3c7; }
+
+    /* Step number bubble */
+    .step-num {
+        width: 36px; height: 36px;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 14px;
+        font-weight: 800;
+        flex-shrink: 0;
+        transition: all .25s;
+    }
+    .step-approved .step-num { background: var(--green);  color: #fff; box-shadow: 0 2px 8px rgba(16,185,129,.35); }
+    .step-rejected .step-num { background: var(--red);    color: #fff; box-shadow: 0 2px 8px rgba(239,68,68,.35); }
+    .step-pending  .step-num { background: var(--amber);  color: #fff; box-shadow: 0 2px 8px rgba(245,158,11,.35); }
+
+    .step-title-wrap {
+        flex: 1;
+        min-width: 0;
+    }
+    .step-title {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: var(--text-base);
+    }
+    .step-meta {
+        font-size: 11.5px;
+        color: var(--text-muted);
+        margin-top: 2px;
+    }
+
+    .step-card-body {
+        padding: 20px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 10px;
+    }
+
+    .step-status {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text-base);
+        line-height: 1.5;
+    }
+    .status-icon {
+        font-size: 15px;
+        line-height: 1;
+        margin-top: 2px;
+    }
+    .status-info-text {
+        flex: 1;
+    }
+    .status-date {
+        font-size: 11px;
+        color: var(--text-muted);
+        font-weight: 500;
+        margin-top: 2px;
+    }
+    .step-approved .step-status { color: #065f46; }
+    .step-rejected .step-status { color: #991b1b; }
+    .step-pending .step-status  { color: #92400e; }
+
+    .step-reject-note {
+        margin-top: 8px;
+        padding: 10px 12px;
+        background: #fff;
+        border-left: 3px solid var(--red);
+        border-radius: 4px;
+        font-size: 12px;
+        color: #7f1d1d;
+        font-style: italic;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        line-height: 1.5;
+        width: 100%;
+    }
+    .step-reject-note strong {
+        font-style: normal;
+        color: var(--red-dark);
+        display: block;
+        margin-bottom: 3px;
+        font-size: 11px;
+    }
+
+    .step-card-footer {
+        padding: 16px 20px;
+        border-top: 1px solid var(--border);
+        background: #fafafa;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        border-radius: 0 0 var(--radius-md) var(--radius-md);
+    }
+    .step-approved .step-card-footer { border-top-color: #e6fcf0; background: #f6fdf9; }
+    .step-rejected .step-card-footer { border-top-color: #ffebeb; background: #fffafb; }
+    .step-pending .step-card-footer  { border-top-color: #fff8e6; background: #fffdf7; }
+
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+        width: 100%;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+    }
+    .action-buttons button, .action-buttons .badge-done {
+        flex: 1;
+        min-width: 90px;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .btn-approve {
+        padding: 8px 14px;
+        background: var(--green);
+        color: #fff;
+        border: none;
+        border-radius: 7px;
+        font-weight: 700;
+        cursor: pointer;
+        font-size: 11.5px;
+        white-space: nowrap;
+        display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+        transition: all .2s;
+        box-shadow: 0 2px 6px rgba(16,185,129,.3);
+    }
+    .btn-approve:hover { background: #059669; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(16,185,129,.4); }
+
+    .btn-reject {
+        padding: 8px 14px;
+        background: #fff;
+        color: var(--red-dark);
+        border: 1.5px solid #fca5a5;
+        border-radius: 7px;
+        font-weight: 700;
+        cursor: pointer;
+        font-size: 11.5px;
+        white-space: nowrap;
+        display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+        transition: all .2s;
+    }
+    .btn-reject:hover { background: var(--red-light); border-color: var(--red); transform: translateY(-1px); }
+
+    .badge-done {
+        display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+        padding: 7px 12px;
+        border-radius: 8px;
+        font-size: 11.5px; font-weight: 700;
+    }
+    .badge-done.approved { background: var(--green-light); color: #065f46; border: 1px solid #a7f3d0; }
+    .badge-done.rejected { background: var(--red-light);   color: #991b1b; border: 1px solid #fecaca; }
+
+    /* Connector line between steps */
+    .step-connector {
+        width: 2px;
+        height: 12px;
+        background: var(--border);
+        margin: 0 auto 12px;
+        border-radius: 2px;
+    }
+    @@media (min-width: 993px) {
+        .step-connector {
+            display: none;
+        }
+    }
+
+    /* ── Modal Overlay ── */
+    .modal-overlay {
+        display: none;
+        position: fixed; inset: 0;
+        background: rgba(0,0,0,.45);
+        backdrop-filter: blur(4px);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+    .modal-overlay.show { display: flex; }
+
+    .modal-box {
+        background: #fff;
+        border-radius: var(--radius-lg);
+        width: 100%;
+        max-width: 480px;
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+        animation: modalIn .25s ease;
+    }
+    @@keyframes modalIn {
+        from { opacity: 0; transform: translateY(24px) scale(.97); }
+        to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-header {
+        background: linear-gradient(135deg, #7f1d1d, var(--red-dark));
+        padding: 18px 22px;
+        display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-header-left { display: flex; align-items: center; gap: 10px; }
+    .modal-header-icon {
+        width: 36px; height: 36px;
+        background: rgba(255,255,255,.15);
+        border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 18px;
+    }
+    .modal-header-title { font-size: 16px; font-weight: 800; color: #fff; }
+    .modal-header-sub   { font-size: 11.5px; color: rgba(255,255,255,.7); margin-top: 1px; }
+    .modal-close {
+        background: rgba(255,255,255,.15);
+        border: none; border-radius: 8px;
+        width: 32px; height: 32px;
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer; color: #fff; font-size: 18px;
+        transition: background .2s;
+        flex-shrink: 0;
+    }
+    .modal-close:hover { background: rgba(255,255,255,.25); }
+    .modal-body { padding: 22px; }
+    .modal-label { font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 8px; }
+    .modal-target-badge {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 5px 12px;
+        background: var(--red-light);
+        border: 1.5px solid #fecaca;
+        border-radius: 8px;
+        font-size: 12.5px; font-weight: 700; color: var(--red-dark);
+        margin-bottom: 14px;
+    }
+    .modal-textarea {
+        width: 100%;
+        min-height: 110px;
+        padding: 12px 14px;
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-size: 13px;
+        font-family: var(--font-base);
+        resize: vertical;
+        outline: none;
+        transition: all .2s;
+        color: var(--text-base);
+        line-height: 1.55;
+    }
+    .modal-textarea:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(239,68,68,.1); }
+    .modal-char-count { font-size: 11px; color: var(--text-muted); text-align: right; margin-top: 5px; }
+    .modal-footer {
+        padding: 14px 22px 18px;
+        display: flex; gap: 10px; justify-content: flex-end;
+        border-top: 1.5px solid var(--border);
+    }
+    .btn-modal-cancel {
+        padding: 9px 18px;
+        background: var(--surface);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-size: 13px; font-weight: 600; color: #475569;
+        cursor: pointer; transition: all .2s;
+    }
+    .btn-modal-cancel:hover { background: #f1f5f9; }
+    .btn-modal-confirm {
+        padding: 9px 22px;
+        background: var(--red-dark);
+        border: none;
+        border-radius: var(--radius-sm);
+        font-size: 13px; font-weight: 700; color: #fff;
+        cursor: pointer; transition: all .2s;
+        display: flex; align-items: center; gap: 6px;
+        box-shadow: 0 2px 8px rgba(220,38,38,.3);
+    }
+    .btn-modal-confirm:hover { background: #b91c1c; box-shadow: 0 4px 14px rgba(220,38,38,.45); }
+
+    /* Loading spinner in button */
+    .spinner {
+        display: inline-block;
+        width: 14px; height: 14px;
+        border: 2px solid rgba(255,255,255,.4);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin .7s linear infinite;
+    }
+    @@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+
+@{
+    // null = chưa duyệt | false = từ chối | true = đã duyệt
+    bool allDone   = Model.PMApprove == true && Model.OwnerApprove == true && Model.FinanceApprove == true;
+    bool anyReject = Model.PMApprove == false || Model.OwnerApprove == false || Model.FinanceApprove == false;
+    string heroBadgeClass = allDone ? "all-done" : (anyReject ? "rejected" : "pending");
+    string heroBadgeText  = allDone ? "✅ Đã duyệt đầy đủ" : (anyReject ? "❌ Có từ chối" : "⏳ Đang chờ duyệt");
+}
+
+<div class="ap-wrap">
+
+    <!-- ── Hero Header ── -->
+    <div class="ap-hero">
+        <div class="ap-hero-left">
+            <div class="ap-hero-icon">🔐</div>
+            <div>
+                <h1 class="ap-hero-title">@Model.AssetName</h1>
+                <div class="ap-hero-sub">
+                    <span class="ap-hero-code">@Model.ID</span>
+                    <span class="ap-hero-badge @heroBadgeClass">@heroBadgeText</span>
+                </div>
+            </div>
+        </div>
+        <a href="/Asset/ApproveIndex" class="back-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+            Quay lại
+        </a>
+    </div>
+
+    <!-- ── Main Layout ── -->
+    <div class="ap-grid">
+
+        <!-- ── UPPER: Asset Detail Panel ── -->
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-header-left">
+                    <div class="panel-icon">📄</div>
+                    <span class="panel-title">Thông tin chi tiết tài sản</span>
+                </div>
+            </div>
+
+            <div class="panel-body">
+                <div class="detail-layout">
+                    <div class="detail-image-col">
+                        @if (!string.IsNullOrEmpty(Model.ImagePath))
+                        {
+                            <!-- Hiển thị ảnh tài sản từ thư mục Data/Asset -->
+                            <img src="@Url.Content("~/Data/Asset/" + Model.ImagePath)" alt="Ảnh tài sản" />
+                        }
+                        else
+                        {
+                            <!-- Hiển thị ảnh mặc định nếu tài sản chưa có ảnh -->
+                            <img src="https://images.unsplash.com/photo-1581092921461-39b9d08a9b21?w=400&q=80" alt="Ảnh mặc định" />
+                        }
+                    </div>
+                    <div class="detail-fields-col">
+                        <div class="detail-grid">
+                            <div class="detail-field span-2">
+                                <div class="detail-field-label">Tên tài sản</div>
+                                <div class="detail-field-value" style="color: var(--accent);">@Model.AssetName</div>
+                            </div>
+                            <div class="detail-field">
+                                <div class="detail-field-label">Mã tài sản</div>
+                                <div class="detail-field-value mono">@Model.ID</div>
+                            </div>
+                            <div class="detail-field">
+                                <div class="detail-field-label">Trạng thái kỹ thuật</div>
+                                <div class="detail-field-value">@(Model.Status ?? "-")</div>
+                            </div>
+                            
+                            <div class="detail-field">
+                                <div class="detail-field-label">Nhóm tài sản</div>
+                                <div class="detail-field-value">@(Model.GroupType ?? "-")</div>
+                            </div>
+                            <div class="detail-field">
+                                <div class="detail-field-label">Phân loại (Type)</div>
+                                <div class="detail-field-value">@(Model.Type ?? "-")</div>
+                            </div>
+                            <div class="detail-field">
+                                <div class="detail-field-label">Hãng sản xuất</div>
+                                <div class="detail-field-value">@(Model.Manufacturer ?? "-")</div>
+                            </div>
+                            <div class="detail-field">
+                                <div class="detail-field-label">Model</div>
+                                <div class="detail-field-value">@(Model.Model ?? "-")</div>
+                            </div>
+
+                            <div class="detail-field">
+                                <div class="detail-field-label">Số Serial (S/N)</div>
+                                <div class="detail-field-value mono">@(Model.SerialNumber ?? "-")</div>
+                            </div>
+                            <div class="detail-field">
+                                <div class="detail-field-label">Vị trí lắp đặt</div>
+                                <div class="detail-field-value">@(Model.Location ?? "-")</div>
+                            </div>
+                            <div class="detail-field">
+                                <div class="detail-field-label">Bộ phận sử dụng</div>
+                                <div class="detail-field-value">@(ViewBag.DepartmentName ?? Model.Department ?? "-")</div>
+                            </div>
+                            <div class="detail-field">
+                                <div class="detail-field-label">Người phụ trách</div>
+                                <div class="detail-field-value">👤 @(ViewBag.OwnerName ?? Model.Owner ?? "-") (@(Model.Owner ?? "-"))</div>
+                            </div>
+
+                            <div class="detail-field">
+                                <div class="detail-field-label">Dự án đầu tư</div>
+                                <div class="detail-field-value">@(ViewBag.ProjectName ?? (Model.ProjectCode.HasValue ? Model.ProjectCode.ToString() : "-"))</div>
+                            </div>
+                            <div class="detail-field">
+                                <div class="detail-field-label">Số PO / PO Line</div>
+                                <div class="detail-field-value">@(Model.PO.HasValue ? Model.PO.ToString() : "-") / @(Model.POLine.HasValue ? Model.POLine.ToString() : "-")</div>
+                            </div>
+                            <div class="detail-field">
+                                <div class="detail-field-label">Ngày mua</div>
+                                <div class="detail-field-value">@(Model.PurchaseDate.HasValue ? Model.PurchaseDate.Value.ToString("dd/MM/yyyy") : "-")</div>
+                            </div>
+                            <div class="detail-field">
+                                <div class="detail-field-label">Hết hạn bảo hành</div>
+                                <div class="detail-field-value">@(Model.WarrantyExpiry.HasValue ? Model.WarrantyExpiry.Value.ToString("dd/MM/yyyy") : "-")</div>
+                            </div>
+
+                            @if (!string.IsNullOrEmpty(Model.ParentAssetID))
+                            {
+                                <div class="detail-field">
+                                    <div class="detail-field-label">Cụm máy cha</div>
+                                    <div class="detail-field-value mono">@Model.ParentAssetID</div>
+                                </div>
+                            }
+                            <div class="detail-field @(string.IsNullOrEmpty(Model.ParentAssetID) ? "span-2" : "")">
+                                <div class="detail-field-label">Ngày khởi tạo</div>
+                                <div class="detail-field-value">@Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")</div>
+                            </div>
+
+                            <div class="detail-desc-box">
+                                <div class="detail-desc-title">Mô tả chi tiết</div>
+                                <div class="detail-desc-text">@(string.IsNullOrEmpty(Model.Decription) ? "Không có mô tả chi tiết." : Model.Decription)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── LOWER: Approval Panel ── -->
+        <div style="display:flex; flex-direction:column; gap:16px;">
+
+            <!-- FAST ID Banner Row -->
+            <div class="fast-field-row">
+                <div class="fast-info">
+                    <div class="fast-icon">🏷️</div>
+                    <div class="fast-title-wrap">
+                        <div class="fast-title">Mã FAST / Kế toán (IDKT)</div>
+                        <div class="fast-desc">Yêu cầu bắt buộc khi Kế Toán phê duyệt tài sản</div>
+                    </div>
+                </div>
+                <div class="fast-input-wrapper">
+                    <input type="text" id="approvalIDKT" class="fast-input"
+                           placeholder="Nhập Mã FAST (IDKT)..."
+                           value="@Model.IDKT" />
+                </div>
+            </div>
+
+            <!-- Stepper Card Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-header-left">
+                        <div class="panel-icon" style="background:#fef3c7; color:#b45309;">🔖</div>
+                        <span class="panel-title">Tiến trình phê duyệt tài sản</span>
+                    </div>
+                    <span style="font-size:11.5px; color:var(--text-muted); font-weight:700;">Hệ thống phê duyệt 3 cấp</span>
+                </div>
+                <div class="panel-body">
+                    <div class="steps-grid">
+
+                        <!-- ═══ STEP 1: PM ═══ -->
+                        @{
+                            // null=chưa duyệt | false=từ chối | true=đã duyệt
+                            string pmClass    = Model.PMApprove == true  ? "step-approved"
+                                              : Model.PMApprove == false ? "step-rejected"
+                                              : "step-pending";
+                            string pmNumIcon  = Model.PMApprove == true  ? "✓"
+                                              : Model.PMApprove == false ? "✕"
+                                              : "1";
+                        }
+                        <div class="step-card @pmClass" id="step-pm">
+                            <div class="step-card-header">
+                                <div class="step-num">@pmNumIcon</div>
+                                <div class="step-title-wrap">
+                                    <div class="step-title">PM Phê Duyệt</div>
+                                    <div class="step-meta">Quyền: <strong>ProjectManager</strong></div>
+                                </div>
+                            </div>
+                            <div class="step-card-body">
+                                @if (Model.PMApprove == true)
+                                {
+                                    <div class="step-status">
+                                        <span class="status-icon">✅</span>
+                                        <div class="status-info-text">
+                                            <div>Đã duyệt bởi <strong style="color: #047857;">@Model.PMApproveBy</strong></div>
+                                            <div class="status-date">@(Model.PMApproveDate.HasValue ? Model.PMApproveDate.Value.ToString("dd/MM/yyyy HH:mm") : "")</div>
+                                        </div>
+                                    </div>
+                                }
+                                else if (Model.PMApprove == false)
+                                {
+                                    <div class="step-status">
+                                        <span class="status-icon">❌</span>
+                                        <div class="status-info-text">
+                                            <div style="color: #b91c1c; font-weight: 700;">Đã từ chối</div>
+                                            @if (!string.IsNullOrEmpty(Model.PMRejectNote))
+                                            {
+                                                <div class="step-reject-note">
+                                                    <strong>💬 Lý do từ chối:</strong>
+                                                    @Model.PMRejectNote
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="step-status">
+                                        <span class="status-icon">⏳</span>
+                                        <div class="status-info-text" style="color: #b45309;">Chờ phê duyệt</div>
+                                    </div>
+                                }
+                            </div>
+                            <div class="step-card-footer">
+                                <div class="action-buttons">
+                                    @if (Model.PMApprove == true)
+                                    {
+                                        <span class="badge-done approved">✓ Đã duyệt</span>
+                                    }
+                                    else if (Model.PMApprove == false)
+                                    {
+                                        <span class="badge-done rejected">✕ Từ chối</span>
+                                        <button type="button" class="btn-approve" onclick="submitApprove('PM')" title="Duyệt lại sau khi từ chối">↩ Duyệt lại</button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="btn-approve" onclick="submitApprove('PM')">✅ Duyệt</button>
+                                        <button type="button" class="btn-reject" onclick="openRejectModal('PM', 'PM Phê Duyệt')">❌ Từ chối</button>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step-connector"></div>
+
+                        <!-- ═══ STEP 2: OWNER ═══ -->
+                        @{
+                            // null=chưa duyệt | false=từ chối | true=đã duyệt
+                            string ownerClass   = Model.OwnerApprove == true  ? "step-approved"
+                                               : Model.OwnerApprove == false ? "step-rejected"
+                                               : "step-pending";
+                            string ownerNumIcon = Model.OwnerApprove == true  ? "✓"
+                                               : Model.OwnerApprove == false ? "✕"
+                                               : "2";
+                        }
+                        <div class="step-card @ownerClass" id="step-owner">
+                            <div class="step-card-header">
+                                <div class="step-num">@ownerNumIcon</div>
+                                <div class="step-title-wrap">
+                                    <div class="step-title">Người Phụ Trách</div>
+                                    <div class="step-meta">Mã: <strong>@(Model.Owner ?? "Chưa gán")</strong></div>
+                                </div>
+                            </div>
+                            <div class="step-card-body">
+                                @if (Model.OwnerApprove == true)
+                                {
+                                    <div class="step-status">
+                                        <span class="status-icon">✅</span>
+                                        <div class="status-info-text">
+                                            <div>Đã duyệt bởi <strong style="color: #047857;">@Model.OwnerApproveBy</strong></div>
+                                            <div class="status-date">@(Model.OwnerApproveDate.HasValue ? Model.OwnerApproveDate.Value.ToString("dd/MM/yyyy HH:mm") : "")</div>
+                                        </div>
+                                    </div>
+                                }
+                                else if (Model.OwnerApprove == false)
+                                {
+                                    <div class="step-status">
+                                        <span class="status-icon">❌</span>
+                                        <div class="status-info-text">
+                                            <div style="color: #b91c1c; font-weight: 700;">Đã từ chối</div>
+                                            @if (!string.IsNullOrEmpty(Model.OwnerRejectNote))
+                                            {
+                                                <div class="step-reject-note">
+                                                    <strong>💬 Lý do từ chối:</strong>
+                                                    @Model.OwnerRejectNote
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="step-status">
+                                        <span class="status-icon">⏳</span>
+                                        <div class="status-info-text" style="color: #b45309;">Chờ phê duyệt</div>
+                                    </div>
+                                }
+                            </div>
+                            <div class="step-card-footer">
+                                <div class="action-buttons">
+                                    @if (Model.OwnerApprove == true)
+                                    {
+                                        <span class="badge-done approved">✓ Đã duyệt</span>
+                                    }
+                                    else if (Model.OwnerApprove == false)
+                                    {
+                                        <span class="badge-done rejected">✕ Từ chối</span>
+                                        <button type="button" class="btn-approve" onclick="submitApprove('Owner')">↩ Duyệt lại</button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="btn-approve" onclick="submitApprove('Owner')">✅ Duyệt</button>
+                                        <button type="button" class="btn-reject" onclick="openRejectModal('Owner', 'Người Phụ Trách')">❌ Từ chối</button>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step-connector"></div>
+
+                        <!-- ═══ STEP 3: FINANCE ═══ -->
+                        @{
+                            // null=chưa duyệt | false=từ chối | true=đã duyệt
+                            string financeClass   = Model.FinanceApprove == true  ? "step-approved"
+                                                 : Model.FinanceApprove == false ? "step-rejected"
+                                                 : "step-pending";
+                            string financeNumIcon = Model.FinanceApprove == true  ? "✓"
+                                                 : Model.FinanceApprove == false ? "✕"
+                                                 : "3";
+                        }
+                        <div class="step-card @financeClass" id="step-finance">
+                            <div class="step-card-header">
+                                <div class="step-num">@financeNumIcon</div>
+                                <div class="step-title-wrap">
+                                    <div class="step-title">Kế Toán Phê Duyệt</div>
+                                    <div class="step-meta">Quyền: <strong>FinanceProject</strong></div>
+                                </div>
+                            </div>
+                            <div class="step-card-body">
+                                @if (Model.FinanceApprove == true)
+                                {
+                                    <div class="step-status">
+                                        <span class="status-icon">✅</span>
+                                        <div class="status-info-text">
+                                            <div>Đã duyệt bởi <strong style="color: #047857;">@Model.FinanceApproveBy</strong></div>
+                                            <div class="status-date">@(Model.FinanceApproveDate.HasValue ? Model.FinanceApproveDate.Value.ToString("dd/MM/yyyy HH:mm") : "")</div>
+                                        </div>
+                                    </div>
+                                }
+                                else if (Model.FinanceApprove == false)
+                                {
+                                    <div class="step-status">
+                                        <span class="status-icon">❌</span>
+                                        <div class="status-info-text">
+                                            <div style="color: #b91c1c; font-weight: 700;">Đã từ chối</div>
+                                            @if (!string.IsNullOrEmpty(Model.FinanceRejectNote))
+                                            {
+                                                <div class="step-reject-note">
+                                                    <strong>💬 Lý do từ chối:</strong>
+                                                    @Model.FinanceRejectNote
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="step-status">
+                                        <span class="status-icon">⏳</span>
+                                        <div class="status-info-text" style="color: #b45309;">Chờ phê duyệt</div>
+                                    </div>
+                                }
+                            </div>
+                            <div class="step-card-footer">
+                                <div class="action-buttons">
+                                    @if (Model.FinanceApprove == true)
+                                    {
+                                        <span class="badge-done approved">✓ Đã duyệt</span>
+                                    }
+                                    else if (Model.FinanceApprove == false)
+                                    {
+                                        <span class="badge-done rejected">✕ Từ chối</span>
+                                        <button type="button" class="btn-approve" onclick="submitApprove('Finance')">↩ Duyệt lại</button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="btn-approve" onclick="submitApprove('Finance')">✅ Duyệt</button>
+                                        <button type="button" class="btn-reject" onclick="openRejectModal('Finance', 'Kế Toán')">❌ Từ chối</button>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                    </div><!-- /.steps-grid -->
+                </div>
+            </div><!-- /.panel -->
+        </div><!-- /LOWER section -->
+    </div><!-- /.ap-grid -->
+</div><!-- /.ap-wrap -->
+
+<!-- ═══ REJECT MODAL ═══ -->
+<div class="modal-overlay" id="rejectModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div class="modal-header-left">
+                <div class="modal-header-icon">🚫</div>
+                <div>
+                    <div class="modal-header-title">Xác nhận từ chối</div>
+                    <div class="modal-header-sub" id="modalSubTitle">Ghi rõ lý do từ chối phê duyệt</div>
+                </div>
+            </div>
+            <button class="modal-close" onclick="closeRejectModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-label">Cấp duyệt đang xử lý:</div>
+            <div class="modal-target-badge" id="modalTargetBadge">
+                <span>❌</span>
+                <span id="modalTargetName">—</span>
+            </div>
+            <div class="modal-label">Lý do từ chối <span style="color:var(--red);">*</span></div>
+            <textarea class="modal-textarea" id="rejectNoteInput"
+                      placeholder="Nhập lý do từ chối cụ thể để người liên quan có thể xem xét và điều chỉnh..."
+                      maxlength="500"></textarea>
+            <div class="modal-char-count"><span id="charCount">0</span> / 500 ký tự</div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-modal-cancel" onclick="closeRejectModal()">Hủy bỏ</button>
+            <button class="btn-modal-confirm" id="confirmRejectBtn" onclick="submitReject()">
+                <span id="confirmBtnText">🚫 Xác nhận từ chối</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const assetId = '@Model.ID';
+    let currentRejectType = '';
+
+    // ── Approve ──
+    function submitApprove(type) {
+        const idKT = $('#approvalIDKT').val();
+        if (type === 'Finance') {
+            if (!idKT || !idKT.trim()) {
+                alert('Vui lòng nhập Mã FAST (IDKT) trước khi phê duyệt ở cấp Kế toán!');
+                $('#approvalIDKT').focus();
+                return;
+            }
+        }
+        if (!confirm('Bạn có chắc chắn muốn phê duyệt tài sản ở cấp ' + type + '?')) return;
+
+        $.ajax({
+            url: '/Asset/SubmitApprove',
+            type: 'POST',
+            data: { assetId: assetId, type: type, idKT: idKT ? idKT.trim() : '' },
+            success: function (res) {
+                if (res.status) {
+                    showToast('success', '✅ Phê duyệt cấp ' + type + ' thành công!');
+                    setTimeout(() => location.reload(), 1200);
+                } else {
+                    showToast('error', '❌ ' + res.message);
+                }
+            },
+            error: function () { showToast('error', '❌ Lỗi kết nối máy chủ.'); }
+        });
+    }
+
+    // ── Reject Modal ──
+    function openRejectModal(type, displayName) {
+        currentRejectType = type;
+        $('#modalTargetName').text(displayName);
+        $('#modalSubTitle').text('Ghi rõ lý do để hệ thống lưu lại');
+        $('#rejectNoteInput').val('');
+        $('#charCount').text('0');
+        $('#rejectModal').addClass('show');
+        setTimeout(() => $('#rejectNoteInput').focus(), 200);
+    }
+
+    function closeRejectModal() {
+        $('#rejectModal').removeClass('show');
+        currentRejectType = '';
+        $('#rejectNoteInput').val('');
+    }
+
+    // Đếm ký tự textarea
+    $('#rejectNoteInput').on('input', function () {
+        $('#charCount').text($(this).val().length);
+    });
+
+    // Đóng modal khi click ngoài
+    $('#rejectModal').on('click', function (e) {
+        if ($(e.target).is('#rejectModal')) closeRejectModal();
+    });
+
+    // ── Submit Reject ──
+    function submitReject() {
+        const note = $('#rejectNoteInput').val().trim();
+        if (!note) {
+            $('#rejectNoteInput').css('border-color', 'var(--red)');
+            $('#rejectNoteInput').focus();
+            return;
+        }
+        $('#rejectNoteInput').css('border-color', '');
+
+        // Hiện loading
+        const btn = $('#confirmRejectBtn');
+        btn.prop('disabled', true);
+        $('#confirmBtnText').html('<span class="spinner"></span> Đang xử lý...');
+
+        $.ajax({
+            url: '/Asset/SubmitReject',
+            type: 'POST',
+            data: { assetId: assetId, type: currentRejectType, rejectNote: note },
+            success: function (res) {
+                btn.prop('disabled', false);
+                $('#confirmBtnText').html('🚫 Xác nhận từ chối');
+                closeRejectModal();
+                if (res.status) {
+                    showToast('success', '🚫 Từ chối cấp ' + currentRejectType + ' thành công!');
+                    setTimeout(() => location.reload(), 1200);
+                } else {
+                    showToast('error', '❌ ' + res.message);
+                }
+            },
+            error: function () {
+                btn.prop('disabled', false);
+                $('#confirmBtnText').html('🚫 Xác nhận từ chối');
+                showToast('error', '❌ Lỗi kết nối máy chủ.');
+            }
+        });
+    }
+
+    // ── Toast Notification ──
+    function showToast(type, msg) {
+        const colors = {
+            success: 'linear-gradient(135deg,#065f46,#059669)',
+            error:   'linear-gradient(135deg,#7f1d1d,#dc2626)'
+        };
+        const toast = $('<div>').css({
+            position: 'fixed', bottom: '28px', right: '28px', zIndex: 99999,
+            background: colors[type] || colors.success,
+            color: '#fff', padding: '13px 20px',
+            borderRadius: '12px', fontSize: '13.5px', fontWeight: '600',
+            boxShadow: '0 8px 28px rgba(0,0,0,.2)',
+            fontFamily: 'Inter, sans-serif',
+            opacity: 0, transform: 'translateY(10px)',
+            transition: 'all .3s ease',
+            maxWidth: '340px', lineHeight: '1.5'
+        }).text(msg);
+        $('body').append(toast);
+        requestAnimationFrame(() => toast.css({ opacity: 1, transform: 'translateY(0)' }));
+        setTimeout(() => {
+            toast.css({ opacity: 0, transform: 'translateY(10px)' });
+            setTimeout(() => toast.remove(), 400);
+        }, 3500);
+    }
+</script>

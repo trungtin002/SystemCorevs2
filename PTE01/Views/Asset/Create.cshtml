@@ -1,0 +1,434 @@
+@model Model.EF.Asset 
+@{
+    ViewBag.Title = "Thêm mới tài sản";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+
+@section jsFooter { }
+
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h3 class="card-title" style="font-weight:700">Thông tin tài sản</h3>
+            </div>
+            <div class="card-body">
+                <div class="tab-content">
+                    @using (Html.BeginForm("Create", "Asset", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                        <div class="row">
+                            <!-- Cột trái: Thông tin tài sản -->
+                            <div class="col-md-12">
+                                <!-- THÔNG TIN CHI TIẾT TÀI SẢN -->
+                                <div class="card card-primary card-outline mb-4">
+                                    <div class="card-header bg-light">
+                                        <h5 class="card-title text-primary mb-0" style="font-weight: 600;">
+                                            📝 THÔNG TIN CHI TIẾT TÀI SẢN
+                                        </h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                             <!-- Hình ảnh tài sản lên đầu -->
+                                             <div class="col-md-12 mb-4 text-center">
+                                                 <label class="form-label d-block text-left" style="font-weight: 600;">Hình ảnh tài sản</label>
+                                                 <input type="file" class="form-control" name="imageAsset" id="imageUpload" accept="image/*" onchange="previewImage(event)" style="display: none;">
+                                                 <label for="imageUpload" style="cursor: pointer; display: inline-block; width: 100%; max-width: 350px; margin-bottom: 0;">
+                                                     <div style="text-align: center; border: 2px dashed #bbb; padding: 10px; border-radius: 8px; min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #f9f9f9; position: relative;">
+                                                         <img id="imagePreview" src="#" alt="Chưa có hình ảnh" style="display:none; max-width: 100%; max-height: 180px; border-radius: 4px;" />
+                                                         <div id="imagePlaceholder" style="color: #666; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 32px; height: 32px; color: #999;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
+                                                             <span>Nhấp để chọn hình ảnh</span>
+                                                         </div>
+                                                     </div>
+                                                 </label>
+                                             </div>
+
+                                             <!-- Tên tài sản lên đầu -->
+                                             <div class="col-md-12 mb-3">
+                                                 <label class="form-label">Tên tài sản <span style="color:red;">*</span> <small class="text-muted" style="font-weight: normal;">(Tối đa 100 ký tự)</small></label>
+                                                 <input type="text" class="form-control" name="AssetName" required placeholder="Nhập tên tài sản..." maxlength="100">
+                                                 <small class="form-text text-muted" style="font-style: italic;">Gợi ý cách đặt tên: [Loại/Tên thiết bị] - [Hãng sản xuất] - [Model] (Ví dụ: Laptop Dell Latitude 5420)</small>
+                                             </div>
+
+                                             <div class="col-md-4 mb-3">
+                                                 <label class="form-label">Nhóm tài sản <span style="color:red;">*</span></label>
+                                                 @Html.DropDownList("GroupType", (SelectList)ViewBag.AssetCategories, "Chọn loại tài sản", new { @class = "form-control", id = "GroupType", required = "required" })
+                                             </div>
+
+                                             <div class="col-md-4 mb-3">
+                                                 <label class="form-label">Phân loại <span id="typeRequiredStar" style="color:red; display:none;">*</span></label>
+                                                 <select class="form-control" name="Type" id="Type">
+                                                     <option value="">Chọn phân loại...</option>
+                                                 </select>
+                                             </div>
+
+                                             <div class="col-md-4 mb-3">
+                                                 <label class="form-label">Trạng thái</label>
+                                                 <select class="form-control" name="Status">
+                                                     <option value="Active">Hoạt động</option>
+                                                     <option value="Inactive">Chưa hoạt động</option>
+                                                     <option value="Idle">Idle</option>
+                                                     <option value="Disposed">Chờ thanh lý</option>
+                                                 </select>
+                                             </div>
+
+                                             <div class="col-md-4 mb-3">
+                                                 <label class="form-label">Năm sản xuất <span style="color:red;">*</span></label>
+                                                 <input type="number" class="form-control" name="YOM" required placeholder="Nhập năm sản xuất...">
+                                             </div>
+
+                                             <div class="col-md-4 mb-3">
+                                                 <label class="form-label">Nước sản xuất <span style="color:red;">*</span></label>
+                                                 <input type="text" class="form-control" name="Manufacturer" required placeholder="Nhập nước sản xuất...">
+                                             </div>
+
+                                             <div class="col-md-4 mb-3">
+                                                 <label class="form-label">Ngày nghiệm thu/nhận hàng <span style="color:red;">*</span></label>
+                                                 <input type="date" class="form-control" name="PurchaseDate" required>
+                                             </div>
+
+                                             <!-- Vị trí lắp đặt -->
+                                             <div class="col-md-4 mb-3">
+                                                 <label class="form-label">Vị trí lắp đặt <span style="color:red;">*</span></label>
+                                                 <select class="form-control select2" name="Location" id="Location" required>
+                                                     <option value="">Chọn vị trí...</option>
+                                                     <option value="Kho Long Hậu 3">Kho Long Hậu 3</option>
+                                                     <option value="Nhà máy 1">Nhà máy 1</option>
+                                                     <option value="Nhà máy 2">Nhà máy 2</option>
+                                                     <option value="Nhà máy 3">Nhà máy 3</option>
+                                                     <option value="Nhà máy Long Hậu 1">Nhà máy Long Hậu 1</option>
+                                                     <option value="Nhà máy Long Hậu 2">Nhà máy Long Hậu 2</option>
+                                                     <option value="Nhà máy Long Hậu 3">Nhà máy Long Hậu 3</option>
+                                                     <option value="Nhà máy Hà Tĩnh">Nhà máy Hà Tĩnh</option>
+                                                     <option value="Khác">Khác</option>
+                                                 </select>
+                                             </div>
+
+                                             <!-- Bộ phận sử dụng -->
+                                             <div class="col-md-4 mb-3">
+                                                 <label class="form-label">Bộ phận sử dụng <span style="color:red;">*</span></label>
+                                                 <select class="form-control select2" name="Department" id="Department" required>
+                                                    <option value="">Chọn bộ phận...</option>
+                                                    @if (ViewBag.Departments != null)
+                                                    {
+                                                        foreach (var item in (SelectList)ViewBag.Departments)
+                                                        {
+                                                            <option value="@item.Value" @(Model != null && Model.Department == item.Value ? "selected" : "")>@item.Text</option>
+                                                        }
+                                                    }
+                                                    <option value="Khác" @(Model != null && Model.Department == "Khác" ? "selected" : "")>Khác</option>
+                                                 </select>
+                                             </div>
+
+                                             <div class="col-md-4 mb-3">
+                                                 <label class="form-label">Người phụ trách <span style="color:red;">*</span></label>
+                                                 @Html.DropDownList("Owner", (SelectList)ViewBag.Owners, "Chọn người phụ trách", new { @class = "form-control", id = "Owner", style = "width: 100%;", required = "required" })
+                                             </div>
+
+                                             <div class="col-md-4 mb-3">
+                                                 <label class="form-label">Tài sản cha</label>
+                                                 @Html.DropDownList("ParentAssetID", (SelectList)ViewBag.ParentAssets, "Chọn tài sản cha (nếu có)", new { @class = "form-control", id = "ParentAssetID", style = "width: 100%;" })
+                                             </div>
+
+                                             <div class="col-md-4 mb-3">
+                                                 <label class="form-label">Mã dự án (nếu có)</label>
+                                                 <select class="form-control" name="ProjectCode" id="ProjectCode" style="width: 100%;">
+                                                     <option value="">Chọn dự án...</option>
+                                                 </select>
+                                             </div>
+
+                                             <div class="col-md-4 mb-3">
+                                                 <label class="form-label">Mã FAST (Kế toán)</label>
+                                                 <input type="text" class="form-control" name="IDKT" placeholder="Nhập mã FAST...">
+                                             </div>
+
+                                             <div class="col-md-4 mb-3">
+                                                 <label class="form-label">Số PO</label>
+                                                 <input type="number" class="form-control" name="PO" placeholder="Nhập số PO...">
+                                             </div>
+
+                                             <div class="col-md-4 mb-3">
+                                                 <label class="form-label">Dòng PO (PO Line)</label>
+                                                 <input type="number" class="form-control" name="POLine" placeholder="Nhập PO line...">
+                                             </div>
+
+                                             <div class="col-md-4 mb-3">
+                                                 <label class="form-label">Model</label>
+                                                 <input type="text" class="form-control" name="Model" placeholder="Nhập model...">
+                                             </div>
+
+                                             <div class="col-md-4 mb-3">
+                                                 <label class="form-label">Số Serial</label>
+                                                 <input type="text" class="form-control" name="SerialNumber" placeholder="Nhập số serial...">
+                                             </div>
+
+
+
+                                             <div class="col-md-12 mb-3">
+                                                 <label class="form-label">Chủ sở hữu thực tế</label>
+                                                 <select class="form-control select2" name="OwnerHandle" id="OwnerHandle">
+                                                     <option value="">Chọn chủ sở hữu...</option>
+                                                     <option value="PTE">PTE</option>
+                                                     <option value="Thuê tài chính">Thuê tài chính</option>
+                                                     <option value="Khách hàng">Khách hàng</option>
+                                                     <option value="Khác">Khác</option>
+                                                 </select>
+                                             </div>
+
+                                             <div class="col-md-12">
+                                                 <label class="form-label" id="descriptionLabel">Mô tả chi tiết <span id="descRequiredStar" style="color:red; display:none;">*</span></label>
+                                                 <textarea class="form-control" rows="3" name="Decription" id="Decription" placeholder="Nhập mô tả chi tiết khi chọn 'Khác' ở Vị trí hoặc Bộ phận..."></textarea>
+                                             </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <button type="submit" class="nutsave btn btn-primary" style="width:100%; font-size:24px; font-weight:700; border-radius:8px; padding: 10px;" onclick="openNav()">Lưu thông tin</button>
+                            </div>
+                        </div>
+                    }
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/select2.min.css" rel="stylesheet" />
+<script src="~/Assets/js/select2.full.min.js"></script>
+<script>
+    $(document).ready(function() {
+        // Cấu hình mapping giữa GroupType và các Phân loại Type tương ứng
+        const typeMapping = {
+            "TSCĐ": [],
+            "TSCĐ hữu hình": [
+                "Nhà cửa, vật kiến trúc",
+                "Máy móc thiết bị",
+                "Phương tiện vận tải",
+                "Thiết bị quản lý",
+                "Thiết bị, dụng cụ chuyên dùng"
+            ],
+            "TSCĐ vô hình": [
+                "Quyền sử dụng đất",
+                "Bản quyền, sáng chế",
+                "License sử dụng dài hạn"
+            ],
+            "CCDC": [
+                "CCDC sản xuất",
+                "CCDC quản lý – văn phòng",
+                "CCDC kho – logistics",
+                "CCDC an toàn – bảo hộ",
+                "CCDC CNTT – kỹ thuật",
+                "Bao bì luân chuyển"
+            ]
+        };
+
+        function updateTypeDropdown(selectedGroup, selectedValue = "") {
+            const $typeSelect = $('#Type');
+            $typeSelect.empty();
+            $typeSelect.append('<option value="">Chọn phân loại...</option>');
+            
+            if (selectedGroup && typeMapping[selectedGroup] && typeMapping[selectedGroup].length > 0) {
+                typeMapping[selectedGroup].forEach(function(t) {
+                    const isSelected = (t === selectedValue) ? "selected" : "";
+                    $typeSelect.append(`<option value="${t}" ${isSelected}>${t}</option>`);
+                });
+                $typeSelect.attr('required', 'required');
+                $('#typeRequiredStar').show();
+            } else {
+                $typeSelect.removeAttr('required');
+                $('#typeRequiredStar').hide();
+            }
+        }
+
+        // Tự động thay đổi bắt buộc của Mô tả dựa trên việc chọn "Khác" ở Bộ phận hoặc Vị trí
+        function updateDescriptionRequired() {
+            const deptVal = $('#Department').val();
+            const locVal = $('#Location').val();
+            const $desc = $('#Decription');
+            const $star = $('#descRequiredStar');
+            
+            if (deptVal === 'Khác' || locVal === 'Khác') {
+                $desc.attr('required', 'required');
+                $star.show();
+            } else {
+                $desc.removeAttr('required');
+                $star.hide();
+            }
+        }
+
+        // Kích hoạt khi GroupType thay đổi
+        $('#GroupType').on('change', function() {
+            updateTypeDropdown($(this).val());
+        });
+
+        // Kích hoạt khi Department hoặc Location thay đổi
+        $('#Department').on('change', function() {
+            var deptName = $(this).val();
+            if (deptName) {
+                $.ajax({
+                    url: '/Asset/GetDepartmentSep2',
+                    type: 'GET',
+                    data: { deptName: deptName },
+                    success: function(res) {
+                        if (res.status && res.id) {
+                            if ($('#Owner').find("option[value='" + res.id + "']").length) {
+                                $('#Owner').val(res.id).trigger('change');
+                            } else {
+                                var newOption = new Option(res.name, res.id, true, true);
+                                $('#Owner').append(newOption).trigger('change');
+                            }
+                        }
+                    }
+                });
+            }
+        });
+
+        $('#Department, #Location').on('change', function() {
+            updateDescriptionRequired();
+        });
+
+        // Khởi tạo ban đầu
+        updateTypeDropdown($('#GroupType').val());
+        updateDescriptionRequired();
+
+        // Tự động điền dữ liệu từ URL query parameters (nếu có)
+        const urlParams = new URLSearchParams(window.location.search);
+        const poParam = urlParams.get('po');
+        const poLineParam = urlParams.get('poLine');
+        const matNameParam = urlParams.get('matName');
+        const proCodeParam = urlParams.get('proCode');
+
+        if (poParam) {
+            $('input[name="PO"]').val(poParam);
+        }
+        if (poLineParam) {
+            $('input[name="POLine"]').val(poLineParam);
+        }
+        if (matNameParam) {
+            $('input[name="AssetName"]').val(matNameParam);
+        }
+        if (proCodeParam) {
+            $.ajax({
+                url: '/Asset/GetProjectDetail',
+                type: 'GET',
+                data: { id: proCodeParam },
+                success: function(res) {
+                    if (res.status && res.id) {
+                        var newOption = new Option(res.name, res.id, true, true);
+                        $('#ProjectCode').append(newOption).trigger('change');
+                    }
+                }
+            });
+        }
+
+        // Cấu hình Select2 AJAX cho dropdown Người chịu trách nhiệm (Owner)
+        $('#Owner').select2({
+            placeholder: "Gõ để tìm kiếm người phụ trách...",
+            allowClear: true,
+            ajax: {
+                url: '/Asset/SearchOwners',
+                dataType: 'json',
+                delay: 250,
+                data: function (params) {
+                    return {
+                        q: params.term
+                    };
+                },
+                processResults: function (data) {
+                    return {
+                        results: data
+                    };
+                },
+                cache: true
+            }
+        });
+
+        // Cấu hình Select2 AJAX cho dropdown Tài sản cha (ParentAssetID)
+        $('#ParentAssetID').select2({
+            placeholder: "Chọn tài sản cha (nếu có)...",
+            allowClear: true,
+            ajax: {
+                url: '/Asset/SearchParentAssets',
+                dataType: 'json',
+                delay: 250,
+                data: function (params) {
+                    return {
+                        q: params.term,
+                        currentAssetId: null
+                    };
+                },
+                processResults: function (data) {
+                    return {
+                        results: data
+                    };
+                },
+                cache: true
+            }
+        });
+
+        // Khởi tạo Select2 cho Chủ sở hữu thực tế, Vị trí lắp đặt, Bộ phận sử dụng
+        $('#OwnerHandle').select2({
+            placeholder: "Chọn chủ sở hữu...",
+            allowClear: true,
+            width: '100%'
+        });
+
+        $('#Location').select2({
+            placeholder: "Chọn vị trí...",
+            allowClear: true,
+            width: '100%'
+        });
+
+        $('#Department').select2({
+            placeholder: "Chọn bộ phận...",
+            allowClear: true,
+            width: '100%'
+        });
+
+        // Cấu hình Select2 AJAX cho dropdown Mã dự án (ProjectCode)
+        $('#ProjectCode').select2({
+            placeholder: "Chọn dự án...",
+            allowClear: true,
+            width: '100%',
+            ajax: {
+                url: '/Asset/SearchProjects',
+                dataType: 'json',
+                delay: 250,
+                data: function (params) {
+                    return {
+                        q: params.term
+                    };
+                },
+                processResults: function (data) {
+                    return {
+                        results: data
+                    };
+                },
+                cache: true
+            }
+        });
+    });
+
+    function previewImage(event) {
+        var reader = new FileReader();
+        reader.onload = function(){
+            var output = document.getElementById('imagePreview');
+            var placeholder = document.getElementById('imagePlaceholder');
+            output.src = reader.result;
+            output.style.display = 'block';
+            placeholder.style.display = 'none';
+        };
+        if(event.target.files[0]) {
+            reader.readAsDataURL(event.target.files[0]);
+        }
+    }
+</script>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

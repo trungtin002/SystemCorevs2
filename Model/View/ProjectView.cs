@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -46,6 +46,7 @@ namespace Model.View
         public string Customer { get; set; }
         public string ProCode { get; set; }
         public List<string> ListItem { get; set; }
+        public string ProgressStatus { get; set; }
 
     }
     public class FullProject

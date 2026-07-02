@@ -37,10 +37,17 @@
         <div class="col-md-12">
             <p style="color:red; font-weight:bold">
                 Sản phẩm tương đương:
-                @if (Similar != null )
+                @{
+                    List<Model.EF.ItemSimilar> similarList = ViewBag.SimilarList;
+                }
+                @if (similarList != null && similarList.Any())
                 {
-                    
-                    <span style="font-style:inherit; font-weight:bold; color: forestgreen">@Similar.ItemID1 (Gốc) ⇔ @Similar.ItemID2</span>
+                    foreach (var s in similarList)
+                    {
+                        <span style="font-style:inherit; font-weight:bold; color: forestgreen; margin-right: 15px;">
+                            @s.ItemID1 (Gốc) ⇔ @s.ItemID2 
+                        </span>
+                    }
                 }
                 else
                 {
@@ -58,7 +65,16 @@
                         
                         <span style=" float:right; margin:6%">@item.QtyDoc Docs @(item.QtyDoc > 0 ? "✅" : "")</span>
                         <img src="/Assets/theme3/dist/img/icon-folder.png" style="padding: 10px 10px 0 10px; width: 80px;" />
-                        <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 15px;">@item.Type3  @if (Similar != null && Similar.DocGroupID.Contains(item.ID.ToString())) { <span style="color:blue">- (Kế thừa)</span> }</p>
+                        <p style="font-size: 15px; font-weight: bold; color: #dc3545; padding-left: 10px; margin-bottom: 15px;">
+                            @item.Type3 
+                            @{
+                                List<Model.EF.ItemSimilar> sList = ViewBag.SimilarList;
+                                if (sList != null && sList.Any(x => x.DocGroupID.Split(',').Contains(item.ID.ToString())))
+                                {
+                                    <span style="color:blue">- (Kế thừa)</span>
+                                }
+                            }
+                        </p>
                     </div>
                 </a>
             </div>

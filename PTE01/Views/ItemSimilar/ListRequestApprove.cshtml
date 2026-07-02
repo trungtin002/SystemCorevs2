@@ -8,41 +8,49 @@
     <script>
 
         $(document).on("change", ".approveCheck", function () {
-
             var checkbox = $(this);
             if (!confirm("Bạn có chắc muốn duyệt mục này không?")) {
                 checkbox.prop("checked", false);
                 return;
             }
 
-
             if (!checkbox.is(":checked")) return;
-
-            var id1 = checkbox.data("id1");
-            var id2 = checkbox.data("id2");
-            var types = checkbox.data("type");
+            var id = checkbox.data("id");
 
             $.ajax({
                 url: '/ItemSimilar/ApproveItemSimilar',
                 type: 'POST',
-                data: {
-                    id1: id1,
-                    id2: id2,
-                    types: types
-                },
+                data: { id: id },
                 success: function (res) {
-
                     location.reload();
-
                 },
                 error: function () {
                     alert("Approve failed");
                     checkbox.prop("checked", false);
                 }
             });
-
         });
 
+        $(document).on("click", ".rejectBtn", function () {
+            var btn = $(this);
+            if (!confirm("Bạn có chắc muốn TỪ CHỐI mục này không?")) {
+                return;
+            }
+
+            var id = btn.data("id");
+
+            $.ajax({
+                url: '/ItemSimilar/RejectItemSimilar',
+                type: 'POST',
+                data: { id: id },
+                success: function (res) {
+                    location.reload();
+                },
+                error: function () {
+                    alert("Reject failed");
+                }
+            });
+        });
     </script>
 }
 <div class="row">
@@ -74,7 +82,7 @@
                                         <th>Người yêu cầu</th>
                                         <th>Item1 (gốc)</th>
                                         <th>Item2</th>
-                                        <th style="text-align:center; width:10%">Duyệt</th>
+                                        <th style="text-align:center; width:15%">Duyệt / Từ chối</th>
                                         <th style="width: 4%;">Chi tiết</th>
                                     </tr>
                                 </thead>
@@ -105,20 +113,28 @@
                                                     {
                                                         <p>@item.ApproveBy - @item.ApproveDate.Value.ToShortDateString()</p>
                                                     }
-
+                                                }
+                                                else if (item.ApproveBy != null)
+                                                {
+                                                    <i class="fa fa-2x fa-times-circle" style="color: red" title="Đã từ chối"></i>
+                                                    <p>@item.ApproveBy - @item.ApproveDate.Value.ToShortDateString()</p>
                                                 }
                                                 else
                                                 {
-                                                    <input type="checkbox" style="transform:scale(2.5)"
-                                                           class=" approveCheck"
-                                                           data-id1="@item.ItemID1"
-                                                           data-id2="@item.ItemID2"
-                                                           data-type="@item.TypeS" />
+                                                    <div style="display:flex; justify-content: space-around; align-items:center">
+                                                        <input type="checkbox" style="transform:scale(2.5)"
+                                                               class=" approveCheck"
+                                                               data-id="@item.ID"
+                                                               title="Duyệt" />
+
+                                                        <button class="btn btn-link rejectBtn" data-id="@item.ID" title="Từ chối">
+                                                            <i class="fa fa-2x fa-times" style="color:red"></i>
+                                                        </button>
+                                                    </div>
                                                 }
                                             </td>
                                             <td>
-                                                <a href="@Url.Action("Edit","ItemSimilar",
-                                                                new { item1 = item.ItemID1, item2 = item.ItemID2, type = item.TypeS })">
+                                                <a href="@Url.Action("Edit","ItemSimilar", new { id = item.ID })">
                                                     <img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/icon-viewmore.png" />
                                                 </a>
                                             </td>

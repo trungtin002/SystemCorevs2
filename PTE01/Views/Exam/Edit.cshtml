@@ -1,0 +1,271 @@
+﻿@model Model.EF.Exam
+@{
+    ViewBag.Title = "Edit";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    List<string> mTag = new List<string>();
+    if (!string.IsNullOrEmpty(Model.ListDocument)) { mTag = Model.ListDocument.Split(',').ToList(); }
+    IEnumerable<Model.View.Dropdownlist2> listD = ViewBag.listDoc;
+    var ListSet = (List<Model.EF.ExamSet>)ViewBag.ListSet;
+    var TypeShow = new List<SelectListItem>();
+    var TypeTime = new List<SelectListItem>();
+    TypeShow.Add(new SelectListItem
+    {
+        Text = "Toàn bộ",
+        Value = "1",
+    });
+    TypeShow.Add(new SelectListItem
+    {
+        Text = "Từng câu",
+        Value = "0",
+    });
+
+    TypeTime.Add(new SelectListItem
+    {
+        Text = "Mở",
+        Value = "1",
+    });
+    TypeTime.Add(new SelectListItem
+    {
+        Text = "Đóng",
+        Value = "0",
+    });
+    TypeTime.Add(new SelectListItem
+    {
+        Text = "1 lần",
+        Value = "2",
+    });
+    TypeTime.Add(new SelectListItem
+    {
+        Text = "Hàng ngày",
+        Value = "3",
+    });
+    bool quyenPublic = ViewBag.quyenPublic;
+}
+
+@section jsFooter
+{    
+    <script src="/Assets/theme3/plugins/datepicker/js/bootstrap-datetimepicker.js"></script>
+    <script src="/Assets/theme3/plugins/datepicker/js/locales/bootstrap-datetimepicker.fr.js" charset="UTF-8"></script>
+    <script src="/Assets/theme3/plugins/timepicker/bootstrap-timepicker.min.js"></script>
+    <script>
+        $(".select2").select2();
+        $(".date").datepicker({
+            minDate: new Date()
+        });
+        $('.time').timepicker({
+            showInputs: false,
+            showMeridian: false
+        })      
+    </script>
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script>
+    $(document).ready(function () {
+        $('#ListDocument').val($("#selectTag").val());
+        $("#selectTag").change(function () {
+            $('#ListDocument').val($("#selectTag").val());
+        });
+
+
+    });
+</script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<div class="card card-primary">
+    <div class="card-header">
+        <h3 class="card-title">Tạo Bộ câu hỏi</h3>
+    </div>
+    @using (Html.BeginForm("Edit", "Exam", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="row" style="background: #f6fcfd; padding-bottom: 15px;">
+                        <div class="col-md-5">
+                            <div class="form-group">
+                                <label class="control-label col-md-12">Tên</label>
+                                @Html.TextBoxFor(model => model.Name, new { @class = "form-control", @required = "true" })
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label class="control-label">Hiển thị</label>
+                                <select name="Type" class="form-control select2">
+                                    @foreach (var item in TypeShow)
+                                    {
+                                        if (Model.Type.ToString() == item.Value)
+                                        {
+                                            <option value="@item.Value" selected>@item.Text</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@item.Value">@item.Text</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="control-label col-md-12">Tổng thời gian (phút)</label>
+                                @Html.TextBoxFor(model => model.CountTime, new { @class = "form-control", @type = "number", @min = "1" })
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label class="control-label col-md-12">Điểm chuẩn</label>
+                                @Html.TextBoxFor(model => model.Benchmark, new { @class = "form-control", @type = "number", @min = "1", @required = "true" })
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="control-label">Bộ cân hỏi</label>
+                            <select class="form-control select2" name="IDExamSet">
+                                <option value="">Chọn bộ câu hỏi</option>
+                                @if (ListSet != null)
+                                {
+                                    foreach (var item in ListSet)
+                                    {
+                                        if (item.ID == Model.IDExamSet)
+                                        {
+                                            <option value="@item.ID" selected>@item.Name</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@item.ID">@item.Name</option>
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    <option value="0">Chưa có bộ câu hỏi</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label class="control-label">Hình thức</label>
+                                <select name="Status" class="form-control select2">
+                                    @foreach (var item in TypeTime)
+                                    {
+                                        if (Model.Status.ToString() == item.Value)
+                                        {
+                                            <option value="@item.Value" selected>@item.Text</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@item.Value">@item.Text</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="control-label" style="color: #FF5722;">Ngày bắt đầu</label><br>
+                            <div class="bootstrap-timepicker">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <input type="text" id="StartDate" name="StartDate" class="form-control date" readonly="readonly" value="@Model.StartDate.ToShortDateString()"><br>
+                                        <div class="input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="control-label" style="color: #FF5722;">Giờ bắt đầu</label><br>
+                            <div class="bootstrap-timepicker">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <input type="text" id="StartTime" name="StartTime" class="form-control time" readonly="readonly" value="@Model.StartTime"><br>
+                                        <div class="input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="control-label" style="color: #FF5722;">Ngày kết thúc</label><br>
+                            <div class="bootstrap-timepicker">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <input type="text" id="EndDate" name="EndDate" class="form-control date" readonly="readonly" value="@Model.EndDate.ToShortDateString()"><br>
+                                        <div class="input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="control-label" style="color: #FF5722;">Giờ kết thúc</label><br>
+                            <div class="bootstrap-timepicker">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <input type="text" id="EndTime" name="EndTime" class="form-control time" readonly="readonly" value="@Model.EndTime"><br>
+                                        <div class="input-group-append">
+                                            <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class='col-md-12'>
+                            <div class="form-group">
+                                <label class="control-label">Tài liệu tham khảo</label>
+                                <select id="selectTag" class="form-control select2" multiple="multiple" data-placeholder="Empty" style="width: 100%;">
+                                    @if (listD != null)
+                                    {
+                                        foreach (var item in listD)
+                                        {
+                                            if (mTag.Contains(item.ID) == true)
+                                            {
+                                                <option value="@item.ID" selected>@item.Name</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@item.ID">@item.Name</option>
+                                            }
+                                        }
+                                    }
+                                </select>
+                                <input type="hidden" id="ListDocument" name="ListDocument" value="" />
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label class="control-label col-md-12">Nội dung</label>
+                                @Html.TextAreaFor(model => model.Desciption, new { @class = "form-control", @rows = "3" })
+                            </div>
+                        </div>
+                        @if (quyenPublic)
+                        {
+                            <div class='col-md-12'>
+                                <br />
+                                <label>
+                                    @Html.CheckBoxFor(model => model.IsPublic, new { @class = "flat-red" })
+                                    Public cho tất cả mọi người thấy
+                                </label>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <div class="col-md-12">
+                <button type="submit" class="btn btn-success" style="width:100%;font-size:24px;" onclick="openNav()" >Lưu Thông Tin </button>
+            </div>
+        </div>
+    }
+</div>
+<div class="card-body">
+    <h3>Hình thức thi</h3>
+    <p>Mở: Luôn mở cho nhân viên</p>
+    <p>Đóng: Luôn đóng - dừng thi</p>
+    <p>1 lần: Mỗi nhân viên chỉ được tham gia thi 1 lần</p>
+    <p>Hằng ngày: Bài thi sẽ được mở hằng ngày dựa trên Giờ bắt đầu và Giờ kết thúc</p>
+    <p>Khoảng thời gian: Bài thi sẽ được mở trong thời gian Ngày bắt đầu + giờ bắt đầu và Ngày kết thúc + giờ kết thúc</p>
+</div>

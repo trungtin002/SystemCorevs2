@@ -1,0 +1,392 @@
+﻿@model List<Model.View.ProposalToBuyView1>
+
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    int count = 0;
+    int stt = 1;
+    string ngaythangnam = "ReportMH" + DateTime.Now.ToUniversalTime();
+    List<Model.View.Dropdownlist2> listnv = ViewBag.listnv;
+}
+
+@section jsFooter
+{
+
+    <script src="/Assets/theme3/plugins/timepicker/bootstrap-timepicker.min.js"></script>
+    <script>
+        $(function () {
+            $("#ngay1").datepicker();
+            $("#ngay2").datepicker();
+            $('input[type="checkbox"].flat-green, input[type="radio"].flat-green').iCheck({
+                checkboxClass: 'icheckbox_flat-green',
+                radioClass: 'iradio_flat-green'
+            })
+        })
+    </script>
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<div class="card card-primary">
+    <div class="card-header">
+        <h3 class="card-title">Tìm kiếm nâng cao PR</h3>
+    </div>
+
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-2">
+                <div class="callout callout-info">
+                    <label class="control-label" style="color: #FF5722;">TBP Duyệt</label><br>
+                    <label><input type="radio" class="flat-green" id="tbpduyet" name="tbpduyet" value="null" checked />Tất cả</label><br>
+                    <label><input type="radio" class="flat-green" id="tbpduyet" name="tbpduyet" value="true" />Đã duyệt</label><br>
+                    <label><input type="radio" class="flat-green" id="tbpduyet" name="tbpduyet" value="false" />chưa duyệt</label><br>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="callout callout-info">
+                    <label class="control-label" style="color: #FF5722;">PGD Duyệt</label><br>
+                    <label><input type="radio" class="flat-green" id="pgdduyet" name="pgdduyet" value="null" checked />Tất cả</label><br>
+                    <label><input type="radio" class="flat-green" id="pgdduyet" name="pgdduyet" value="true" />Đã duyệt</label><br>
+                    <label><input type="radio" class="flat-green" id="pgdduyet" name="pgdduyet" value="false" />chưa duyệt</label><br>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="callout callout-info">
+                    <label class="control-label" style="color: #FF5722;">GĐ Duyệt Mua</label><br>
+                    <label><input type="radio" class="flat-green" id="gdduyet" name="gdduyet" value="null" checked />Tất cả</label><br>
+                    <label><input type="radio" class="flat-green" id="gdduyet" name="gdduyet" value="true" />Đã duyệt</label><br>
+                    <label><input type="radio" class="flat-green" id="gdduyet" name="gdduyet" value="false" />chưa duyệt</label><br>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="callout callout-info">
+                    <label class="control-label" style="color: #FF5722;">Mua Hàng Duyệt</label><br>
+                    <label><input type="radio" class="flat-green" id="mhduyet" name="mhduyet" value="null" checked />Tất cả</label><br>
+                    <label><input type="radio" class="flat-green" id="mhduyet" name="mhduyet" value="true" />Đã duyệt</label><br>
+                    <label><input type="radio" class="flat-green" id="mhduyet" name="mhduyet" value="false" />chưa duyệt</label><br>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="callout callout-info">
+                    <label class="control-label" style="color: #FF5722;">GĐ Duyệt Giá</label><br>
+                    <label><input type="radio" class="flat-green" id="gdduyetg" name="gdduyetg" value="null" checked />Tất cả</label><br>
+                    <label><input type="radio" class="flat-green" id="gdduyetg" name="gdduyetg" value="true" />Đã duyệt</label><br>
+                    <label><input type="radio" class="flat-green" id="gdduyetg" name="gdduyetg" value="false" />chưa duyệt</label><br>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="callout callout-info">
+                    <label class="control-label" style="color: #FF5722;">Thời gian tạo</label>
+                    <div class="bootstrap-timepicker">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <label>Từ:</label><input type="text" id="ngay1" name="ngay1" class="time1 form-control" readonly="readonly" value="@DateTime.Now.AddDays(-3).ToShortDateString()"><br>
+                                <div class="input-group-append">
+                                    <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bootstrap-timepicker">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <label>Đến:</label> <input type="text" id="ngay2" name="ngay2" class="time1 form-control" readonly="readonly"><br>
+                                <div class="input-group-append">
+                                    <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="callout callout-info">
+                    <label class="control-label" style="color: #FF5722;">Từ khóa</label><br>
+                    <input type="text" class="form-control" id="searchString" name="searchString" placeholder="Số Phiếu Yêu Cầu,tên người tạo, phòng ban, lý do...." />
+
+                </div>
+            </div>
+            <div class="col-md-12 text-center">
+                <div class="form-group">
+                    <a class="btn btn-primary" id="inbaocao">Tìm kiếm</a>
+                </div>
+            </div>
+        </div>
+        <script src="~/Scripts/jquery-1.9.1.min.js"></script>
+        <script>
+            $(document).ready(function () {
+                var tbpduyet = $("input[name=tbpduyet]:checked").val();
+                var pgdduyet = $("input[name=pgdduyet]:checked").val();
+                var gdduyet = $("input[name=gdduyet]:checked").val();
+                var mhduyet = $("input[name=mhduyet]:checked").val();
+                var gdduyetg = $("input[name=gdduyetg]:checked").val();
+                var ngay1 = $('#ngay1').val();
+                var ngay2 = $('#ngay2').val();
+                var searchString = $('#searchString').val();
+                $('#inbaocao').attr("href", '/ProposalToBuy/SearchAdvance1?tbpduyet=' + tbpduyet + '&pgdduyet=' + pgdduyet + '&gdduyet=' + gdduyet + '&mhduyet=' + mhduyet + '&gdduyetg=' + gdduyetg + '&ngay1=' + ngay1 + '&ngay2=' + ngay2 + '&searchString=' + searchString);
+
+                $("#inbaocao").focus(function () {
+                    var tbpduyet = $("input[name=tbpduyet]:checked").val();
+                    var pgdduyet = $("input[name=pgdduyet]:checked").val();
+                    var gdduyet = $("input[name=gdduyet]:checked").val();
+                    var mhduyet = $("input[name=mhduyet]:checked").val();
+                    var gdduyetg = $("input[name=gdduyetg]:checked").val();
+                    var ngay1 = $('#ngay1').val();
+                    var ngay2 = $('#ngay2').val();
+                    var searchString = $('#searchString').val();
+                    $('#inbaocao').attr("href", '/ProposalToBuy/SearchAdvance1?tbpduyet=' + tbpduyet + '&pgdduyet=' + pgdduyet + '&gdduyet=' + gdduyet + '&mhduyet=' + mhduyet + '&gdduyetg=' + gdduyetg + '&ngay1=' + ngay1 + '&ngay2=' + ngay2 + '&searchString=' + searchString);
+
+                });
+            });
+
+        </script>
+    </div>
+
+
+</div>
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fa fa-clipboard"></i> <span id="sokq"></span> Kết quả </h3>
+                <div class="card-tools">
+                    <div class="btn-group" style="height:40px">
+                        <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-toggle="dropdown">
+                            Tool
+                        </button>
+                        <div class="dropdown-menu float-right" role="menu">
+                            <span class="dropdown-item" onclick="ExportToExcel('xlsx')">Export to Excel</span>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+            <div class="card-body">
+                @if (Model != null)
+                {
+                    <script type="text/javascript" src="~/Scripts/ExportToXlsx.full.min.js"></script>
+
+                    <table id="inputdata" style="display:none">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Reason</th>
+                                <th>Createby</th>
+                                <th>Department</th>
+                                <th>CreateDate</th>
+                                <th>PIC</th>
+                                <th>Approved1</th>
+                                <th>Approved2</th>
+                                <th>Approved3</th>
+                                <th>Approved4</th>
+                                <th>Approved5</th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        @item.ID
+                                    </td>
+
+                                    <td>@item.Reason</td>
+                                    <td>@item.CreateBy</td>
+                                    <td>@item.Department</td>
+                                    <td>@item.CreateDate</td>
+                                    <td>@item.nvMH</td>
+                                    <td>
+                                        @if (item.HODApproval == true)
+                                        {<span>V</span>}
+                                    </td>
+                                    <td>
+                                        @if (item.BGDApproval == true)
+                                        {<span>V</span>}
+                                    </td>
+                                    <td>
+                                        @if (item.BOSSApproval1 == true)
+                                        {<span>V</span>}
+                                    </td>
+                                    <td>
+                                        @if (item.PDApproval == true)
+                                        {<span>V</span>}
+                                    </td>
+                                    <td>
+                                        @if (item.BOSSApproval == true)
+                                        {<span>V</span>}
+                                    </td>
+
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    <script>
+
+                        function ExportToExcel(type, fn, dl) {
+                            var elt = document.getElementById('inputdata');
+                            var wb = XLSX.utils.table_to_book(elt, { sheet: "sheet1" });
+                            return dl ?
+                                XLSX.write(wb, { bookType: type, bookSST: true, type: 'base64' }) :
+                                XLSX.writeFile(wb, fn || ('system_export.' + (type || 'xlsx')));
+                        }
+
+                    </script>
+                }
+                <ul class="todo-list">
+                    @if (Model != null)
+                    {
+                        foreach (var item in Model)
+                        {
+
+                    <li>
+                        @if (item.Urgent == true)
+                        {
+
+                            <img src="~/Assets/theme3/dist/img/icon-urgent.png" style="height:38px" />
+                        }
+                        @if (item.BOSSApproval == false)
+                        {
+                            if (item.Status == true)
+                            {
+                                if (item.Type == "new")
+                                {
+
+                                    if (item.BOSSApproval1 == true)
+                                    {
+
+                                        <a href="/ProposalToBuy/Edit1/@item.ID"><span class="text">@item.Reason</span></a>
+
+
+                                    }
+                                    else
+                                    {
+                                        <a href="/ProposalToBuy/Edit2/@item.ID"><span class="text">@item.Reason</span></a>
+                                    }
+                                }
+                                else
+                                { <a href="/ProposalToBuy/Edit/@item.ID"><span class="text">@item.Reason</span></a>}
+                        }
+                        else
+                        {
+                            <a href="/ProposalToBuy/View/@item.ID"> <span class="text" style="color:red"><del>@item.Reason</del> </span>(phiếu đã bị xóa)</a>
+                        }
+
+                    }
+                    else
+                    {
+                        <a href="/ProposalToBuy/View/@item.ID"><span class="text">@item.Reason</span></a>
+                    }
+
+                        <a class="btn btn-app float-right" style="min-width: 30px; height: 30px; padding: 5px 5px; border: none; margin-left: 8px; margin-right: 8px; ">
+                            <span class="badge bg-warning">Giám Đốc</span>
+                            @Html.Raw(item.BOSSApproval ? "<span class='fa fa-check-circle-o fa-2x' style='color: #0cb583;font-size: 30px;'></span>" : "<span class='fa fa-times-circle-o fa-2x' style='color: #f90d0d;font-size: 30px;'></span>")
+                        </a>
+                        <a class="btn btn-app float-right" style="min-width: 30px; height: 30px; padding: 5px 5px; border: none; margin-left: 8px; margin-right: 8px; ">
+                            <span class="badge bg-warning">Mua Hàng</span>
+                            @Html.Raw(item.PDApproval ? "<span class='fa fa-check-circle-o fa-2x' style='color: #0cb583;font-size: 30px;'></span>" : "<span class='fa fa-times-circle-o fa-2x' style='color: #f90d0d;font-size: 30px;'></span>")
+                        </a>
+                        <a class="btn btn-app float-right" style="min-width: 30px; height: 30px; padding: 5px 5px; border: none; margin-left: 8px; margin-right: 8px; ">
+                            <span class="badge bg-warning">Giám Đốc</span>
+                            @Html.Raw(item.BOSSApproval1 ? "<span class='fa fa-check-circle-o fa-2x' style='color: #0cb583;font-size: 30px;'></span>" : "<span class='fa fa-times-circle-o fa-2x' style='color: #f90d0d;font-size: 30px;'></span>")
+                        </a>
+                        @if (item.Sep1 != "cuong.tong")
+                        {
+                            <a class="btn btn-app float-right" style="min-width: 30px; height: 30px; padding: 5px 5px; border: none; margin-left: 8px; margin-right: 8px;">
+                                <span class="badge bg-warning">BGĐ</span>
+                                @Html.Raw(item.BGDApproval ? "<span class='fa fa-check-circle-o fa-2x' style='color: #0cb583;font-size: 30px;'></span>" : "<span class='fa fa-times-circle-o fa-2x' style='color: #f90d0d;font-size: 30px;'></span>")
+                            </a>
+
+                        }
+                        <a class="btn btn-app float-right" style="min-width: 30px; height: 30px; padding: 5px 5px; border: none; margin-left: 8px; margin-right: 8px; ">
+                            <span class="badge bg-warning">TBP</span>
+                            @Html.Raw(item.HODApproval ? "<span class='fa fa-check-circle-o fa-2x' style='color: #0cb583;font-size: 30px;'></span>" : "<span class='fa fa-times-circle-o fa-2x' style='color: #f90d0d;font-size: 30px;'></span>")
+                        </a>
+
+                        <br />
+                        <span> <a href="/ProposalToBuy/EditA1/@item.ID"><span style="color:black">(<i class="fa fa-money" aria-hidden="true" style="font-size: 22px;color: #28a745;"></i> Số: @item.ID)</span></a></span>
+                        <span class="badge badge-info"><i class="fa fa-user"></i> @item.FullName </span><span class="badge badge-warning"><i class="fa fa-briefcase"></i> @item.Department </span>
+                        <a href="/ProposalToBuy/Edit1/@item.ID"><span class="badge badge-success"><i class="fa fa-shopping-bag"></i></span></a>
+                        <span class="badge badge-info" data-toggle="modal" data-target="#nvMHModal" onclick=" $('#chonnvmh').attr('data-id', '@item.ID')"><i class="fa fa-user-secret"></i> @item.nvMH </span>
+
+                        <span class="badge badge-info"><i class="fa fa-clock-o"></i> @item.CreateDate.ToString("dd/MM/yyyy") </span>
+                        <span class="badge badge-warning"> <a href="/ProposalToBuy/CheckStatus/@item.ID">Check PO-GRN-WH</a></span>
+                        @{count = count + 1;}
+                    </li>
+
+                        }
+                    }
+                    else
+                    {
+                        <li>chưa có kết quả nào</li>
+                    }
+                </ul>
+            </div>
+
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+        $("#sokq").text(@count);
+
+    });
+
+</script>
+
+
+
+<form id="myFormAddU" method="post">
+    <div class="modal fade" id="nvMHModal" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Chọn NV Mua Hàng Phụ Trách Chính</h4>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+
+                        <div class='col-md-12'>
+                            <select class="form-control select2" id="nvmn" name="nguoimoi" style="width:100%;">
+                                @foreach (var item in listnv)
+                                {
+                                    <option value="@item.ID">   @item.Name    </option>
+                                }
+                            </select>
+                        </div>
+
+                    </div>
+                </div>
+                <script>
+                    $(document).ready(function () {
+                        $("#chonnvmh").hover(function () {
+                            $('#chonnvmh').attr("data-nvmh", $("#nvmn option:selected").val());
+                        });
+                        $("#chonnvmh").click(function () {
+                            $('#chonnvmh').attr("data-nvmh", $("#nvmn option:selected").val());
+                        });
+
+                    });
+                </script>
+                <script>
+                    $(document).ready(function () {
+                        $('.closeM').click(function () {
+                            $('#nvMHModal').hide();
+                        });
+                    });
+                </script>
+
+                <div class="modal-footer">
+                    <a href="#" id="chonnvmh" class="chonnvmh" data-id="" style="background: red;    padding: 7px;  color: white;">Lưu thông tin</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</form>
+<script src="~/Scripts/PTBUpdateNVMH.js"></script>
+
+

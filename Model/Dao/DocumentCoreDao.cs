@@ -1,4 +1,4 @@
-﻿using Model.EF;
+using Model.EF;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,41 +26,42 @@ namespace Model.Dao
         {
             db = new DataAccess();
         }
-        //Get ListDOCTBPs
+        //Get ListDoc Query
+        public IQueryable<DocumentCoreIndex> GetListDocQuery()
+        {
+            var ids = db.DocumentCoreOfficials.Select(x => x.CoreID);
+            return from a in db.DocumentCores
+                   join g in db.DocumentCoreGroups on a.GroupID equals g.ID
+                   join u in db.Users on a.CreateBy equals u.Username
+                   join p in db.Personals on u.CodeID equals p.ID
+                   join pg in db.PersonalGroups on p.GroupID equals pg.ID
+                   where a.Status != "Cancel" && !ids.Contains(a.ID)
+                   select new DocumentCoreIndex
+                   {
+                       ID = a.ID,
+                       CreateBy = a.CreateBy,
+                       ReasonType = a.ReasonType,
+                       Approve1 = a.Approve1,
+                       Approve2 = a.Approve2,
+                       ItemID = a.ItemID,
+                       CreateDate = a.CreateDate,
+                       Approve3 = a.Approve3,
+                       Desc = g.Group1.StartsWith("PR") ? (a.DocCode + " " + a.Description) : a.Description,
+                       GroupName = g.Name,
+                       LinkFile = a.LinkFile,
+                       ReasonDesc = a.ReasonDesc,
+                       Tag = a.Tag,
+                       CreateGroupName = pg.Name,
+                       ApproveBPLQ = 0,
+                       TBP = pg.Sep2,
+                       ListDept = a.ListDept,
+                       DocCode = a.DocCode
+                   };
+        }
+
         public List<DocumentCoreIndex> GetListDoc()
         {
-            var ids = ListIDsOfficial();
-            var model = (from a in db.DocumentCores
-                         join g in db.DocumentCoreGroups
-                           on a.GroupID equals g.ID
-                         join u in db.Users
-                            on a.CreateBy equals u.Username
-                         join p in db.Personals
-                            on u.CodeID equals p.ID
-                         join pg in db.PersonalGroups
-                            on p.GroupID equals pg.ID
-                         where a.Status != "Cancel" && !ids.Contains(a.ID)
-                         select new DocumentCoreIndex
-                         {
-                             ID = a.ID,
-                             CreateBy = a.CreateBy,
-                             ReasonType = a.ReasonType,
-                             Approve1 = a.Approve1,
-                             Approve2 = a.Approve2,
-                             ItemID = a.ItemID,
-                             CreateDate = a.CreateDate,
-                             Approve3 = a.Approve3,
-                             Desc = a.Description,
-                             GroupName = g.Name,
-                             LinkFile = a.LinkFile,
-                             ReasonDesc = a.ReasonDesc,
-                             Tag = a.Tag,
-                             CreateGroupName = pg.Name,
-                             ApproveBPLQ = 0,
-                             TBP = pg.Sep2,
-                             ListDept = a.ListDept
-                         }).ToList();
-            return model;
+            return GetListDocQuery().ToList();
         }
         public List<string> ItemDoc(string id)
         {
@@ -122,109 +123,141 @@ namespace Model.Dao
         }
         public int CountOwn(string user)
         {
-            return GetListDoc().Where(x => x.CreateBy == user && (x.Approve1 == false || x.Approve2 == false || x.Approve3 == false)).Count();
+            return db.DocumentCores.Count(x => x.CreateBy == user && x.ReasonType != "H" && x.Status != "Cancel" && !db.DocumentCoreOfficials.Any(o => o.CoreID == x.ID));
         }
 
         public int CountTPB()
         {
-            return GetListDoc().Where(x => x.Approve1 == null && x.Approve3 == null).Count();
+            return db.DocumentCores.Count(x => x.Approve1 == null && x.Approve3 == null && x.ReasonType != "H" && x.Status != "Cancel" && !db.DocumentCoreOfficials.Any(o => o.CoreID == x.ID));
         }
         public int CountQMS()
         {
-            var ids = ListIDsOfficial();
-            var doc = db.DocumentCores.Where(x => x.Approve2 == null && x.Approve1 == true && x.Approve3 == null).ToList();
-            return doc.Count(x => !ids.Contains(x.ID));
+            return db.DocumentCores.Count(x => x.Approve2 == null && x.Approve1 == true && x.Approve3 == null && x.ReasonType != "H" && x.Status != "Cancel" && !db.DocumentCoreOfficials.Any(o => o.CoreID == x.ID));
         }
         public int CountBOD()
         {
-            var ids = ListIDsOfficial();
-
-            return db.DocumentCores
-                .Where(x => x.Approve3 == null && x.Status != "Cancel" && x.Approve2 == true)
-                .AsEnumerable()
-                .Count(x => !ids.Contains(x.ID));
+            return db.DocumentCores.Count(x => x.Approve3 == null && x.Approve2 == true && x.ReasonType != "H" && x.Status != "Cancel" && !db.DocumentCoreOfficials.Any(o => o.CoreID == x.ID));
         }
         public int CountOfficial()
         {
-            var ids = ListIDsOfficial();
+            return db.DocumentCores.Count(x => x.Approve3 == true && x.ReasonType != "H" && x.Status != "Cancel" && !db.DocumentCoreOfficials.Any(o => o.CoreID == x.ID));
+        }
+        public int CountBPLQ()
+        {
+            var pendingDocIds = db.DocumentCoreComments.Where(x => x.Approve == null).Select(x => x.IDDC);
+            return db.DocumentCores.Count(x => !string.IsNullOrEmpty(x.ListDept) && pendingDocIds.Contains(x.ID) && x.Approve1 == true && x.Approve2 == true && x.Approve3 == null && x.ReasonType != "H" && x.Status != "Cancel" && !db.DocumentCoreOfficials.Any(o => o.CoreID == x.ID));
+        }
+        public int CountReject(int? month, int? year)
+        {
+            var rejectIds = GetAllRejectIds();
+            var query = db.DocumentCores.Where(x => (x.Approve1 == false || x.Approve2 == false || x.Approve3 == false || rejectIds.Contains(x.ID)) && x.ReasonType != "H" && x.Status != "Cancel" && !db.DocumentCoreOfficials.Any(o => o.CoreID == x.ID));
 
-            return db.DocumentCores
-                .Where(x => x.Approve3 == true)
-                .AsEnumerable()
-                .Count(x => !ids.Contains(x.ID));
+            if (month.HasValue) query = query.Where(x => x.CreateDate.Month == month.Value);
+            if (year.HasValue) query = query.Where(x => x.CreateDate.Year == year.Value);
+
+            return query.Count();
         }
         public int CountMyTask(string userCode, string username)
         {
             var quyen2 = new PermissionDao().CheckPermissionPRO("ApprovalDocumentCore2", username);
             var quyen3 = new PermissionDao().CheckPermissionPRO("ApprovalDocumentCore3", username);
-            var TBPs = GetApproveTBPDocIds(userCode).Where(x => x.Approve == null).Select(x => x.IDDC);
-            var GetApproveTBPDocId = GetApproveTBPDocIds(userCode);
-            var model = GetListDoc();
-            model = model.Where(x => (x.TBP == userCode && x.Approve1 == null && x.Approve3 == null) || (TBPs.Contains(x.ID) && x.Approve3 == null) || ((x.Approve3 == true || x.Approve1 == true) && x.Approve2 == null && quyen2) || (x.Approve1 == true && x.Approve2 == true && x.Approve3 == null && quyen3 && !GetApproveTBPDocId.Any(a => a.Approve == true && a.IDDC == x.ID))).ToList();
-            return model.Count();
+            
+            var TBPs = db.DocumentCoreComments.Where(x => x.Owner == userCode && x.Approve == null).Select(x => x.IDDC);
+            
+            // For MyTask, we need to join to get TBP from PersonalGroups and DocumentCoreGroups to match GetListDocQuery
+            var query = from a in db.DocumentCores
+                        join g in db.DocumentCoreGroups on a.GroupID equals g.ID
+                        join u in db.Users on a.CreateBy equals u.Username
+                        join p in db.Personals on u.CodeID equals p.ID
+                        join pg in db.PersonalGroups on p.GroupID equals pg.ID
+                        where a.Status != "Cancel" && a.ReasonType != "H" && !db.DocumentCoreOfficials.Any(o => o.CoreID == a.ID)
+                        select new { a.ID, a.Approve1, a.Approve2, a.Approve3, TBP = pg.Sep2 };
+
+            var filteredQuery = query.Where(x => (x.TBP == userCode && x.Approve1 == null && x.Approve3 == null) 
+                                    || (TBPs.Contains(x.ID) && x.Approve3 == null) 
+                                    || ((x.Approve3 == true || x.Approve1 == true) && x.Approve2 == null && quyen2) 
+                                    || (x.Approve1 == true && x.Approve2 == true && x.Approve3 == null && quyen3 
+                                        && !db.DocumentCoreComments.Any(a => a.Approve == true && a.IDDC == x.ID && a.Owner == userCode)));
+            
+            return filteredQuery.Count();
         }
         public int CountTotal(int? month, int? year)
         {
-            var model = GetListDoc().Where(x => x.ReasonType == "H");
+            var query = db.DocumentCores.Where(x => x.ReasonType == "H" && x.Status != "Cancel" && !db.DocumentCoreOfficials.Any(o => o.CoreID == x.ID));
 
             if (month.HasValue)
             {
-                model = model.Where(x => x.CreateDate.Month == month.Value);
+                query = query.Where(x => x.CreateDate.Month == month.Value);
             }
 
             if (year.HasValue)
             {
-                model = model.Where(x => x.CreateDate.Year == year.Value);
+                query = query.Where(x => x.CreateDate.Year == year.Value);
             }
 
-            return model.Count();
+            return query.Count();
         }
-        public int CountOwnH(string user)
+        public int CountOwnH(string user, int? month, int? year)
         {
-            return GetListDoc().Where(x => x.CreateBy == user && (x.Approve1 != true || x.Approve2 != true || x.Approve3 != true) && x.ReasonType == "H").Count();
+            var query = db.DocumentCores.Where(x => x.CreateBy == user && (x.Approve1 != true || x.Approve2 != true || x.Approve3 != true) && x.ReasonType == "H" && x.Status != "Cancel" && !db.DocumentCoreOfficials.Any(o => o.CoreID == x.ID));
+            if (month.HasValue) query = query.Where(x => x.CreateDate.Month == month.Value);
+            if (year.HasValue) query = query.Where(x => x.CreateDate.Year == year.Value);
+            return query.Count();
         }
-
-        public int CountTPBH()
+        public int CountTPBH(int? month, int? year)
         {
-            return GetListDoc().Where(x => x.Approve1 == null && x.Approve3 == null && x.ReasonType == "H").Count();
+            var query = db.DocumentCores.Where(x => x.Approve1 == null && x.Approve3 == null && x.ReasonType == "H" && x.Status != "Cancel" && !db.DocumentCoreOfficials.Any(o => o.CoreID == x.ID));
+            if (month.HasValue) query = query.Where(x => x.CreateDate.Month == month.Value);
+            if (year.HasValue) query = query.Where(x => x.CreateDate.Year == year.Value);
+            return query.Count();
         }
-        public int CountQMSH()
+        public int CountQMSH(int? month, int? year)
         {
-            var ids = ListIDsOfficial();
-            var doc = db.DocumentCores.Where(x => x.Approve2 == null && x.Approve1 == true && x.Approve3 == null && x.ReasonType == "H").ToList();
-            return doc.Count(x => !ids.Contains(x.ID));
+            var query = db.DocumentCores.Where(x => x.Approve2 == null && x.Approve1 == true && x.Approve3 == null && x.ReasonType == "H" && x.Status != "Cancel" && !db.DocumentCoreOfficials.Any(o => o.CoreID == x.ID));
+            if (month.HasValue) query = query.Where(x => x.CreateDate.Month == month.Value);
+            if (year.HasValue) query = query.Where(x => x.CreateDate.Year == year.Value);
+            return query.Count();
         }
-        public int CountBODH()
+        public int CountBODH(int? month, int? year)
         {
-            var ids = ListIDsOfficial();
-
-            return db.DocumentCores
-                .Where(x => x.Approve3 == null && x.Status != "Cancel" && x.Approve2 == true && x.ReasonType == "H")
-                .AsEnumerable()
-                .Count(x => !ids.Contains(x.ID));
+            var query = db.DocumentCores.Where(x => x.Approve3 == null && x.Approve2 == true && x.ReasonType == "H" && x.Status != "Cancel" && !db.DocumentCoreOfficials.Any(o => o.CoreID == x.ID));
+            if (month.HasValue) query = query.Where(x => x.CreateDate.Month == month.Value);
+            if (year.HasValue) query = query.Where(x => x.CreateDate.Year == year.Value);
+            return query.Count();
         }
-        public int CountOfficialH()
+        public int CountOfficialH(int? month, int? year)
         {
-            var ids = ListIDsOfficial();
-
-            return db.DocumentCores
-                .Where(x => x.Approve3 == true && x.ReasonType == "H")
-                .AsEnumerable()
-                .Count(x => !ids.Contains(x.ID));
+            var query = db.DocumentCores.Where(x => x.Approve3 == true && x.ReasonType == "H" && x.Status != "Cancel" && !db.DocumentCoreOfficials.Any(o => o.CoreID == x.ID));
+            if (month.HasValue) query = query.Where(x => x.CreateDate.Month == month.Value);
+            if (year.HasValue) query = query.Where(x => x.CreateDate.Year == year.Value);
+            return query.Count();
         }
-        public int CountMyTaskH(string userCode, string username)
+        public int CountMyTaskH(string userCode, string username, int? month, int? year)
         {
             var quyen2 = new PermissionDao().CheckPermissionPRO("ApprovalDocumentCore2", username);
             var quyen3 = new PermissionDao().CheckPermissionPRO("ApprovalDocumentCore3", username);
-            var TBPs = GetApproveTBPDocIds(userCode).Where(x => x.Approve == null).Select(x => x.IDDC);
-            var GetApproveTBPDocId = GetApproveTBPDocIds(userCode);
-            var model = GetListDoc();
-            model = model.Where(x => ((x.TBP == userCode && x.Approve1 == null && x.Approve3 == null) || (TBPs.Contains(x.ID) && x.Approve3 == null)
-            || ((x.Approve3 == true || x.Approve1 == true) && x.Approve2 == null && quyen2)
-            || (x.Approve1 == true && x.Approve2 == true && x.Approve3 == null && quyen3 && !GetApproveTBPDocId.Any(a => a.Approve == true && a.IDDC == x.ID))) && x.ReasonType == "H").ToList();
-            return model.Count();
-        }
+            
+            var TBPs = db.DocumentCoreComments.Where(x => x.Owner == userCode && x.Approve == null).Select(x => x.IDDC);
+            
+            var query = from a in db.DocumentCores
+                        join g in db.DocumentCoreGroups on a.GroupID equals g.ID
+                        join u in db.Users on a.CreateBy equals u.Username
+                        join p in db.Personals on u.CodeID equals p.ID
+                        join pg in db.PersonalGroups on p.GroupID equals pg.ID
+                        where a.Status != "Cancel" && a.ReasonType == "H" && !db.DocumentCoreOfficials.Any(o => o.CoreID == a.ID)
+                        select new { a.ID, a.Approve1, a.Approve2, a.Approve3, a.CreateDate, TBP = pg.Sep2 };
+            
+            if (month.HasValue) query = query.Where(x => x.CreateDate.Month == month.Value);
+            if (year.HasValue) query = query.Where(x => x.CreateDate.Year == year.Value);
 
+            var filteredQuery = query.Where(x => (x.TBP == userCode && x.Approve1 == null && x.Approve3 == null) 
+                                    || (TBPs.Contains(x.ID) && x.Approve3 == null)
+                                    || ((x.Approve3 == true || x.Approve1 == true) && x.Approve2 == null && quyen2)
+                                    || (x.Approve1 == true && x.Approve2 == true && x.Approve3 == null && quyen3 
+                                        && !db.DocumentCoreComments.Any(a => a.Approve == true && a.IDDC == x.ID && a.Owner == userCode)));
+            
+            return filteredQuery.Count();
+        }
         public int CountTicket(long? month, long? year)
         {
             var doc = db.DocumentCores.ToList();
@@ -247,10 +280,9 @@ namespace Model.Dao
         }
         public int CountReject(long? month, long? year)
         {
-            var officialIds = ListIDsOfficial();
             var rejectIds = GetAllRejectIds();
 
-            var query = db.DocumentCores.Where(x =>
+            var query = GetListDocQuery().Where(x =>
                 x.Approve1 == false ||
                 x.Approve2 == false ||
                 x.Approve3 == false ||
@@ -264,8 +296,6 @@ namespace Model.Dao
                     x.CreateDate.Year == year
                 );
             }
-
-            query = query.Where(x => !officialIds.Contains(x.ID));
 
             return query.Count();
         }
@@ -757,7 +787,6 @@ namespace Model.Dao
                         };
             return model.ToList();
         }
-
         public List<ViewTbpPending> TbpPending(List<PersonalSep2> tbps, List<CountPending> pendingCounts)
         {
             var model = tbps.Select(t => new ViewTbpPending
@@ -801,76 +830,82 @@ namespace Model.Dao
         }
         public IEnumerable<DocumentCoreIndex> ViewListPageMyTask(string userCode, string username, int page, int pageSize)
         {
-
             var quyen2 = new PermissionDao().CheckPermissionPRO("ApprovalDocumentCore2", username);
             var quyen3 = new PermissionDao().CheckPermissionPRO("ApprovalDocumentCore3", username);
-            var TBPs = GetApproveTBPDocIds(userCode).Where(x => x.Approve == null).Select(x => x.IDDC);
-            var GetApproveTBPDocId = GetApproveTBPDocIds(userCode);
-            var model = GetListDoc();
-            model = model.Where(x => ((x.TBP == userCode && x.Approve1 == null && x.Approve3 == null) || (TBPs.Contains(x.ID) && x.Approve3 == null)
-            || ((x.Approve3 == true || x.Approve1 == true) && x.Approve2 == null && quyen2)
-            || (x.Approve1 == true && x.Approve2 == true && x.Approve3 == null && quyen3
-            && !GetApproveTBPDocId.Any(a => a.Approve == true && a.IDDC == x.ID))) && x.ReasonType != "H").ToList();
-            return model.ToPagedList(page, pageSize);
+            var TBPs = db.DocumentCoreComments.Where(x => x.Owner == userCode && x.Approve == null).Select(x => x.IDDC);
+            
+            var query = GetListDocQuery().Where(x => x.ReasonType != "H");
+            
+            query = query.Where(x => (x.TBP == userCode && x.Approve1 == null && x.Approve3 == null) 
+                                    || (TBPs.Contains(x.ID) && x.Approve3 == null)
+                                    || ((x.Approve3 == true || x.Approve1 == true) && x.Approve2 == null && quyen2)
+                                    || (x.Approve1 == true && x.Approve2 == true && x.Approve3 == null && quyen3
+                                        && !db.DocumentCoreComments.Any(a => a.Approve == true && a.IDDC == x.ID && a.Owner == userCode)));
+            
+            return query.OrderByDescending(x => x.ID).ToPagedList(page, pageSize);
         }
         public IEnumerable<DocumentCoreIndex> ViewListPage(string searchString, string type, int page, int pageSize)
         {
-
-            var model = GetListDoc().OrderByDescending(x => x.CreateDate).Where(x => x.ReasonType != "H").ToList();
+            var query = GetListDocQuery().Where(x => x.ReasonType != "H");
 
             if (!string.IsNullOrEmpty(searchString))
             {
-                model = model.Where(x =>
+                query = query.Where(x =>
                     x.ID.ToString() == searchString
-                    || (!string.IsNullOrEmpty(x.CreateBy) && x.CreateBy.Contains(searchString))
-                    || (!string.IsNullOrEmpty(x.ItemID) && x.ItemID.Contains(searchString))
-                    || (!string.IsNullOrEmpty(x.Desc) && x.Desc.Contains(searchString))
-                    || (!string.IsNullOrEmpty(x.GroupName) && x.GroupName.Contains(searchString))
-                ).ToList();
+                    || (x.CreateBy != null && x.CreateBy.Contains(searchString))
+                    || (x.ItemID != null && x.ItemID.Contains(searchString))
+                    || (x.Desc != null && x.Desc.Contains(searchString))
+                    || (x.GroupName != null && x.GroupName.Contains(searchString))
+                );
             }
-            return model.ToPagedList(page, pageSize);
+            return query.OrderByDescending(x => x.CreateDate).ToPagedList(page, pageSize);
         }
         public IEnumerable<DocumentCoreIndex> ViewListPageWithID(IEnumerable<long> idcore, int page, int pageSize)
         {
-            var model = GetListDoc().Where(a => !string.IsNullOrEmpty(a.ListDept) && idcore.Contains(a.ID) && a.Approve3 == null && a.Approve1 == true && a.Approve2 == true && a.ReasonType != "H").OrderByDescending(x => x.ID);
-            return model.ToPagedList(page, pageSize);
+            var query = GetListDocQuery().Where(a => !string.IsNullOrEmpty(a.ListDept) && idcore.Contains(a.ID) && a.Approve3 == null && a.Approve1 == true && a.Approve2 == true && a.ReasonType != "H");
+            return query.OrderByDescending(x => x.ID).ToPagedList(page, pageSize);
         }
         public IEnumerable<DocumentCoreIndex> ViewListPageCreateBy(string user, int page, int pageSize)
         {
-            var model = GetListDoc().Where(x => x.CreateBy == user && (x.Approve1 == false || x.Approve2 == false || x.Approve3 == false) && x.ReasonType != "H").ToList();
-            return model.ToPagedList(page, pageSize);
+            var query = GetListDocQuery().Where(x => x.CreateBy == user && x.ReasonType != "H");
+            return query.OrderByDescending(x => x.ID).ToPagedList(page, pageSize);
+        }
+        public IEnumerable<DocumentCoreIndex> ViewListPageReject(int page, int pageSize)
+        {
+            var rejectIds = GetAllRejectIds();
+            var query = GetListDocQuery().Where(x => (x.Approve1 == false || x.Approve2 == false || x.Approve3 == false || rejectIds.Contains(x.ID)) && x.ReasonType != "H");
+            return query.OrderByDescending(x => x.ID).ToPagedList(page, pageSize);
         }
         public IEnumerable<DocumentCoreIndex> ViewListPageNOTApprove1(int page, int pageSize)
         {
-            var model = GetListDoc().Where(a => a.Approve1 == null && a.Approve3 == null && a.ReasonType != "H").OrderBy(a => a.ID).ToList();
-            return model.ToPagedList(page, pageSize);
+            var query = GetListDocQuery().Where(a => a.Approve1 == null && a.Approve3 == null && a.ReasonType != "H");
+            return query.OrderBy(a => a.ID).ToPagedList(page, pageSize);
         }
         public IEnumerable<DocumentCoreIndex> ViewListPageNOTApprove2(int page, int pageSize)
         {
-            var model = GetListDoc().Where(a => a.Approve2 == null && a.Approve3 == null && a.Approve1 == true && a.ReasonType != "H").OrderBy(x => x.ID);
-            return model.ToPagedList(page, pageSize);
+            var query = GetListDocQuery().Where(a => a.Approve2 == null && a.Approve3 == null && a.Approve1 == true && a.ReasonType != "H");
+            return query.OrderBy(x => x.ID).ToPagedList(page, pageSize);
         }
         public IEnumerable<DocumentCoreIndex> ViewListPageNOTApprove3(int page, int pageSize)
         {
-
-            var model = GetListDoc().Where(a => a.Approve3 == null && a.Approve2 == true && a.ReasonType != "H").OrderBy(x => x.ID);
-            return model.ToPagedList(page, pageSize);
+            var query = GetListDocQuery().Where(a => a.Approve3 == null && a.Approve2 == true && a.ReasonType != "H");
+            return query.OrderBy(x => x.ID).ToPagedList(page, pageSize);
         }
         public IEnumerable<DocumentCoreIndex> ViewListNotOfficial(int page, int pageSize)
         {
-            var model = GetListDoc().Where(a => a.Approve3 == true && a.ReasonType != "H");
-            return model.ToPagedList(page, pageSize);
+            var query = GetListDocQuery().Where(a => a.Approve3 == true && a.ReasonType != "H");
+            return query.OrderBy(x => x.ID).ToPagedList(page, pageSize);
         }
         public IEnumerable<DocumentCoreIndex> ViewListTBP(string user, int page, int pageSize)
         {
-            var model = GetListDoc().Where(x => x.TBP == user && x.Approve1 == null && x.Approve3 == null && x.ReasonType != "H").ToList();
-            return model.ToPagedList(page, pageSize);
+            var query = GetListDocQuery().Where(x => x.TBP == user && x.Approve1 == null && x.Approve3 == null && x.ReasonType != "H");
+            return query.OrderByDescending(x => x.ID).ToPagedList(page, pageSize);
         }
         public IEnumerable<DocumentCoreIndex> ViewListComment(string user, int page, int pageSize)
         {
-            var checkComment = new DocumentCoreCommentDao();
-            var model = GetListDoc().Where(x => checkComment.CheckAppOwner(user, x.ID) && x.Approve3 == null && x.ReasonType != "H").ToList();
-            return model.ToPagedList(page, pageSize);
+            var query = GetListDocQuery().Where(x => x.ReasonType != "H" && x.Approve3 == null 
+                && db.DocumentCoreComments.Any(c => c.IDDC == x.ID && c.Owner == user && c.Approve == null));
+            return query.OrderByDescending(x => x.ID).ToPagedList(page, pageSize);
         }
         public IEnumerable<DocumentCoreIndex> ViewCancelDoc(
                  string searching,
@@ -882,23 +917,22 @@ namespace Model.Dao
                  int? month,
                  int? year)
         {
-            var model = GetListDoc()
-                .Where(x => x.ReasonType == "H");
+            var query = GetListDocQuery().Where(x => x.ReasonType == "H");
 
             if (month.HasValue)
             {
-                model = model.Where(x => x.CreateDate.Month == month.Value);
+                query = query.Where(x => x.CreateDate.Month == month.Value);
             }
 
             if (year.HasValue)
             {
-                model = model.Where(x => x.CreateDate.Year == year.Value);
+                query = query.Where(x => x.CreateDate.Year == year.Value);
             }
 
             // 🔍 Search
             if (!string.IsNullOrEmpty(searching))
             {
-                model = model.Where(x =>
+                query = query.Where(x =>
                     x.ID.ToString() == searching
                     || x.CreateGroupName.Contains(searching)
                     || x.ItemID.Contains(searching));
@@ -907,49 +941,46 @@ namespace Model.Dao
             switch (type)
             {
                 case 1:
-                    model = model.Where(x => x.CreateBy == username && x.Approve3 != true);
+                    query = query.Where(x => x.CreateBy == username && x.Approve3 != true);
                     break;
 
                 case 2:
                     var quyen2 = new PermissionDao().CheckPermissionPRO("ApprovalDocumentCore2", username);
                     var quyen3 = new PermissionDao().CheckPermissionPRO("ApprovalDocumentCore3", username);
-                    var TBPs = GetApproveTBPDocIds(usercode).Where(x => x.Approve == null).Select(x => x.IDDC);
-                    var GetApproveTBPDocId = GetApproveTBPDocIds(usercode);
-
-                    model = model.Where(x =>
+                    var TBPs = db.DocumentCoreComments.Where(x => x.Owner == usercode && x.Approve == null).Select(x => x.IDDC);
+                    
+                    query = query.Where(x =>
                         (x.TBP == usercode && x.Approve1 == null && x.Approve3 == null)
                         || (TBPs.Contains(x.ID) && x.Approve3 == null)
                         || ((x.Approve3 == true || x.Approve1 == true) && x.Approve2 == null && quyen2)
                         || (x.Approve1 == true && x.Approve2 == true && x.Approve3 == null && quyen3
-                            && !GetApproveTBPDocId.Any(a => a.Approve == true && a.IDDC == x.ID))
+                            && !db.DocumentCoreComments.Any(a => a.Approve == true && a.IDDC == x.ID && a.Owner == usercode))
                     );
                     break;
 
                 case 3:
-                    model = model.Where(x => x.Approve1 == null && x.Approve3 == null);
+                    query = query.Where(x => x.Approve1 == null && x.Approve3 == null);
                     break;
 
                 case 4:
-                    model = model.Where(x => x.Approve2 == null && x.Approve3 == null && x.Approve1 == true);
+                    query = query.Where(x => x.Approve2 == null && x.Approve3 == null && x.Approve1 == true);
                     break;
 
                 case 5:
-                    var checkComment = new DocumentCoreCommentDao();
-                    model = model.Where(x => checkComment.CheckAppOwner(usercode, x.ID) && x.Approve3 == null);
+                    query = query.Where(x => db.DocumentCoreComments.Any(c => c.IDDC == x.ID && c.Owner == usercode && c.Approve == null) && x.Approve3 == null);
                     break;
 
                 case 6:
-                    model = model.Where(x => x.Approve3 == null);
+                    query = query.Where(x => x.Approve3 == null);
                     break;
 
                 case 7:
                     // Tài liệu chưa HỦY
-                    model = model.Where(x => db.DocumentCoreOfficials
-                        .Any(d => d.LinkFile == x.LinkFile));
+                    query = query.Where(x => db.DocumentCoreOfficials.Any(d => d.LinkFile == x.LinkFile));
                     break;
             }
 
-            return model
+            return query
                 .OrderByDescending(x => x.ID)
                 .ToPagedList(page, pageSize);
         }
@@ -957,6 +988,7 @@ namespace Model.Dao
         {
             var comments = db.DocumentCoreComments.ToList();
             var model = (from d in db.DocumentCores
+                         join g in db.DocumentCoreGroups on d.GroupID equals g.ID
                          join u in db.Users on d.CreateBy equals u.Username
                          join o in db.DocumentCoreOfficials on d.ID equals o.CoreID into f
                          from c in f.DefaultIfEmpty()
@@ -966,7 +998,7 @@ namespace Model.Dao
                              OID = c != null ? c.ID : (long?)null,
                              ID = d.ID,
                              GroupID = d.GroupID,
-                             Desciption = d.Description,
+                             Desciption = g.Group1.StartsWith("PR") ? (d.DocCode + " " + d.Description) : d.Description,
                              DocCode = d.DocCode,
                              CreateBy = u.Username,
                              Reason = d.ReasonDesc,

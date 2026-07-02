@@ -1,4 +1,4 @@
-﻿@model Model.EF.Task
+@model Model.EF.Task
 
 @{
     ViewBag.Title = "Create";
@@ -16,7 +16,7 @@
 
 
 
-    double sumC = 0;
+    double sumC = 0;    
     List<Model.View.DetailPTBProject> listPR = ViewBag.listPR;
     string nguoitao = ViewBag.nguoitao;
     var nguoinhan = new List<SelectListItem>();
@@ -152,42 +152,7 @@
                                     @if (typeProject != "SP")
                                     {
                                         <div class="tab-pane" id="tab_all">
-                                            @foreach (var item in listKey)
-                                            {
-                                                <div class="card card-info card-outline">
-                                                    <div class="card-header" style="background: #d4ffd6; color: #009688">
-                                                        <h3 class="card-title"><strong data-toggle="tooltip" title="@item.Description"> @item.Name</strong> (@item.StartDate.ToString("dd/MM/yyyy") - @item.EndDate.ToString("dd/MM/yyyy"))</h3>
-                                                        <div class="card-tools">
-                                                            <button type="button" class="btn btn-tool" data-widget="collapse">
-                                                                <i class="fa fa-level-down" style="font-size: 20px;color: #4CAF50;"></i>
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                    <div class="card-body">
-                                                        <span id="themnvcb_@item.ID" data-idnvb="@item.ID" data-toggle="modal" data-target="#toolModal"><i class="fa fa-plus-circle" style="font-size: 20px; color: red"></i>Thêm nhiệm vụ mới</span>
-                                                        <ul class="todo-list">
-                                                            @foreach (var item2 in listTask)
-                                                            {
-                                                                if (item2.IDKey == item.ID)
-                                                                {
-                                                                    @MyHelper.ViewTask(item2, item.ID)
-                                                                }
-                                                            }
-
-                                                        </ul>
-                                                    </div>
-                                                </div>
-                                                <script>
-                                                                $(document).ready(function () {
-                                                                    $("#themnvcb_@item.ID").click(function () {
-                                                                        var abc = $(this).attr("data-idnvb");
-                                                                        $('#IDKey').val(abc);
-                                                                        $('#IDPar').val('');
-
-                                                                    });
-                                                                });
-                                                </script>
-                                            }
+                                            @{ Html.RenderAction("IndexKD", "Project", new { id = idPro }); }
                                         </div>
                                     }
                                     <div class="tab-pane" id="tab_gantt">
@@ -310,20 +275,30 @@
                     @if (listPR != null && listPR.Count > 0)
                     {
                         <div class="card-body">
+                            <div class="mb-3" style="display: flex; gap: 10px;">
+                                <button type="button" class="btn btn-primary" onclick="batchCreateComponer()">
+                                    Tạo componer (Đã chọn)
+                                </button>
+                            </div>
                             <div class="table-responsive">
                                 <table class="table table-striped table-bordered table-hover">
                                     <thead>
                                         <tr>
+                                            <th><input type="checkbox" id="selectAllPR" onclick="toggleSelectAllPR(this)" /></th>
                                             <th>PR ID</th>
+                                            <th>PO ID</th>
+                                            <th>PO Line</th>
                                             <th>Create by</th>
                                             <th>Create date</th>
                                             <th>Material Code</th>
                                             <th>Material Name</th>
                                             <th>Qty</th>
                                             <th>Unit</th>
-                                            <th>Price</th>
+                                            <th>Estimate Price</th>
+                                            <th>Price/Price PO</th>
                                             <th>Note</th>
                                             <th>Info Approve</th>
+                                            <th>Thao tác</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -331,7 +306,10 @@
                                         {
 
                                             <tr>
+                                                <td><input type="checkbox" class="pr-checkbox" data-id="@item.ID" data-poid="@item.POID" data-poline="@item.POLine" data-matcode="@item.MaterialCode" data-matname="@item.MaterialName" /></td>
                                                 <td>@item.ID</td>
+                                                <td>@item.POID</td>
+                                                <td>@item.POLine</td>
                                                 <td>@item.CreateBy</td>
                                                 <td>@item.CreateDate</td>
                                                 <td>@item.MaterialCode</td>
@@ -339,14 +317,32 @@
                                                 <td>@item.Quantity</td>
                                                 <td>@item.Unit</td>
                                                 <td>
+                                                    @if (item.EstimatePrice != null)
+                                                    {<span>@item.EstimatePrice.Value.ToString("N0").Replace(',', '.')</span>}
+                                                </td>
+                                                <td>
                                                     @if (item.Price != null)
-                                                    {<span>@item.Price.Value.ToString("N0").Replace(',', '.')</span>}
+                                                    {
+                                                        <span>@item.Price.Value.ToString("N0").Replace(',', '.')</span>
+                                                    }
+                                                    @if (item.PricePO != null)
+                                                    {
+                                                        if (item.Price != null)
+                                                        {
+                                                            <span> / </span>
+                                                        }
+                                                        <span>@item.PricePO.Value.ToString("N0").Replace(',', '.')</span>
+                                                    }
                                                 </td>
                                                 <td>@item.Note</td>
                                                 <td>
                                                     @if (item.Approve1 == true && item.Approve1D != null)
                                                     {<span>@item.Approve1N @item.Approve1D.ToString()</span>}
 
+                                                </td>
+                                                <td style="white-space: nowrap;">
+                                                    <button type="button" class="btn btn-sm btn-primary" onclick="createComponerFromPR('@item.POID', '@item.POLine', '@item.MaterialCode', '@Html.Raw(HttpUtility.JavaScriptStringEncode(item.MaterialName))')">Tạo componer</button>
+                                                    <button type="button" class="btn btn-sm btn-success" onclick="createAssetFromPR('@item.POID', '@item.POLine', '@item.MaterialCode', '@Html.Raw(HttpUtility.JavaScriptStringEncode(item.MaterialName))')">Tạo tài sản</button>
                                                 </td>
 
 
@@ -546,3 +542,196 @@
         </div>
     </div>
 </div>
+
+<!-- Modal Tạo Thành phần Linh kiện từ PR -->
+<div class="modal fade" id="projectComponerModal" role="dialog" style="z-index: 9999;">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" style="position: absolute;">Tạo Thành phần Linh kiện từ PR</h5>
+                <button type="button" class="close" data-dismiss="modal" style="width: 50px; font-size: 20px;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Chọn tài sản để thêm thành phần <span class="text-danger">*</span></label>
+                    <select id="projCompAssetId" class="form-control" style="width: 100%;"></select>
+                </div>
+                <div class="form-group">
+                    <label>Mã linh kiện/thiết bị</label>
+                    <input type="text" id="projCompItemId" class="form-control" readonly />
+                </div>
+                <div class="form-group">
+                    <label>Tên linh kiện/thiết bị</label>
+                    <input type="text" id="projCompItemName" class="form-control" readonly />
+                </div>
+                <div class="form-group">
+                    <label>Số PO</label>
+                    <input type="text" id="projCompPO" class="form-control" readonly />
+                </div>
+                <div class="form-group">
+                    <label>Dòng PO (PO Line)</label>
+                    <input type="text" id="projCompPOLine" class="form-control" readonly />
+                </div>
+                <div class="form-group">
+                    <label>ID FAST (Kế toán)</label>
+                    <input type="number" id="projCompIDFast" class="form-control" placeholder="Nhập ID Fast..." />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="submitProjComponer()">Lưu thông tin</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleSelectAllPR(master) {
+        $('.pr-checkbox').prop('checked', master.checked);
+    }
+
+    function createAssetFromPR(po, poLine, matCode, matName) {
+        const proCode = '@idPro';
+        const url = `/Asset/Create?po=${encodeURIComponent(po)}&poLine=${encodeURIComponent(poLine)}&matName=${encodeURIComponent(matName)}&proCode=${encodeURIComponent(proCode)}`;
+        window.location.href = url;
+    }
+
+    // Single componer creation
+    function createComponerFromPR(po, poLine, matCode, matName) {
+        $('#projCompItemId').val(matCode);
+        $('#projCompItemName').val(matName);
+        $('#projCompPO').val(po);
+        $('#projCompPOLine').val(poLine);
+        $('#projCompIDFast').val('');
+        
+        // Save parameters for the single record
+        $('#projectComponerModal').data('selected-prs', [{
+            po: po,
+            poLine: poLine,
+            itemId: matCode
+        }]);
+
+        // Open modal and initialize Select2
+        $('#projectComponerModal').modal('show');
+        initProjCompAssetSelect2();
+    }
+
+    // Batch componer creation
+    function batchCreateComponer() {
+        const selected = [];
+        $('.pr-checkbox:checked').each(function() {
+            selected.push({
+                po: $(this).attr('data-poid'),
+                poLine: $(this).attr('data-poline'),
+                itemId: $(this).attr('data-matcode')
+            });
+        });
+
+        if (selected.length === 0) {
+            alert('Vui lòng chọn ít nhất một dòng Purchase Requisition.');
+            return;
+        }
+
+        // Setup modal fields for batch
+        $('#projCompItemId').val(`[${selected.length} linh kiện đã chọn]`);
+        $('#projCompItemName').val('Nhiều linh kiện khác nhau');
+        $('#projCompPO').val('Nhiều PO');
+        $('#projCompPOLine').val('Nhiều dòng PO');
+        $('#projCompIDFast').val('');
+
+        $('#projectComponerModal').data('selected-prs', selected);
+        
+        $('#projectComponerModal').modal('show');
+        initProjCompAssetSelect2();
+    }
+
+    function initProjCompAssetSelect2() {
+        $('#projCompAssetId').select2({
+            dropdownParent: $('#projectComponerModal'),
+            placeholder: "Chọn tài sản liên kết...",
+            allowClear: true,
+            ajax: {
+                url: '/Asset/SearchParentAssets',
+                dataType: 'json',
+                delay: 250,
+                data: function (params) {
+                    return {
+                        q: params.term,
+                        currentAssetId: null
+                    };
+                },
+                processResults: function (data) {
+                    return {
+                        results: data
+                    };
+                },
+                cache: true
+            }
+        });
+    }
+
+    function submitProjComponer() {
+        const assetId = $('#projCompAssetId').val();
+        if (!assetId) {
+            alert('Vui lòng chọn tài sản liên kết.');
+            return;
+        }
+
+        const prs = $('#projectComponerModal').data('selected-prs');
+        if (!prs || prs.length === 0) {
+            alert('Không tìm thấy dữ liệu PR cần thêm.');
+            return;
+        }
+
+        const idFastVal = $('#projCompIDFast').val().trim();
+        const idFast = idFastVal ? parseInt(idFastVal) : null;
+        
+        // Loop and save via AJAX
+        let completed = 0;
+        let successCount = 0;
+        let errorCount = 0;
+
+        prs.forEach(function(pr) {
+            $.ajax({
+                url: '/Asset/AddAssetComponer',
+                type: 'POST',
+                data: {
+                    assetId: assetId,
+                    itemId: pr.itemId,
+                    proCode: '@idPro',
+                    po: pr.po ? parseInt(pr.po) : null,
+                    poLine: pr.poLine ? pr.poLine : null,
+                    idFast: idFast
+                },
+                success: function(res) {
+                    completed++;
+                    if (res.status) {
+                        successCount++;
+                    } else {
+                        errorCount++;
+                    }
+                    checkFinished();
+                },
+                error: function() {
+                    completed++;
+                    errorCount++;
+                    checkFinished();
+                }
+            });
+        });
+
+        function checkFinished() {
+            if (completed === prs.length) {
+                if (successCount === prs.length) {
+                    alert(`Thêm thành công ${successCount} thành phần tài sản!`);
+                } else {
+                    alert(`Thành công: ${successCount}, Thất bại: ${errorCount}.`);
+                }
+                $('#projectComponerModal').modal('hide');
+                // Uncheck checkboxes
+                $('.pr-checkbox').prop('checked', false);
+                $('#selectAllPR').prop('checked', false);
+            }
+        }
+    }
+</script>

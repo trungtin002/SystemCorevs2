@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -15,6 +15,7 @@ using System.Web.UI.WebControls;
 using Emgu.CV.Structure;
 using iTextSharp.text.pdf.codec.wmf;
 using Org.BouncyCastle.Crypto.Utilities;
+using Org.BouncyCastle.Asn1.Crmf;
 
 
 namespace PTE01.Controllers
@@ -707,6 +708,34 @@ namespace PTE01.Controllers
             });
         }
         [HttpPost]
+        public JsonResult AddMems(string[] usernames, long projectID)
+        {
+            var session = (UserLogin)Session[CommonConstants.USER_SESSION];
+            var detail = new ProjectDao().ViewDetail(projectID);
+            string thongbao = ""; bool kq = true;
+            if (detail.CreateBy == session.UserName)
+            {
+                try
+                {
+                    var dao = new ProjectMemberDao();
+                    foreach (var username in usernames)
+                    {
+                        var temp = new ProjectMember() { IDPro = projectID, IDUse = username, Write = false };
+                        if (!dao.Insert(temp)) kq = false;
+                    }
+                    if (kq) { thongbao = "Thêm thành công!"; } else { thongbao = "Có lỗi xảy ra khi thêm một số thành viên!"; }
+                }
+                catch { thongbao = "Thất bại"; kq = false; }
+            }
+            else { thongbao = " Thất bại, bạn không phải là người tạo dự án"; kq = false; }
+            return Json(new
+            {
+                Jsonketqua = kq,
+                Jsonthongbao = thongbao,
+            });
+        }
+
+        [HttpPost]
         public JsonResult RemoveMem(string username, long projectID)
         {
             var session = (UserLogin)Session[CommonConstants.USER_SESSION];
@@ -882,15 +911,38 @@ namespace PTE01.Controllers
         //}
         //Bắt đầu từ đây
         [HttpGet]
-        public ActionResult IndexProKD(string searchString, int page=1, int pageSize=20)
+        public ActionResult IndexProKD(string searchString, int? status, int? year, int? month, string listProject, int page=1, int pageSize=20)
         {
-            var sesion = (UserLogin)Session[CommonConstants.USER_SESSION];
-            var model = new ProjectDao().ListAllPagingKD(searchString,page,pageSize, sesion.UserName);
+            var session = (UserLogin)Session[CommonConstants.USER_SESSION];
+            var check = new PermissionDao().CheckPermissionPRO("ViewAllProject", session.UserName);
+            
+            // Nếu có quyền ViewAllProject thì xem tất cả, ngược lại chỉ lấy các dự án tự tạo hoặc là thành viên
+            var model = new ProjectDao().ListAllPagingKD(searchString, status, page, pageSize, session.UserName, year, month, viewAll: check, listProject: listProject);
+            
+            ViewBag.SearchString = searchString;
+            ViewBag.Status = status;
+            ViewBag.Year = year;
+            ViewBag.Month = month;
+            ViewBag.ListProject = listProject;
             return View(model);
         }
         [HttpGet]
         public ActionResult IndexKD(long id)
         {
+            var sesion = (UserLogin)Session[CommonConstants.USER_SESSION];
+
+            // Kiểm tra quyền truy cập dự án: chỉ người tạo hoặc thành viên mới được vào
+            var project = new ProjectDao().ViewDetail(id);
+            if (project == null) return HttpNotFound();
+            
+            bool isMember = new ProjectMemberDao().IsMember(id, sesion.UserName);
+            if (project.CreateBy != sesion.UserName && !isMember)
+            {
+                TempData["Message"] = "0:Bạn không có quyền truy cập dự án này!!";
+                return RedirectToAction("IndexProKD");
+            }
+
+            ViewBag.user = sesion.UserName;
             ViewBag.Emp = new ProjectDao().ListUserOnline();
             var temp = new TaskDao().ListinProjectKD(id);
             ViewBag.listTask = temp;
@@ -909,10 +961,27 @@ namespace PTE01.Controllers
                 return Json(new { success = false });
         }
         [HttpPost]
-        public ActionResult CreateParent(long id, long keyId)
+        public ActionResult CreateKeyPro(ProjectKey project)
+        {
+            var session = (UserLogin)Session[(CommonConstants.USER_SESSION)];
+            var result = new ProjectDao().CreateProjectK(project, session.UserName);
+            if (result)
+                return Json(new { success = true });
+            else
+                return Json(new { success = false });
+        }
+        [HttpPost]
+        public ActionResult CreateParent(long id, long keyId, string key)
         {
             var user = (UserLogin)Session[CommonConstants.USER_SESSION];
-            var data = new TaskDao().CreateParent(user.UserName, id, keyId);
+            bool hasCrud = false;
+            var project = new ProjectDao().ViewDetail(id);
+            if (project != null && project.CreateBy == user.UserName) hasCrud = true;
+            if (!hasCrud && new ProjectMemberDao().CheckStatus(id, user.UserName)) hasCrud = true;
+            
+            if (!hasCrud) return Json(new { success = false, message = "Không có quyền" });
+
+            var data = new TaskDao().CreateParent(user.UserName, id, keyId, key);
            
             return Json(new
             {
@@ -920,12 +989,18 @@ namespace PTE01.Controllers
                 data = data
             });
         }
-
         [HttpPost]
-        public ActionResult CreateChild(long parentId, long idKey, long idPro)
+        public ActionResult CreateChild(long parentId, long idKey, long idPro, string key)
         {
             var user = (UserLogin)Session[CommonConstants.USER_SESSION];
-            var data = new TaskDao().CreateChild(parentId, user.UserName,idKey,idPro);
+            bool hasCrud = false;
+            var project = new ProjectDao().ViewDetail(idPro);
+            if (project != null && project.CreateBy == user.UserName) hasCrud = true;
+            if (!hasCrud && new ProjectMemberDao().CheckStatus(idPro, user.UserName)) hasCrud = true;
+            
+            if (!hasCrud) return Json(new { success = false, message = "Không có quyền" });
+
+            var data = new TaskDao().CreateChild(parentId, user.UserName,idKey,idPro,key);
             return Json(new
             {
                 success = true,
@@ -935,7 +1010,33 @@ namespace PTE01.Controllers
         [HttpPost]
         public ActionResult DeleteTask(long id) 
         {
+            var user = (UserLogin)Session[CommonConstants.USER_SESSION];
+            var task = new TaskDao().ViewDetail(id);
+            if (task != null && task.IDPro.HasValue)
+            {
+                bool hasCrud = false;
+                var project = new ProjectDao().ViewDetail(task.IDPro.Value);
+                if (project != null && project.CreateBy == user.UserName) hasCrud = true;
+                if (!hasCrud && new ProjectMemberDao().CheckStatus(task.IDPro.Value, user.UserName)) hasCrud = true;
+                if (!hasCrud) return Json(new { success = false, message = "Không có quyền" });
+            }
             var model = new TaskDao().DeleteTask(id);
+            return Json(new { success = true });
+        }
+        [HttpPost]
+        public ActionResult DeleteKeyPro(long id)
+        {
+            var user = (UserLogin)Session[CommonConstants.USER_SESSION];
+            var keyObj = new ProjectDao().ViewDetail(id);
+            if (keyObj != null && keyObj.IDPar > 0)
+            {
+                bool hasCrud = false;
+                var project = new ProjectDao().ViewDetail(keyObj.IDPar);
+                if (project != null && project.CreateBy == user.UserName) hasCrud = true;
+                if (!hasCrud && new ProjectMemberDao().CheckStatus(keyObj.IDPar, user.UserName)) hasCrud = true;
+                if (!hasCrud) return Json(new { success = false, message = "Không có quyền" });
+            }
+            var model = new ProjectDao().DeleteKeyPro(id);
             return Json(new { success = true });
         }
         [HttpGet]
@@ -951,6 +1052,15 @@ namespace PTE01.Controllers
             if (session.UserName == item.Owner) { nguoithuchien = true; }
             ViewBag.creater = nguoitao;
             ViewBag.nguoithuchien = nguoithuchien;
+
+            bool hasCrud = false;
+            if (item.IDPro.HasValue)
+            {
+                var project = new ProjectDao().ViewDetail(item.IDPro.Value);
+                if (project != null && project.CreateBy == session.UserName) hasCrud = true;
+                if (!hasCrud && new ProjectMemberDao().CheckStatus(item.IDPro.Value, session.UserName)) hasCrud = true;
+            }
+            ViewBag.hasCrud = hasCrud;
             ViewBag.Emp = new ProjectDao().ListUserOnline();
             var listchild = new TaskDao().ListChildTask(id);
             foreach (var temp in listchild)
@@ -958,13 +1068,47 @@ namespace PTE01.Controllers
                 temp.ImageO = new UserDao().GetImage(temp.Owner);
                 temp.ImageC = new UserDao().GetImage(temp.CreateBy);
             }
-            ViewBag.task = new ProjectDao().ListTaskPro(item.IDPro.Value, id);
+
+            // Tính toán STT cho danh sách task phụ thuộc
+            var listKey = new ProjectDao().ListinProject(item.IDPro.Value);
+            var listTask = new TaskDao().ListinProjectKD(item.IDPro.Value);
+            var taskIndexMap = new Dictionary<long, string>();
+            int kIdx = 1;
+            foreach (var k in listKey)
+            {
+                var ps = listTask.Where(x => x.IDKey == k.ID && x.IDPar == null).ToList();
+                int pIdx = 1;
+                foreach (var p in ps)
+                {
+                    taskIndexMap[p.ID] = kIdx + "." + pIdx;
+                    var cs = listTask.Where(x => x.IDPar == p.ID).ToList();
+                    int cIdx = 1;
+                    foreach (var c in cs)
+                    {
+                        taskIndexMap[c.ID] = kIdx + "." + pIdx + "." + cIdx;
+                        cIdx++;
+                    }
+                    pIdx++;
+                }
+                kIdx++;
+            }
+
+            var tasks = new ProjectDao().ListTaskPro(item.IDPro.Value, id);
+            foreach (var t in tasks)
+            {
+                long tid = 0;
+                if (long.TryParse(t.ID, out tid) && taskIndexMap.ContainsKey(tid))
+                {
+                    t.Name = taskIndexMap[tid] + " - " + t.Name;
+                }
+            }
+            ViewBag.task = tasks;
             SetViewBag();
 
             return PartialView("_SidebarSetting", item);
         }
         [HttpPost]
-        public ActionResult FinishTask(long id, Task item)
+        public ActionResult FinishTask(long id, Task item,HttpPostedFileBase fileBase)
         {
             var session = (UserLogin)Session[CommonConstants.USER_SESSION];
             var model = new ProjectDao().FinishTask(id, item, session.UserName);
@@ -980,7 +1124,7 @@ namespace PTE01.Controllers
             }
 
         }
-        public ActionResult DependTask(long id, long codeTask) 
+        public ActionResult DependTask(long id, long? codeTask) 
         {
             var model = new ProjectDao().DependTask(id, codeTask);
             return Json(new { success = true });
@@ -1009,7 +1153,8 @@ namespace PTE01.Controllers
         [HttpPost]
         public ActionResult CompleteTask(Task task, HttpPostedFileBase fileName2,string note)
         {
-            var model = new ProjectDao().CompleteTask(task, fileName2, note);
+            var session = (UserLogin)Session[CommonConstants.USER_SESSION];
+            var model = new ProjectDao().CompleteTask(task, fileName2, note,session.UserName);
             if (model)
             {
                 return Json(new
@@ -1025,6 +1170,256 @@ namespace PTE01.Controllers
                 });
             }
             
+        }
+        [HttpGet]
+        public ActionResult CreateProjectKD()
+        {
+            ViewBag.listCus = new CRMCustomerDao().ListCombobox();
+            return View();
+        }
+        [HttpPost]
+        public ActionResult CreateProjectKD(Project item)
+        {
+            var session = (UserLogin)Session[CommonConstants.USER_SESSION];
+            item.Published = 2; // Mặc định là Private
+
+            var model = new ProjectDao().CreateProjectKD(item, session.UserName);
+            if(model > 0)
+            {
+                TempData["Message"] = "1:Thao tác thành công!!";
+            }
+            else
+            {
+                TempData["Message"] = "0:Thao tác thất bại!!";
+
+            }
+            return RedirectToAction("IndexProKD");
+        }
+
+        [HttpGet]
+        public ActionResult EditProjectKD(long id)
+        {
+            var session = (UserLogin)Session[CommonConstants.USER_SESSION];
+            var dao = new ProjectDao();
+            var model = dao.ViewDetail(id);
+
+            // Kiểm tra quyền: chỉ người tạo dự án hoặc thành viên dự án mới được xem
+            bool isCreator = model.CreateBy == session.UserName;
+            bool isMember = new ProjectMemberDao().IsMember(id, session.UserName);
+            if (!isCreator && !isMember)
+            {
+                TempData["Message"] = "0:Bạn không có quyền truy cập dự án này!!";
+                return RedirectToAction("IndexProKD");
+            }
+
+            // Người tạo hoặc thành viên có quyền sửa (Write == true) thì mới được chỉnh sửa
+            bool hasWrite = isCreator || new ProjectMemberDao().CheckStatus(id, session.UserName);
+            ViewBag.isCreator = isCreator;
+            ViewBag.hasWrite = hasWrite;
+
+            ViewBag.listCus = new CRMCustomerDao().ListCombobox();
+            ViewBag.listUser = new UserDao().ListAllUser2();
+            ViewBag.listMember = new ProjectMemberDao().ProjectMemberInfo(id);
+            
+            return View(model);
+        }
+
+        [HttpPost]
+        public ActionResult EditProjectKD(Project item)
+        {
+            var session = (UserLogin)Session[CommonConstants.USER_SESSION];
+            var dao = new ProjectDao();
+            var model = dao.ViewDetail(item.ID);
+            
+            // Chỉ cho phép người tạo dự án thực hiện cập nhật thông tin chính
+            if (model.CreateBy != session.UserName)
+            {
+                TempData["Message"] = "0:Chỉ người tạo dự án mới có quyền lưu thay đổi!!";
+                return RedirectToAction("IndexProKD");
+            }
+            
+            // Sử dụng phương thức Update có sẵn trong ProjectDao
+            var result = dao.Update(item, session.UserName);
+            
+            if (result)
+            {
+                TempData["Message"] = "1:Cập nhật thành công!!";
+            }
+            else
+            {
+                TempData["Message"] = "0:Cập nhật thất bại!!";
+            }
+            return RedirectToAction("IndexProKD");
+        }
+        public ActionResult ReportTask()
+        {
+            var dao = new ProjectDao();
+            ViewBag.listProjectCus = dao.ListProjectCustomersKD();
+            ViewBag.listProjectCreators = dao.ListProjectCreatorsKD();
+
+            // Lấy dữ liệu cho Báo cáo Tiến độ dự án
+            var listTask = dao.ListTaskProKD();
+            var listProject = dao.ListProKD();
+            var model = dao.ReportKD2(listProject, listTask);
+
+            return View(model);
+        }
+        public ActionResult ReportKD2()
+        {
+            var project = new ProjectDao();
+            var listTask = project.ListTaskProKD();
+            var listProject = project.ListProKD();
+            var model = new ProjectDao().ReportKD2(listProject, listTask);
+          
+            return View(model);
+        }
+        public ActionResult IndexWBS()
+        {
+            var session = (UserLogin)Session[CommonConstants.USER_SESSION];
+            var check = new PermissionDao().CheckPermissionPRO("ViewAllProject", session.UserName);
+            if (check)
+            {
+                var model = new CRMProjectWBSDao().ListAllCustomerWBS();
+                ViewBag.username = session.UserName;
+                SetViewBag();
+                return View("IndexWBSCus", model);
+            }
+            else
+            {
+                TempData["Message"] = "0:Không có quyền xem!!";
+                return RedirectToAction("ReportTask");
+            }
+            
+            
+        }
+
+        public ActionResult CreateWBS()
+        {
+            var session = (UserLogin)Session[CommonConstants.USER_SESSION];
+            ViewBag.ListProject = new ProjectDao().ListProjectWBS(session.UserName);
+            return View();
+        }
+
+        [HttpPost]
+        public ActionResult CreateWBS(CRMProjectWBS model)
+        {
+            var session = (UserLogin)Session[CommonConstants.USER_SESSION];
+            model.CreateBy = session.UserName;
+            model.CreateDate = DateTime.Now;
+            
+            new CRMProjectWBSDao().Insert(model);
+            return RedirectToAction("IndexWBSPro");
+        }
+
+        public ActionResult EditWBS(long id)
+        {
+            var session = (UserLogin)Session[CommonConstants.USER_SESSION];
+            ViewBag.ListProject = new ProjectDao().ListProjectWBS(session.UserName);
+            var model = new CRMProjectWBSDao().ViewDetail(id);
+            return View(model);
+        }
+
+        [HttpPost]
+        public ActionResult EditWBS(CRMProjectWBS model)
+        {
+            new CRMProjectWBSDao().Update(model);
+            return RedirectToAction("IndexWBSPro");
+        }
+
+        public ActionResult DeleteWBS(long id)
+        {
+            var result = new CRMProjectWBSDao().Delete(id);
+            return Json(new { success = result });
+        }
+
+        [HttpPost]
+        public ActionResult ShareWBS(long id, string[] users)
+        {
+            try
+            {
+                string sharedTo = "";
+                if (users != null && users.Length > 0)
+                {
+                    sharedTo = "," + string.Join(",", users) + ",";
+                }
+                var result = new CRMProjectWBSDao().UpdateShare(id, sharedTo);
+                return Json(new { success = result });
+            }
+            catch (Exception)
+            {
+                return Json(new { success = false });
+            }
+        }
+
+        public ActionResult ViewWBS(long id)
+        {
+            var wbs = new CRMProjectWBSDao().ViewDetail(id);
+            var projectIds = wbs.ListProject
+                .Split(',')
+                .Where(x => !string.IsNullOrEmpty(x))
+                .Select(long.Parse)
+                .ToList();
+            var project = new ProjectDao();
+            var listTask = project.ListTaskProKD();
+            var listProject = project.ListProKD().Where(p => projectIds.Contains(p.ID)).ToList();
+            ViewBag.ProjectReportVM = new ProjectDao().ReportKD2(listProject, listTask);
+            if (wbs == null) return HttpNotFound();
+
+            var ids = new List<long>();
+            if (!string.IsNullOrEmpty(wbs.ListProject))
+            {
+                foreach (var part in wbs.ListProject.Split(','))
+                {
+                    long pid;
+                    if (long.TryParse(part.Trim(), out pid))
+                        ids.Add(pid);
+                }
+            }
+
+            ViewBag.Projects = new CRMProjectWBSDao().GetProjectsByIds(ids);
+            return View(wbs);
+        }
+
+        public ActionResult IndexWBSPro()
+        {
+            var session = (UserLogin)Session[CommonConstants.USER_SESSION];
+            var model = new CRMProjectWBSDao().ListAll(session.UserName);
+            ViewBag.username = session.UserName;
+            SetViewBag();
+            return View("IndexWBS", model);
+        }
+
+        public ActionResult ViewWBSCustomer(string customer)
+        {
+            if (string.IsNullOrEmpty(customer)) return HttpNotFound();
+
+            var session = (UserLogin)Session[CommonConstants.USER_SESSION];
+            var wbs = new CRMProjectWBSDao().GetWBSCustomerDetail(customer);
+            if (wbs == null) return HttpNotFound();
+
+            var projectIds = wbs.ListProject
+                .Split(',')
+                .Where(x => !string.IsNullOrEmpty(x))
+                .Select(long.Parse)
+                .ToList();
+
+            var project = new ProjectDao();
+            var listTask = project.ListTaskProKD();
+            var listProject = project.ListProKD().Where(p => projectIds.Contains(p.ID)).ToList();
+
+            ViewBag.ProjectReportVM = new ProjectDao().ReportKD2(listProject, listTask);
+            ViewBag.Projects = new CRMProjectWBSDao().GetProjectsByIds(projectIds);
+            ViewBag.username = session.UserName;
+
+            return View(wbs);
+        }
+
+        public ActionResult GetDashboard(int? year, int? month, string customer, string creator)
+        {
+           
+            var data = new ProjectDao().GetDashboard(year, month, customer, creator);
+
+            return Json(data, JsonRequestBehavior.AllowGet);
         }
     }
 }

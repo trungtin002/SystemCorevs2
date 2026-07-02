@@ -1,0 +1,347 @@
+﻿@model List<Model.View.PRViewStatus2>
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    DateTime homnay = DateTime.Now;
+    string ngaythangnam = "ReportMH" + DateTime.Now.ToUniversalTime();
+    List<Model.View.Dropdownlist2> listnv = ViewBag.listnv;
+    double sumpo = 0;
+    double sumgr = 0;
+    double sumwa = 0;
+
+}
+
+@section jsFooter
+{
+
+    <script src="/Assets/theme3/plugins/timepicker/bootstrap-timepicker.min.js"></script>
+    <script>
+        $(function () {
+            $("#start").datepicker();
+            $("#end").datepicker();
+        })
+    </script>
+
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link href="~/Assets/js/jquery-ui.css" rel="stylesheet" />
+<div class="card card-primary card-outline">
+    <div class="card-header">
+        <h3 class="card-title">@{Html.RenderAction("UMViewDetail", "UserManual", new { item = ViewBag.uManual }); }Check Status PR</h3>
+    </div>
+    <div class="card-body">
+        <div class="row">
+
+            <div class="col-md-2">
+                <label class="control-label">Create Date From:</label>
+                <div class="bootstrap-timepicker">
+                    <div class="form-group">
+                        <div class="input-group">
+                            <input type="text" id="start" name="start" class="form-control" readonly="readonly" value='@if(ViewBag.start!=null){@ViewBag.start}else{@DateTime.Now.AddDays(-7).ToShortDateString()}'><br>
+                            <div class="input-group-append">
+                                <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label class="control-label">Create Date To:</label>
+                <div class="bootstrap-timepicker">
+                    <div class="form-group">
+                        <div class="input-group">
+                            <input type="text" id="end" name="end" class="form-control" readonly="readonly" value='@if(ViewBag.end!=null){@ViewBag.end}else{@DateTime.Now.ToShortDateString()}'><br>
+                            <div class="input-group-append">
+                                <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <label class="control-label" style="color: #FF5722;">NV Mua Hàng PIC</label><br>
+                <select class="form-control" id="nvmh" name="nvmh">
+                    <option value="null">Chưa có NV phụ trách</option>
+                    @foreach (var item in listnv)
+                    {
+                        <option value="@item.ID">@item.Name</option>
+                    }
+                    <option value="all">Tất cả nhân viên</option>
+                </select>
+            </div>
+
+            <div class="col-md-4 text-center">
+                <label class="control-label">Search:</label>
+                <div class="form-group">
+                    <a class="btn btn-primary btn-outline" style="width: 100%; background: #fff;" id="inbaocao" onclick="openNav()"><i class="fa fa-search" style="font-size: 22px; font-weight: bold;"></i></a>
+                </div>
+            </div>
+        </div>
+        @*<script src="~/Scripts/jquery-1.9.1.min.js"></script>*@
+        <script>
+            $(document).ready(function () {
+                 @*$('#nvmh option[value=@ViewBag.nvmh]').prop('selected', true);*@
+                $("#inbaocao").click(function () {
+                    var start = $('#start').val();
+                    var end = $('#end').val();
+                    var nvmh = $("#nvmh").val();
+                    $('#inbaocao').attr("href", '/ProposalToBuy/CheckStatusAdvance?nvmh=' + nvmh + '&ngay1=' + start + '&ngay2=' + end);
+                });
+            });
+
+        </script>
+    </div>
+
+</div>
+
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Result</h3>
+                <div class="card-tools">
+                    <div class="btn-group" style="height:40px">
+                        <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-toggle="dropdown">
+                            Tool
+                        </button>
+                        <div class="dropdown-menu float-right" role="menu">
+                            <span class="dropdown-item" onclick="exportTableToExcel('inputdata', '@ngaythangnam')">Export to Excel</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="card-body">
+                @if (Model != null)
+                {
+                    <script>
+                        function exportTableToExcel(tableID, filename) {
+                            var downloadLink;
+                            var dataType = 'application/vnd.ms-excel';
+                            var tableSelect = document.getElementById(tableID);
+                            var tableHTML = tableSelect.outerHTML.replace(/ /g, '%20');
+                            filename = filename ? filename + '.xls' : 'excel_data.xls';
+                            downloadLink = document.createElement("a");
+                            document.body.appendChild(downloadLink);
+                            if (navigator.msSaveOrOpenBlob) {
+                                var blob = new Blob(['\ufeff', tableHTML], {
+                                    type: dataType
+                                });
+                                navigator.msSaveOrOpenBlob(blob, filename);
+                            } else {
+                                downloadLink.href = 'data:' + dataType + ', ' + tableHTML;
+                                downloadLink.download = filename;
+                                downloadLink.click();
+                            }
+                        }
+                    </script>
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>PR Info</th>
+                                    <th>PR Item Info</th>
+                                    <th>PR Approve</th>
+                                    <th>PR Deadline</th>
+                                    <th>PIC</th>
+                                    <th>PO info</th>
+                                    <th>GRN info</th>
+                                    <th>Warehouse info</th>
+                                    <th>PR Qty</th>
+                                    <th>PO Qty</th>
+                                    <th>GRN Qty</th>
+                                    <th>Ware Qty</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td><b>PR ID(@item.PRID) - @item.PRCreateBy</b> <br /> @item.PRCreateDate.ToString("dd/MM/yyyy")</td>
+                                        <td><b>@item.ItemName</b> <br /> @item.ItemID ( @item.UM )</td>
+                                        <td>
+                                            @if (item.PRApprove == true)
+                                            {<span style="font-weight: bold; color: #009688 ">approved</span>}
+                                        </td>
+                                        <td>@item.PRDeadline.ToString("dd/MM/yyyy")</td>
+                                        <td>@item.nvMHPIC</td>
+                                        <td>
+                                            @if (item.POinfo != null)
+                                            {
+                                                sumpo = 0;
+                                                foreach (var ipo in item.POinfo)
+                                                {<p class="ma0">+ Qty: @ipo.Qty</p>{ sumpo = sumpo + ipo.Qty; }
+                                            }
+                                        }
+                                        </td>
+                                        <td>
+                                            @if (item.POinfo != null)
+                                            {
+                                                sumgr = 0;
+                                                foreach (var ipo in item.POinfo)
+                                                {
+                                                    foreach (var igr in ipo.GRNinfo)
+                                                    {
+                                                        <p>+ Qty: @igr.Qty -Date: @igr.ShipDate.ToString("dd/MM/yyyy")</p>{ sumgr = sumgr + igr.Qty; }
+                                                    }
+                                                }
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (item.POinfo != null)
+                                            {
+                                                sumwa = 0;
+                                                foreach (var ipo in item.POinfo)
+                                                {
+                                                    if (ipo.WHinfo != null)
+                                                    {
+                                                        foreach (var iwh in ipo.WHinfo)
+                                                        {
+                                                        <p>+ Qty: @iwh.Qty -Date: @iwh.ShipDate.ToString("dd/MM/yyyy")</p>{ sumwa = sumwa + iwh.Qty; }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        </td>
+                                        <td style="text-align: center; font-size: 24px;">@item.QtyPR</td>
+                                        <td style="text-align: center; font-size: 24px;">
+                                            @if (sumpo != item.QtyPR)
+                                            {
+                                                <span style="color:#F44336"> @sumpo</span>
+                                            }
+                                            else
+                                            {
+                                                <span style="color: #009688"> @sumpo</span>
+                                            }
+                                        </td>
+                                        <td style="text-align: center; font-size: 24px;">
+                                            @if (sumgr != sumpo)
+                                            {
+                                                <span style="color:#F44336"> @sumgr</span>
+                                            }
+                                            else
+                                            {
+                                                <span style="color: #009688"> @sumgr</span>
+                                            }
+                                        </td>
+                                        <td style="text-align: center; font-size: 24px;">
+                                            @if (sumwa != sumgr)
+                                            {
+                                                <span style="color:#F44336"> @sumwa</span>
+                                            }
+                                            else
+                                            {
+                                                <span style="color: #009688"> @sumwa</span>
+                                            }
+                                        </td>
+
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                        <table  id="inputdata" style="display:none;">
+                            <thead>
+                                <tr>
+                                    <th>PR ID</th>
+                                    <th>Createby</th>
+                                    <th>CreateDate</th>
+                                    <th>Item ID</th>
+                                    <th>Item Name</th>
+                                    <th>Unit</th>
+                                    <th>PR Approve</th>
+                                    <th>PR Deadline</th>
+                                    <th>PIC</th>
+                                    <th>PO info</th>
+                                    <th>GRN info</th>
+                                    <th>Warehouse info</th>
+                                    <th>PR Qty</th>
+                                    <th>PO Qty</th>
+                                    <th>GRN Qty</th>
+                                    <th>Ware Qty</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>@item.PRID</td>
+                                        <td>@item.PRCreateBy</td>
+                                        <td>@item.PRCreateDate.ToString("dd/MM/yyyy")</td>
+                                        <td>@item.ItemID</td>
+                                        <td>@item.ItemName</td>
+                                        <td>@item.UM</td>
+                                        <td>
+                                            @if (item.PRApprove == true)
+                                            {<span>approved</span>}
+                                        </td>
+                                        <td>@item.PRDeadline.ToString("dd/MM/yyyy")</td>
+                                        <td>@item.nvMHPIC</td>
+                                        <td>
+                                            @if (item.POinfo != null)
+                                            {
+                                                sumpo = 0;
+                                                foreach (var ipo in item.POinfo)
+                                                {<p class="ma0">+ Qty: @ipo.Qty</p>{ sumpo = sumpo + ipo.Qty; }
+                                            }
+                                        }
+                                        </td>
+                                        <td>
+                                            @if (item.POinfo != null)
+                                            {
+                                                sumgr = 0;
+                                                foreach (var ipo in item.POinfo)
+                                                {
+                                                    foreach (var igr in ipo.GRNinfo)
+                                                    {
+                                                        <p>+ Qty: @igr.Qty -Date: @igr.ShipDate.ToString("dd/MM/yyyy")</p>{ sumgr = sumgr + igr.Qty; }
+                                                    }
+                                                }
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (item.POinfo != null)
+                                            {
+                                                sumwa = 0;
+                                                foreach (var ipo in item.POinfo)
+                                                {
+                                                    if (ipo.WHinfo != null)
+                                                    {
+                                                        foreach (var iwh in ipo.WHinfo)
+                                                        {
+                                                        <p>+ Qty: @iwh.Qty -Date: @iwh.ShipDate.ToString("dd/MM/yyyy")</p>{ sumwa = sumwa + iwh.Qty; }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        </td>
+                                        <td>@item.QtyPR</td>
+                                        <td>@sumpo</td>
+                                        <td> @sumgr</td>
+                                        <td>@sumwa</td>
+
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+
+
+                    </div>
+                }
+                else
+                {
+                    <span>chưa có kết quả nào</span>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+

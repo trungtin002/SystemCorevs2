@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web.Mvc;
@@ -23,35 +23,48 @@ namespace PTE01.Controllers
         {
             Session["CurrentLink"] = HttpContext.Request.Url.AbsoluteUri;
             var session = (UserLogin)Session[CommonConstants.USER_SESSION];
-            IEnumerable<DocumentCoreIndex> model = null;
-            var listOfficial = new DocumentCoreOfficialDao().GetListAllIDCore();
-            model = new DocumentCoreDao().ViewListPage(searchString, type, page, pageSize);
+            var dao = new DocumentCoreDao();
+            var commentDao = new DocumentCoreCommentDao();
+
+            var model = dao.ViewListPage(searchString, type, page, pageSize);
+            
+            var docIds = model.Select(x => x.ID).ToList();
+            var approveStatuses = commentDao.CheckApproveBatch(docIds);
             foreach (var item in model)
             {
-                item.ApproveBPLQ = new DocumentCoreCommentDao().CheckApprove(item.ID);
+                if (approveStatuses.ContainsKey(item.ID))
+                {
+                    item.ApproveBPLQ = approveStatuses[item.ID];
+                }
             }
+
             ViewBag.searchString = searchString;
-            ViewBag.CountOwn = new DocumentCoreDao().CountOwn(session.UserName);
-            ViewBag.CountQMS = new DocumentCoreDao().CountQMS();
-            ViewBag.CountTPB = new DocumentCoreDao().CountTPB();
-            ViewBag.CountBOD = new DocumentCoreDao().CountBOD();
-            ViewBag.CountMyTask = new DocumentCoreDao().CountMyTask(session.UserID, session.UserName);
-            ViewBag.CountOfficial = new DocumentCoreDao().CountOfficial();
+            ViewBag.CountOwn = dao.CountOwn(session.UserName);
+            ViewBag.CountQMS = dao.CountQMS();
+            ViewBag.CountTPB = dao.CountTPB();
+            ViewBag.CountBOD = dao.CountBOD();
+            ViewBag.CountMyTask = dao.CountMyTask(session.UserID, session.UserName);
+            ViewBag.CountOfficial = dao.CountOfficial();
+            ViewBag.CountReject = dao.CountReject(null, null);
+            ViewBag.CountBPLQ = dao.CountBPLQ();
 
             return View(model);
         }
-        public ActionResult Index2(string CommentOwner, string CodeID, bool? myTask, bool? owner, bool? tbpchuaduyet, bool? qmschuaduyet, bool? bodchuaduyet, string bplienquanchuaduyet, bool? chuabanhanh, int page = 1, int pageSize = 40)
+        public ActionResult Index2(string CommentOwner, string CodeID, bool? myTask, bool? owner, bool? tbpchuaduyet, bool? qmschuaduyet, bool? bodchuaduyet, string bplienquanchuaduyet, bool? chuabanhanh, bool? rejected, int page = 1, int pageSize = 40)
         {
             Session["CurrentLink"] = HttpContext.Request.Url.AbsoluteUri;
             var session = (UserLogin)Session[CommonConstants.USER_SESSION];
+            var dao = new DocumentCoreDao();
+            var commentDao = new DocumentCoreCommentDao();
 
-            IEnumerable<DocumentCoreIndex> model = null;
-            ViewBag.CountOwn = new DocumentCoreDao().CountOwn(session.UserName);
-            ViewBag.CountQMS = new DocumentCoreDao().CountQMS();
-            ViewBag.CountTPB = new DocumentCoreDao().CountTPB();
-            ViewBag.CountBOD = new DocumentCoreDao().CountBOD();
-            ViewBag.CountOfficial = new DocumentCoreDao().CountOfficial();
-            ViewBag.CountMyTask = new DocumentCoreDao().CountMyTask(session.UserID, session.UserName);
+            ViewBag.CountOwn = dao.CountOwn(session.UserName);
+            ViewBag.CountQMS = dao.CountQMS();
+            ViewBag.CountTPB = dao.CountTPB();
+            ViewBag.CountBOD = dao.CountBOD();
+            ViewBag.CountOfficial = dao.CountOfficial();
+            ViewBag.CountMyTask = dao.CountMyTask(session.UserID, session.UserName);
+            ViewBag.CountReject = dao.CountReject(null, null);
+            ViewBag.CountBPLQ = dao.CountBPLQ();
 
             ViewBag.tbpchuaduyet = tbpchuaduyet;
             ViewBag.qmschuaduyet = qmschuaduyet;
@@ -60,59 +73,79 @@ namespace PTE01.Controllers
             ViewBag.chuabanhanh = chuabanhanh;
             ViewBag.owner = owner;
             ViewBag.myTask = myTask;
+            ViewBag.rejected = rejected;
             ViewBag.CodeId = CodeID;
             ViewBag.Comment = CommentOwner;
 
-            var dao = new DocumentCoreDao();
+            IEnumerable<DocumentCoreIndex> model = new List<DocumentCoreIndex>();
             if (!string.IsNullOrEmpty(CommentOwner))
             {
-                model = new DocumentCoreDao().ViewListComment(CommentOwner, page, pageSize);
+                model = dao.ViewListComment(CommentOwner, page, pageSize);
             }
-            if (!string.IsNullOrEmpty(CodeID))
+            else if (!string.IsNullOrEmpty(CodeID))
             {
-                model = new DocumentCoreDao().ViewListTBP(CodeID, page, pageSize);
+                model = dao.ViewListTBP(CodeID, page, pageSize);
             }
-            if (myTask != null)
+            else if (myTask != null)
             {
                 model = dao.ViewListPageMyTask(session.UserID, session.UserName, page, pageSize);
-
             }
-            if (owner != null)
+            else if (owner != null)
             {
                 model = dao.ViewListPageCreateBy(session.UserName, page, pageSize);
             }
-            if (tbpchuaduyet != null)
+            else if (tbpchuaduyet != null)
             {
                 model = dao.ViewListPageNOTApprove1(page, pageSize);
             }
-            if (qmschuaduyet != null)
+            else if (qmschuaduyet != null)
             {
                 model = dao.ViewListPageNOTApprove2(page, pageSize);
             }
-            if (bodchuaduyet != null)
+            else if (bodchuaduyet != null)
             {
                 model = dao.ViewListPageNOTApprove3(page, pageSize);
             }
-            if (!String.IsNullOrEmpty(bplienquanchuaduyet))
+            else if (!String.IsNullOrEmpty(bplienquanchuaduyet))
             {
-                var listIDcomment = new DocumentCoreCommentDao().GetListNotApprove(bplienquanchuaduyet);
+                var listIDcomment = commentDao.GetListNotApprove(bplienquanchuaduyet);
                 model = dao.ViewListPageWithID(listIDcomment, page, pageSize);
             }
-            if (chuabanhanh != null)
+            else if (chuabanhanh != null)
             {
-                model = new DocumentCoreDao().ViewListNotOfficial(page, pageSize);
+                model = dao.ViewListNotOfficial(page, pageSize);
             }
-            foreach (var item in model)
+            else if (rejected != null)
             {
-                item.ApproveBPLQ = new DocumentCoreCommentDao().CheckApprove(item.ID);
+                model = dao.ViewListPageReject(page, pageSize);
             }
+
+            // Batch process ApproveBPLQ
+            var docIds = model.Select(x => x.ID).ToList();
+            if (docIds.Any())
+            {
+                var approveStatuses = commentDao.CheckApproveBatch(docIds);
+                foreach (var item in model)
+                {
+                    if (approveStatuses.ContainsKey(item.ID))
+                    {
+                        item.ApproveBPLQ = approveStatuses[item.ID];
+                    }
+                }
+            }
+
             ViewBag.listsep2 = new PersonalGroupDao().GetListSep2();
             return View(model);
         }
         public ActionResult IndexCancel(string searching, int? type, int? month, int? year, int page = 1, int pageSize = 20)
         {
+            Session["CurrentLink"] = HttpContext.Request.Url.AbsoluteUri;
+
             var session = (UserLogin)Session[CommonConstants.USER_SESSION];
-            var model = new DocumentCoreDao().ViewCancelDoc(
+            var dao = new DocumentCoreDao();
+            var commentDao = new DocumentCoreCommentDao();
+
+            var model = dao.ViewCancelDoc(
                 searching,
                 type,
                 page,
@@ -121,10 +154,22 @@ namespace PTE01.Controllers
                 session.UserID,
                 month,
                 year
-            ); foreach (var item in model)
+            ); 
+            
+            // Batch process ApproveBPLQ
+            var docIds = model.Select(x => x.ID).ToList();
+            if (docIds.Any())
             {
-                item.ApproveBPLQ = new DocumentCoreCommentDao().CheckApprove(item.ID);
+                var approveStatuses = commentDao.CheckApproveBatch(docIds);
+                foreach (var item in model)
+                {
+                    if (approveStatuses.ContainsKey(item.ID))
+                    {
+                        item.ApproveBPLQ = approveStatuses[item.ID];
+                    }
+                }
             }
+
             var listOfficial = new DocumentCoreOfficialDao().GetAll();
             ViewBag.listOfficial = listOfficial;
             ViewBag.searching = searching;
@@ -132,13 +177,13 @@ namespace PTE01.Controllers
             ViewBag.Month = month;
             ViewBag.Year = year;
 
-            ViewBag.CountTotal = new DocumentCoreDao().CountTotal(month,year);
-            ViewBag.CountOwn = new DocumentCoreDao().CountOwnH(session.UserName);
-            ViewBag.CountQMS = new DocumentCoreDao().CountQMSH();
-            ViewBag.CountTPB = new DocumentCoreDao().CountTPBH();
-            ViewBag.CountBOD = new DocumentCoreDao().CountBODH();
-            ViewBag.CountMyTask = new DocumentCoreDao().CountMyTaskH(session.UserID, session.UserName);
-            ViewBag.CountOfficial = new DocumentCoreDao().CountOfficialH();
+            ViewBag.CountTotal = dao.CountTotal(month, year);
+            ViewBag.CountOwn = dao.CountOwnH(session.UserName, month, year);
+            ViewBag.CountQMS = dao.CountQMSH(month, year);
+            ViewBag.CountTPB = dao.CountTPBH(month, year);
+            ViewBag.CountBOD = dao.CountBODH(month, year);
+            ViewBag.CountMyTask = dao.CountMyTaskH(session.UserID, session.UserName, month, year);
+            ViewBag.CountOfficial = dao.CountOfficialH(month, year);
             return View(model);
         }
         public ActionResult IndexGroup()

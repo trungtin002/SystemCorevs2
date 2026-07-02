@@ -1,4 +1,4 @@
-﻿@model  PagedList.IPagedList<Model.EF.MoldMaintenance>
+@model  PagedList.IPagedList<Model.EF.MoldMaintenance>
 @using PagedList.Mvc;
 @{
     ViewBag.Title = "Maintenance";
@@ -30,9 +30,8 @@
         e.preventDefault();
         var id = $(this).data("id");
         console.log(id)
-        $.get("/Mold1/CreateM/", function (html) {
+        $.get("/Mold1/CreateM/?moldID=" + id, function (html) {
             $("#createMaintenance").html(html);
-            $("#MoldID").val(id);
             $("#createM1Modal").modal("show");
 
             $("#createMaintenance").find("script").each(function () {

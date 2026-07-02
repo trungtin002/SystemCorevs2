@@ -1,4 +1,4 @@
-﻿@model PagedList.IPagedList<Model.EF.DocumentCoreIndex>
+@model PagedList.IPagedList<Model.EF.DocumentCoreIndex>
 @using PagedList.Mvc;
 @{
     ViewBag.Title = "IndexCancel";
@@ -41,18 +41,20 @@
         });
     }
     function Delete(linkFile, id) {
-        $.ajax({
-            url: "/DocumentCoreOfficial/Cancel",
-            data: {
-                linkFile: linkFile,
-                id: id
-            },
-            dataType: "json",
-            type: "POST",
-            success: function (response) {
-                location.reload();
-            }
-        });
+        if (confirm("Bạn có chắc chắn muốn hủy tài liệu này?")) {
+            $.ajax({
+                url: "/DocumentCoreOfficial/Cancel",
+                data: {
+                    linkFile: linkFile,
+                    id: id
+                },
+                dataType: "json",
+                type: "POST",
+                success: function (response) {
+                    location.reload();
+                }
+            });
+        }
     }
 </script>
 <div class="row">
@@ -259,7 +261,7 @@
                                     <td>
                                         @if (listOfficial.FirstOrDefault(x => x.LinkFile2 == item.LinkFile) != null)
                                         {
-                                            <a href="" onclick="Delete(@item.LinkFile, @item.ID)"> <img style="width:48px" src='/Assets/theme3/dist/img/icon-delete-file.png' /></a>
+                                            <a href="#" onclick="Delete('@item.LinkFile', @item.ID); return false;"> <img style="width:48px" src='/Assets/theme3/dist/img/icon-delete-file.png' /></a>
                                         }
                                         else
                                         {

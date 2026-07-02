@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Diagnostics.Eventing.Reader;
@@ -30,9 +30,10 @@ namespace Model.EF
         public string PerGroup1 { get; set; }
         public string Judge { get; set; }
         public string FileMeeting { get; set; }
-        public string File3Lot { get; set; }
         public string FileRecord { get; set; }
         public string OtherType { get; set; }
+        public bool? AddEvidence { get; set; }
+        public bool? Add3Lot { get; set; }
         public DateTime? TemporaryTime { get; set; }
         public DateTime? SaveDepDate { get; set; }
         public bool IsAudit {get; set; }
@@ -93,6 +94,9 @@ namespace Model.EF
         public bool? Approve5 { get; set; }
         public bool? Approve6 { get; set; }
         public int ApproveTBPs { get; set; }
+        public bool? AddEvidence { get; set; }
+        public string FileRecord { get; set; }
+        public bool? Add3Lot { get; set; }
     }
     public class M4MRequestCreate
     {

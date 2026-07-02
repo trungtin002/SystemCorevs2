@@ -73,13 +73,8 @@
                     </div>
                     <div class="col-md-4">
                         <label>Thiết bị</label>
-                        <select class="form-control" name="DeviceID">
-                            <option value="">--- Chọn Thiết Bị ---</option>
-                            @foreach (var item in ViewBag.device)
-                            {
-                                <option value="@item.ID" @(Model.DeviceID.ToString() == item.ID ? "selected" : "" )>@item.Name</option>
-                            }
-                        </select>
+                        <input type="text" value="@Model.DeviceName"class="form-control" />
+                        
                     </div>
                     <div class="col-md-4">
                         <label>Loại defect</label>
@@ -121,10 +116,18 @@
                         <textarea class="form-control" rows="@(Model.FixRequestID!=null ? 9 : 12)" name="Description">@Model.Description</textarea>
                         @if (Model.FixRequestID != null)
                         {
-                            
-                                <label> <span style="color:blue; font-style:italic">Phiếu YCSC</span></label>
-                                <a href="@Url.Action("Edit", "FixRequest", new { id = Model.FixRequestID })" class="btn btn-warning form-control">Phiếu yêu cầu sửa chữa</a>
-                            
+                            <div class="mt-2 mb-2">
+                                <label> <span style="color:blue; font-style:italic">Trạng thái phiếu YCSC: </span></label>
+                                @if (ViewBag.Completed == true )
+                                {
+                                    <span class="badge badge-success" style="font-size: 14px;"><i class="fa fa-check-circle"></i> Hoàn thành</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-danger" style="font-size: 14px;"><i class="fa fa-clock"></i> Chưa xong</span>
+                                }
+                            </div>
+                            <a href="@Url.Action("Edit", "FixRequest", new { id = Model.FixRequestID })" class="btn btn-warning form-control">Xem phiếu yêu cầu sửa chữa</a>
                         }
                     </div>
                     <div class="col-md-4">
@@ -194,7 +197,7 @@
                             }
                         </style>
                         <div class="col-md-8">
-                            <label>Hình ảnh sao hoàn thành</label>
+                            <label>Hình ảnh sau hoàn thành</label>
                             @if (Model.ImageComplete != null)
                             {
                                 <a href="@Url.Content("~/Data/DefectHandling/" + Model.ImageComplete)"class="link-input" target="_blank"><input class="form-control" readonly  value="@Model.ImageComplete" /></a>

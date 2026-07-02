@@ -1,4 +1,4 @@
-﻿@model Model.EF.DocumentCoreOfficial
+@model Model.EF.DocumentCoreOfficial
 @{
     ViewBag.Title = "Create";
     Layout = "~/Views/Shared/_Theme3.cshtml";
@@ -151,6 +151,10 @@
             }
         });
         $('.select2').select2()
+        $('#selectTag').select2({
+            tags: true,
+            tokenSeparators: [',']
+        });
         $('.date').datepicker();
         function groupchange() {
             var grptext = $("#GroupID :selected").text();
@@ -242,6 +246,7 @@
 
             if (promulgateDate) {
                 var dateParts = promulgateDate.split('/');
+                // MM/dd/yyyy -> dateParts[0]: month, dateParts[1]: day, dateParts[2]: year
                 var selectedDate = new Date(dateParts[2], dateParts[0] - 1, dateParts[1]);
 
                 selectedDate.setFullYear(selectedDate.getFullYear() + 2);
@@ -444,6 +449,16 @@
                                 <option value="@item">@item</option>
                             }
                         }
+                        @if (mTag != null)
+                        {
+                            foreach (var item in mTag)
+                            {
+                                if (!mTagListDefault.Contains(item))
+                                {
+                                    <option value="@item" selected>@item</option>
+                                }
+                            }
+                        }
                     </select>
                     <input style="display:none;" type="text" id="Tag" name="Tag" value="@docCore.Tag" />
                 </div>
@@ -571,7 +586,7 @@
                         <div class="form-group">
                             <div class="input-group" style="width: 250px; margin:auto">
 
-                                @Html.TextBoxFor(model => model.PromulgateDate, new { @class = "date form-control", @style = "background:antiquewhite", @Value = DateTime.Now.ToString("MM/dd/yyyy") })<br>
+                                @Html.TextBoxFor(model => model.PromulgateDate, "{0:MM/dd/yyyy}", new { @class = "date form-control", @style = "background:antiquewhite" })<br>
                                 <div class="input-group-append">
                                     <span class="input-group-text"><i class="fa fa-calendar"></i></span>
                                 </div>
@@ -585,7 +600,7 @@
                         <label class=" control-label" style="color: #FF5722;width:100%;text-align:center">Ngày hết hạn:</label><br />
                         <div class="form-group">
                             <div class="input-group" style="width: 250px; margin:auto">
-                                @Html.TextBoxFor(model => model.ExpriedDate, new { @class = "date form-control", @style = "background:antiquewhite", @Value = DateTime.Now.AddYears(2).ToString("MM/dd/yyyy") })<br>
+                                @Html.TextBoxFor(model => model.ExpriedDate, "{0:MM/dd/yyyy}", new { @class = "date form-control", @style = "background:antiquewhite" })<br>
                                 <div class="input-group-append">
                                     <span class="input-group-text"><i class="fa fa-calendar"></i></span>
                                 </div>
@@ -609,10 +624,15 @@
                         <div class='col-md-12 text-center'>
                             <h1 style="color: #dc3545;">PHÂN QUYỀN ĐƯỢC XEM/DOWNLOAD TÀI LIỆU</h1>
                             <label>
-                                @if (listDepDoc.ViewAll)
+                                @if (listDepDoc.ViewAll == true)
                                 {
-                                    @Html.CheckBoxFor(model => model.ViewAll, new { @class = "flat-red", @style = "height: 42px; width: 42px;", @checked = "checked" })
-
+                                    <input type="checkbox"
+                                           name="ViewAll"
+                                           id="ViewAll"
+                                           class="flat-red"
+                                           style="height: 42px; width: 42px;"
+                                           value="true"
+                                           checked />
                                 }
                                 else
                                 {

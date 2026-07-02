@@ -1,4 +1,4 @@
-﻿using Model.EF;
+using Model.EF;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -215,44 +215,61 @@ namespace Model.Dao
         {
             try
             {
-                var count = db.DocumentCoreOfficials.Count(x => x.ItemID == itemid);
-                var itemSimilar = new ItemSimilarDao();
-                var similar = itemSimilar.GetAll().FirstOrDefault(x => (x.ItemID1 == itemid || itemSimilar.ListItem2(x.ItemID2).Contains(itemid)));
-                if (similar != null)
-                {
-                    if (similar.ItemID1 == itemid)
-                    {
+                if (string.IsNullOrEmpty(itemid)) return 0;
+                string searchItem = itemid.Trim();
 
-                        count = db.DocumentCoreOfficials.Count(x => x.ItemID == similar.ItemID1);
-                    }
-                    else
-                    {
-                        var similar1 = itemSimilar.GetGroup(itemid);
-                        var list = itemSimilar.ListItem2(similar1.DocGroupID);
-                        count = db.DocumentCoreOfficials.Count(x => x.ItemID == similar.ItemID1 && list.Contains(x.GroupID.ToString()));
-                    }
+                var itemSimilar = new ItemSimilarDao();
+                var approvedLinks = itemSimilar.GetAll().ToList();
+
+                // 1. Tập hợp các ID nhóm tài liệu (thư mục) thực tế đã có file
+                var activeGroups = new List<string>();
+
+                // - Từ chính sản phẩm
+                activeGroups.AddRange(db.DocumentCoreOfficials
+                    .Where(x => x.ItemID == searchItem && x.Status == "A" && x.GroupID != null)
+                    .Select(x => x.GroupID.ToString())
+                    .Distinct());
+
+                var parentLinks = approvedLinks.Where(x => itemSimilar.ListItem2(x.ItemID2).Contains(searchItem)).ToList();
+                foreach (var link in parentLinks)
+                {
+                    var allowedDocGroupsLong = itemSimilar.ListItem2(link.DocGroupID)
+                                                          .Select(s => long.TryParse(s, out long val) ? val : 0)
+                                                          .Where(v => v > 0)
+                                                          .ToList();
+
+                    var parentGroupIds = db.DocumentCoreOfficials
+                        .Where(x => x.ItemID == link.ItemID1 && x.Status == "A" && x.GroupID != null && allowedDocGroupsLong.Contains(x.GroupID.Value))
+                        .Select(x => x.GroupID.ToString())
+                        .Distinct()
+                        .ToList();
+
+                    activeGroups.AddRange(parentGroupIds);
                 }
-                return count;
+                
+                return activeGroups.Distinct().Count();
             }
             catch { return 0; }
         }
         public int CountQtyDocItem(string itemid, long groupID)
         {
-            var count = db.DocumentCoreOfficials.Count(x => x.ItemID == itemid && x.GroupID == groupID);
-           
             var itemSimilar = new ItemSimilarDao();
-            var doc = new DocumentCoreOfficialDao();
-            var similar = itemSimilar.GetAll().FirstOrDefault(x => (x.ItemID1 == itemid ) || x.ItemID2.Contains(itemid));
-            if (similar != null)
+            // 1. Đếm trực tiếp
+            var count = db.DocumentCoreOfficials.Count(x => x.ItemID == itemid && x.GroupID == groupID && x.Status == "A");
+           
+            // 2. Đếm từ tất cả các mã cha liên quan đến nhóm này
+            var parentLinks = itemSimilar.GetGroups(itemid);
+            foreach (var link in parentLinks)
             {
-
-                count = doc.GetAll().Count(x => x.ItemID == similar.ItemID1 && x.GroupID == groupID);
-
+                var docGroupIds = itemSimilar.ListItem2(link.DocGroupID);
+                if (docGroupIds.Contains(groupID.ToString()))
+                {
+                    count += db.DocumentCoreOfficials.Count(x => x.ItemID == link.ItemID1 && x.GroupID == groupID && x.Status == "A");
+                }
             }
             return count;
-
         }
-        public List<DocumentCoreOfficialSimilar> GetSimilar ( string item = "0003AXS01008" )
+        public List<DocumentCoreOfficialSimilar> GetSimilar ( string item  )
         {
             var model = db.ItemSimilars.Where(x => x.ItemID2.Contains(item)).ToList();
             var groupId = new List<long>() { 9 , 10};
@@ -429,7 +446,7 @@ namespace Model.Dao
                              ReasonType = a.ReasonType,
                              ItemID = a.ItemID,
                              CreateDate = a.CreateDate,
-                             Desc = a.DocCode + " " + a.Description,
+                             Desc = g.Group1.StartsWith("PR") ? (a.DocCode + " " + a.Description) : a.Description,
                              GroupName = g.Name,
                              LinkFile = a.LinkFile,
                              Tag = a.Tag,
@@ -459,16 +476,17 @@ namespace Model.Dao
                                  Version = a.Version,
                                  ReasonType = a.ReasonType,
                                  ItemID = a.ItemID,
-                                 Desc = a.Description,
+                                 Desc = g.Group1.StartsWith("PR") ? (a.DocCode + " " + a.Description) : a.Description,
                                  GroupName = g.Name,
                                  LinkFile = a.LinkFile2,
                                  CoreID = a.CoreID,
                                  Tag = a.Tag,
                                  DownPDF = a.DownPDF,
+                                 DocCode = a.DocCode,
                              });
                 if (!String.IsNullOrEmpty(searchString))
                 {
-                    model = model.Where(a =>a.ID.ToString() == searchString || a.ItemID.Contains(searchString) || a.Desc.Contains(searchString));
+                    model = model.Where(a => a.ID.ToString() == searchString || a.ItemID.Contains(searchString) || a.Desc.Contains(searchString) || a.Tag.Contains(searchString) || a.DocCode.Contains(searchString));
                 }
                 return model.ToPagedList(page, pageSize);
             }
@@ -487,7 +505,7 @@ namespace Model.Dao
                                  PromulgateDate = a.PromulgateDate,
                                  ExpriedDate = a.ExpriedDate,
                                  Version = a.Version,
-                                 Desc = a.DocCode + " " + a.Description,
+                                 Desc = g.Group1.StartsWith("PR") ? (a.DocCode + " " + a.Description) : a.Description,
                                  GroupName = g.Name,
                                  LinkFile = a.LinkFile,
                                  Tag = a.Tag,
@@ -495,11 +513,12 @@ namespace Model.Dao
                                  ItemName = "",
                                  CoreID = a.CoreID,
                                  DownPDF = a.DownPDF,
+                                 DocCode = a.DocCode
                              });
 
                 if (!String.IsNullOrEmpty(searchString))
                 {
-                    model = model.Where(a => a.ItemID.Contains(searchString) || a.Desc.Contains(searchString) || a.ID.ToString() == searchString);
+                    model = model.Where(a => a.ItemID.Contains(searchString) || a.Desc.Contains(searchString) || a.ID.ToString() == searchString || a.Tag.Contains(searchString) || a.DocCode.Contains(searchString));
                 }
 
                 return model.ToPagedList(page, pageSize);
@@ -522,7 +541,7 @@ namespace Model.Dao
                              ReasonType = a.ReasonType,
                              ItemID = a.ItemID,
                              CreateDate = a.CreateDate,
-                             Desc = a.DocCode + " " + a.Description,
+                             Desc = g.Group1.StartsWith("PR") ? (a.DocCode + " " + a.Description) : a.Description,
                              GroupName = g.Name,
                              LinkFile = a.LinkFile,
                              Tag = a.Tag,
@@ -534,9 +553,9 @@ namespace Model.Dao
         }
         public IEnumerable<DocumentCoreOfficialIndex> ViewListGroupItem(string itemid, long groupid)
         {
+            // 1. Lấy tài liệu trực tiếp của mã sản phẩm
             var model = (from a in db.DocumentCoreOfficials
-                         join g in db.DocumentCoreGroups
-                           on a.GroupID equals g.ID
+                         join g in db.DocumentCoreGroups on a.GroupID equals g.ID
                          where a.ItemID == itemid && a.GroupID == groupid && a.Status == "A"
                          orderby a.ID descending
                          select new DocumentCoreOfficialIndex
@@ -546,15 +565,49 @@ namespace Model.Dao
                              ReasonType = a.ReasonType,
                              ItemID = a.ItemID,
                              CreateDate = a.CreateDate,
-                             Desc = a.DocCode + " " + a.Description,
+                             Desc = g.Group1.StartsWith("PR") ? (a.DocCode + " " + a.Description) : a.Description,
                              GroupName = g.Name,
                              LinkFile = a.LinkFile2,
                              Tag = a.Tag,
                              TypeFile = "",
                              ItemName = "",
                              DownPDF = a.DownPDF,
-                         });
-            return model.ToList();
+                             DocCode = a.DocCode
+                         }).ToList();
+
+            // 2. Lấy tài liệu từ các mã cha (liên kết song song)
+            var itemSimilar = new ItemSimilarDao();
+            var parentLinks = itemSimilar.GetGroups(itemid);
+            foreach (var link in parentLinks)
+            {
+                var docGroupIds = itemSimilar.ListItem2(link.DocGroupID);
+                if (docGroupIds.Contains(groupid.ToString()))
+                {
+                    var parentName = new ItemDao().GetName(link.ItemID1);
+                    var parentDocs = (from a in db.DocumentCoreOfficials
+                                      join g in db.DocumentCoreGroups on a.GroupID equals g.ID
+                                      where a.ItemID == link.ItemID1 && a.GroupID == groupid && a.Status == "A"
+                                      select new DocumentCoreOfficialIndex
+                                      {
+                                          ID = a.ID,
+                                          CreateBy = a.CreateBy,
+                                          ReasonType = a.ReasonType,
+                                          ItemID = a.ItemID, 
+                                          CreateDate = a.CreateDate,
+                                          Desc = g.Group1.StartsWith("PR") ? (a.DocCode + " " + a.Description) : a.Description,
+                                          GroupName = g.Name,
+                                          LinkFile = a.LinkFile2,
+                                          Tag = a.Tag,
+                                          TypeFile = "",
+                                          ItemName = parentName + " (Kế thừa từ: " + link.ItemID1 + ")",
+                                          DownPDF = a.DownPDF,
+                                          DocCode = a.DocCode
+                                      }).ToList();
+                    model.AddRange(parentDocs);
+                }
+            }
+
+            return model.OrderByDescending(x => x.ID).ToList();
         }
         public IEnumerable<BaseView1> ViewFolderItem(string itemid)
         {
@@ -576,20 +629,23 @@ namespace Model.Dao
         {
             try
             {
-                var docId = new DocumentCoreOfficialItemDao().ViewDetail(itemid);
-                var docGroup = new ItemSimilarDao().GetGroup(itemid);
-
-                var ids1 = docGroup != null
-                    ? docGroup.DocGroupID.Split(',').Select(x => x.Trim())
+                // 1. Tài liệu gán trực tiếp cho Item
+                var docItem = new DocumentCoreOfficialItemDao().ViewDetail(itemid);
+                var directDocIds = docItem != null
+                    ? docItem.DocId.Split(',').Select(x => x.Trim())
                     : Enumerable.Empty<string>();
 
-                var ids2 = docId != null
-                    ? docId.DocId.Split(',').Select(x => x.Trim())
-                    : Enumerable.Empty<string>();
+                // 2. Tài liệu thừa hưởng từ tất cả các mã cha (Liên kết song song)
+                var parentLinks = new ItemSimilarDao().GetGroups(itemid);
+                var inheritedDocIds = parentLinks
+                    .SelectMany(x => x.DocGroupID.Split(','))
+                    .Select(x => x.Trim());
 
-                var docIds = ids1.Concat(ids2).Distinct().ToList();
+                // Gộp tất cả ID nhóm tài liệu lại
+                var allDocIds = directDocIds.Concat(inheritedDocIds).Distinct().ToList();
+
                 var model = (from a in db.DocumentCoreGroups
-                             where docIds.Contains(a.ID.ToString())
+                             where allDocIds.Contains(a.ID.ToString())
                              orderby a.ID descending
                              select new DocumentCoreOfficialDocItem
                              {
@@ -600,7 +656,6 @@ namespace Model.Dao
                 return model.Distinct().ToList();
             }
             catch { return null; }
-
         }
         public IEnumerable<DocumentCoreOfficialIndex> ListTop(int topsize)
         {
@@ -616,7 +671,7 @@ namespace Model.Dao
                          ReasonType = a.ReasonType,
                          ItemID = a.ItemID,
                          CreateDate = a.CreateDate,
-                         Desc = a.DocCode + " " + a.Description,
+                         Desc = g.Group1.StartsWith("PR") ? (a.DocCode + " " + a.Description) : a.Description,
                          GroupName = g.Name,
                          LinkFile = a.LinkFile2,
                          Tag = a.Tag,
@@ -645,7 +700,7 @@ namespace Model.Dao
                              ID = d.ID,
                              GroupName = g.Name,
                              GroupID = d.GroupID,
-                             Desciption = d.Description,
+                             Desciption = g.Group1.StartsWith("PR") ? (d.DocCode + " " + d.Description) : d.Description,
                              DocCode = d.DocCode,
                              Version = d.Version,
                              PromulgateDate = d.PromulgateDate,
@@ -720,7 +775,6 @@ namespace Model.Dao
                     </tr>");
             }
 
-
             var header = @"
                 <tr style='background-color: #f2f2f2; font-weight: bold;'>
                     <th>ID</th>
@@ -738,7 +792,7 @@ namespace Model.Dao
             var mail = new SendEmail();
             var body = $@"
                 <p>Kính gửi các anh/chị,</p>
-                <p>Phòng QAQC (QMS) xin thông báo đến các anh/chị về việc <strong style='color:bule'>Ban Hành Tài Liệu</strong> sau:</p>
+                <p>Phòng QAQC (QMS) xin thông báo đến các anh/chị về việc <strong style='color:blue'>Ban Hành Tài Liệu</strong> sau:</p>
 
                 <table border='1' cellspacing='0' cellpadding='5' style='border-collapse: collapse; font-family: Arial; font-size: 14px; width:100%;'>
                     <thead>

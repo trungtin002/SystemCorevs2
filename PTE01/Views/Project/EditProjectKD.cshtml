@@ -1,0 +1,310 @@
+@model Model.EF.Project
+
+@{
+    ViewBag.Title = "Chỉnh sửa Dự án KD";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    var listMember = (List<Model.EF.ProjectMemberInfo>)ViewBag.listMember;
+    var listUser = (List<Model.View.UserView2>)ViewBag.listUser;
+    
+    bool isCreator = ViewBag.isCreator != null ? (bool)ViewBag.isCreator : false;
+    bool hasWrite = ViewBag.hasWrite != null ? (bool)ViewBag.hasWrite : false;
+
+    List<SelectListItem> status = new List<SelectListItem>();
+
+    status.Add(new SelectListItem
+    {
+        Text = "In Progress",
+        Value = "0"
+    });
+
+    status.Add(new SelectListItem
+    {
+        Text = "On Hold",
+        Value = "4"
+    });
+
+    status.Add(new SelectListItem
+    {
+        Text = "Completed",
+        Value = "1"
+    });
+
+}
+
+<style>
+    .member-item {
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 10px 15px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: all 0.2s;
+    }
+
+    .member-item:hover {
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        border-color: #007bff;
+    }
+
+    .member-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .member-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .member-name {
+        font-weight: 600;
+        margin: 0;
+        color: #333;
+    }
+
+    .member-dept {
+        font-size: 0.8rem;
+        color: #6c757d;
+        margin: 0;
+    }
+
+    .permission-badge {
+        font-size: 0.75rem;
+        padding: 4px 10px;
+        border-radius: 12px;
+        cursor: pointer;
+        user-select: none;
+        transition: all 0.2s;
+    }
+
+    .badge-view { background: #e9ecef; color: #495057; border: 1px solid #ced4da; }
+    .badge-edit { background: #e7f3ff; color: #007bff; border: 1px solid #b8daff; }
+
+    .btn-remove {
+        color: #dc3545;
+        background: none;
+        border: none;
+        padding: 5px;
+        cursor: pointer;
+        opacity: 0.6;
+        transition: opacity 0.2s;
+    }
+
+    .btn-remove:hover { opacity: 1; }
+</style>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card card-primary card-outline shadow-sm">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fa fa-edit mr-2"></i>Thông tin dự án</h3>
+            </div>
+            @using (Html.BeginForm("EditProjectKD", "Project", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(model => model.ID)
+                @Html.HiddenFor(model => model.CreateBy)
+                @Html.HiddenFor(model => model.CreateDate)
+                @Html.HiddenFor(model => model.TypeP)
+                @Html.HiddenFor(model => model.Published)
+
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label>Tên Dự Án</label>
+                            @Html.TextBoxFor(model => model.Name, hasWrite ? (object)new { @class = "form-control", required = "required" } : (object)new { @class = "form-control", required = "required", disabled = "disabled" })
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label>Khách Hàng</label>
+                            @Html.DropDownListFor(model => model.Customer, new SelectList(ViewBag.listCus, "Name", "Name"), "--Chọn khách hàng--", hasWrite ? (object)new { @class = "form-control select2" } : (object)new { @class = "form-control select2", disabled = "disabled" })
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label>Trạng Thái</label>
+                            @Html.DropDownListFor(model => model.Status, status, hasWrite ? (object)new { @class = "form-control select2" } : (object)new { @class = "form-control select2", disabled = "disabled" })
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label>Số Khuôn</label>
+                            @Html.TextBoxFor(model => model.TotalMold, hasWrite ? (object)new { @class = "form-control", type = "number" } : (object)new { @class = "form-control", type = "number", disabled = "disabled" })
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label>Số Part</label>
+                            @Html.TextBoxFor(model => model.TotalPart, hasWrite ? (object)new { @class = "form-control", type = "number" } : (object)new { @class = "form-control", type = "number", disabled = "disabled" })
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label>Ngày bắt đầu</label>
+                            @Html.TextBoxFor(model => model.StartDate, "{0:yyyy-MM-dd}", hasWrite ? (object)new { @class = "form-control", type = "date" } : (object)new { @class = "form-control", type = "date", disabled = "disabled" })
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label>Ngày kết thúc</label>
+                            @Html.TextBoxFor(model => model.EndDate, "{0:yyyy-MM-dd}", hasWrite ? (object)new { @class = "form-control", type = "date" } : (object)new { @class = "form-control", type = "date", disabled = "disabled" })
+                        </div>
+                        <div class="col-md-12">
+                            <label>Mô tả dự án</label>
+                            @Html.TextAreaFor(model => model.Description, hasWrite ? (object)new { @class = "form-control", rows = "4" } : (object)new { @class = "form-control", rows = "4", disabled = "disabled" })
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-top-0">
+                    @if (hasWrite)
+                    {
+                        <button type="submit" class="btn btn-primary px-4"><i class="fa fa-save mr-1"></i>Lưu thay đổi</button>
+                    }
+                    <a href="/Project/IndexProKD" class="btn btn-default px-4 ml-2">Quay lại</a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card card-info card-outline shadow-sm">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fa fa-users mr-2"></i>Thành viên dự án</h3>
+            </div>
+            <div class="card-body">
+                @if (isCreator)
+                {
+                    <div class="form-group mb-4">
+                        <label>Thêm thành viên</label>
+                        <select id="selectNewMember" class="form-control select2" multiple="multiple" data-placeholder="--Chọn nhân viên--">
+                            @foreach (var user in listUser)
+                            {
+                                <option value="@user.UserName">@user.FullName (@user.UserName)</option>
+                            }
+                        </select>
+                        <button id="btnAddMember" class="btn btn-info btn-block mt-2" type="button">
+                            <i class="fa fa-plus mr-1"></i>Thêm vào dự án
+                        </button>
+                    </div>
+                }
+
+                <div id="memberList" style="max-height: 500px; overflow-y: auto;">
+                    @if (listMember != null && listMember.Any())
+                    {
+                        foreach (var mem in listMember)
+                        {
+                            <div class="member-item" id="mem_@mem.Username">
+                                <div class="member-info">
+                                    <img src="https://ui-avatars.com/api/?name=@mem.PerName&background=random" class="member-avatar" />
+                                    <div>
+                                        <p class="member-name">@mem.PerName</p>
+                                        <p class="member-dept">@mem.PerGroup</p>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center gap-3">
+                                    @if (isCreator)
+                                    {
+                                        <span class="permission-badge @(mem.Write ? "badge-edit" : "badge-view") toggle-write" 
+                                              data-user="@mem.Username" data-write="@mem.Write.ToString().ToLower()" title="Nhấn để đổi quyền">
+                                            @(mem.Write ? "Sửa" : "Xem")
+                                        </span>
+                                        <button class="btn-remove remove-member" data-user="@mem.Username" title="Xóa khỏi dự án">
+                                            <i class="fa fa-times-circle"></i>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="permission-badge @(mem.Write ? "badge-edit" : "badge-view")" style="cursor: default;">
+                                            @(mem.Write ? "Sửa" : "Xem")
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted p-4" id="noMemberText">
+                            <i class="fa fa-user-o fa-2x mb-2 d-block"></i>
+                            <p>Chưa có thành viên nào.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section jsFooter {
+    <script>
+        $(document).ready(function() {
+            $('.select2').select2();
+
+            // Thêm thành viên
+            $('#btnAddMember').on('click', function() {
+                var usernames = $('#selectNewMember').val();
+                var projectId = '@Model.ID';
+
+                if (!usernames || usernames.length === 0) {
+                    alert('Vui lòng chọn ít nhất một nhân viên!');
+                    return;
+                }
+
+                $.ajax({
+                    url: '/Project/AddMems',
+                    type: 'POST',
+                    traditional: true, // Quan trọng khi gửi mảng
+                    data: { usernames: usernames, projectID: projectId },
+                    success: function(res) {
+                        if (res.Jsonketqua) {
+                            location.reload();
+                        } else {
+                            alert(res.Jsonthongbao);
+                        }
+                    }
+                });
+            });
+
+            // Xóa thành viên
+            $(document).on('click', '.remove-member', function() {
+                var username = $(this).data('user');
+                var projectId = '@Model.ID';
+
+                if (confirm('Bạn có chắc muốn xóa thành viên này khỏi dự án?')) {
+                    $.ajax({
+                        url: '/Project/RemoveMem',
+                        type: 'POST',
+                        data: { username: username, projectID: projectId },
+                        success: function(res) {
+                            if (res.Jsonketqua) {
+                                $('#mem_' + username.replace(/\./g, '\\.')).fadeOut();
+                            } else {
+                                alert(res.Jsonthongbao);
+                            }
+                        }
+                    });
+                }
+            });
+
+            // Thay đổi quyền (Chỉ xem / Có thể sửa)
+            $(document).on('click', '.toggle-write', function() {
+                var $this = $(this);
+                var username = $this.data('user');
+                var currentWrite = $this.data('write') === 'true';
+                var newWrite = !currentWrite;
+                var projectId = '@Model.ID';
+
+                $.ajax({
+                    url: '/Project/UpdateMemWrite',
+                    type: 'POST',
+                    data: { username: username, projectID: projectId, write: newWrite.toString() },
+                    success: function(res) {
+                        if (res.Jsonketqua) {
+                            $this.data('write', newWrite.toString());
+                            $this.text(newWrite ? "Sửa" : "Xem");
+                            $this.toggleClass('badge-edit', newWrite);
+                            $this.toggleClass('badge-view', !newWrite);
+                        } else {
+                            alert(res.Jsonthongbao);
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+}

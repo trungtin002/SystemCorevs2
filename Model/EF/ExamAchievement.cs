@@ -1,4 +1,4 @@
-﻿namespace Model.EF
+namespace Model.EF
 {
     using System;
     using System.Collections.Generic;
@@ -12,7 +12,7 @@
         public long ID { get; set; }
         public long IDExam { get; set; }
         public string CreateBy { get; set; }
-        public DateTime CreateDate { get; set; }
+        public DateTime? CreateDate { get; set; }
         public int Score { get; set; }
         public bool isPass { get; set; }
         public int Times { get; set; }

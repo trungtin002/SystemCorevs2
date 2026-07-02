@@ -1,4 +1,4 @@
-﻿using Model.EF;
+using Model.EF;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,21 +16,20 @@ namespace Model.Dao
         }
         public int CountDoc(string itemid)
         {
-            var docId = new DocumentCoreOfficialItemDao().ViewDetail(itemid);
-            var docGroup = new ItemSimilarDao().GetGroup(itemid);
-
-            var ids1 = docGroup != null
-                ? docGroup.DocGroupID.Split(',').Select(x => x.Trim())
+            // 1. Thư mục gán trực tiếp
+            var docItem = ViewDetail(itemid);
+            var directIds = docItem != null
+                ? docItem.DocId.Split(',').Select(x => x.Trim())
                 : Enumerable.Empty<string>();
 
-            var ids2 = docId != null
-                ? docId.DocId.Split(',').Select(x => x.Trim())
-                : Enumerable.Empty<string>();
+            // 2. Thư mục thừa hưởng từ tất cả mã cha
+            var parentLinks = new ItemSimilarDao().GetGroups(itemid);
+            var inheritedIds = parentLinks
+                .SelectMany(x => x.DocGroupID.Split(','))
+                .Select(x => x.Trim());
 
-            var docIds = ids1.Concat(ids2).Distinct().ToList();
-            var model = db.DocumentCoreGroups.Where(a => docIds.Contains(a.ID.ToString())).Count();
-            
-            return model;
+            var allDocIds = directIds.Concat(inheritedIds).Distinct().ToList();
+            return db.DocumentCoreGroups.Count(a => allDocIds.Contains(a.ID.ToString()));
         }
         public int CountDoc1(string itemID)
         {

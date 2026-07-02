@@ -1,4 +1,4 @@
-﻿@model Model.EF.ItemSimilar
+@model Model.EF.ItemSimilar
 @{
     ViewBag.Title = "Edit";
     Layout = "~/Views/Shared/_Theme3.cshtml";
@@ -49,7 +49,7 @@
 
     <script>
         $(function () {
-            $('.select2').select2();
+            $('.select2:not(#ItemID2)').select2();
             initMethodSelect();
         })
         function initMethodSelect() {
@@ -59,12 +59,45 @@
                 tags: true,
                 tokenSeparators: [','],
                 width: 'resolve',
-                closeOnSelect: false
+                closeOnSelect: false,
+                ajax: {
+                    url: '/ItemSimilar/SearchItems',
+                    dataType: 'json',
+                    delay: 300,
+                    data: function (params) {
+                        return {
+                            searchTerm: params.term,
+                            page: params.page || 1
+                        };
+                    },
+                    processResults: function (data, params) {
+                        params.page = params.page || 1;
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.pagination.more
+                            }
+                        };
+                    },
+                    cache: true
+                },
+                minimumInputLength: 1,
+                language: {
+                    inputTooShort: function () {
+                        return "Vui lòng nhập ít nhất 1 ký tự để tìm kiếm sản phẩm...";
+                    },
+                    searching: function () {
+                        return "Đang tìm kiếm...";
+                    },
+                    noResults: function () {
+                        return "Không tìm thấy sản phẩm nào";
+                    }
+                }
             });
 
             method.on('change', function () {
                 let selected = method.select2('data');
-                let text = selected.map(item => item.id).join(', ');
+                let text = selected.map(item => item.id.trim()).join(',');
                 $('#ItemID2String').val(text);
 
             });

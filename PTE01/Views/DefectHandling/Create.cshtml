@@ -44,21 +44,16 @@
                             <label>Phân xưởng</label>
                             <select class="form-control" name="Factory">
                                 <option value="">--- Chọn Phân Xưởng ---</option>
-                                <option value="Phân Xưởng 1">Phân Xưởng 1</option>
-                                <option value="Phân Xưởng LH">Phân Xưởng LH</option>
+                                <option value="Xưởng 1">Xưởng 1</option>
+                                <option value="Xưởng 2">Xưởng 2</option>
+                                <option value="Xưởng 3">Xưởng 3</option>
+                                <option value="Xưởng LH">Xưởng LH</option>
                             </select>
                         </div>
                         <div class="col-md-2">
                             <label>Thiết bị</label>
-                            <select class="form-control select2" name="DeviceID" id="DeviceID">
-                                <option value="">--- Chọn Thiết Bị ---</option>
-                                @foreach (var item in ViewBag.device)
-                                {
-                                    <option value="@item.ID">@item.Name</option>
-                                }
-
-                            </select>
-                            <input name="DeviceName" id="DeviceName" type="hidden" value="" />
+                            <input type="text" class="form-control" name="DeviceName"  />
+                            
 
                         </div>
                         <div class="col-md-4">

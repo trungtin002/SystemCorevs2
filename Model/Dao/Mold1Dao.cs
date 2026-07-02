@@ -1,4 +1,4 @@
-﻿using Model.Code;
+using Model.Code;
 using Model.EF;
 using PagedList;
 using System;
@@ -193,69 +193,75 @@ namespace Model.Dao
         public bool UpdateShotM(string id)
         {
             var mold = GetMold(id);
-            mold.ShotWCur = mold.ShotWCur + SumMaintenance(id, null);
-            mold.ShotMCur = mold.ShotMCur + SumMaintenance(id, null);
+            if (mold == null) return false;
+            mold.ShotWCur = SumWaranty(id, mold.Code, null);
+            mold.ShotMCur = SumMaintenance(id, null);
             db.SaveChanges();
             return true;
         }
-        public bool ResetShot(string id)
+        // Reset số shot của khuôn sau khi hoàn thành bảo trì
+        public bool ResetShot(string id, int? shotOld = null)
         {
             var mold = GetMold(id);
-            mold.ShotOld = mold.ShotWCur;
-            mold.ShotMCur = 0;
-            db.SaveChanges();
-            return true;
+            if (mold != null)
+            {
+                // Cập nhật số shot old theo tham số truyền vào hoặc dùng ShotWCur hiện tại
+                mold.ShotOld = shotOld ?? mold.ShotWCur;
+                mold.ShotMCur = 0;
+                db.SaveChanges();
+                return true;
+            }
+            return false;
         }
         public bool LoadQtyShot()
         {
-          
             var his = new MoldHisShotDao();
-            var lastHis = his.GetHisLast();
-            if (lastHis == null)
-            {
-                var minProductionDate = GetAll()
-                    .Where(x => x.ProductionDate.HasValue)
-                    .Min(x => x.ProductionDate.Value);
+            var lastGlobal = his.GetHisLast();
 
-                var defaultDate = new DateTime(2026, 1, 2);
-
-                var finalDate = minProductionDate > defaultDate
-                    ? minProductionDate
-                    : defaultDate;
-
-                lastHis = new MoldHisShot
-                {
-                    ID = 0,
-                    ItemID = string.Empty,
-                    MoldID = string.Empty,
-                    Quantity = 0,
-                    DateFrom = finalDate,
-                    DateTo = finalDate
-                };
-
-                new MoldHisShotDao().Insert1(lastHis);
-            }
-            if (lastHis != null && lastHis.DateTo.Date == DateTime.Now.Date)
+            if (lastGlobal != null && lastGlobal.DateTo.Date == DateTime.Today)
             {
                 return false;
             }
-            DateTime? fromDate = lastHis.DateTo;
-            DateTime toDate = DateTime.Now;
-            var status = new CallExec().CallStoredMold(GetAllItem(), fromDate.Value.ToString("yyyyMMdd"), toDate.ToString("yyyyMMdd"));
-            foreach (var item in GetAll())
+
+            var molds = GetAll();
+            var toDate = DateTime.Now;
+            var defaultDate = new DateTime(2026, 1, 2);
+
+            var groupingByDate = new Dictionary<DateTime, List<MoldIndex>>();
+
+            foreach (var item in molds)
             {
-                if (!his.CheckMold(item.ID))
+                var lastMoldHis = his.GetLastByMold(item.ID);
+                DateTime fromDate = lastMoldHis?.DateTo ?? item.ProductionDate ?? defaultDate;
+
+                if (fromDate.Date >= DateTime.Today) continue;
+
+                if (!groupingByDate.ContainsKey(fromDate))
                 {
-                    fromDate = item.ProductionDate.Value;
-                    status = new CallExec().CallStoredMold(item.ItemMolds, fromDate.Value.ToString("yyyyMMdd"), toDate.ToString("yyyyMMdd"));
+                    groupingByDate[fromDate] = new List<MoldIndex>();
                 }
-                var st = status.FirstOrDefault(s => s.item == item.ItemMolds);
-                if (st != null)
+                groupingByDate[fromDate].Add(item);
+            }
+
+            foreach (var entry in groupingByDate)
+            {
+                var currentFromDate = entry.Key;
+                var currentMolds = entry.Value;
+                var itemIdsString = string.Join(",", currentMolds.Select(x => x.ItemMolds).Distinct());
+
+                var status = new APIERP().CallStoredMold(itemIdsString, currentFromDate.ToString("yyyyMMdd"), toDate.ToString("yyyyMMdd"));
+
+                foreach (var item in currentMolds)
                 {
-                    his.Insert(item.ID, st.QtyCompleted, item.Cavity, item.ItemMolds, fromDate.Value, toDate);
-                    UpdateShotM(item.ID);
+                    var st = status.FirstOrDefault(s => s.item == item.ItemMolds);
+                    if (st != null)
+                    {
+                        his.Insert(item.ID, st.QtyCompleted, item.Cavity, item.ItemMolds, currentFromDate, toDate);
+                        UpdateShotM(item.ID);
+                    }
                 }
             }
+
             return true;
         }
         public Mold1 GetMold(string moldID)

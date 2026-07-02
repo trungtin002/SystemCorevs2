@@ -1,40 +1,90 @@
 ﻿@model List<Model.EF.ProjectTask>
 @{
     ViewBag.Title = "IndexKD";
-    Layout = "~/Views/Shared/_Theme3.cshtml";
+    if (ViewContext.IsChildAction)
+    {
+        Layout = null;
+    }
+    else
+    {
+        Layout = "~/Views/Shared/_Theme3.cshtml";
+    }
     int STT = 1;
     List<Model.View.Dropdownlist2> emp = ViewBag.Emp;
     List<Model.View.TaskView4> listTask = ViewBag.listTask;
     List<Model.EF.Project> listKey = ViewBag.listKey;
+
+    
+    var userName = ViewBag.user;
+    var projectModel = new Model.Dao.ProjectDao().ViewDetail((long)ViewBag.id);
+    bool hasCrud = false;
+    if (projectModel != null && projectModel.CreateBy == userName) {
+        hasCrud = true;
+    } else {
+        hasCrud = new Model.Dao.ProjectMemberDao().CheckStatus((long)ViewBag.id, userName);
+    }
 }
-<link href="~/CSS/Project.css?v=@DateTime.Now.Ticks" rel="stylesheet" />
 
-<script src="~/Scripts/Project.js?v=@DateTime.Now.Ticks""></script>
+<link href="~/CSS/IndexKD.css?v=@DateTime.Now.Ticks" rel="stylesheet" />
 
-@section jsFooter
-    {
+<script src="~/Scripts/Project.js?v=@DateTime.Now.Ticks"></script>
+
+
     <script>
 
-        $(document).ready(function () {
+        window.addEventListener('load', function () {
             $('.select2').select2();
-            $(".date").datepicker();
-        });
-        $(document).on("change", ".date", function () {
-            let el = $(this);
-            console.log("datesrg selected:" + el);
-            updateField(el);
+            $(".date").datepicker({
+                onSelect: function() {
+                    $(this).trigger('change');
+                }
+            });
+            $(".filter-date").datepicker({
+                onSelect: function() {
+                    $(this).trigger('change');
+                    filterTasks();
+                }
+            });
+            restoreTaskOrder();
 
+            $(document).on("focus", ".no-border-input, .date, select.select2", function () {
+                let el = $(this);
+                el.data("old", el.val());
+            });
 
+            $(document).on("change", ".date", function () {
+                let el = $(this);
+                if (!isChanged(el)) return;
+
+                updateField(el);
+            });
+
+            $(document).on("focusout", ".no-border-input", function () {
+                let el = $(this);
+                if (!isChanged(el)) return;
+
+                updateField(el);
+            });
+
+            $(document).on("change", "select.select2", function () {
+                let el = $(this);
+                if (!isChanged(el)) return;
+
+                updateField(el);
+            });
         });
-        let timeout = null;
-        $(document).on("focusout", ".no-border-input", function () {
-            let el = $(this);
-            updateField(el);
-        });
-        $(document).on("change", "select.select2", function () {
-            let el = $(this);
-            updateField(el);
-        });
+
+        // dùng chung check
+        function isChanged(el) {
+            let oldVal = el.data("old");
+            let newVal = el.val();
+
+            // normalize (tránh null/space)
+            oldVal = (oldVal ?? "").toString().trim();
+            newVal = (newVal ?? "").toString().trim();
+
+            return oldVal !== newVal;
+        }
 
         function calculateDuration() {
             const rows = document.querySelectorAll('#taskTable tr:not(.key-header):not(.add-child-row):not(.add-parent-row)');
@@ -42,7 +92,7 @@
             rows.forEach(row => {
                 const startDateInput = row.querySelector('.start-date');
                 const endDateInput = row.querySelector('.end-date');
-                const durationCell = row.querySelector('.duration');
+                const durationCell = row.querySelector('.duration-display');
 
                 if (startDateInput && endDateInput && durationCell) {
                     const startStr = startDateInput.value;
@@ -72,11 +122,12 @@
         }
 
         document.addEventListener('DOMContentLoaded', calculateDuration);
-        document.addEventListener('change', function (e) {
-            if (e.target.classList.contains('start-date') || e.target.classList.contains('end-date')) {
+        window.addEventListener('load', function () {
+            $(document).on('change', '.start-date, .end-date', function () {
                 calculateDuration();
-            }
+            });
         });
+        let saveTimeout;
 
     </script>
     <script>
@@ -91,7 +142,17 @@
         }
         function checkjquery() {
             $('.select2').select2();
-            $(".date").datepicker();
+            $(".date").datepicker({
+                onSelect: function() {
+                    $(this).trigger('change');
+                }
+            });
+            $(".filter-date").datepicker({
+                onSelect: function() {
+                    $(this).trigger('change');
+                    filterTasks();
+                }
+            });
         }
         function updateField(el) {
             let id = el.data("id");
@@ -107,7 +168,9 @@
                     value: el.val(),
                 },
                 success: function () {
-
+                    showSuccess();
+                    let msg = document.getElementById("successMessage");
+                    console.log(msg);
                 },
                 error: function () {
 
@@ -130,27 +193,26 @@
                         if (!row) return;
 
                         // 👉 nếu là CHILD → xóa luôn
-                        if (row.classList.contains("child-row")) {
+                        if (row.classList.contains("child-row")  ) {
                             row.remove();
+                            updateSTT();
+                            saveTaskOrder();
                             return;
                         }
 
                         // 👉 nếu là PARENT → xóa cả block
                         let next = row.nextElementSibling;
 
-                        while (next && !next.classList.contains("add-child-row")) {
+                        while (next && next.classList.contains("child-row")) {
                             let temp = next;
                             next = next.nextElementSibling;
                             temp.remove();
                         }
 
-                        // xóa dòng "add child"
-                        if (next && next.classList.contains("add-child-row")) {
-                            next.remove();
-                        }
-
                         // xóa parent
                         row.remove();
+                        updateSTT();
+                        saveTaskOrder();
                     } else {
                         alert("Xóa thất bại!");
                     }
@@ -160,21 +222,7 @@
                 }
             });
         }
-        function toggleSidebar() {
-            var sidebar = document.getElementById("sidebar1");
-            sidebar.classList.toggle("active");
-            var main = document.getElementById("mainContent");
 
-            if (sidebar.style.display === "none") {
-                sidebar.style.display = "block";
-                main.classList.remove("col-md-12");
-                main.classList.add("col-md-8");
-            } else {
-                sidebar.style.display = "none";
-                main.classList.remove("col-md-8");
-                main.classList.add("col-md-12");
-            }
-        }
         let parentCount = 1;
         function renderEmpOptions(selectedId) {
              let html = '';
@@ -190,80 +238,264 @@
              }
 
              return html;
-         }
-        function addParent(keyId, keyIndex) {
+        }
+
+        function saveMilestone() {
+            let data = {
+                TaskName: $("#ms_name").val(),
+                StartDate: $("#ms_start").val(),
+                EndDate: $("#ms_end").val(),
+                IDPar: $("#ms_keyId").val()
+            };
+
+            if (!data.TaskName) {
+                alert("Nhập tên milestone");
+                return;
+            }
+
+            if (!data.StartDate || !data.EndDate) {
+                alert("Chọn đủ ngày");
+                return;
+            }
+
+            if (new Date(data.StartDate) > new Date(data.EndDate)) {
+                alert("Start Date không được lớn hơn End Date");
+                return;
+            }
+
+            $.post('/Project/CreateMilestone', data, function (res) {
+
+                localStorage.setItem("scrollToBottom", "true");
+
+                location.reload();
+            });
+        }
+        function addParent(keyId, keyIndex, key) {
             event.preventDefault();
             let projectId = '@ViewBag.id';
+
             let table = document.getElementById("taskTable");
             let addParentBtnRow = event.target.closest("tr");
             let parentIndex = 1;
             let currentRow = addParentBtnRow.previousElementSibling;
+
             while (currentRow && !currentRow.classList.contains("key-header")) {
+                if (keyIndex === 'A' && currentRow.getAttribute("data-non-phase") !== "true") {
+                    break;
+                }
                 if (currentRow.hasAttribute("data-id") && !currentRow.classList.contains("child-row")) {
                     parentIndex++;
                 }
                 currentRow = currentRow.previousElementSibling;
             }
-
+            console.log(projectId);
             $.ajax({
                 url: '/Project/CreateParent',
                 type: 'POST',
-                data: { id: projectId, keyId: keyId },
+                data: { id: projectId, keyId: keyId, key:key },
                 success: function (res) {
                     if (res.success) {
                         let task = res.data;
-                        let stt = keyIndex + "." + parentIndex;
+                        let stt = keyIndex === 'A' ? (keyIndex + parentIndex) : (keyIndex + "." + parentIndex);
+                        var isKDK = task.linkType == "KDK";
 
                         let htmlParent = `
-                        <tr data-id="${task.id}">
-                            <td style="padding-left: 15px; font-weight: 500;">${stt}</td>
+                        <tr class="task-row level-1 parent-row ${isKDK ? "kdk-row" : ""} ${keyIndex === 'A' ? "non-phase-task-row" : ""}"
+                            data-id="${task.id}"
+                            data-status="open"
+                            data-assignee="${task.assigned || ""}"
+                            data-phase="${keyIndex === 'A' ? 'non-phase' : keyIndex}"
+                            ${keyIndex === 'A' ? 'data-non-phase="true"' : ''}>
+
                             <td>
-                                <input type="text" value="${task.taskName || ''}"
-                                       class="form-control no-border-input"
-                                       data-id="${task.id}" data-field="TaskName" placeholder="Tên nhiệm vụ chính..." />
+                                <span class="task-num">${stt}</span>
                             </td>
+
                             <td>
-                                <select class="form-control no-border-input select2" data-id="${task.id}" data-field="Assigned">
+                                <input type="text"
+                                       class="editable-field no-border-input task-name-main"
+                                       value="${task.taskName || ""}"
+                                       data-id="${task.id}"
+                                       data-field="TaskName"
+                                      />
+                            </td>
+
+                            <td>
+                                <select class="form-control no-border-input select2 editable-select"
+                                        data-id="${task.id}"
+                                        data-field="Owner">
                                     ${renderEmpOptions(task.assigned)}
                                 </select>
                             </td>
-                            <td>
-                                <input type="text" name="StartDate" class="date form-control start-date no-border-input"
-                                       data-id="${task.id}" data-field="StartDate" autocomplete="off" style="text-align: center;" />
-                            </td>
-                            <td>
-                                <input type="text" name="Deadline" class="date form-control end-date no-border-input"
-                                       data-id="${task.id}" data-field="Deadline" autocomplete="off" style="text-align: center;" />
-                            </td>
-                            <td></td>
-                            <td>Open</td>
-                            <td>
-                                <span onclick="CreaterCancel(${task.id})" style="cursor:pointer"><img src="/Assets/theme3/dist/img/icon-remove.png" style="height:25px;"></span>
-                            </td>
-                            <td style="text-align:center">
-                                <span onclick="openSidebar(${task.id})" class="fa fa-cogs" style="font-size: 20px; cursor:pointer;"></span>
-                            </td>
-                        </tr>
-                        <tr class="add-child-row" style="text-align: justify">
-                            <td colspan="9" style="font-size:13px">
-                                <span style="margin-left: 3%;">
-                                    <a href="#" onclick="addChild(this,${keyId})">+ Thêm việc chi tiết</a>
-                                </span>
-                            </td>
-                        </tr>`;
 
+                            <td>
+                                <input type="text"
+                                       name="StartDate"
+                                       class="date form-control no-border-input start-date editable-date"
+                                       data-id="${task.id}"
+                                       data-field="StartDate"
+                                       autocomplete="off"
+                                       style="text-align: center;" />
+                            </td>
+
+                            <td>
+                                <input type="text"
+                                       name="Deadline"
+                                       class="date form-control no-border-input end-date editable-date"
+                                       data-id="${task.id}"
+                                       data-field="Deadline"
+                                       autocomplete="off"
+                                       style="text-align: center;" />
+                            </td>
+
+                            <td>
+                                <span class="duration-display"></span>
+                            </td>
+
+                            <td>
+                                <div class="status-cell">
+                                    
+                                </div>
+                            </td>
+
+                            <td style="text-align: center;">
+                                @if (hasCrud) {
+                                <text>
+                                <span onclick="moveRowUp(this)" class="fa fa-arrow-up move-btn" title="Di chuyển lên"></span>
+                                <span onclick="moveRowDown(this)" class="fa fa-arrow-down move-btn" title="Di chuyển xuống"></span>
+                                <span onclick="CreaterCancel(${task.id})">
+                                    <img src="/Assets/theme3/dist/img/icon-remove.png" style="height:25px; cursor:pointer;">
+                                </span>
+                                </text>
+                                }
+                                <span onclick="openSidebar(${task.id}, '${(task.taskName || "").replace(/'/g, "\\'")}')"
+                                      class="fa fa-cogs"
+                                      style="font-size: 20px; cursor:pointer;">
+                                </span>
+                             </td>
+                        </tr>`;
                         addParentBtnRow.insertAdjacentHTML("beforebegin", htmlParent);
 
                         // Re-init plugins cho dòng mới
                         checkjquery();
+                        updateSTT();
+                        saveTaskOrder();
                         // Focus vào input mới
                         table.querySelector(`tr[data-id='${task.id}'] input`).focus();
                     }
                 }
             });
 }
+        function addChildDirect(parentId, idKey, key) {
+            let idPro = '@ViewBag.id';
+            
+            // Tìm dòng Parent
+            let parentRow = document.querySelector(`tr.parent-row[data-id="${parentId}"]`);
+            if (!parentRow) return;
 
-        function addChild(el, idKey) {
+            // Tìm STT của cha
+            let parentSTT = parentRow.cells[0].innerText.trim();
+
+            // Đếm số lượng con hiện có để tính index
+            let childCount = 0;
+            let checkRow = parentRow.nextElementSibling;
+            while (checkRow && checkRow.classList.contains("child-row")) {
+                childCount++;
+                checkRow = checkRow.nextElementSibling;
+            }
+            let currentChildSTT = parentSTT + "." + (childCount + 1);
+
+            $.ajax({
+                url: '/Project/CreateChild',
+                type: 'POST',
+                data: { parentId: parentId, idKey: idKey, idPro: idPro, key: key },
+                success: function (res) {
+                    if (res.success) {
+                        let task = res.data;
+                        var isKDKC = task.linkType == "KDK";
+
+                        let html = `
+<tr class="task-row level-2 child-row ${isKDKC ? "kdk-row" : ""} ${parentRow.getAttribute('data-non-phase') === 'true' ? 'non-phase-task-row' : ''}"
+    data-id="${task.id}"
+    data-assignee="${task.assigned || ""}"
+    data-status="open"
+    data-phase="${parentRow.getAttribute('data-phase')}"
+    data-non-phase="${parentRow.getAttribute('data-non-phase') || 'false'}">
+
+    <td style="padding-left:33px">
+        <span class="task-num-child">${currentChildSTT}</span>
+    </td>
+
+    <td>
+        <input type="text" value="${task.taskName || ""}"
+               class="form-control no-border-input editable-field "
+               data-id="${task.id}" data-field="TaskName" />
+    </td>
+
+    <td>
+        <select class="form-control no-border-input select2 editable-select"
+                data-id="${task.id}" data-field="Owner">
+            ${renderEmpOptions(task.assigned)}
+        </select>
+    </td>
+
+    <td>
+        <input type="text" name="StartDate"
+               class="date form-control no-border-input start-date editable-date"
+               data-id="${task.id}" data-field="StartDate"
+               autocomplete="off" style="text-align: center;" />
+    </td>
+
+    <td>
+        <input type="text" name="Deadline"
+               class="date form-control no-border-input end-date editable-date"
+               data-id="${task.id}" data-field="Deadline"
+               autocomplete="off" style="text-align: center;" />
+    </td>
+
+    <td>
+        <span class="duration-display"></span>
+    </td>
+
+    <td>
+        <div class="status-cell">
+            
+        </div>
+    </td>
+
+    <td style="text-align: center;">
+        @if (hasCrud) {
+        <text>
+        <span onclick="moveRowUp(this)" class="fa fa-arrow-up move-btn" title="Di chuyển lên"></span>
+        <span onclick="moveRowDown(this)" class="fa fa-arrow-down move-btn" title="Di chuyển xuống"></span>
+        <span onclick="CreaterCancel(${task.id})">
+            <img src="/Assets/theme3/dist/img/icon-remove.png" style="height:25px; cursor:pointer;">
+        </span>
+        </text>
+        }
+        <span onclick="openSidebar(${task.id})"
+              class="fa fa-cogs"
+              style="font-size: 20px; cursor:pointer;">
+        </span>
+     </td>
+</tr>`;
+
+                        // Chèn sau dòng con cuối cùng của cha này
+                        let lastRow = parentRow;
+                        let next = parentRow.nextElementSibling;
+                        while(next && next.classList.contains("child-row")) {
+                            lastRow = next;
+                            next = next.nextElementSibling;
+                        }
+                        lastRow.insertAdjacentHTML("afterend", html);
+                        checkjquery(); 
+                        updateSTT();
+                        saveTaskOrder();
+                    }
+                }
+            });
+        }
+        function addChild(el, idKey, key) {
             event.preventDefault();
             let idPro = '@ViewBag.id';
             let addRow = el.closest("tr");
@@ -292,44 +524,82 @@
             $.ajax({
                 url: '/Project/CreateChild',
                 type: 'POST',
-                data: { parentId: parentId, idKey: idKey, idPro: idPro },
+                data: { parentId: parentId, idKey: idKey, idPro: idPro, key:key },
                 success: function (res) {
                     if (res.success) {
                         let task = res.data;
+                        var isKDKC = task.linkType == "KDK";
 
                         let html = `
-                <tr class="child-row" data-id="${task.id}">
-                    <td style="padding-left:30px; font-size: 0.9em; color: #666;">${currentChildSTT}</td>
-                    <td>
-                        <input type="text" value="${task.taskName || ''}"
-                               class="form-control no-border-input"
-                               data-id="${task.id}" data-field="TaskName" placeholder="Tên việc chi tiết..." />
-                    </td>
-                    <td>
-                        <select class="form-control no-border-input select2" data-id="${task.id}" data-field="Assigned">
-                            ${renderEmpOptions(task.assigned)}
-                        </select>
-                    </td>
-                    <td>
-                        <input type="text" name="StartDate" class="date form-control no-border-input start-date"
-                               data-id="${task.id}" data-field="StartDate" autocomplete="off" style="text-align: center;" />
-                    </td>
-                    <td>
-                        <input type="text" name="Deadline" class="date form-control no-border-input end-date"
-                               data-id="${task.id}" data-field="Deadline" autocomplete="off" style="text-align: center;" />
-                    </td>
-                    <td></td>
-                    <td>Open</td>
-                    <td style="text-align:center">
-                        <span onclick="CreaterCancel(${task.id})" style="cursor:pointer"><img src="/Assets/theme3/dist/img/icon-remove.png" style="height:25px;"></span>
-                    </td>
-                    <td style="text-align:center">
-                        <span onclick="openSidebar(${task.id})" class="fa fa-cogs" style="font-size: 18px; cursor:pointer;"></span>
-                    </td>
-                </tr>`;
+<tr class="task-row level-2 child-row ${isKDKC ? "kdk-row" : ""} ${parentRow.getAttribute('data-non-phase') === 'true' ? 'non-phase-task-row' : ''}"
+    data-id="${task.id}"
+    data-assignee="${task.assigned || ""}"
+    data-status="open"
+    data-phase="${parentRow.getAttribute('data-phase')}"
+    data-non-phase="${parentRow.getAttribute('data-non-phase') || 'false'}">
+
+    <td>
+        <span class="task-num-child">${currentChildSTT}</span>
+    </td>
+
+    <td>
+        <input type="text" value="${task.taskName || ""}"
+               class="form-control no-border-input editable-field "
+               data-id="${task.id}" data-field="TaskName" />
+    </td>
+
+    <td>
+        <select class="form-control no-border-input select2 editable-select"
+                data-id="${task.id}" data-field="Owner">
+            ${renderEmpOptions(task.assigned)}
+        </select>
+    </td>
+
+    <td>
+        <input type="text" name="StartDate"
+               class="date form-control no-border-input start-date editable-date"
+               data-id="${task.id}" data-field="StartDate"
+               autocomplete="off" style="text-align: center;" />
+    </td>
+
+    <td>
+        <input type="text" name="Deadline"
+               class="date form-control no-border-input end-date editable-date"
+               data-id="${task.id}" data-field="Deadline"
+               autocomplete="off" style="text-align: center;" />
+    </td>
+
+    <td>
+        <span class="duration-display"></span>
+    </td>
+
+    <td>
+        <div class="status-cell">
+            
+        </div>
+    </td>
+
+    <td style="text-align: center;">
+        @if (hasCrud) {
+        <text>
+        <span onclick="moveRowUp(this)" class="fa fa-arrow-up move-btn" title="Di chuyển lên"></span>
+        <span onclick="moveRowDown(this)" class="fa fa-arrow-down move-btn" title="Di chuyển xuống"></span>
+        <span onclick="CreaterCancel(${task.id})">
+            <img src="/Assets/theme3/dist/img/icon-remove.png" style="height:25px; cursor:pointer;">
+        </span>
+        </text>
+        }
+        <span onclick="openSidebar(${task.id})"
+              class="fa fa-cogs"
+              style="font-size: 20px; cursor:pointer;">
+        </span>
+    </td>
+</tr>`;
 
                         addRow.insertAdjacentHTML("beforebegin", html);
                         checkjquery(); // Re-init select2/datepicker
+                        updateSTT();
+                        saveTaskOrder();
                     }
                 }
             });
@@ -342,17 +612,44 @@
             $(".date").datepicker("destroy");
             $(".date").datepicker({ autoclose: true });
         }
+        function updateSidebarDependencyDropdown() {
+            const selectEl = document.querySelector('#sidebarContent select[name="TaskCode"]');
+            if (!selectEl) return;
+            
+            const taskMap = {};
+            document.querySelectorAll('#taskTable tbody tr').forEach(row => {
+                const taskId = row.getAttribute('data-id');
+                if (taskId) {
+                    const sttEl = row.querySelector('.task-num, .task-num-child');
+                    const nameInput = row.querySelector('input[data-field="TaskName"]');
+                    if (sttEl && nameInput) {
+                        taskMap[taskId] = {
+                            stt: sttEl.textContent.trim(),
+                            name: nameInput.value.trim()
+                        };
+                    }
+                }
+            });
+            
+            selectEl.querySelectorAll('option').forEach(option => {
+                const val = option.value;
+                if (val && taskMap[val]) {
+                    option.textContent = `${taskMap[val].stt} - ${taskMap[val].name}`;
+                }
+            });
+            
+            $(selectEl).trigger('change.select2');
+        }
+
         function openSidebar(taskId, title) {
 
-                let main = document.getElementById("mainContent");
-                let sidebar = document.getElementById("sidebar1");
+            let sidebar = document.getElementById("sidebar1");
 
-                // đổi layout 12 -> 8
-                main.classList.remove("col-md-12");
-                main.classList.add("col-md-8");
+            // set title
+            document.getElementById("TitleTask").innerText = title || "Task Detail";
 
-                // hiện sidebar
-                sidebar.style.display = "block";
+            // show sidebar
+            sidebar.classList.add("active");
 
                 // loading
                 document.getElementById("sidebarContent").innerHTML =
@@ -365,6 +662,7 @@
 
                         document.getElementById("sidebarContent").innerHTML = html;
                         document.getElementById("TitleTask").innerText = title;
+                        updateSidebarDependencyDropdown();
                         checkjquery()
                     })
                     .catch(() => {
@@ -374,155 +672,1175 @@
 
         function closeSidebar() {
 
-                let main = document.getElementById("mainContent");
-                let sidebar = document.getElementById("sidebar1");
-
-                // trả lại 8 -> 12
-                main.classList.remove("col-md-8");
-                main.classList.add("col-md-12");
-
-                // ẩn sidebar
-                sidebar.style.display = "none";
+            let sidebar = document.getElementById("sidebar1");
+            sidebar.classList.remove("active");
         }
+        function updateTaskDependencyUI(taskId, depId) {
+            const row = document.querySelector(`#taskTable tr[data-id="${taskId}"]`);
+            if (!row) return;
+
+            const nameTd = row.cells[1];
+            if (!nameTd) return;
+
+            let depTag = nameTd.querySelector('.dep-tag');
+
+            if (!depId || depId == "0") {
+                if (depTag) {
+                    depTag.remove();
+                }
+            } else {
+                const depRow = document.querySelector(`#taskTable tr[data-id="${depId}"]`);
+                if (depRow) {
+                    const sttEl = depRow.querySelector('.task-num, .task-num-child');
+                    const depStt = sttEl ? sttEl.textContent.trim() : "";
+                    
+                    if (depTag) {
+                        depTag.setAttribute('data-dep-id', depId);
+                        depTag.innerHTML = `🔗 Dep: ${depStt}`;
+                    } else {
+                        const newTag = document.createElement('div');
+                        newTag.className = 'dep-tag';
+                        newTag.setAttribute('data-dep-id', depId);
+                        newTag.innerHTML = `🔗 Dep: ${depStt}`;
+                        nameTd.appendChild(newTag);
+                    }
+                }
+            }
+        }
+
         function dependTask(taskId, el) {
             var selectedId = el.value;
 
             console.log("Task hiện tại:", taskId);
             console.log("Task phụ thuộc:", selectedId);
 
-            if (selectedId) {
-                // gọi ajax nếu cần
-                $.ajax({
-                    url: '/Project/DependTask',
-                    type: 'POST',
-                    data: {
-                        id: taskId,
-                        codeTask: selectedId
-                    },
-                    success: function (res) {
-                        console.log("OK", res);
-                        showSuccess();
-                    }
+            $.ajax({
+                url: '/Project/DependTask',
+                type: 'POST',
+                data: {
+                    id: taskId,
+                    codeTask: selectedId || 0
+                },
+                success: function (res) {
+                    console.log("OK", res);
+                    showSuccess();
+                    updateTaskDependencyUI(taskId, selectedId);
+                }
+            });
+        }
+        function openMilestoneModal(keyId) {
+            $("#ms_keyId").val(keyId);
+            $("#ms_name").val("");
+            $("#ms_date").val("");
+
+            $("#milestoneModal").modal("show");
+        }
+        function saveMilestone() {
+            let data = {
+                TaskName: $("#ms_name").val(),
+                StartDate: $("#ms_start").val(),
+                EndDate: $("#ms_end").val(),
+                IDPar: $("#ms_keyId").val()
+            };
+
+            if (!data.TaskName) {
+                alert("Nhập tên milestone");
+                return;
+            }
+
+            if (!data.StartDate || !data.EndDate) {
+                alert("Chọn đủ ngày");
+                return;
+            }
+
+            if (new Date(data.StartDate) > new Date(data.EndDate)) {
+                alert("Start Date không được lớn hơn End Date");
+                return;
+            }
+
+            $.post('/Project/CreateKeyPro', data, function (res) {
+
+                // set flag để scroll
+                localStorage.setItem("scrollToBottom", "true");
+
+                location.reload();
+            });
+        }
+        if (localStorage.getItem("scrollToBottom") === "true") {
+
+            setTimeout(function () {
+                window.scrollTo({
+                    top: document.body.scrollHeight,
+                    behavior: 'smooth'
                 });
+
+                localStorage.removeItem("scrollToBottom");
+
+            }, 300);
+        }
+
+        function submitCompleteTask() {
+            let form = document.getElementById("formFinishTask");
+            let formData = new FormData();
+
+            // ===== TASK ID =====
+            formData.append("ID", form.querySelector("[name='ID']").value);
+
+            // ===== STATUS CHECKBOXES =====
+            // Sử dụng selector cụ thể để lấy đúng input checkbox, tránh lấy nhầm input hidden của MVC
+            const getChecked = (name) => {
+                const el = form.querySelector(`input[name='${name}'][type='checkbox']`);
+                return el ? el.checked : false;
+            };
+
+            formData.append("Finish", getChecked("Finish"));
+            formData.append("Refuse", getChecked("Refuse"));
+            formData.append("Paused", getChecked("Paused"));
+            formData.append("Canceled", getChecked("Canceled"));
+
+            // ===== NOTE & REVIEW =====
+            formData.append("note", form.querySelector("[name='note']").value);
+            formData.append("Review", form.querySelector("[name='Review']").value);
+            formData.append("Imqualified", form.querySelector("[name='Imqualified']").value);
+
+            // ===== FILE =====
+            let fileInput = document.getElementById("files1");
+            if (fileInput && fileInput.files.length > 0) {
+                formData.append("fileName2", fileInput.files[0]);
+            }
+
+            $.ajax({
+                url: '/Project/CompleteTask',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (res) {
+                    if (res.status) {
+                        // Cập nhật UI linh hoạt dựa trên dữ liệu vừa gửi
+                        updateTaskUI(formData.get("ID"), {
+                            finish: formData.get("Finish") === "true",
+                            paused: formData.get("Paused") === "true",
+                            refuse: formData.get("Refuse") === "true",
+                            canceled: formData.get("Canceled") === "true"
+                        });
+                        
+                        showSuccess();
+                        document.getElementById("sidebar1").classList.remove("active");
+                    } else {
+                        alert("Thao tác thất bại hoặc chưa hoàn thành Task phụ thuộc");
+                    }
+                },
+                error: function () {
+                    alert("Lỗi server khi lưu task");
+                }
+            });
+        }
+
+        function updateTaskUI(id, status) {
+            let row = document.querySelector(`tr[data-id='${id}']`);
+            if (!row) return;
+
+            let statusCell = row.querySelector(".status-cell");
+            if (!statusCell) return;
+
+            let badgeHtml = '';
+            if (status.canceled) {
+                row.setAttribute('data-status', 'canceled');
+                badgeHtml = '<span class="badge badge-cancel">Cancel</span>';
+            } else if (status.refuse) {
+                row.setAttribute('data-status', 'refuse');
+                badgeHtml = '<span class="badge badge-refuse">Refuse</span>';
+            } else if (status.finish) {
+                row.setAttribute('data-status', 'finish');
+                badgeHtml = '<span class="badge badge-done">Done</span>';
+            } else if (status.paused) {
+                row.setAttribute('data-status', 'paused');
+                badgeHtml = '<span class="badge badge-pause">On Hold</span>';
+            } else {
+                const endDateInput = row.querySelector('.end-date');
+                let isLate = false;
+                if (endDateInput && endDateInput.value) {
+                    const deadline = new Date(endDateInput.value);
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    if (deadline < today) {
+                        row.setAttribute('data-status', 'late');
+                        isLate = true;
+                    } else {
+                        row.setAttribute('data-status', ' ');
+                    }
+                } else {
+                    row.setAttribute('data-status', ' ');
+                }
+                
+                if (isLate) {
+                    badgeHtml = '<span class="badge badge-delay">Late</span>';
+                } else {
+                    badgeHtml = '<span class="badge badge-open"> </span>';
+                }
+            }
+
+            statusCell.innerHTML = badgeHtml;
+        }
+        window.addEventListener('load', function () {
+            $(document).on("change", "#files1", function () {
+                var file = this.files[0];
+                if (file) {
+                    $("#a1").val(file.name);
+                }
+            });
+        });
+
+        // Bổ sung nút di chuyển lên xuống và lưu thứ tự sắp xếp
+        function getPhaseBlock(phaseId) {
+            const block = [];
+            const rows = document.querySelectorAll('#taskTable tbody tr');
+            rows.forEach(row => {
+                if (row.getAttribute('data-phase') === phaseId.toString()) {
+                    block.push(row);
+                }
+            });
+            return block;
+        }
+
+        function highlightMovedElements(elements) {
+            const elArray = Array.isArray(elements) ? elements : [elements];
+            elArray.forEach(el => {
+                el.classList.remove('row-moved-highlight');
+                void el.offsetWidth; // Force reflow
+                el.classList.add('row-moved-highlight');
+                setTimeout(() => {
+                    el.classList.remove('row-moved-highlight');
+                }, 2000);
+            });
+        }
+
+        function movePhaseUp(btn) {
+            const headerRow = btn.closest('tr');
+            const phaseId = headerRow.getAttribute('data-phase');
+            if (!phaseId) return;
+
+            const currentBlock = getPhaseBlock(phaseId);
+            if (currentBlock.length === 0) return;
+
+            let prevHeader = currentBlock[0].previousElementSibling;
+            while (prevHeader && !prevHeader.classList.contains('phase-row')) {
+                prevHeader = prevHeader.previousElementSibling;
+            }
+
+            if (prevHeader) {
+                const prevPhaseId = prevHeader.getAttribute('data-phase');
+                const prevBlock = getPhaseBlock(prevPhaseId);
+                if (prevBlock.length > 0) {
+                    prevBlock[0].before(...currentBlock);
+                    updateSTT();
+                    saveTaskOrder();
+                    highlightMovedElements(currentBlock);
+                }
             }
         }
 
-    </script>
+        function movePhaseDown(btn) {
+            const headerRow = btn.closest('tr');
+            const phaseId = headerRow.getAttribute('data-phase');
+            if (!phaseId) return;
 
-}
-<div id="successMessage" class="toast-success">
-    Cập nhật thành công!
-</div>
-<div class="row">
-    <!-- TABLE -->
-    <div id="mainContent" class="col-md-12">
-        <div class="card card-primary card-outline">
-            <div class="card-header">
-                <h3 class="card-title">Detail List</h3>
-            </div>
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-bordered " style="text-align:center">
-                        <thead>
-                            <tr>
+            const currentBlock = getPhaseBlock(phaseId);
+            if (currentBlock.length === 0) return;
 
-                                <th style="width:50px"></th>
-                                <th style="width:50%">
-                                    Task Name
-                                    <span class="filter-btn " data-col="1">⏷</span>
+            let nextHeader = currentBlock[currentBlock.length - 1].nextElementSibling;
+            while (nextHeader && !nextHeader.classList.contains('phase-row')) {
+                nextHeader = nextHeader.nextElementSibling;
+            }
 
-                                    <div class="filter-dropdown" data-col="1" style="display:none"></div>
-                                </th>
-                                <th style="width:15%; position:relative;">
-                                    Assigne
-                                    <span class="filter-btn" data-col="2">⏷</span>
+            if (nextHeader) {
+                const nextPhaseId = nextHeader.getAttribute('data-phase');
+                const nextBlock = getPhaseBlock(nextPhaseId);
+                if (nextBlock.length > 0) {
+                    nextBlock[nextBlock.length - 1].after(...currentBlock);
+                    updateSTT();
+                    saveTaskOrder();
+                    highlightMovedElements(currentBlock);
+                }
+            }
+        }
 
-                                    <div class="filter-dropdown" data-col="2" style="display:none"></div>
-                                </th>
-                                <th style="width: 8%;">
-                                    Start date
-                                </th>
-                                <th style="width: 8%;">
-                                    End date
-                                </th>
-                                <th style="width: 50px;">Duration</th>
-                                <th style="width: 10%;">
-                                    Status
-                                    <span class="filter-btn" data-col="6">⏷</span>
+        function moveRowUp(btn) {
+            const row = btn.closest('tr');
+            if (row.classList.contains('parent-row')) {
+                const block = [row];
+                let next = row.nextElementSibling;
+                while (next && next.classList.contains('child-row')) {
+                    block.push(next);
+                    next = next.nextElementSibling;
+                }
 
-                                    <div class="filter-dropdown" data-col="6" style="display:none"></div>
-                                </th>
-                                <th style="text-align: center; width: 50px;">Del</th>
-                                <th style="text-align: center; width: 50px;">Config</th>
-                            </tr>
-                        </thead>
-                        <tbody id="taskTable">
-                            @{
-                                int keyIndex = 1;
-                                // Tạo map để tìm số thứ tự dựa trên ID task nhanh chóng
-                                var taskIndexMap = new Dictionary<long, string>();
-                                int tempKeyIdx = 1;
-                                foreach (var k in listKey)
-                                {
-                                    var ps = listTask.Where(x => x.IDKey == k.ID && x.IDPar == null).ToList();
-                                    int tempPIdx = 1;
-                                    foreach (var p in ps)
-                                    {
-                                        taskIndexMap[p.ID] = tempKeyIdx + "." + tempPIdx;
-                                        var cs = listTask.Where(x => x.IDPar == p.ID).ToList();
-                                        int tempCIdx = 1;
-                                        foreach (var c in cs)
-                                        {
-                                            taskIndexMap[c.ID] = tempKeyIdx + "." + tempPIdx + "." + tempCIdx;
-                                            tempCIdx++;
-                                        }
-                                        tempPIdx++;
-                                    }
-                                    tempKeyIdx++;
-                                }
+                let prevParent = row.previousElementSibling;
+                while (prevParent && !prevParent.classList.contains('parent-row')) {
+                    if (prevParent.classList.contains('phase-row') || prevParent.classList.contains('add-child-row')) {
+                        if (row.getAttribute('data-non-phase') === 'true') {
+                            return;
+                        }
+                    }
+                    prevParent = prevParent.previousElementSibling;
+                }
+
+                if (prevParent) {
+                    prevParent.before(...block);
+                    updateSTT();
+                    saveTaskOrder();
+                    highlightMovedElements(block);
+                }
+            } else if (row.classList.contains('child-row')) {
+                const prevChild = row.previousElementSibling;
+                if (prevChild && prevChild.classList.contains('child-row')) {
+                    prevChild.before(row);
+                    updateSTT();
+                    saveTaskOrder();
+                    highlightMovedElements(row);
+                }
+            }
+        }
+
+        function moveRowDown(btn) {
+            const row = btn.closest('tr');
+            if (row.classList.contains('parent-row')) {
+                const block = [row];
+                let next = row.nextElementSibling;
+                while (next && next.classList.contains('child-row')) {
+                    block.push(next);
+                    next = next.nextElementSibling;
+                }
+
+                let nextParent = block[block.length - 1].nextElementSibling;
+                while (nextParent && !nextParent.classList.contains('parent-row')) {
+                    if (nextParent.classList.contains('add-child-row') || nextParent.classList.contains('phase-row')) {
+                        return;
+                    }
+                    nextParent = nextParent.nextElementSibling;
+                }
+
+                if (nextParent) {
+                    let nextParentLast = nextParent;
+                    let sibling = nextParent.nextElementSibling;
+                    while (sibling && sibling.classList.contains('child-row')) {
+                        nextParentLast = sibling;
+                        sibling = sibling.nextElementSibling;
+                    }
+                    nextParentLast.after(...block);
+                    updateSTT();
+                    saveTaskOrder();
+                    highlightMovedElements(block);
+                }
+            } else if (row.classList.contains('child-row')) {
+                const nextChild = row.nextElementSibling;
+                if (nextChild && nextChild.classList.contains('child-row')) {
+                    nextChild.after(row);
+                    updateSTT();
+                    saveTaskOrder();
+                    highlightMovedElements(row);
+                }
+            }
+        }
+
+        function updateSTT() {
+            const rows = document.querySelectorAll('#taskTable tbody tr');
+            let phaseCount = 0;
+            let parentCount = 0;
+            let childCount = 0;
+            
+            let nonPhaseCount = 0;
+            let nonPhaseChildCount = 0;
+            
+            const currentTaskSttMap = {};
+            
+            rows.forEach(row => {
+                const taskId = row.getAttribute('data-id');
+                if (row.classList.contains('phase-row')) {
+                    phaseCount++;
+                    parentCount = 0;
+                    
+                    row.setAttribute('data-phase', phaseCount);
+                    
+                    const numDiv = row.querySelector('.phase-num');
+                    if (numDiv) {
+                        numDiv.textContent = phaseCount;
+                    }
+                    
+                    const innerDiv = row.querySelector('.phase-inner');
+                    if (innerDiv) {
+                        innerDiv.setAttribute('onclick', `togglePhase(${phaseCount})`);
+                    }
+                    const chevron = row.querySelector('.phase-chevron');
+                    if (chevron) {
+                        chevron.id = `chevron-${phaseCount}`;
+                    }
+                } else if (row.classList.contains('parent-row')) {
+                    if (row.getAttribute('data-non-phase') === 'true') {
+                        nonPhaseCount++;
+                        nonPhaseChildCount = 0;
+                        
+                        row.setAttribute('data-phase', 'non-phase');
+                        const sttSpan = row.querySelector('.task-num');
+                        const currentStt = "A" + nonPhaseCount;
+                        if (sttSpan) {
+                            sttSpan.textContent = currentStt;
+                        }
+                        if (taskId) {
+                            currentTaskSttMap[taskId] = currentStt;
+                        }
+                    } else {
+                        parentCount++;
+                        childCount = 0;
+                        
+                        row.setAttribute('data-phase', phaseCount);
+                        const sttSpan = row.querySelector('.task-num');
+                        const currentStt = phaseCount + "." + parentCount;
+                        if (sttSpan) {
+                            sttSpan.textContent = currentStt;
+                        }
+                        if (taskId) {
+                            currentTaskSttMap[taskId] = currentStt;
+                        }
+                    }
+                } else if (row.classList.contains('child-row')) {
+                    if (row.getAttribute('data-non-phase') === 'true') {
+                        nonPhaseChildCount++;
+                        row.setAttribute('data-phase', 'non-phase');
+                        const sttSpan = row.querySelector('.task-num-child');
+                        const currentStt = "A" + nonPhaseCount + "." + nonPhaseChildCount;
+                        if (sttSpan) {
+                            sttSpan.textContent = currentStt;
+                        }
+                        if (taskId) {
+                            currentTaskSttMap[taskId] = currentStt;
+                        }
+                    } else {
+                        childCount++;
+                        row.setAttribute('data-phase', phaseCount);
+                        const sttSpan = row.querySelector('.task-num-child');
+                        const currentStt = phaseCount + "." + parentCount + "." + childCount;
+                        if (sttSpan) {
+                            sttSpan.textContent = currentStt;
+                        }
+                        if (taskId) {
+                            currentTaskSttMap[taskId] = currentStt;
+                        }
+                    }
+                } else if (row.classList.contains('add-child-row')) {
+                    row.setAttribute('data-phase', phaseCount);
+                }
+            });
+
+            // Update all dep-tag elements based on current visual STT map
+            const depTags = document.querySelectorAll('#taskTable .dep-tag');
+            depTags.forEach(tag => {
+                const depId = tag.getAttribute('data-dep-id');
+                if (depId && currentTaskSttMap[depId]) {
+                    tag.innerHTML = `🔗 Dep: ${currentTaskSttMap[depId]}`;
+                }
+            });
+
+            updatePhaseFilterOptions();
+        }
+
+        function updatePhaseFilterOptions() {
+            let select = document.getElementById("fPhase");
+            if (!select) return;
+            
+            let currentValue = select.value;
+            
+            let phases = document.querySelectorAll(".phase-row");
+            select.innerHTML = '<option value="">Tất cả</option>';
+
+            phases.forEach(row => {
+                let phaseValue = row.getAttribute('data-phase');
+                let phaseName = row.querySelector(".phase-name")?.innerText.trim();
+
+                let option = document.createElement("option");
+                option.value = phaseValue;
+                option.textContent = phaseValue + ". " + phaseName;
+
+                select.appendChild(option);
+            });
+            
+            // Bổ sung lựa chọn cho các công việc không thuộc giai đoạn
+            let hasNonPhase = document.querySelector('tr.task-row[data-non-phase="true"]') !== null;
+            if (hasNonPhase) {
+                let option = document.createElement("option");
+                option.value = "non-phase";
+                option.textContent = "Không thuộc giai đoạn (A)";
+                select.appendChild(option);
+            }
+            
+            select.value = currentValue;
+        }
+
+        function saveTaskOrder() {
+            const projectId = '@ViewBag.id';
+            const orderList = [];
+            const rows = document.querySelectorAll('#taskTable tbody tr');
+            
+            rows.forEach(row => {
+                if (row.classList.contains('phase-row')) {
+                    orderList.push({ type: 'phase', id: row.getAttribute('data-id') });
+                } else if (row.classList.contains('parent-row')) {
+                    orderList.push({ type: 'parent', id: row.getAttribute('data-id') });
+                } else if (row.classList.contains('child-row')) {
+                    orderList.push({ type: 'child', id: row.getAttribute('data-id') });
+                }
+            });
+            
+            localStorage.setItem('task_order_project_' + projectId, JSON.stringify(orderList));
+        }
+
+        function restoreTaskOrder() {
+            const projectId = '@ViewBag.id';
+            const saved = localStorage.getItem('task_order_project_' + projectId);
+            if (!saved) return;
+            
+            try {
+                const orderList = JSON.parse(saved);
+                const tbody = document.querySelector('#taskTable tbody');
+                if (!tbody) return;
+                
+                const elementsMap = {
+                    phase: {},
+                    parent: {},
+                    child: {}
+                };
+                
+                tbody.querySelectorAll('tr').forEach(row => {
+                    const id = row.getAttribute('data-id');
+                    if (!id) return;
+                    
+                    if (row.classList.contains('phase-row')) {
+                        elementsMap.phase[id] = row;
+                    } else if (row.classList.contains('parent-row')) {
+                        elementsMap.parent[id] = row;
+                    } else if (row.classList.contains('child-row')) {
+                        elementsMap.child[id] = row;
+                    }
+                });
+                
+                const phaseFooters = {};
+                tbody.querySelectorAll('tr.add-child-row[data-phase-id]').forEach(row => {
+                    const phaseId = row.getAttribute('data-phase-id');
+                    if (phaseId) {
+                        phaseFooters[phaseId] = row;
+                    }
+                });
+                
+                let globalFooter = null;
+                tbody.querySelectorAll('tr.add-child-row').forEach(row => {
+                    if (row.textContent.includes('Thêm Phase')) {
+                        globalFooter = row;
+                    }
+                });
+                
+                const fragment = document.createDocumentFragment();
+                const orderedPhaseIds = orderList.filter(x => x.type === 'phase').map(x => x.id);
+                
+                orderedPhaseIds.forEach(phaseId => {
+                    const phaseRow = elementsMap.phase[phaseId];
+                    if (phaseRow) {
+                        fragment.appendChild(phaseRow);
+                        
+                        const phaseIndex = orderList.findIndex(x => x.type === 'phase' && x.id === phaseId);
+                        let nextPhaseIndex = orderList.findIndex((x, idx) => idx > phaseIndex && x.type === 'phase');
+                        if (nextPhaseIndex === -1) nextPhaseIndex = orderList.length;
+                        
+                        for (let i = phaseIndex + 1; i < nextPhaseIndex; i++) {
+                            const item = orderList[i];
+                            const el = elementsMap[item.type][item.id];
+                            if (el && el.getAttribute('data-non-phase') !== 'true') {
+                                fragment.appendChild(el);
                             }
-                            @foreach (var key in listKey)
-                            {
+                        }
+                        
+                        const footerRow = phaseFooters[phaseId];
+                        if (footerRow) {
+                            fragment.appendChild(footerRow);
+                        }
+                    }
+                });
+                
+                // Khôi phục các task không thuộc giai đoạn theo đúng thứ tự đã lưu
+                const nonPhaseItems = orderList.filter(x => x.type !== 'phase' && elementsMap[x.type] && elementsMap[x.type][x.id] && elementsMap[x.type][x.id].getAttribute('data-non-phase') === 'true');
+                nonPhaseItems.forEach(item => {
+                    const el = elementsMap[item.type][item.id];
+                    if (el) {
+                        fragment.appendChild(el);
+                    }
+                });
+                
+                // Trường hợp có task không thuộc giai đoạn chưa có trong orderList (mới tạo chẳng hạn)
+                tbody.querySelectorAll('tr[data-non-phase="true"]').forEach(row => {
+                    if (!fragment.contains(row)) {
+                        fragment.appendChild(row);
+                    }
+                });
+                
+                tbody.querySelectorAll('tr').forEach(row => {
+                    if (!fragment.contains(row) && row !== globalFooter) {
+                        fragment.appendChild(row);
+                    }
+                });
+                
+                if (globalFooter) {
+                    fragment.appendChild(globalFooter);
+                }
+                
+                tbody.appendChild(fragment);
+                updateSTT();
+            } catch (e) {
+                console.error("Failed to restore task order:", e);
+            }
+        }
+    </script>
+    <style>
+        .move-btn {
+            cursor: pointer;
+            font-size: 13px;
+            margin: 0 3px;
+            color: #7f8c8d;
+            transition: all 0.2s ease;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .move-btn:hover {
+            color: #007bff;
+            transform: scale(1.2);
+        }
+        .phase-move-btn {
+            cursor: pointer;
+            font-size: 15px;
+            margin: 0 4px;
+            color: #bdc3c7;
+            transition: all 0.2s ease;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .phase-move-btn:hover {
+            color: #ffc107;
+            transform: scale(1.2);
+        }
+        .phase-inner {
+            display: flex;
+            align-items: center;
+        }
+        
+        .row-moved-highlight td {
+            animation: row-moved-pulse 2s cubic-bezier(0.25, 1, 0.5, 1) !important;
+        }
 
-                                <tr class="key-header" style="background-color: #b8ffa5; font-weight: bold;">
-                                    <td style="color: #007bff;">@keyIndex</td>
-                                    <td colspan="8" style="text-align: justify;">
-                                        @key.Name @if (key.StartDate != null && key.EndDate != null)
-                                        {<span style="color:red ; font-style:italic">(@key.StartDate.ToShortDateString() - @key.EndDate.ToShortDateString())</span>}
-                                    </td>
+        @@keyframes row-moved-pulse {
+            0% {
+                background-color: #cbe2f9 !important; /* Soft premium sky blue */
+            }
+            30% {
+                background-color: #dbeafe !important; /* Extremely soft blue */
+            }
+            100% {
+                background-color: transparent;
+            }
+        }
+
+       
+    </style>
+
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail List — Task Tree (Editable)</title>
+
+
+</head>
+<body>
+    <div class="page-wrap">
+
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <div class="filter-group" style=" width: 24%;">
+                <label>Tìm kiếm</label>
+                <input type="text" id="fSearch" placeholder="Tên task, assignee..." onkeyup="filterTasks()">
+            </div>
+            <div class="filter-group">
+                <label>Giai đoạn</label>
+                <select id="fPhase" onchange="filterTasks()">
+                    <option value="">Tất cả</option>
+
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Trạng thái</label>
+                <select id="fStatus" onchange="filterTasks()">
+                    <option value="">Tất cả</option>
+                    <option value="late">Late</option>
+                    <option value="working">Working</option>
+                    <option value="paused">On Hold</option>
+                    <option value="canceled">Cancel</option>
+                    <!-- Bộ lọc At Risk: chưa trễ hạn nhưng cận kề hạn chót (milestone trong vòng 7 ngày làm việc, task trong vòng 3 ngày làm việc) -->
+                    <option value="at_risk">At Risk</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Assignee</label>
+                <select id="fAssign" class="select2 " onchange="filterTasks()">
+                    <option value="">Tất cả</option>
+                    @foreach (var item in ViewBag.Emp)
+                    {
+                        <option value="@item.ID">@item.Name</option>
+                    }
+
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Hạn chót từ</label>
+                <input type="text" id="fEndStart" class="filter-date form-control" placeholder="Từ ngày" autocomplete="off" />
+            </div>
+            <div class="filter-group">
+                <label>Hạn chót đến</label>
+                <input type="text" id="fEndEnd" class="filter-date form-control" placeholder="Đến ngày" autocomplete="off" />
+            </div>
+            <button class="btn-reset" onclick="resetFilters()">✕ Xoá lọc</button>
+        </div>
+
+        <!-- Main Table -->
+        <div class="main-card " id="mainContent">
+            <div class="row">
+                <div class="col-md-12">
+                    <div style="overflow-x:auto;">
+                        <table class="task-table" id="taskTable">
+                            <thead>
+                                <tr>
+                                    <th class="col-num" style="width:6%">#</th>
+                                    <th class="col-name">Task Name</th>
+                                    <th class="col-assign">Assignee</th>
+                                    <th class="col-start" style="text-align:center">Start date</th>
+                                    <th class="col-end" style="text-align:center">End date</th>
+                                    <th class="col-dur">Duration</th>
+                                    <th class="col-status">Status</th>
+                                    <th class="col-act">Config</th>
                                 </tr>
-                                var parentTasks = listTask.Where(x => x.IDKey == key.ID && x.IDPar == null).ToList();
-                                int parentIndex = 1;
-                                foreach (var parent in parentTasks)
-                                {
-                                    var isCheck = parent.LinkType == "KDK" ? "#e1ff0061" : "";
-                                    <tr data-id="@parent.ID" class="parent-row" style="background:@isCheck">
-                                        <td style="padding-left: 15px; font-weight: 500;">
-                                            @(keyIndex + "." + parentIndex)
-                                            <div style="display: flex; align-items: center; gap: 5px;">
+                            </thead>
+                            <tbody>
+                                @{
+                                    int keyIndex = 1;
+                                    // Tạo map để tìm số thứ tự dựa trên ID task nhanh chóng
+                                    var taskIndexMap = new Dictionary<long, string>();
+                                    int tempKeyIdx = 1;
+                                    foreach (var k in listKey)
+                                    {
+                                        var ps = listTask.Where(x => x.IDKey == k.ID && x.IDPar == null).ToList();
+                                        int tempPIdx = 1;
+                                        foreach (var p in ps)
+                                        {
+                                            taskIndexMap[p.ID] = tempKeyIdx + "." + tempPIdx;
+                                            var cs = listTask.Where(x => x.IDPar == p.ID).ToList();
+                                            int tempCIdx = 1;
+                                            foreach (var c in cs)
+                                            {
+                                                taskIndexMap[c.ID] = tempKeyIdx + "." + tempPIdx + "." + tempCIdx;
+                                                tempCIdx++;
+                                            }
+                                            tempPIdx++;
+                                        }
+                                        tempKeyIdx++;
+                                    }
+                                }
+                                @{
+                                    var taskMap = new Dictionary<long, string>();
 
-                                               
+                                    int kIndex = 1;
+
+                                    foreach (var key in listKey) // danh sách phase
+                                    {
+                                        int pIndex = 1;
+
+                                        var parents = listTask.Where(x => x.IDKey == key.ID && x.IDPar == null).ToList();
+
+                                        foreach (var p in parents)
+                                        {
+                                            var pNum = kIndex + "." + pIndex;
+                                            taskMap[p.ID] = pNum;
+
+                                            int cIndex = 1;
+                                            var childs = listTask.Where(x => x.IDPar == p.ID).ToList();
+
+                                            foreach (var c in childs)
+                                            {
+                                                var cNum = kIndex + "." + pIndex + "." + cIndex;
+                                                taskMap[c.ID] = cNum;
+                                                cIndex++;
+                                            }
+
+                                            pIndex++;
+                                        }
+
+                                        kIndex++;
+                                    }
+
+                                    // Lọc và bổ sung các task không thuộc phase nào
+                                    var keyIds = listKey.Select(k => (long?)k.ID).ToList();
+                                    var nonPhaseParents = listTask.Where(x => x.IDPar == null && (x.IDKey == null || x.IDKey == 0 || !keyIds.Contains(x.IDKey))).ToList();
+                                    int nonPhaseParentIdx = 1;
+                                    foreach (var p in nonPhaseParents)
+                                    {
+                                        var pNum = "A" + nonPhaseParentIdx;
+                                        taskMap[p.ID] = pNum;
+
+                                        int cIndex = 1;
+                                        var childs = listTask.Where(x => x.IDPar == p.ID).ToList();
+                                        foreach (var c in childs)
+                                        {
+                                            var cNum = pNum + "." + cIndex;
+                                            taskMap[c.ID] = cNum;
+                                            cIndex++;
+                                        }
+                                        nonPhaseParentIdx++;
+                                    }
+                                }
+                                @foreach (var key in listKey)
+                                {
+                                    <tr class="phase-row key-header" data-id="@key.ID" data-phase="@keyIndex">
+                                        <td colspan="8">
+                                            <div class="phase-inner" onclick="togglePhase(@keyIndex)">
+                                                <div class="phase-num">@keyIndex</div>
+                                                <div class="phase-name">
+                                                    @key.Name
+                                                </div>
+                                                <div class="phase-date">
+                                                    @if (key.StartDate != null && key.EndDate != null)
+                                                    {
+                                                        var days = (key.EndDate - key.StartDate).Days + 1;
+                                                        var durationText = days >= 0 ? days + "d" : "0d";
+                                                        <span style="color:red ; font-style:italic">(@key.StartDate.ToShortDateString() - @key.EndDate.ToShortDateString()) - @durationText</span>
+                                                    }
+                                                </div>
+                                                @if (hasCrud) {
+                                                    <div class="phase-actions" style="margin-left: auto; display: inline-flex; align-items: center; gap: 8px;">
+                                                        <span onclick="movePhaseUp(this); event.stopPropagation();" class="fa fa-arrow-circle-up phase-move-btn" title="Di chuyển giai đoạn lên"></span>
+                                                        <span onclick="movePhaseDown(this); event.stopPropagation();" class="fa fa-arrow-circle-down phase-move-btn" title="Di chuyển giai đoạn xuống"></span>
+                                                    </div>
+                                                }
+                                                <span class="phase-chevron" id="chevron-@keyIndex" style="margin-left: 10px;">▼</span>
                                             </div>
                                         </td>
-                                        <td class="d-flex align-content-center">
-                                            <input type="text" value="@parent.Subject"
-                                                   class="form-control no-border-input"
-                                                   data-id="@parent.ID"
-                                                   data-field="TaskName" />
-                                            
-                                            <div style="display: flex; align-items: center; gap: 5px;">
+                                    </tr>
+                                    var parentTasks = listTask.Where(x => x.IDKey == key.ID && x.IDPar == null).ToList();
+                                    int parentIndex = 1;
 
-                                                @if (parent.IDDep != null && taskIndexMap.ContainsKey(parent.IDDep.Value))
+                                    foreach (var parent in parentTasks)
+                                    {
+
+
+                                        var isKDK = parent.LinkType == "KDK";
+                                        var isIDDep = parent.IDDep != null;
+
+                                        string status = "open";
+
+                                        if (parent.Canceled)
+                                        {
+                                            status = "canceled";
+                                        }
+                                        else if (parent.Refuse)
+                                        {
+                                            status = "refuse";
+                                        }
+                                        else if (parent.Finish)
+                                        {
+                                            status = "finish";
+                                        }
+                                        else if (parent.Paused)
+                                        {
+                                            status = "paused";
+                                        }
+                                        else if (parent.Deadline < DateTime.Now.Date)
+                                        {
+                                            status = "late";
+                                        }
+                                        else
+                                        {
+                                            status = "";
+                                        }
+
+                                        <tr class="task-row level-1 parent-row @(isKDK ? "kdk-row" : "")" data-id="@parent.ID" data-status="@status" data-assignee="@parent.Owner" data-phase="@keyIndex">
+                                            <td><span class="task-num">@(keyIndex + "." + parentIndex)</span></td>
+                                            <td class="d-flex" style="height: 36.909091px;">
+
+                                                <input type="text" value="@parent.Subject" class="form-control no-border-input editable-field task-name-main" data-id="@parent.ID" data-field="TaskName" />
+                                                @if (parent.IDDep != null && taskMap.ContainsKey(parent.IDDep.Value))
                                                 {
-                                                    <span class="badge badge-warning" style="font-size: 10px; cursor: help; display: flex; align-items: center;" title="Phụ thuộc vào task @taskIndexMap[parent.IDDep.Value]">
-                                                        <i class="fa fa-link"></i> @taskIndexMap[parent.IDDep.Value]
-                                                    </span>
+                                                    <div class="dep-tag" data-dep-id="@parent.IDDep.Value">
+                                                        🔗 Dep: @taskMap[parent.IDDep.Value]
+                                                    </div>
                                                 }
-                                            </div>
+                                            </td>
+                                            <td>
+                                                <select class="form-control no-border-input select2 editable-select" data-id="@parent.ID" data-field="Owner">
+
+                                                    @if (emp != null)
+                                                    {
+                                                        <option value="">Chưa chọn nhân viên</option>
+                                                        foreach (var item in emp)
+                                                        {
+                                                            <option value="@item.ID" @(parent.Owner == item.ID ? "selected" : "")>@item.Name</option>
+                                                        }
+                                                    }
+                                                </select>
+                                            </td>
+                                            <td>
+                                                <input type="text" name="StartDate" value="@(parent.StartDate.HasValue ? parent.StartDate.Value.ToString("MM/dd/yyyy") : "")" class="date form-control no-border-input start-date editable-date" data-id="@parent.ID" data-field="StartDate" autocomplete="off" style=" text-align: center;" />
+                                            </td>
+                                            <td>
+                                                <input type="text"
+                                                       name="Deadline"
+                                                       value="@parent.Deadline.ToString("MM/dd/yyyy") "
+                                                       class="date form-control no-border-input end-date editable-date"
+                                                       data-id="@parent.ID"
+                                                       data-field="Deadline"
+                                                       autocomplete="off"
+                                                       style=" text-align: center;" />
+                                            </td>
+                                            <td><span class="duration-display"></span></td>
+                                            <td>
+                                                <div class="status-cell">
+
+                                                    @if (parent.Deadline < DateTime.Now.Date)
+                                                    {
+                                                        <span class="badge badge-delay">Late</span>
+                                                    }
+
+                                                    @if (parent.Refuse)
+                                                    {
+                                                        <span class="badge badge-refuse">Refuse</span>
+                                                    }
+
+                                                    @if (parent.Finish)
+                                                    {
+                                                        <span class="badge badge-done">Done</span>
+                                                    }
+
+                                                    @if (parent.Paused)
+                                                    {
+                                                        <span class="badge badge-pause">On Hold</span>
+                                                    }
+
+                                                    @if (parent.Canceled)
+                                                    {
+                                                        <span class="badge badge-cancel">Cancel</span>
+                                                    }
+
+                                                  
+
+                                                </div>
+                                            </td>
+                                            <td style="text-align: center;">
+                                                @if (hasCrud) { 
+                                                    <span onclick="moveRowUp(this)" class="fa fa-arrow-up move-btn" title="Di chuyển lên"></span>
+                                                    <span onclick="moveRowDown(this)" class="fa fa-arrow-down move-btn" title="Di chuyển xuống"></span>
+                                                    <span onclick="CreaterCancel(@parent.ID)"><img src="/Assets/theme3/dist/img/icon-remove.png" style="height:25px; cursor:pointer;"></span> 
+                                                }
+                                                <span onclick="openSidebar(@parent.ID, @Html.Raw(Json.Encode(parent.Subject)))" class="fa fa-cogs" style="font-size: 20px; cursor:pointer;"></span>
+                                            </td>
+                                        </tr>
+
+                                        var childs = listTask.Where(x => x.IDPar == parent.ID).ToList();
+                                        int index = 1;
+
+                                        foreach (var child in childs)
+                                        {
+
+
+                                            var isKDKC = child.LinkType == "KDK";
+
+                                            string statusC = "open";
+
+                                            if (child.Canceled)
+                                            {
+                                                statusC = "canceled";
+                                            }
+                                            else if (child.Refuse)
+                                            {
+                                                statusC = "refuse";
+                                            }
+                                            else if (child.Finish)
+                                            {
+                                                statusC = "finish";
+                                            }
+                                            else if (child.Paused)
+                                            {
+                                                statusC = "paused";
+                                            }
+                                            else if (child.Deadline < DateTime.Now.Date)
+                                            {
+                                                statusC = "late";
+                                            }
+                                            else
+                                            {
+                                                statusC = " ";
+                                            }
+                                            <tr class="task-row level-2 child-row @(isKDKC ? "kdk-row" : "")" data-id="@child.ID" data-assignee="@child.Owner" data-status="@statusC" data-phase="@keyIndex">
+                                                <td style="padding-left:33px"><span class="task-num-child">@(keyIndex + "." + parentIndex + "." + index)</span></td>
+                                                <td class="d-flex" style="height: 36.909091px;">
+                                                    <input type="text" value="@child.Subject" class="form-control no-border-input editable-field " data-id="@child.ID" data-field="TaskName" />
+                                                    @if (child.IDDep != null && taskMap.ContainsKey(child.IDDep.Value))
+                                                    {
+                                                        <div class="dep-tag" data-dep-id="@child.IDDep.Value">
+                                                            🔗 Dep: @taskMap[child.IDDep.Value]
+                                                        </div>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <select class="form-control no-border-input select2 editable-select" data-id="@child.ID" data-field="Owner">
+
+                                                        @if (emp != null)
+                                                        {
+                                                            foreach (var item in emp)
+                                                            {
+                                                                <option value="@item.ID" @(child.Owner == item.ID ? "selected" : "")>@item.Name</option>
+                                                            }
+                                                        }
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <input type="text" name="StartDate" value="@(child.StartDate.HasValue ? child.StartDate.Value.ToString("MM/dd/yyyy") : "")" class="date form-control no-border-input start-date editable-date" data-id="@child.ID" data-field="StartDate" autocomplete="off" style=" text-align: center;" />
+                                                </td>
+
+                                                <td>
+                                                    <input type="text"
+                                                           name="Deadline"
+                                                           value="@child.Deadline.ToString("MM/dd/yyyy") "
+                                                           class="date form-control no-border-input end-date editable-date"
+                                                           data-id="@child.ID"
+                                                           data-field="Deadline"
+                                                           autocomplete="off"
+                                                           style=" text-align: center;" />
+
+                                                </td>
+                                                <td><span class="duration-display"></span></td>
+                                                <td>
+                                                    <div class="status-cell">
+
+                                                        @if (child.Deadline < DateTime.Now.Date)
+                                                        {
+                                                            <span class="badge badge-delay">Late</span>
+                                                        }
+
+                                                        @if (child.Refuse)
+                                                        {
+                                                            <span class="badge badge-refuse">Refuse</span>
+                                                        }
+
+                                                        @if (child.Finish)
+                                                        {
+                                                            <span class="badge badge-done">Done</span>
+                                                        }
+
+                                                        @if (child.Paused)
+                                                        {
+                                                            <span class="badge badge-pause">On Hold</span>
+                                                        }
+
+                                                        @if (child.Canceled)
+                                                        {
+                                                            <span class="badge badge-cancel">Cancel</span>
+                                                        }
+
+                                                        @if (!child.Finish && !child.Refuse && !child.Paused && !child.Canceled && child.Deadline >= DateTime.Now.Date)
+                                                        {
+                                                            
+                                                        }
+
+                                                    </div>
+                                                </td>
+                                                <td style="text-align: center;">
+                                                    @if (hasCrud) { 
+                                                        <span onclick="moveRowUp(this)" class="fa fa-arrow-up move-btn" title="Di chuyển lên"></span>
+                                                        <span onclick="moveRowDown(this)" class="fa fa-arrow-down move-btn" title="Di chuyển xuống"></span>
+                                                        <span onclick="CreaterCancel(@child.ID)"><img src="/Assets/theme3/dist/img/icon-remove.png" style="height:25px; cursor:pointer;"></span> 
+                                                    }
+                                                    <span onclick="openSidebar(@child.ID, @Html.Raw(Json.Encode(child.Subject)))" class="fa fa-cogs" style="font-size: 20px; cursor:pointer;"></span>
+                                                </td>
+                                            </tr>
+                                            index++;
+                                        }
+                                        parentIndex++;
+
+                                    }
+                                    <tr class="add-child-row task-row " style="text-align: justify" data-phase-id="@key.ID" data-phase="@keyIndex">
+                                        <td colspan="9" style="font-size:13px">
+                                            @if (hasCrud) {
+                                            <span style="margin-left: 25px; opacity: 0.4">
+                                                <a href="#" onclick="addParent(@key.ID,@keyIndex,'Task')">+ Thêm Task</a> / <a href="#" onclick="addParent(@key.ID,@keyIndex,'Key')">+ Thêm Milestone</a>
+                                            </span>
+                                            }
+                                        </td>
+                                    </tr>
+                                    keyIndex++;
+                                }
+
+                                @{
+                                    var keyIdsForRender = listKey.Select(k => (long?)k.ID).ToList();
+                                    var nonPhaseParentsForRender = listTask.Where(x => x.IDPar == null && (x.IDKey == null || x.IDKey == 0 || !keyIdsForRender.Contains(x.IDKey))).ToList();
+                                    int nonPhaseIdx = 1;
+                                }
+                                @foreach (var parent in nonPhaseParentsForRender)
+                                {
+                                    var isKDK = parent.LinkType == "KDK";
+                                    var isIDDep = parent.IDDep != null;
+
+                                    string status = "open";
+
+                                    if (parent.Canceled)
+                                    {
+                                        status = "canceled";
+                                    }
+                                    else if (parent.Refuse)
+                                    {
+                                        status = "refuse";
+                                    }
+                                    else if (parent.Finish)
+                                    {
+                                        status = "finish";
+                                    }
+                                    else if (parent.Paused)
+                                    {
+                                        status = "paused";
+                                    }
+                                    else if (parent.Deadline < DateTime.Now.Date)
+                                    {
+                                        status = "late";
+                                    }
+                                    else
+                                    {
+                                        status = "";
+                                    }
+
+                                    <tr class="task-row level-1 parent-row @(isKDK ? "kdk-row" : "") non-phase-task-row" 
+                                        data-id="@parent.ID" 
+                                        data-status="@status" 
+                                        data-assignee="@parent.Owner" 
+                                        data-phase="non-phase"
+                                        data-non-phase="true">
+                                        <td><span class="task-num">@("A" + nonPhaseIdx)</span></td>
+                                        <td class="d-flex" style="height: 36.909091px;">
+                                            <input type="text" value="@parent.Subject" class="form-control no-border-input editable-field task-name-main" data-id="@parent.ID" data-field="TaskName" />
+                                            @if (parent.IDDep != null && taskMap.ContainsKey(parent.IDDep.Value))
+                                            {
+                                                <div class="dep-tag" data-dep-id="@parent.IDDep.Value">
+                                                    🔗 Dep: @taskMap[parent.IDDep.Value]
+                                                </div>
+                                            }
                                         </td>
                                         <td>
-                                            <select class="form-control no-border-input select2" data-id="@parent.ID" data-field="Owner">
-
+                                            <select class="form-control no-border-input select2 editable-select" data-id="@parent.ID" data-field="Owner">
                                                 @if (emp != null)
                                                 {
                                                     foreach (var item in emp)
@@ -532,73 +1850,50 @@
                                                 }
                                             </select>
                                         </td>
-
                                         <td>
-                                            <input type="text"
-                                                   name="StartDate"
-                                                   value="@(parent.StartDate.HasValue ? parent.StartDate.Value.ToString("MM/dd/yyyy") : "")"
-                                                   class="date form-control start-date no-border-input"
-                                                   data-id="@parent.ID"
-                                                   data-field="StartDate"
-                                                   autocomplete="off"
-                                                   style=" text-align: center;" />
+                                            <input type="text" name="StartDate" value="@(parent.StartDate.HasValue ? parent.StartDate.Value.ToString("MM/dd/yyyy") : "")" class="date form-control no-border-input start-date editable-date" data-id="@parent.ID" data-field="StartDate" autocomplete="off" style=" text-align: center;" />
                                         </td>
-
                                         <td>
                                             <input type="text"
                                                    name="Deadline"
-                                                   value="@(parent.Deadline.ToString("MM/dd/yyyy") )"
-                                                   class="date form-control end-date no-border-input"
+                                                   value="@parent.Deadline.ToString("MM/dd/yyyy") "
+                                                   class="date form-control no-border-input end-date editable-date"
                                                    data-id="@parent.ID"
                                                    data-field="Deadline"
                                                    autocomplete="off"
                                                    style=" text-align: center;" />
                                         </td>
-                                        <td style="text-align: center" class="duration"></td>
-                                        <td style="text-align: center; vertical-align: middle;">
-                                            <div style="display: flex; flex-wrap: wrap; gap: 3px; justify-content: center;">
-                                                @* 1. Kiểm tra Trễ: Deadline < Hiện tại và chưa Finish *@
-                                                @if ( parent.Deadline < DateTime.Now.Date)
+                                        <td><span class="duration-display"></span></td>
+                                        <td>
+                                            <div class="status-cell">
+                                                @if (parent.Deadline < DateTime.Now.Date)
                                                 {
-                                                    <span class="badge badge-danger" style="background-color: #dc3545; color: white; padding: 2px 5px; border-radius: 4px; font-size: 11px;">Trễ</span>
+                                                    <span class="badge badge-delay">Late</span>
                                                 }
-
-                                                @* 2. Kiểm tra Từ chối (Refuse) *@
                                                 @if (parent.Refuse)
                                                 {
-                                                    <span class="badge badge-secondary" style="background-color: #6c757d; color: white; padding: 2px 5px; border-radius: 4px; font-size: 11px;">Refuse</span>
+                                                    <span class="badge badge-refuse">Refuse</span>
                                                 }
-
-                                                @* 3. Kiểm tra Hoàn thành (Finish) *@
                                                 @if (parent.Finish)
                                                 {
-                                                    <span class="badge badge-success" style="background-color: #28a745; color: white; padding: 2px 5px; border-radius: 4px; font-size: 11px;">Xong</span>
+                                                    <span class="badge badge-done">Done</span>
                                                 }
-
-                                                @* 4. Kiểm tra Tạm dừng (Paused) *@
                                                 @if (parent.Paused)
                                                 {
-                                                    <span class="badge badge-warning" style="background-color: #ffc107; color: black; padding: 2px 5px; border-radius: 4px; font-size: 11px;">Pause</span>
+                                                    <span class="badge badge-pause">On Hold</span>
                                                 }
-
-                                                @* 5. Kiểm tra Hủy (Canceled) *@
                                                 @if (parent.Canceled)
                                                 {
-                                                    <span class="badge badge-dark" style="background-color: #343a40; color: white; padding: 2px 5px; border-radius: 4px; font-size: 11px;">Hủy</span>
-                                                }
-
-                                                @* Trạng thái mặc định nếu không có gì *@
-                                                @if (!parent.Finish && !parent.Refuse && !parent.Paused && !parent.Canceled && parent.Deadline >= DateTime.Now.Date)
-                                                {
-                                                    <span style="color: #007bff; font-size: 12px;">Open</span>
+                                                    <span class="badge badge-cancel">Cancel</span>
                                                 }
                                             </div>
                                         </td>
-                                        <td>
-
-                                            <span onclick="CreaterCancel(@parent.ID)"><img src="/Assets/theme3/dist/img/icon-remove.png" style="height:25px;"></span>
-                                        </td>
-                                        <td style="text-align:center">
+                                        <td style="text-align: center;">
+                                            @if (hasCrud) { 
+                                                <span onclick="moveRowUp(this)" class="fa fa-arrow-up move-btn" title="Di chuyển lên"></span>
+                                                <span onclick="moveRowDown(this)" class="fa fa-arrow-down move-btn" title="Di chuyển xuống"></span>
+                                                <span onclick="CreaterCancel(@parent.ID)"><img src="/Assets/theme3/dist/img/icon-remove.png" style="height:25px; cursor:pointer;"></span> 
+                                            }
                                             <span onclick="openSidebar(@parent.ID, @Html.Raw(Json.Encode(parent.Subject)))" class="fa fa-cogs" style="font-size: 20px; cursor:pointer;"></span>
                                         </td>
                                     </tr>
@@ -608,31 +1903,52 @@
 
                                     foreach (var child in childs)
                                     {
-                                        var isCheckC = child.LinkType == "KDK" ? "#e1ff0061" : "";
-                                        <tr class="child-row" style="background:@isCheckC" data-id="@child.ID">
-                                            <td style="padding-left: 30px; font-size: 0.9em; color: #666;">
-                                                @(keyIndex + "." + parentIndex + "." + index)
-                                                
+                                        var isKDKC = child.LinkType == "KDK";
+
+                                        string statusC = "open";
+
+                                        if (child.Canceled)
+                                        {
+                                            statusC = "canceled";
+                                        }
+                                        else if (child.Refuse)
+                                        {
+                                            statusC = "refuse";
+                                        }
+                                        else if (child.Finish)
+                                        {
+                                            statusC = "finish";
+                                        }
+                                        else if (child.Paused)
+                                        {
+                                            statusC = "paused";
+                                        }
+                                        else if (child.Deadline < DateTime.Now.Date)
+                                        {
+                                            statusC = "late";
+                                        }
+                                        else
+                                        {
+                                            statusC = " ";
+                                        }
+                                        <tr class="task-row level-2 child-row @(isKDKC ? "kdk-row" : "") non-phase-task-row" 
+                                            data-id="@child.ID" 
+                                            data-assignee="@child.Owner" 
+                                            data-status="@statusC" 
+                                            data-phase="non-phase"
+                                            data-non-phase="true">
+                                            <td style="padding-left:33px"><span class="task-num-child">@("A" + nonPhaseIdx + "." + index)</span></td>
+                                            <td class="d-flex" style="height: 36.909091px;">
+                                                <input type="text" value="@child.Subject" class="form-control no-border-input editable-field " data-id="@child.ID" data-field="TaskName" />
+                                                @if (child.IDDep != null && taskMap.ContainsKey(child.IDDep.Value))
+                                                {
+                                                    <div class="dep-tag" data-dep-id="@child.IDDep.Value">
+                                                        🔗 Dep: @taskMap[child.IDDep.Value]
+                                                    </div>
+                                                }
                                             </td>
                                             <td>
-                                                <input type="text"
-                                                       value="@child.Subject"
-                                                       class="form-control no-border-input"
-                                                       data-id="@child.ID"
-                                                       data-field="TaskName" />
-                                                <div style="display: flex; align-items: center; gap: 5px;">
-
-                                                    @if (child.IDDep != null && taskIndexMap.ContainsKey(child.IDDep.Value))
-                                                    {
-                                                        <span class="badge badge-warning" style="font-size: 10px; cursor: help; display: flex; align-items: center;" title="Phụ thuộc vào task @taskIndexMap[child.IDDep.Value]">
-                                                            <i class="fa fa-link"></i> @taskIndexMap[child.IDDep.Value]
-                                                        </span>
-                                                    }
-                                                </div>
-                                            </td>
-
-                                            <td>
-                                                <select class="form-control no-border-input select2" data-id="@child.ID" data-field="Assigned">
+                                                <select class="form-control no-border-input select2 editable-select" data-id="@child.ID" data-field="Owner">
                                                     @if (emp != null)
                                                     {
                                                         foreach (var item in emp)
@@ -641,116 +1957,96 @@
                                                         }
                                                     }
                                                 </select>
-
+                                            </td>
+                                            <td>
+                                                <input type="text" name="StartDate" value="@(child.StartDate.HasValue ? child.StartDate.Value.ToString("MM/dd/yyyy") : "")" class="date form-control no-border-input start-date editable-date" data-id="@child.ID" data-field="StartDate" autocomplete="off" style=" text-align: center;" />
                                             </td>
 
                                             <td>
-                                                <input type="text"
-                                                       name="StartDate"
-                                                       value="@(child.StartDate.HasValue ? child.StartDate.Value.ToString("MM/dd/yyyy") : "")"
-                                                       class="date form-control no-border-input start-date"
-                                                       data-id="@child.ID"
-                                                       data-field="StartDate"
-                                                       autocomplete="off"
-                                                       style=" text-align: center;" />
-                                            </td>
-                                            <td>
-
                                                 <input type="text"
                                                        name="Deadline"
                                                        value="@child.Deadline.ToString("MM/dd/yyyy") "
-                                                       class="date form-control no-border-input end-date"
+                                                       class="date form-control no-border-input end-date editable-date"
                                                        data-id="@child.ID"
                                                        data-field="Deadline"
                                                        autocomplete="off"
                                                        style=" text-align: center;" />
                                             </td>
-                                            <td style="text-align: center" class="duration"></td>
-                                            <td style="text-align: center; vertical-align: middle;">
-                                                <div style="display: flex; flex-wrap: wrap; gap: 3px; justify-content: center;">
-                                                    @* 1. Kiểm tra Trễ: Deadline < Hiện tại và chưa Finish *@
-                                                    @if ( child.Deadline < DateTime.Now.Date)
+                                            <td><span class="duration-display"></span></td>
+                                            <td>
+                                                <div class="status-cell">
+                                                    @if (child.Deadline < DateTime.Now.Date)
                                                     {
-                                                        <span class="badge badge-danger" style="background-color: #dc3545; color: white; padding: 2px 5px; border-radius: 4px; font-size: 11px;">Trễ</span>
+                                                        <span class="badge badge-delay">Late</span>
                                                     }
-
-                                                    @* 2. Kiểm tra Từ chối (Refuse) *@
                                                     @if (child.Refuse)
                                                     {
-                                                        <span class="badge badge-secondary" style="background-color: #6c757d; color: white; padding: 2px 5px; border-radius: 4px; font-size: 11px;">Refuse</span>
+                                                        <span class="badge badge-refuse">Refuse</span>
                                                     }
-
-                                                    @* 3. Kiểm tra Hoàn thành (Finish) *@
                                                     @if (child.Finish)
                                                     {
-                                                        <span class="badge badge-success" style="background-color: #28a745; color: white; padding: 2px 5px; border-radius: 4px; font-size: 11px;">Xong</span>
+                                                        <span class="badge badge-done">Done</span>
                                                     }
-
-                                                    @* 4. Kiểm tra Tạm dừng (Paused) *@
                                                     @if (child.Paused)
                                                     {
-                                                        <span class="badge badge-warning" style="background-color: #ffc107; color: black; padding: 2px 5px; border-radius: 4px; font-size: 11px;">Pause</span>
+                                                        <span class="badge badge-pause">On Hold</span>
                                                     }
-
-                                                    @* 5. Kiểm tra Hủy (Canceled) *@
                                                     @if (child.Canceled)
                                                     {
-                                                        <span class="badge badge-dark" style="background-color: #343a40; color: white; padding: 2px 5px; border-radius: 4px; font-size: 11px;">Hủy</span>
+                                                        <span class="badge badge-cancel">Cancel</span>
                                                     }
-
-                                                    @* Trạng thái mặc định nếu không có gì *@
                                                     @if (!child.Finish && !child.Refuse && !child.Paused && !child.Canceled && child.Deadline >= DateTime.Now.Date)
                                                     {
-                                                        <span style="color: #007bff; font-size: 12px;">Open</span>
+                                                        
                                                     }
                                                 </div>
                                             </td>
-                                            <td style="text-align:center">
-                                                <span onclick="CreaterCancel(@child.ID)"><img src="/Assets/theme3/dist/img/icon-remove.png" style="height:25px;"></span>
-                                            </td>
-                                            <td style="text-align:center">
+                                            <td style="text-align: center;">
+                                                @if (hasCrud) { 
+                                                    <span onclick="moveRowUp(this)" class="fa fa-arrow-up move-btn" title="Di chuyển lên"></span>
+                                                    <span onclick="moveRowDown(this)" class="fa fa-arrow-down move-btn" title="Di chuyển xuống"></span>
+                                                    <span onclick="CreaterCancel(@child.ID)"><img src="/Assets/theme3/dist/img/icon-remove.png" style="height:25px; cursor:pointer;"></span> 
+                                                }
                                                 <span onclick="openSidebar(@child.ID, @Html.Raw(Json.Encode(child.Subject)))" class="fa fa-cogs" style="font-size: 20px; cursor:pointer;"></span>
                                             </td>
                                         </tr>
-
                                         index++;
                                     }
-                                    parentIndex++;
-                                    <!-- ADD MỤC TASK CON -->
-                                    <tr class="add-child-row" style="text-align: justify">
+                                   
+                                    nonPhaseIdx++;
+                                }
+
+                                @if (hasCrud && nonPhaseParentsForRender.Count != 0)
+                                {
+                                    <tr class="add-child-row task-row" style="text-align: justify" data-phase-id="0" data-phase="non-phase" data-non-phase="true">
                                         <td colspan="9" style="font-size:13px">
-                                            <span style="margin-left: 3%;">
-                                                <a href="#" onclick="addChild(this,@key.ID)">+ Thêm việc chi tiết</a>
+                                            <span style="margin-left: 25px; opacity: 0.4">
+                                                <a href="#" onclick="addParent(0, 'A', 'Task')">+ Thêm Task</a> / <a href="#" onclick="addParent(0, 'A', 'Key')">+ Thêm Milestone</a>
                                             </span>
                                         </td>
                                     </tr>
-
                                 }
-                                <!-- ADD MỤC TASK LỚN -->
-                                <tr class="add-parent-row" style="text-align: justify">
-                                    <td colspan="9" style="font-size:13px">
-                                        <span style="margin-left: 2%;">
-                                            <a href="#" onclick="addParent(@key.ID, @keyIndex)">+ Thêm nhiệm vụ chính</a>
+
+                                <tr class="" style="text-align: justify" data-phase="">
+                                    <td colspan="9" style="font-size:14px !important">
+                                        @if (hasCrud) {
+                                        <span style="opacity:0.4">
+                                            <a href="#" onclick="openMilestoneModal(@ViewBag.id)">+ Thêm Phase</a>
                                         </span>
+                                        }
                                     </td>
                                 </tr>
-                                keyIndex++;
-                            }
-                            <!-- ADD MỤC MILESTONE -->
-                            <tr style="text-align: justify">
-                                <td colspan="9">
-                                    <a href="#" onclick="">+ Thêm giai đoạn mới</a>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-            </div>
-        </div>
-    </div>
 
-    <!-- SIDEBAR -->
-    <div id="sidebar1" class="col-md-4" style="display:none; width:100%">
+            </div>
+
+        </div>
+
+    </div>
+    <div id="sidebar1">
 
         <div class="card-header">
             <h3 class="card-title" id="TitleTask"></h3>
@@ -769,20 +2065,294 @@
 
 
     </div>
-</div>
+    <div class="modal fade" id="milestoneModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
 
+                <div class="modal-header">
+                    <h5 class="modal-title">Thêm Milestone</h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
 
+                <div class="modal-body">
+                    <input type="hidden" id="ms_keyId" />
+                    <div class="row">
+                        <div class="col-md-12">
+                            <label>Tên mốc</label>
+                            <input type="text" id="ms_name" class="form-control" />
+                        </div>
 
+                        <div class="col-md-6">
+                            <label>Start Date</label>
+                            <input type="date" id="ms_start" class="form-control" />
+                        </div>
 
+                        <div class="col-md-6">
+                            <label>End Date</label>
+                            <input type="date" id="ms_end" class="form-control" />
+                        </div>
+                    </div>
 
+                </div>
 
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="saveMilestone()">Lưu</button>
+                </div>
 
+            </div>
+        </div>
+    </div>
+    <div class="save-indicator" id="successMessage">✓ Đã lưu</div>
 
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            updatePhaseFilterOptions();
+        });
+        window.addEventListener('load', function () {
+            $(document).on("change", ".start-date, .end-date", function () {
+                calcDuration(this);
+                const row = this.closest('tr');
+                if (row) {
+                    const status = row.getAttribute('data-status') || '';
+                    if (status === ' ' || status === 'late') {
+                        const endDateInput = row.querySelector('.end-date');
+                        if (endDateInput && endDateInput.value) {
+                            const deadline = new Date(endDateInput.value);
+                            const today = new Date();
+                            today.setHours(0, 0, 0, 0);
+                            let statusCell = row.querySelector(".status-cell");
+                            if (deadline < today) {
+                                row.setAttribute('data-status', 'late');
+                                if (statusCell) {
+                                    statusCell.innerHTML = '<span class="badge badge-delay">Late</span>';
+                                }
+                            } else {
+                                row.setAttribute('data-status', ' ');
+                                if (statusCell) {
+                                    statusCell.innerHTML = '<span class="badge badge-open"> </span>';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+        // Toggle phase collapse
 
+        function togglePhase(id) {
+            const rows = document.querySelectorAll(`tr.task-row[data-phase="${id}"]`);
+            const chevron = document.getElementById(`chevron-${id}`);
 
+            rows.forEach(row => row.classList.toggle('hidden'));
+            chevron.classList.toggle('collapsed');
+        }
+        // Calculate duration when dates change
+        function calcDuration(input) {
+            const row = input.closest('tr');
+            const startInput = row.querySelector('.start-date');
+            const endInput = row.querySelector('.end-date');
+            const durSpan = row.querySelector('.duration-display');
 
+            if (startInput && endInput && durSpan && startInput.value && endInput.value) {
+                const start = new Date(startInput.value);
+                const end = new Date(endInput.value);
+                if (!isNaN(start) && !isNaN(end)) {
+                    const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
+                    durSpan.textContent = (days >= 0 ? days : 0) + 'd';
+                    durSpan.style.color = days >= 0 ? '' : 'red';
+                }
+            }
+        }
 
+        // Show saved indicator
+        function showSaved() {
+            const indicator = document.getElementById('saveIndicator');
+            indicator.classList.add('show');
+            setTimeout(() => indicator.classList.remove('show'), 2000);
+        }
 
+        // Save row (mock)
+        function saveRow(btn) {
+            const row = btn.closest('tr');
+            console.log('Saving row:', row);
+            showSaved();
+        }
 
+        // Delete row
+        function deleteRow(btn) {
+            if (confirm('Bạn có chắc muốn xóa task này?')) {
+                btn.closest('tr').remove();
+                showSaved();
+            }
+        }
 
+        // Toggle status badge
+        function toggleStatus(badge) {
+            const statuses = ['s-new', 's-prog', 's-hold', 's-done', 's-late'];
+            const labels = ['Mới', 'Đang làm', 'Hold', 'Xong', 'Trễ'];
+            const currentIdx = statuses.findIndex(s => badge.classList.contains(s));
+            const nextIdx = (currentIdx + 1) % statuses.length;
 
+            badge.className = 'badge-status ' + statuses[nextIdx];
+            badge.textContent = labels[nextIdx];
+            showSaved();
+        }
+
+        function getWorkingDays(startDate, endDate) {
+            let count = 0;
+            let curDate = new Date(startDate.getTime());
+            curDate.setHours(0, 0, 0, 0);
+            
+            let targetDate = new Date(endDate.getTime());
+            targetDate.setHours(0, 0, 0, 0);
+            
+            if (curDate > targetDate) {
+                return -1;
+            }
+            
+            while (curDate <= targetDate) {
+                const dayOfWeek = curDate.getDay();
+                if (dayOfWeek !== 0 && dayOfWeek !== 6) { // 0 = Sunday, 6 = Saturday
+                    count++;
+                }
+                curDate.setDate(curDate.getDate() + 1);
+            }
+            return count;
+        }
+
+        function isAtRisk(row) {
+            const status = row.getAttribute('data-status') || '';
+            if (status === 'finish' || status === 'canceled' || status === 'refuse' || status === 'paused') {
+                return false;
+            }
+
+            const endDateInput = row.querySelector('.end-date');
+            if (!endDateInput || !endDateInput.value) {
+                return false;
+            }
+
+            const deadlineDate = new Date(endDateInput.value);
+            if (isNaN(deadlineDate.getTime())) {
+                return false;
+            }
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            if (deadlineDate < today) {
+                return false; // Đã trễ hạn (Delay) thì không hiển thị ở bộ lọc At Risk nữa
+            }
+
+            const isKey = row.classList.contains('kdk-row');
+            const allowedWorkingDays = isKey ? 7 : 3;
+
+            const workingDays = getWorkingDays(today, deadlineDate);
+            return workingDays >= 0 && workingDays <= allowedWorkingDays;
+        }
+
+        // Filter tasks
+        function filterTasks() {
+            const search = document.getElementById('fSearch').value.toLowerCase();
+            const phase = document.getElementById('fPhase').value;
+            const status = document.getElementById('fStatus').value;
+            const assign = document.getElementById('fAssign').value;
+            const endStartStr = document.getElementById('fEndStart').value;
+            const endEndStr = document.getElementById('fEndEnd').value;
+
+            const endStart = endStartStr ? new Date(endStartStr) : null;
+            const endEnd = endEndStr ? new Date(endEndStr) : null;
+
+            if (endStart) endStart.setHours(0, 0, 0, 0);
+            if (endEnd) endEnd.setHours(23, 59, 59, 999);
+
+            // 1. Lọc các dòng task
+            document.querySelectorAll('.task-row').forEach(row => {
+                const text = row.textContent.toLowerCase();
+                const rowPhase = row.getAttribute('data-phase') || '';
+                const rowStatus = row.getAttribute('data-status') || '';
+                const rowAssign = row.getAttribute('data-assignee') || '';
+
+                const endDateInput = row.querySelector('.end-date');
+                const rowEndDateStr = endDateInput ? endDateInput.value : '';
+                const rowEndDate = rowEndDateStr ? new Date(rowEndDateStr) : null;
+                if (rowEndDate) rowEndDate.setHours(0, 0, 0, 0);
+
+                let show = true;
+                if (row.classList.contains('add-child-row')) {
+                    // Đối với dòng "+ Thêm Task", chỉ ẩn nếu chọn lọc giai đoạn khác
+                    if (phase && rowPhase !== phase) show = false;
+                } else {
+                    // Đối với các dòng task thực sự
+                    if (search && !text.includes(search)) show = false;
+                    if (phase && rowPhase !== phase) show = false;
+                    if (status) {
+                        if (status === 'at_risk') {
+                            if (!isAtRisk(row)) show = false;
+                        } else if (status === 'working') {
+                            // Trạng thái 'working' ứng với các task đang chạy bình thường (status là khoảng trắng, rỗng, 'working' hoặc 'open')
+                            const cleanStatus = rowStatus.trim();
+                            if (cleanStatus !== '' && cleanStatus !== 'working' && cleanStatus !== 'open') {
+                                show = false;
+                            }
+                        } else {
+                            if (!rowStatus.includes(status)) show = false;
+                        }
+                    }
+                    if (assign && !rowAssign.includes(assign)) show = false;
+
+                    if (endStart && (!rowEndDate || rowEndDate < endStart)) show = false;
+                    if (endEnd && (!rowEndDate || rowEndDate > endEnd)) show = false;
+                }
+
+                row.style.display = show ? '' : 'none';
+            });
+
+            // 2. Ẩn/Hiện header của Phase nếu không có task nào hiển thị
+            document.querySelectorAll('.key-header').forEach(header => {
+                const phaseId = header.getAttribute('data-phase');
+                // Chỉ đếm các task thực sự (không bao gồm dòng add-child-row)
+                const visibleTasks = document.querySelectorAll(`tr.task-row:not(.add-child-row)[data-phase="${phaseId}"]:not([style*="display: none"])`);
+                
+                if (visibleTasks.length === 0 && (search || status || assign || phase || endStartStr || endEndStr)) {
+                    header.style.display = 'none';
+                    // Tìm và ẩn cả dòng "Thêm việc" liên quan
+                    let next = header.nextElementSibling;
+                    while(next && !next.classList.contains('key-header')) {
+                        if (next.classList.contains('add-child-row')) next.style.display = 'none';
+                        next = next.nextElementSibling;
+                    }
+                } else {
+                    header.style.display = '';
+                    let next = header.nextElementSibling;
+                    while(next && !next.classList.contains('key-header')) {
+                        if (next.classList.contains('add-child-row')) {
+                            // Chỉ hiển thị dòng add-child-row nếu phase của nó trùng với bộ lọc phase (hoặc không lọc phase)
+                            const rowPhase = next.getAttribute('data-phase') || '';
+                            if (!phase || rowPhase === phase) {
+                                next.style.display = '';
+                            } else {
+                                next.style.display = 'none';
+                            }
+                        }
+                        next = next.nextElementSibling;
+                    }
+                }
+            });
+        }
+
+        // Reset filters
+        function resetFilters() {
+            document.getElementById('fSearch').value = '';
+            document.getElementById('fPhase').value = '';
+            document.getElementById('fStatus').value = '';
+            document.getElementById('fAssign').value = '';
+            document.getElementById('fEndStart').value = '';
+            document.getElementById('fEndEnd').value = '';
+            filterTasks();
+        }
+    </script>
+
+</body>
+</html>
+
+<!-- SIDEBAR -->

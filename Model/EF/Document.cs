@@ -22,6 +22,6 @@
         public string Link2 { get; set; }
         public DateTime? DateIssued { get; set; }
         public long DocID { get; set; }
-        public long TestID { get; set; }
+        public long? TestID { get; set; }
     }
 }

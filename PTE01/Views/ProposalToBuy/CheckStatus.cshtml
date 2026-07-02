@@ -1,0 +1,99 @@
+﻿@model List<Model.View.PRViewStatus2>
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+
+}
+
+@section jsFooter
+{
+
+}
+<style>
+    p {
+        margin: 0;
+    }
+</style>
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header"> <h3 class="card-title">Check Status PO-GRN-Warehouse (PR: @Model.FirstOrDefault().PRID)</h3> </div>
+            <div class="card-body">
+                <div class="table-responsive parent">
+                    <table class="table table-bordered" id="inputdata">
+                        <thead>
+                            <tr>
+                                <th>PR Item Info</th>
+                                <th>PO info</th>
+                                <th>GRN info</th>
+                                <th>Warehouse info</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+
+                                    <td><b>@item.ItemName</b> <br /> @item.ItemID <b style="color: #28a745; font-size: 20px;">@item.QtyPR</b> @item.UM</td>
+                                    <td>
+                                        @if (item.POinfo != null)
+                                        {
+                                            double sum = 0;
+                                            foreach (var ipo in item.POinfo)
+                                            {<p class="ma0">+ Qty: @ipo.Qty</p> { sum = sum + ipo.Qty; }
+                                        }
+                                        if (sum >= item.QtyPR)
+                                        { <p>Sum Ordered:  <b style="color: #28a745; font-size: 20px;">@sum</b></p>}
+                                    else
+                                    { <p>Sum Ordered:  <b style="color: #dc3545; font-size: 20px;">@sum</b></p>}
+
+                                }
+                                    </td>
+                                    <td>
+                                        @if (item.POinfo != null)
+                                        {
+                                            double sum = 0;
+                                            foreach (var ipo in item.POinfo)
+                                            {
+                                                foreach (var igr in ipo.GRNinfo)
+                                                {
+                                                    <p>+ Qty: @igr.Qty -Date: @igr.ShipDate.ToString("dd/MM/yyyy")</p>{ sum = sum + igr.Qty; }
+                                                }
+                                            }
+                                            if (sum >= item.QtyPR)
+                                            { <p>Sum Qty GRN:  <b style="color: #28a745; font-size: 20px;">@sum</b></p>}
+                                        else
+                                        { <p>Sum Qty GRN:  <b style="color: #dc3545; font-size: 20px;">@sum</b></p>}
+                                }
+                                    </td>
+                                    <td>
+                                        @if (item.POinfo != null)
+                                        {
+                                            double sum = 0;
+                                            foreach (var ipo in item.POinfo)
+                                            {
+                                                if (ipo.WHinfo != null)
+                                                {
+                                                    foreach (var iwh in ipo.WHinfo)
+                                                    {
+                                                    <p>+ Qty: @iwh.Qty -Date: @iwh.ShipDate.ToString("dd/MM/yyyy")</p>{ sum = sum + iwh.Qty; }
+                                                    }
+                                                }
+                                            }
+                                            if (sum >= item.QtyPR)
+                                            { <p>Sum Qty nhập kho:  <b style="color: #28a745; font-size: 20px;">@sum</b></p>}
+                                        else
+                                        { <p>Sum Qty nhập kho:  <b style="color: #dc3545; font-size: 20px;">@sum</b></p>}
+                                }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+

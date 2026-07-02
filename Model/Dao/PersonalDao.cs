@@ -1,7 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Data.Entity;
 using Model.EF;
 using Model.View;
 using PagedList;
@@ -684,11 +685,12 @@ namespace Model.Dao
                          select new Personal2
                          {
                              ID = a.ID,
-                             Name = a.Name,
+                             Name = a.Name ,
                              StartDate = a.StartDate,
                              GroupName = b.Name,
                              BirthDay = null,
                              Position = null,
+                             DepID = b.ParentID ?? b.ID
                          });
 
             return model.ToList();
@@ -1027,5 +1029,35 @@ namespace Model.Dao
             catch { return null; }
         }
 
+        public Dictionary<string, string> GetNamesByIds(List<string> ids)
+        {
+            try
+            {
+                return db.Personals.Where(x => ids.Contains(x.ID)).Select(x => new { x.ID, x.Name }).ToDictionary(x => x.ID, x => x.Name);
+            }
+            catch { return new Dictionary<string, string>(); }
+        }
+
+        /// <summary>
+        /// Lấy thông tin chi tiết người phụ trách (Tên và Bộ phận) phục vụ hiển thị Index (Tối ưu hóa AsNoTracking và Projection)
+        /// </summary>
+        public Dictionary<string, string> GetOwnerDetails(List<string> ownerIds)
+        {
+            try
+            {
+                return (from p in db.Personals.AsNoTracking()
+                        join pg in db.PersonalGroups.AsNoTracking() on p.GroupID equals pg.ID into joinedGroup
+                        from pg in joinedGroup.DefaultIfEmpty()
+                        where ownerIds.Contains(p.ID)
+                        select new
+                        {
+                            p.ID,
+                            p.Name,
+                            GroupName = pg != null ? pg.Name : ""
+                        })
+                       .ToDictionary(x => x.ID, x => x.Name + " - " + x.GroupName);
+            }
+            catch { return new Dictionary<string, string>(); }
+        }
     }
 }

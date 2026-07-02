@@ -1,0 +1,2098 @@
+@model Model.EF.Asset
+@{
+    ViewBag.Title = "Chỉnh sửa tài sản";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="~/CSS/Asset-Edit.css?v=@DateTime.Now.Ticks" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="~/Scripts/qrcode.js"></script>
+
+<style>
+/* ══ RESPONSIVE INLINE - ĐẢM BẢO LUÔN ĐƯỢC ÁP DỤNG ══ */
+
+/* Khắc phục Select2 tràn màn hình trên mobile */
+.select2-container {
+    width: 100% !important;
+}
+
+/* Form Grid mặc định: 2 cột */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+/* Desktop: Dãn rộng layout */
+@@media (min-width: 1101px) {
+    .main {
+        max-width: 1800px !important;
+        grid-template-columns: 430px 1fr !important;
+        gap: 30px !important;
+    }
+    .asset-name {
+        font-size: 22px !important;
+        font-weight: 700 !important;
+    }
+    .tab-btn {
+        font-size: 14.5px !important;
+        font-weight: 550 !important;
+        padding: 16px 22px 14px !important;
+    }
+    .tab-btn.active {
+        font-weight: 700 !important;
+    }
+}
+
+/* ── TABLET (≤ 1100px) ── */
+@@media (max-width: 1100px) {
+    .main {
+        grid-template-columns: 1fr !important;
+        padding: 14px !important;
+        gap: 16px !important;
+        max-width: 100% !important;
+    }
+    .left-col {
+        gap: 14px !important;
+    }
+    .topbar {
+        padding: 0 14px !important;
+        height: auto !important;
+        min-height: 52px !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+    }
+    .topbar-left {
+        gap: 8px !important;
+        flex: 1 !important;
+        min-width: 0 !important;
+    }
+    .asset-identity {
+        min-width: 0 !important;
+        flex: 1 !important;
+    }
+    .asset-name {
+        font-size: 15px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        display: block !important;
+        max-width: 100% !important;
+    }
+}
+
+/* ── ĐIỆN THOẠI (≤ 600px) ── */
+@@media (max-width: 600px) {
+    /* Reset AdminLTE wrappers and document container on mobile */
+    body, html, .wrapper, .content-wrapper, .content, .container-fluid, #editAssetForm {
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+        box-sizing: border-box !important;
+        overflow-x: hidden !important;
+    }
+
+    /* Topbar */
+    .topbar {
+        padding: 6px 10px !important;
+        height: auto !important;
+        min-height: 48px !important;
+        box-sizing: border-box !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+    }
+    .back-btn {
+        padding: 6px 8px !important;
+    }
+    .back-btn span {
+        display: none !important;
+    }
+    .asset-identity {
+        gap: 6px !important;
+    }
+    .asset-name {
+        font-size: 13px !important;
+        max-width: 100px !important;
+    }
+    .asset-code {
+        font-size: 10px !important;
+        padding: 2px 6px !important;
+    }
+    .topbar-actions {
+        gap: 6px !important;
+        flex-shrink: 0 !important;
+    }
+    .topbar-actions button {
+        padding: 8px 10px !important;
+    }
+    .topbar-actions button span {
+        display: none !important;
+    }
+
+    /* Main Layout */
+    .main {
+        padding: 10px !important;
+        gap: 12px !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+        box-sizing: border-box !important;
+        overflow-x: hidden !important;
+    }
+
+    /* Left & Right columns, Forms & Fields sizing */
+    .left-col, .right-col, .form-grid, .field-row, .field {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Panels */
+    .panel {
+        border-radius: 10px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+    }
+    .panel-header {
+        padding: 14px 14px 10px !important;
+        box-sizing: border-box !important;
+        width: 100% !important;
+    }
+    .panel-body {
+        padding: 14px !important;
+        box-sizing: border-box !important;
+        width: 100% !important;
+    }
+    .panel-title {
+        font-size: 13px !important;
+    }
+
+    /* Form Fields */
+    .form-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+        margin-bottom: 14px !important;
+    }
+    .field-row {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+    .field-label {
+        font-size: 11px !important;
+    }
+    input[type="text"],
+    input[type="date"],
+    input[type="number"],
+    select,
+    textarea {
+        font-size: 14px !important;
+        padding: 9px 11px !important;
+    }
+    .select2-container .select2-selection--single {
+        height: 38px !important;
+    }
+
+    /* Image Upload */
+    .img-upload-zone {
+        aspect-ratio: 16/9 !important;
+    }
+
+    /* Tabs */
+    .tabs-bar {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        padding: 0 10px !important;
+        gap: 0 !important;
+    }
+    .tabs-bar::-webkit-scrollbar {
+        display: none !important;
+    }
+    .tab-btn {
+        padding: 10px 12px 8px !important;
+        font-size: 12.5px !important;
+        flex-shrink: 0 !important;
+        white-space: nowrap !important;
+    }
+    .tab-content {
+        padding: 14px 10px !important;
+    }
+    .section-heading {
+        font-size: 12px !important;
+        margin-bottom: 12px !important;
+    }
+
+    /* Cards */
+    .upgrade-card {
+        grid-template-columns: 1fr !important;
+        gap: 6px !important;
+        padding: 12px !important;
+    }
+    .upgrade-card > div:last-child {
+        text-align: left !important;
+        border-top: 1px dashed var(--border) !important;
+        padding-top: 6px !important;
+        margin-top: 2px !important;
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+    }
+    .upgrade-card-title {
+        font-size: 13px !important;
+    }
+    .upgrade-card-desc {
+        font-size: 11.5px !important;
+    }
+
+    /* Transfer Items */
+    .transfer-item {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+        padding: 12px !important;
+    }
+    .transfer-from,
+    .transfer-to {
+        font-size: 12px !important;
+        padding: 4px 8px !important;
+    }
+    .transfer-meta {
+        width: 100% !important;
+        text-align: left !important;
+        margin-left: 0 !important;
+        border-top: 1px dashed var(--border) !important;
+        padding-top: 8px !important;
+    }
+    .transfer-item > div:last-child {
+        width: 100% !important;
+        margin-left: 0 !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+    }
+
+    /* Child Assets */
+    .child-row {
+        grid-template-columns: 1fr auto !important;
+        gap: 8px !important;
+        padding: 10px 12px !important;
+    }
+    .child-row .chip {
+        width: auto !important;
+        font-size: 10px !important;
+    }
+
+    /* Comp Row */
+    .comp-row,
+    .comp-row-header {
+        grid-template-columns: 1fr auto !important;
+    }
+    .comp-row > *:nth-child(2),
+    .comp-row > *:nth-child(3),
+    .comp-row-header > *:nth-child(2),
+    .comp-row-header > *:nth-child(3) {
+        display: none !important;
+    }
+
+    /* Date Row */
+    .date-row {
+        grid-template-columns: 1fr !important;
+    }
+
+    /* Modals */
+    .modal-content-custom {
+        width: 94% !important;
+        margin: 12px auto !important;
+        max-height: 88vh !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+    .modal-body-custom {
+        padding: 14px !important;
+        max-height: 60vh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+    .modal-header-custom {
+        padding: 12px 14px !important;
+    }
+    .modal-footer-custom {
+        padding: 10px 14px !important;
+    }
+    .modal-title-custom {
+        font-size: 14px !important;
+    }
+
+    /* Price Field */
+    .price-input-wrap input {
+        font-size: 18px !important;
+    }
+
+    /* Person Chip */
+    .person-chip {
+        padding: 8px 10px !important;
+    }
+    .avatar {
+        width: 28px !important;
+        height: 28px !important;
+        font-size: 11px !important;
+    }
+
+    /* Toast */
+    .toast {
+        bottom: 14px !important;
+        right: 14px !important;
+        left: 14px !important;
+        font-size: 12.5px !important;
+        padding: 12px 16px !important;
+    }
+
+    /* Add Row Button */
+    .add-row-btn {
+        font-size: 12.5px !important;
+        padding: 9px 12px !important;
+    }
+}
+
+/* ── ĐIỆN THOẠI RẤT NHỎ (≤ 440px) ── */
+@@media (max-width: 440px) {
+    .asset-name {
+        display: none !important;
+    }
+    .asset-label-card {
+        transform: scale(0.8) !important;
+        transform-origin: center center !important;
+        margin: -15px 0 !important;
+    }
+    .label-preview-container {
+        padding: 8px !important;
+        overflow: hidden !important;
+    }
+    .tab-btn {
+        padding: 9px 10px 7px !important;
+        font-size: 11.5px !important;
+    }
+}
+
+/* ── SIÊU NHỎ (≤ 370px) ── */
+@@media (max-width: 370px) {
+    .asset-label-card {
+        transform: scale(0.65) !important;
+        margin: -30px 0 !important;
+    }
+    .main {
+        padding: 8px !important;
+    }
+    .panel-body {
+        padding: 10px !important;
+    }
+}
+
+/* Approval Styles */
+.approval-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 20px;
+}
+.approval-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 20px;
+    border: 1.5px solid var(--border, #e2e6f0);
+    border-left: 5px solid var(--accent, #2563eb);
+    border-radius: var(--radius-sm, 8px);
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    transition: all 0.25s ease;
+}
+.approval-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    transform: translateY(-1px);
+}
+.approval-card.approved {
+    border-left-color: var(--green, #10b981);
+}
+.approval-card.pending {
+    border-left-color: var(--yellow, #d97706);
+}
+.approval-info {
+    flex: 1;
+}
+.approval-title {
+    font-weight: 700;
+    font-size: 14.5px;
+    color: #0f172a;
+}
+.approval-meta {
+    font-size: 12px;
+    color: var(--text-muted, #64748b);
+    margin-top: 5px;
+}
+.approval-status-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-top: 5px;
+}
+.btn-approve-action {
+    padding: 8px 16px;
+    background: var(--accent, #2563eb);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm, 8px);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+    font-size: 12.5px;
+}
+.btn-approve-action:hover {
+    background: #1d4ed8;
+}
+.approved-badge {
+    font-weight: 700;
+    color: var(--green, #10b981);
+    font-size: 12.5px;
+    letter-spacing: 0.05em;
+}
+</style>
+
+<div class="progress-bar" id="progressBar"></div>
+
+@using (Html.BeginForm("Edit", "Asset", FormMethod.Post, new { enctype = "multipart/form-data", id = "editAssetForm" }))
+{
+@Html.AntiForgeryToken()
+@Html.HiddenFor(model => model.ID)
+@Html.HiddenFor(model => model.ImagePath)
+@Html.HiddenFor(model => model.ProjectCode)
+
+ <!-- TOPBAR -->
+<header class="topbar">
+    <div class="topbar-left">
+        <button type="button" class="back-btn" onclick="confirmCancel()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6" /></svg>
+            <span>Quay lại</span>
+        </button>
+        <div class="asset-identity">
+            <h1 class="asset-name" style="margin:0;">@Model.AssetName</h1>
+            <span class="asset-code">@Model.ID</span>
+        </div>
+    </div>
+    <div class="topbar-actions">
+        <button type="button" class="btn-print" onclick="printAssetLabel()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><rect x="6" y="14" width="12" height="8" /></svg>
+            <span>In tem tài sản</span>
+        </button>
+        <button type="button" class="btn-save" onclick="saveForm()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" /><polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" /></svg>
+            <span>Lưu thay đổi</span>
+        </button>
+    </div>
+</header>
+
+ <!-- MAIN -->
+<main class="main">
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <!-- Hiển thị các lỗi validation từ phía server nếu có -->
+        <div style="grid-column: 1 / -1; width: 100%; margin-bottom: 12px;">
+            @Html.ValidationSummary(false, "Vui lòng sửa các lỗi sau:", new { @class = "text-danger", style = "list-style-type: none; padding: 12px 18px; background: #fef2f2; border: 1.5px solid #fecaca; border-radius: 8px; font-weight: 600; font-size: 13.5px;" })
+        </div>
+    }
+
+    <!-- LEFT COLUMN -->
+    <aside class="left-col">
+        <!-- Panel: THÔNG TIN CHUNG -->
+        <div class="panel" style="border-top: 4px solid var(--accent);">
+            <div class="panel-header">
+                <div class="panel-icon" style="background: var(--accent-light);">📝</div>
+                <span class="panel-title" style="color: var(--accent); font-weight:700">Thông tin chung</span>
+            </div>
+            <div class="panel-body" style="display:flex;flex-direction:column;gap:14px">
+
+                <!-- Image Upload -->
+                <div class="field">
+                    <label class="field-label">Hình ảnh tài sản</label>
+                    <label class="img-upload-zone" for="imgInput" style="margin-bottom:0">
+                        @if (!string.IsNullOrEmpty(Model.ImagePath))
+                        {
+                            <img class="preview" id="previewImg" src="~/Data/Asset/@Model.ImagePath" alt="preview">
+                        }
+                        else
+                        {
+                            <img class="preview" id="previewImg" src="https://images.unsplash.com/photo-1581092921461-39b9d08a9b21?w=400&q=80" alt="preview">
+                        }
+                        <div class="img-overlay">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
+                            Thay ảnh
+                        </div>
+                    </label>
+                    <input type="file" id="imgInput" name="imageAsset" accept="image/*" onchange="previewImage(this)">
+                </div>
+
+                <div class="field">
+                    <label class="field-label">Tên tài sản <span style="color:red;">*</span> <small style="color:var(--text-muted); font-weight: normal; text-transform: none;">(Tối đa 100 ký tự)</small></label>
+                    @Html.TextBoxFor(model => model.AssetName, new { placeholder = "Nhập tên tài sản...", required = "required", maxlength = "100" })
+                    <small style="color:var(--text-muted); font-style: italic; margin-top: 4px; display: block; font-size: 12px; text-transform: none;">Gợi ý cách đặt tên: [Loại/Tên thiết bị] - [Hãng sản xuất] - [Model] (Ví dụ: Laptop Dell Latitude 5420)</small>
+                </div>
+
+                <div class="field">
+                    <label class="field-label">Nhóm tài sản <span style="color:red;">*</span></label>
+                    @Html.DropDownList("GroupType", (SelectList)ViewBag.AssetCategories, "Chọn loại tài sản", new { @class = "form-control", id = "GroupType", required = "required" })
+                </div>
+
+                <div class="field">
+                    <label class="field-label">Trạng thái</label>
+                    @{
+                        string statusClass = "";
+                        if (Model.Status == "Active") { statusClass = "status-active"; }
+                        else if (Model.Status == "Idle") { statusClass = "status-idle"; }
+                        else if (Model.Status == "Maintenance" || Model.Status == "Inactive") { statusClass = "status-maintenance"; }
+                        else if (Model.Status == "Disposed") { statusClass = "status-broken"; }
+                    }
+                    <select name="Status" class="form-control @statusClass" onchange="styleStatus(this)">
+                        <option value="Active" @(Model.Status == "Active" ? "selected" : "")>Hoạt động</option>
+                        <option value="Inactive" @(Model.Status == "Maintenance" || Model.Status == "Inactive" ? "selected" : "")>Chưa hoạt động</option>
+                        <option value="Idle" @(Model.Status == "Idle" ? "selected" : "")>Idle</option>
+                        <option value="Disposed" @(Model.Status == "Disposed" ? "selected" : "")>Chờ thanh lý</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label class="field-label">Ngày nghiệm thu/nhận hàng <span style="color:red;">*</span></label>
+                    <input type="date" name="PurchaseDate" class="form-control" value="@(Model.PurchaseDate.HasValue ? Model.PurchaseDate.Value.ToString("yyyy-MM-dd") : "")" required>
+                </div>
+
+                <div class="field">
+                    <label class="field-label">Người phụ trách <span style="color:red;">*</span></label>
+                    @Html.DropDownList("Owner", (SelectList)ViewBag.Owners, "Chọn người phụ trách", new { @class = "form-control", id = "Owner" })
+                </div>
+
+                <div class="field">
+                    <label class="field-label" id="descriptionLabel">Mô tả chi tiết <span id="descRequiredStar" style="color:red; display:none;">*</span></label>
+                    @Html.TextAreaFor(model => model.Decription, new { placeholder = "Nhập mô tả chi tiết khi chọn 'Khác' ở Vị trí hoặc Bộ phận...", id = "Decription", rows = "3" })
+                </div>
+
+            </div>
+        </div>
+    </aside>
+
+    <!-- RIGHT COLUMN -->
+    <section class="right-col">
+        <div class="panel" style="flex:1">
+            <div class="tabs-bar">
+                <button type="button" class="tab-btn active" onclick="switchTab(this,'tab-overview')">Tổng quan</button>
+                <button type="button" class="tab-btn" onclick="switchTab(this,'tab-structure')">Cấu trúc con</button>
+                <button type="button" class="tab-btn" onclick="switchTab(this,'tab-upgrades')">Lịch sử nâng cấp</button>
+                <button type="button" class="tab-btn" onclick="switchTab(this,'tab-componer')">Thành phần</button>
+                <button type="button" class="tab-btn" onclick="switchTab(this,'tab-history')">Lịch sử hoạt động</button>
+
+            </div>
+
+            <!-- TAB: Overview -->
+            <div class="tab-content active" id="tab-overview">
+
+                <div class="section-heading" style="color: var(--accent);">📋 Thông tin kỹ thuật & mua hàng</div>
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label class="field-label">Phân loại <span id="typeRequiredStar" style="color:red; display:none;">*</span></label>
+                        <select name="Type" id="Type" class="form-control">
+                            <option value="">Chọn phân loại...</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label">Năm sản xuất <span style="color:red;">*</span></label>
+                        @Html.TextBoxFor(model => model.YOM, new { placeholder = "Nhập năm sản xuất...", type = "number", required = "required" })
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label">Nước sản xuất <span style="color:red;">*</span></label>
+                        @Html.TextBoxFor(model => model.Manufacturer, new { placeholder = "Nhập nước sản xuất...", required = "required" })
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label">Vị trí lắp đặt <span style="color:red;">*</span></label>
+                        <select name="Location" id="Location" class="form-control select2">
+                            <option value="">Chọn vị trí...</option>
+                            <option value="Kho Long Hậu 3" @(Model.Location == "Kho Long Hậu 3" ? "selected" : "")>Kho Long Hậu 3</option>
+                            <option value="Nhà máy 1" @(Model.Location == "Nhà máy 1" ? "selected" : "")>Nhà máy 1</option>
+                            <option value="Nhà máy 2" @(Model.Location == "Nhà máy 2" ? "selected" : "")>Nhà máy 2</option>
+                            <option value="Nhà máy 3" @(Model.Location == "Nhà máy 3" ? "selected" : "")>Nhà máy 3</option>
+                            <option value="Nhà máy Long Hậu 1" @(Model.Location == "Nhà máy Long Hậu 1" ? "selected" : "")>Nhà máy Long Hậu 1</option>
+                            <option value="Nhà máy Long Hậu 2" @(Model.Location == "Nhà máy Long Hậu 2" ? "selected" : "")>Nhà máy Long Hậu 2</option>
+                            <option value="Nhà máy Long Hậu 3" @(Model.Location == "Nhà máy Long Hậu 3" ? "selected" : "")>Nhà máy Long Hậu 3</option>
+                            <option value="Nhà máy Hà Tĩnh" @(Model.Location == "Nhà máy Hà Tĩnh" ? "selected" : "")>Nhà máy Hà Tĩnh</option>
+                            <option value="Khác" @(Model.Location == "Khác" ? "selected" : "")>Khác</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label">Bộ phận sử dụng <span style="color:red;">*</span></label>
+                        @Html.DropDownList("Department", (SelectList)ViewBag.Departments, "Chọn bộ phận...", new { @class = "form-control select2", id = "Department" })
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label">Tài sản cha</label>
+                        @Html.DropDownList("ParentAssetID", (SelectList)ViewBag.ParentAssets, "Chọn tài sản cha (nếu có)", new { @class = "form-control", id = "ParentAssetID" })
+                    </div>
+
+                    @if (ViewBag.ProjectName != null)
+                    {
+                        <div class="field">
+                            <label class="field-label">Dự án</label>
+                            <div style="width: 100%; padding: 10px 13px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-family: var(--font-base); font-size: 13.5px; background: var(--surface-2); display: flex; align-items: center; min-height: 42.5px; box-sizing: border-box;">
+                                <a href="/Project/Edit/@Model.ProjectCode" style="color: var(--accent); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px; color: var(--accent);"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                                    @ViewBag.ProjectName
+                                </a>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="field">
+                        <label class="field-label">Chủ sở hữu thực tế (Owner Handle)</label>
+                        <select name="OwnerHandle" id="OwnerHandle" class="form-control select2">
+                            <option value="">Chọn chủ sở hữu...</option>
+                            <option value="PTE" @(Model.OwnerHandle == "PTE" ? "selected" : "")>PTE</option>
+                            <option value="Thuê tài chính" @(Model.OwnerHandle == "Thuê tài chính" ? "selected" : "")>Thuê tài chính</option>
+                            <option value="Khách hàng" @(Model.OwnerHandle == "Khách hàng" ? "selected" : "")>Khách hàng</option>
+                            <option value="Khác" @(Model.OwnerHandle == "Khác" ? "selected" : "")>Khác</option>
+                            @if (!string.IsNullOrEmpty(Model.OwnerHandle) && Model.OwnerHandle != "PTE" && Model.OwnerHandle != "Thuê tài chính" && Model.OwnerHandle != "Khách hàng" && Model.OwnerHandle != "Khác")
+                            {
+                                <option value="@Model.OwnerHandle" selected="selected">@Model.OwnerHandle</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label">Model</label>
+                        @Html.TextBoxFor(model => model.Model, new { placeholder = "Nhập model..." })
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label">Số Serial (S/N)</label>
+                        @Html.TextBoxFor(model => model.SerialNumber, new { placeholder = "Nhập số serial..." })
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label">Số PO</label>
+                        @Html.TextBoxFor(model => model.PO, new { placeholder = "Nhập số PO...", type = "number" })
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label">Dòng PO (PO Line)</label>
+                        @Html.TextBoxFor(model => model.POLine, new { placeholder = "Nhập PO Line...", type = "number" })
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label">Mã FAST (Kế toán)</label>
+                        @Html.TextBoxFor(model => model.IDKT, new { placeholder = "Nhập ID Fast..." })
+                    </div>
+                </div>
+
+                <div class="section-heading" style="margin-top:26px">Nhật ký điều chuyển</div>
+
+                <div style="display:flex;flex-direction:column;gap:8px" id="transferLogsContainer">
+                    <div class="skeleton-container">
+                        <div class="skeleton-row"></div>
+                        <div class="skeleton-row" style="width: 85%;"></div>
+                    </div>
+                </div>
+
+                <button type="button" class="add-row-btn" onclick="openTransferModal()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                    Thêm nhật ký điều chuyển
+                </button>
+
+            </div>
+
+            <!-- TAB: Structure -->
+            <div class="tab-content" id="tab-structure">
+                <div class="section-heading">Tài sản con trực thuộc</div>
+                <div style="display:flex;flex-direction:column;gap:8px" id="childAssetsContainer">
+                    <div class="skeleton-container">
+                        <div class="skeleton-row"></div>
+                        <div class="skeleton-row" style="width: 90%;"></div>
+                    </div>
+                </div>
+                <button type="button" class="add-row-btn" style="margin-top:10px" onclick="location.href='/Asset/Create?parentId=@Model.ID'">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                    Thêm tài sản con
+                </button>
+            </div>
+
+            <!-- TAB: Upgrades -->
+            <div class="tab-content" id="tab-upgrades">
+                <div class="section-heading">Lịch sử nâng cấp thiết bị</div>
+
+                <div style="display:flex;flex-direction:column;gap:10px" id="upgradesContainer">
+                    <div class="skeleton-container">
+                        <div class="skeleton-row"></div>
+                        <div class="skeleton-row" style="width: 80%;"></div>
+                    </div>
+                </div>
+
+                <button type="button" class="add-row-btn" onclick="openUpgradeModal()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                    Thêm lịch sử nâng cấp
+                </button>
+            </div>
+
+            <!-- TAB: Componer -->
+            <div class="tab-content" id="tab-componer">
+                <div class="section-heading">Thành phần linh kiện tài sản</div>
+
+                <div style="display:flex;flex-direction:column;gap:10px" id="componersContainer">
+                    <div class="skeleton-container">
+                        <div class="skeleton-row"></div>
+                        <div class="skeleton-row" style="width: 80%;"></div>
+                    </div>
+                </div>
+
+                <button type="button" class="add-row-btn" onclick="openComponerModal()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                    Thêm thành phần
+                </button>
+            </div>
+
+            <!-- TAB: History -->
+            <div class="tab-content" id="tab-history">
+                <div class="section-heading">Lịch sử hoạt động</div>
+                <div id="historyListContainer" style="display:flex;flex-direction:column;gap:0;border-left:2px solid var(--border);margin-left:8px;padding-left:20px">
+                    <div class="skeleton-container" style="margin-left: -20px; border-left: none; padding-left: 20px;">
+                        <div class="skeleton-row"></div>
+                        <div class="skeleton-row" style="width: 75%;"></div>
+                    </div>
+                </div>
+                <div id="loadMoreHistoryContainer" style="margin-top: 20px; text-align: center; display: none;">
+                    <button type="button" class="add-row-btn" id="btnLoadMoreHistory" onclick="loadMoreHistory()" style="margin: 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width: 16px; height: 16px;">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                        Xem thêm lịch sử hoạt động
+                    </button>
+            </div>
+
+
+
+        </div>
+    </section>
+
+</main>
+
+ <!-- Modal Thêm Nhật ký Điều chuyển -->
+<div class="modal-backdrop" id="transferModal">
+    <div class="modal-content-custom">
+        <div class="modal-header-custom">
+            <span class="modal-title-custom">Thêm Nhật ký Điều chuyển</span>
+            <button type="button" class="modal-close-custom" onclick="closeTransferModal()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body-custom">
+            <div class="field">
+                <label class="field-label">Vị trí hiện tại (Từ)</label>
+                <input type="text" id="transferLocation1" class="form-control" value="@Model.Location" readonly style="background-color: #f8fafc; color: var(--text-muted); border-color: var(--border);" />
+            </div>
+            <div class="field">
+                <label class="field-label">Vị trí mới (Đến)</label>
+                <input type="text" id="transferLocation2" class="form-control" placeholder="Nhập vị trí điều chuyển đến..." required />
+            </div>
+            <div class="field">
+                <label class="field-label">Người nhận (New Owner)</label>
+                <select id="TransferReceiver" name="TransferReceiver" class="form-control" style="width: 100%;"></select>
+            </div>
+            <div class="field" style="display: flex; align-items: center; gap: 8px; margin-top: 14px; background: var(--surface-2); padding: 10px 14px; border-radius: var(--radius-sm); border: 1.5px dashed var(--border);">
+                <input type="checkbox" id="transferIsMoveOutGate" name="transferIsMoveOutGate" style="width: 18px; height: 18px; cursor: pointer; margin: 0;" />
+                <label for="transferIsMoveOutGate" class="field-label" style="margin-bottom: 0; cursor: pointer; font-weight: 600; font-size: 13px;">Có chuyển ra cổng hay không?</label>
+            </div>
+        </div>
+        <div class="modal-footer-custom">
+            <button type="button" class="modal-btn-cancel" onclick="closeTransferModal()">Hủy</button>
+            <button type="button" class="modal-btn-submit" onclick="submitTransfer()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                Xác nhận điều chuyển
+            </button>
+        </div>
+    </div>
+</div>
+
+ <!-- Modal Thêm Lịch sử Nâng cấp -->
+<div class="modal-backdrop" id="upgradeModal">
+    <div class="modal-content-custom">
+        <div class="modal-header-custom">
+            <span class="modal-title-custom">Thêm Lịch sử Nâng cấp</span>
+            <button type="button" class="modal-close-custom" onclick="closeUpgradeModal()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body-custom">
+            <div class="field">
+                <label class="field-label">Chọn thiết bị nâng cấp (Item)</label>
+                <select id="upgradeItemId" class="form-control select2-upgrade-search" style="width: 100%;"></select>
+            </div>
+            <div class="field">
+                <label class="field-label">Lý do nâng cấp (Reason)</label>
+                <textarea id="upgradeReason" class="form-control" placeholder="Nhập lý do nâng cấp thiết bị..." style="height: 80px; font-family: inherit; font-size: inherit;"></textarea>
+            </div>
+            <div class="field">
+                <label class="field-label">Chi phí nâng cấp (Cost - VNĐ)</label>
+                <input type="text" id="upgradeCost" class="form-control" placeholder="Nhập chi phí..." />
+            </div>
+        </div>
+        <div class="modal-footer-custom">
+            <button type="button" class="modal-btn-cancel" onclick="closeUpgradeModal()">Hủy</button>
+            <button type="button" class="modal-btn-submit" onclick="submitUpgrade()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                Xác nhận nâng cấp
+            </button>
+        </div>
+    </div>
+</div>
+
+ <!-- Modal Thêm Thành phần Linh kiện -->
+<div class="modal-backdrop" id="componerModal">
+    <div class="modal-content-custom">
+        <div class="modal-header-custom">
+            <span class="modal-title-custom">Thêm Thành phần Linh kiện</span>
+            <button type="button" class="modal-close-custom" onclick="closeComponerModal()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body-custom">
+            <div class="field">
+                <label class="field-label">Chọn thiết bị/linh kiện (Item) <span style="color:red;">*</span></label>
+                <select id="componerItemId" class="form-control select2-componer-search" style="width: 100%;"></select>
+            </div>
+            <div class="field">
+                <label class="field-label">Mã quy trình/dự án (Project/Process Code)</label>
+                <input type="number" id="componerProCode" class="form-control" placeholder="Nhập mã quy trình/dự án..." />
+            </div>
+            <div class="field">
+                <label class="field-label">Số PO</label>
+                <input type="number" id="componerPO" class="form-control" placeholder="Nhập số PO..." />
+            </div>
+            <div class="field">
+                <label class="field-label">Dòng PO (PO Line)</label>
+                <input type="text" id="componerPOLine" class="form-control" placeholder="Nhập dòng PO..." />
+            </div>
+            <div class="field">
+                <label class="field-label">ID FAST (Kế toán)</label>
+                <input type="number" id="componerIDFast" class="form-control" placeholder="Nhập ID Fast..." />
+            </div>
+        </div>
+        <div class="modal-footer-custom">
+            <button type="button" class="modal-btn-cancel" onclick="closeComponerModal()">Hủy</button>
+            <button type="button" class="modal-btn-submit" onclick="submitComponer()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                Xác nhận thêm
+            </button>
+        </div>
+    </div>
+</div>
+
+
+ <!-- Toast -->
+<div class="toast" id="toast">
+    <div class="toast-icon">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12" /></svg>
+    </div>
+    Đã lưu thay đổi thành công!
+</div>
+
+<!-- Container ẩn dùng riêng cho in ấn -->
+<div id="printArea" style="display: none;"></div>
+
+<!-- Modal Xem Trước Tem -->
+<div class="modal-backdrop" id="printLabelModal">
+    <div class="modal-content-custom" style="max-width: 440px;">
+        <div class="modal-header-custom">
+            <span class="modal-title-custom">Xem trước Tem Tài Sản</span>
+            <button type="button" class="modal-close-custom" onclick="closePrintModal()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body-custom" style="padding: 16px;">
+            <div class="label-preview-container">
+                <div class="asset-label-card" id="previewLabelCard">
+                    <div class="label-left-column">
+                        <div class="label-brand-sec">
+                            <img src="/Assets/theme3/dist/img/logo.png" alt="Logo" class="label-brand-logo" />
+                        </div>
+                        <div class="label-qr-sec" id="lblQRCode"></div>
+                    </div>
+                    <div class="label-right-column">
+                        <div class="label-header">
+                            <span class="label-header-title">Tem Quản Lý Tài Sản</span>
+                        </div>
+                        <div class="label-info-sec">
+                            <div class="label-info-item">
+                                <span class="label-info-label">Mã TS:</span>
+                                <span class="label-info-value label-value-highlight" id="lblAssetID" style="font-weight: 700;"></span>
+                            </div>
+                            <div class="label-info-item">
+                                <span class="label-info-label">Tên TS:</span>
+                                <span class="label-info-value" id="lblAssetName" style="font-weight: 700;"></span>
+                            </div>
+                            <div class="label-info-item">
+                                <span class="label-info-label">Bộ phận:</span>
+                                <span class="label-info-value" id="lblDept"></span>
+                            </div>
+                            <div class="label-info-item">
+                                <span class="label-info-label">Vị trí:</span>
+                                <span class="label-info-value" id="lblLocation"></span>
+                            </div>
+                            <div class="label-info-item">
+                                <span class="label-info-label">FA Owner:</span>
+                                <span class="label-info-value" id="lblOwner"></span>
+                            </div>
+                        </div>
+                      
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer-custom">
+            <button type="button" class="modal-btn-cancel" onclick="closePrintModal()">Đóng</button>
+            <button type="button" class="modal-btn-submit" onclick="triggerPrintLabel()" style="background: var(--green);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                    <rect x="6" y="14" width="12" height="8" />
+                </svg>
+                In Ngay
+            </button>
+        </div>
+    </div>
+</div>
+}
+
+<script>
+  const assetId = '@Model.ID';
+  const currentUser = '@ViewBag.user';
+  const loadedTabs = {
+    overview: false,
+    structure: false,
+    upgrades: false,
+    history: false,
+    componer: false
+  };
+
+  $(document).ready(function() {
+    // Đã loại bỏ PurchaseCost theo cấu trúc CSDL mới.
+
+    // Cấu hình mapping giữa GroupType và các Phân loại Type tương ứng
+    const typeMapping = {
+        "TSCĐ": [],
+        "TSCĐ hữu hình": [
+            "Nhà cửa, vật kiến trúc",
+            "Máy móc thiết bị",
+            "Phương tiện vận tải",
+            "Thiết bị quản lý",
+            "Thiết bị, dụng cụ chuyên dùng"
+        ],
+        "TSCĐ vô hình": [
+            "Quyền sử dụng đất",
+            "Bản quyền, sáng chế",
+            "License sử dụng dài hạn"
+        ],
+        "CCDC": [
+            "CCDC sản xuất",
+            "CCDC quản lý – văn phòng",
+            "CCDC kho – logistics",
+            "CCDC an toàn – bảo hộ",
+            "CCDC CNTT – kỹ thuật",
+            "Bao bì luân chuyển"
+        ]
+    };
+
+    function updateTypeDropdown(selectedGroup, selectedValue = "") {
+        const $typeSelect = $('#Type');
+        $typeSelect.empty();
+        $typeSelect.append('<option value="">Chọn phân loại...</option>');
+        
+        if (selectedGroup && typeMapping[selectedGroup] && typeMapping[selectedGroup].length > 0) {
+            typeMapping[selectedGroup].forEach(function(t) {
+                const isSelected = (t === selectedValue) ? "selected" : "";
+                $typeSelect.append(`<option value="${t}" ${isSelected}>${t}</option>`);
+            });
+            $typeSelect.attr('required', 'required');
+            $('#typeRequiredStar').show();
+        } else {
+            $typeSelect.removeAttr('required');
+            $('#typeRequiredStar').hide();
+        }
+    }
+
+    function updateDescriptionRequired() {
+        const deptVal = $('#Department').val();
+        const locVal = $('#Location').val();
+        const $desc = $('#Decription');
+        const $star = $('#descRequiredStar');
+        
+        if (deptVal === 'Khác' || locVal === 'Khác') {
+            $desc.attr('required', 'required');
+            $star.show();
+        } else {
+            $desc.removeAttr('required');
+            $star.hide();
+        }
+    }
+
+    // Kích hoạt khi GroupType thay đổi
+    $('#GroupType').on('change', function() {
+        updateTypeDropdown($(this).val());
+    });
+
+    // Kích hoạt khi Department hoặc Location thay đổi
+    $('#Department').on('change', function() {
+        var deptName = $(this).val();
+        if (deptName) {
+            $.ajax({
+                url: '/Asset/GetDepartmentSep2',
+                type: 'GET',
+                data: { deptName: deptName },
+                success: function(res) {
+                    if (res.status && res.id) {
+                        if ($('#Owner').find("option[value='" + res.id + "']").length) {
+                            $('#Owner').val(res.id).trigger('change');
+                        } else {
+                            var newOption = new Option(res.name, res.id, true, true);
+                            $('#Owner').append(newOption).trigger('change');
+                        }
+                    }
+                }
+            });
+        }
+    });
+
+    $('#Department, #Location').on('change', function() {
+        updateDescriptionRequired();
+    });
+
+    // Khởi tạo ban đầu với dữ liệu hiện tại
+    const initialGroupType = $('#GroupType').val();
+    const initialType = '@Html.Raw(Model.Type)';
+    updateTypeDropdown(initialGroupType, initialType);
+    updateDescriptionRequired();
+
+    // Khởi tạo Select2 AJAX cho Người chịu trách nhiệm (Owner)
+    $('#Owner').select2({
+      width: '100%',
+      placeholder: "Gõ để tìm kiếm người phụ trách...",
+      allowClear: true,
+      ajax: {
+        url: '/Asset/SearchOwners',
+        dataType: 'json',
+        delay: 250,
+        data: function (params) {
+          return {
+            q: params.term
+          };
+        },
+        processResults: function (data) {
+          return {
+            results: data
+          };
+        },
+        cache: true
+      }
+    });
+
+    // Khởi tạo Select2 AJAX cho Tài sản cha (ParentAssetID)
+    $('#ParentAssetID').select2({
+      width: '100%',
+      placeholder: "Chọn tài sản cha (nếu có)...",
+      allowClear: true,
+      ajax: {
+        url: '/Asset/SearchParentAssets',
+        dataType: 'json',
+        delay: 250,
+        data: function (params) {
+          return {
+            q: params.term,
+            currentAssetId: assetId
+          };
+        },
+        processResults: function (data) {
+          return {
+            results: data
+          };
+        },
+        cache: true
+      }
+    });
+
+    // Khởi tạo Select2 cho Chủ sở hữu thực tế, Vị trí lắp đặt, Bộ phận sử dụng
+    $('#OwnerHandle').select2({
+      width: '100%',
+      placeholder: "Chọn chủ sở hữu...",
+      allowClear: true
+    });
+
+    $('#Location').select2({
+      width: '100%',
+      placeholder: "Chọn vị trí...",
+      allowClear: true
+    });
+
+    $('#Department').select2({
+      width: '100%',
+      placeholder: "Chọn bộ phận...",
+      allowClear: true
+    });
+
+    // Tự động load Nhật ký điều chuyển cho tab overview đầu tiên
+    loadTransferLogs();
+
+    // Đóng select2 khi cuộn trang hoặc cuộn modal để tránh lỗi khung chọn trôi lơ lửng
+    $(window).on('scroll', function() {
+        $('.select2-hidden-accessible').select2('close');
+    });
+    $('.modal-body-custom').on('scroll', function() {
+        $('.select2-hidden-accessible').select2('close');
+    });
+    // Bắt sự kiện scroll chuột trên document phòng trường hợp phần tử con cuộn
+    document.addEventListener('wheel', function() {
+        $('.select2-hidden-accessible').select2('close');
+    }, { passive: true });
+  });
+
+  function switchTab(btn, tabId) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(tabId).classList.add('active');
+
+    // Lazy loading dữ liệu theo tab tương ứng
+    if (tabId === 'tab-overview' && !loadedTabs.overview) {
+      loadTransferLogs();
+    } else if (tabId === 'tab-structure' && !loadedTabs.structure) {
+      loadChildAssets();
+    } else if (tabId === 'tab-upgrades' && !loadedTabs.upgrades) {
+      loadAssetUpgrades();
+    } else if (tabId === 'tab-history' && !loadedTabs.history) {
+      loadAssetHistoryInit();
+    } else if (tabId === 'tab-componer' && !loadedTabs.componer) {
+      loadAssetComponers();
+    }
+  }
+
+  function previewImage(input) {
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = e => { document.getElementById('previewImg').src = e.target.result; };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+
+  // Custom style cho status select
+  function styleStatus(sel) {
+    sel.className = 'form-control';
+    if (sel.value === 'Active') sel.classList.add('status-active');
+    else if (sel.value === 'Idle') sel.classList.add('status-idle');
+    else if (sel.value === 'Inactive' || sel.value === 'Maintenance') sel.classList.add('status-maintenance');
+    else if (sel.value === 'Disposed') sel.classList.add('status-broken');
+  }
+
+  function saveForm() {
+    const form = document.getElementById('editAssetForm');
+
+    // Kiểm tra thủ công các trường Select2 để tránh lỗi validate ẩn của trình duyệt
+    const owner = $('#Owner').val();
+    const location = $('#Location').val();
+    const department = $('#Department').val();
+
+    if (!owner) {
+      alert('Vui lòng chọn người phụ trách!');
+      $('#Owner').select2('open');
+      return;
+    }
+    if (!location) {
+      alert('Vui lòng chọn vị trí lắp đặt!');
+      $('#Location').select2('open');
+      return;
+    }
+    if (!department) {
+      alert('Vui lòng chọn bộ phận sử dụng!');
+      $('#Department').select2('open');
+      return;
+    }
+
+    if (!form.reportValidity()) {
+      return;
+    }
+    const bar = document.getElementById('progressBar');
+    bar.className = 'progress-bar go';
+    setTimeout(() => {
+      bar.className = 'progress-bar done';
+      showToast();
+      setTimeout(() => {
+        form.submit();
+      }, 500);
+    }, 1200);
+  }
+
+  function showToast() {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  function confirmCancel() {
+    if (confirm('Huỷ chỉnh sửa? Mọi thay đổi sẽ không được lưu.')) history.back();
+  }
+
+
+
+  // --- Nhật ký điều chuyển ---
+  function openTransferModal() {
+    const currentLoc = document.getElementsByName('Location')[0]?.value || '@Model.Location';
+    document.getElementById('transferLocation1').value = currentLoc;
+    document.getElementById('transferIsMoveOutGate').checked = false;
+
+    const modal = document.getElementById('transferModal');
+    modal.classList.add('show');
+
+    // Khởi tạo Select2 AJAX cho người nhận bàn giao trong modal
+    $('#TransferReceiver').select2({
+      width: '100%',
+      dropdownParent: $('#transferModal'),
+      placeholder: "Gõ để tìm kiếm người nhận...",
+      allowClear: true,
+      ajax: {
+        url: '/Asset/SearchOwners',
+        dataType: 'json',
+        delay: 250,
+        data: function (params) {
+          return {
+            q: params.term
+          };
+        },
+        processResults: function (data) {
+          return {
+            results: data
+          };
+        },
+        cache: true
+      }
+    });
+  }
+
+  function closeTransferModal() {
+    document.getElementById('transferModal').classList.remove('show');
+  }
+
+  function loadTransferLogs() {
+    const container = document.getElementById('transferLogsContainer');
+    
+    if (!loadedTabs.overview) {
+        container.innerHTML = `
+            <div class="skeleton-container">
+                <div class="skeleton-row"></div>
+                <div class="skeleton-row" style="width: 85%;"></div>
+            </div>
+        `;
+    }
+
+    $.ajax({
+      url: '/Asset/GetTransferLogs',
+      type: 'GET',
+      data: { assetId: assetId },
+      success: function(res) {
+        if (res.status) {
+          loadedTabs.overview = true;
+          if (res.data && res.data.length > 0) {
+            let html = '';
+            res.data.forEach(function(move) {
+              let badgeHtml = '';
+              if (move.Comfirm) {
+                badgeHtml = `
+                  <span class="badge-status badge-success"
+                        style="font-size:11px;padding:4px 10px;border-radius:20px;
+                           background:#ecfdf5;color:#10b981;font-weight:700;
+                           border:1px solid #d1fae5;">
+                      ✔ Đã nhận
+                  </span>
+                `;
+              } else {
+                badgeHtml = `
+                  <span class="badge-status badge-warning" id="statusBadge-${move.ID}" style="font-size:11px;padding:4px 10px;border-radius:20px;background:#fffbeb;color:#d97706;font-weight:700;border:1px solid #fef3c7;display:inline-flex;align-items:center;gap:4px;">⌛ Chờ nhận</span>
+                `;
+                if (move.Owner === currentUser) {
+                  badgeHtml += `
+                    <button type="button" class="btn-confirm-receipt" onclick="confirmReceipt(${move.ID}, this)" style="font-size:11px;padding:5px 12px;border:1.5px solid var(--accent);color:var(--accent);background:transparent;border-radius:var(--radius-sm);font-weight:700;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;gap:4px;">
+                        Xác nhận đã nhận
+                    </button>
+                  `;
+                }
+              }
+
+              html += `
+                <div class="transfer-item">
+                    <span class="transfer-from">${move.Location1}</span>
+                    <span class="transfer-arrow">→</span>
+                    <span class="transfer-to">${move.Location2}</span>
+                    <div class="transfer-meta">
+                        <div class="transfer-date">${move.FormattedDate}</div>
+                        <div class="transfer-by" style="font-size:11.5px;color:var(--text-muted);margin-top:2px">
+                            Người chuyển: ${move.CreateBy} · Người nhận: ${move.OwnerName}
+                        </div>
+                    </div>
+                    <div style="margin-left: auto; display: flex; align-items: center; gap: 10px;">
+                        ${badgeHtml}
+                    </div>
+                </div>
+              `;
+            });
+            container.innerHTML = html;
+          } else {
+            container.innerHTML = `
+              <div id="noTransferMsg" style="text-align: center; color: var(--text-muted); padding: 20px; border: 1.5px dashed var(--border); border-radius: var(--radius-sm);">
+                  Chưa có nhật ký điều chuyển nào cho tài sản này.
+              </div>
+            `;
+          }
+        } else {
+          container.innerHTML = `<div style="text-align: center; color: var(--red); padding: 20px;">Lỗi tải dữ liệu: ${res.message}</div>`;
+        }
+      },
+      error: function() {
+        container.innerHTML = `<div style="text-align: center; color: var(--red); padding: 20px;">Lỗi kết nối máy chủ.</div>`;
+      }
+    });
+  }
+
+  function submitTransfer() {
+    const loc1 = document.getElementById('transferLocation1').value.trim();
+    const loc2 = document.getElementById('transferLocation2').value.trim();
+    const receiver = document.getElementById('TransferReceiver').value;
+    const isMoveOutGate = document.getElementById('transferIsMoveOutGate').checked;
+
+    if (!loc2) {
+      alert('Vui lòng nhập vị trí mới (Đến).');
+      return;
+    }
+    if (!receiver) {
+      alert('Vui lòng chọn người nhận bàn giao.');
+      return;
+    }
+
+    $.ajax({
+      url: '/Asset/AddTransfer',
+      type: 'POST',
+      data: {
+        assetId: assetId,
+        location1: loc1,
+        location2: loc2,
+        receiverCode: receiver,
+        isMoveOutGate: isMoveOutGate
+      },
+      success: function(res) {
+        if (res.status) {
+          // Cập nhật vị trí & người phụ trách trên form cha
+          if (document.getElementsByName('Location')[0]) {
+            document.getElementsByName('Location')[0].value = loc2;
+          }
+          if ($('#Owner').length) {
+            const receiverName = $('#TransferReceiver option:selected').text();
+            if ($('#Owner').find("option[value='" + receiver + "']").length) {
+                $('#Owner').val(receiver).trigger('change');
+            } else {
+                const newOption = new Option(receiverName, receiver, true, true);
+                $('#Owner').append(newOption).trigger('change');
+            }
+          }
+
+          // Cập nhật lại UI danh sách điều chuyển động qua hàm load
+          loadTransferLogs();
+          
+          // Đánh dấu tab Lịch sử cần reload
+          loadedTabs.history = false;
+          
+          closeTransferModal();
+
+          const t = document.getElementById('toast');
+          t.innerHTML = '<div class="toast-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12" /></svg></div> Thêm nhật ký điều chuyển thành công!';
+          t.classList.add('show');
+          setTimeout(() => t.classList.remove('show'), 3500);
+        } else {
+          alert('Lỗi: ' + res.message);
+        }
+      },
+      error: function(err) {
+        alert('Lỗi kết nối máy chủ.');
+      }
+    });
+  }
+
+  function confirmReceipt(moveId, btn) {
+    if (!confirm('Xác nhận bạn đã nhận bàn giao tài sản này?')) return;
+
+    $.ajax({
+      url: '/Asset/ConfirmTransfer',
+      type: 'POST',
+      data: { moveId: moveId },
+      success: function(res) {
+        if (res.status) {
+          loadTransferLogs();
+          loadedTabs.history = false;
+
+          const t = document.getElementById('toast');
+          t.innerHTML = '<div class="toast-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12" /></svg></div> Xác nhận nhận tài sản thành công!';
+          t.classList.add('show');
+          setTimeout(() => t.classList.remove('show'), 3500);
+        } else {
+          alert('Lỗi: ' + res.message);
+        }
+      },
+      error: function() {
+        alert('Lỗi kết nối máy chủ.');
+      }
+    });
+  }
+
+  // --- Tài sản con ---
+  function loadChildAssets() {
+    const container = document.getElementById('childAssetsContainer');
+    container.innerHTML = `
+        <div class="skeleton-container">
+            <div class="skeleton-row"></div>
+            <div class="skeleton-row" style="width: 90%;"></div>
+        </div>
+    `;
+
+    $.ajax({
+      url: '/Asset/GetChildAssets',
+      type: 'GET',
+      data: { assetId: assetId },
+      success: function(res) {
+        if (res.status) {
+          loadedTabs.structure = true;
+          if (res.data && res.data.length > 0) {
+            let html = '';
+            res.data.forEach(function(child) {
+              let childBg = "var(--green-light)";
+              let childColor = "var(--green)";
+              if (child.Status === "Idle") {
+                childBg = "var(--accent-light)";
+                childColor = "var(--accent)";
+              } else if (child.Status === "Maintenance" || child.Status === "Inactive") {
+                childBg = "var(--amber-light)";
+                childColor = "var(--amber)";
+              } else if (child.Status === "Broken") {
+                childBg = "var(--red-light)";
+                childColor = "var(--red)";
+              }
+
+              html += `
+                <div class="child-row">
+                    <div>
+                        <div class="child-name">${child.AssetName}</div>
+                        <div class="child-code">${child.ID}</div>
+                    </div>
+                    <span class="chip" style="background:${childBg}; color:${childColor}; width: 7%">${child.Status}</span>
+                    <button type="button" class="icon-btn" onclick="location.href='/Asset/Edit/${child.ID}'" title="Chỉnh sửa tài sản con">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14H6L5 6" /><path d="M10 11v6" /><path d="M14 11v6" /></svg>
+                    </button>
+                </div>
+              `;
+            });
+            container.innerHTML = html;
+          } else {
+            container.innerHTML = `
+              <div style="text-align: center; color: var(--text-muted); padding: 30px; border: 1.5px dashed var(--border); border-radius: var(--radius-sm);">
+                  Chưa có tài sản con trực thuộc.
+              </div>
+            `;
+          }
+        } else {
+          container.innerHTML = `<div style="text-align: center; color: var(--red); padding: 20px;">Lỗi tải dữ liệu: ${res.message}</div>`;
+        }
+      },
+      error: function() {
+        container.innerHTML = `<div style="text-align: center; color: var(--red); padding: 20px;">Lỗi kết nối máy chủ.</div>`;
+      }
+    });
+  }
+
+  // --- Lịch sử nâng cấp ---
+  function openUpgradeModal() {
+    const modal = document.getElementById('upgradeModal');
+    modal.classList.add('show');
+
+    const costInput = document.getElementById('upgradeCost');
+    costInput.addEventListener('input', formatUpgradeCost);
+
+    $('#upgradeItemId').select2({
+      width: '100%',
+      dropdownParent: $('#upgradeModal'),
+      placeholder: "Nhập mã hoặc tên thiết bị để tìm kiếm...",
+      allowClear: true,
+      minimumInputLength: 1,
+      ajax: {
+        url: '/Asset/SearchItems',
+        dataType: 'json',
+        delay: 250,
+        data: function (params) {
+          return {
+            q: params.term
+          };
+        },
+        processResults: function (data) {
+          return {
+            results: data
+          };
+        },
+        cache: true
+      }
+    });
+  }
+
+  function formatUpgradeCost(e) {
+    let value = this.value.replace(/\D/g, '');
+    if (value) {
+      this.value = parseInt(value).toLocaleString('de-DE');
+    } else {
+      this.value = '';
+    }
+  }
+
+  function closeUpgradeModal() {
+    document.getElementById('upgradeModal').classList.remove('show');
+    $('#upgradeItemId').val(null).trigger('change');
+    document.getElementById('upgradeReason').value = '';
+    
+    const costInput = document.getElementById('upgradeCost');
+    costInput.value = '';
+    costInput.removeEventListener('input', formatUpgradeCost);
+  }
+
+  function loadAssetUpgrades() {
+    const container = document.getElementById('upgradesContainer');
+    container.innerHTML = `
+        <div class="skeleton-container">
+            <div class="skeleton-row"></div>
+            <div class="skeleton-row" style="width: 80%;"></div>
+        </div>
+    `;
+
+    $.ajax({
+      url: '/Asset/GetAssetUpgrades',
+      type: 'GET',
+      data: { assetId: assetId },
+      success: function(res) {
+        if (res.status) {
+          loadedTabs.upgrades = true;
+          if (res.data && res.data.length > 0) {
+            let html = '';
+            res.data.forEach(function(upgrade) {
+              const costFormatted = upgrade.Cost ? upgrade.Cost.toLocaleString('vi-VN') + 'đ' : '0đ';
+              html += `
+                <div class="upgrade-card">
+                    <div>
+                        <div class="upgrade-card-title">${upgrade.ItemName}</div>
+                        <div class="upgrade-card-desc">Lý do: ${upgrade.Reason} (Mã TB: ${upgrade.ItemID})</div>
+                        <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px">Bởi: ${upgrade.CreateBy}</div>
+                    </div>
+                    <div style="text-align:right">
+                        <div class="upgrade-card-price">${costFormatted}</div>
+                        <div class="upgrade-card-date">${upgrade.FormattedDate}</div>
+                    </div>
+                </div>
+              `;
+            });
+            container.innerHTML = html;
+          } else {
+            container.innerHTML = `
+              <div id="noUpgradeMsg" style="text-align: center; color: var(--text-muted); padding: 20px; border: 1.5px dashed var(--border); border-radius: var(--radius-sm);">
+                  Chưa có lịch sử nâng cấp nào cho tài sản này.
+              </div>
+            `;
+          }
+        } else {
+          container.innerHTML = `<div style="text-align: center; color: var(--red); padding: 20px;">Lỗi tải dữ liệu: ${res.message}</div>`;
+        }
+      },
+      error: function() {
+        container.innerHTML = `<div style="text-align: center; color: var(--red); padding: 20px;">Lỗi kết nối máy chủ.</div>`;
+      }
+    });
+  }
+
+  function submitUpgrade() {
+    const itemId = document.getElementById('upgradeItemId').value;
+    const reason = document.getElementById('upgradeReason').value.trim();
+    const costRaw = document.getElementById('upgradeCost').value.trim().replace(/\./g, '');
+
+    if (!itemId) {
+      alert('Vui lòng tìm kiếm và chọn thiết bị nâng cấp.');
+      return;
+    }
+    if (!reason) {
+      alert('Vui lòng nhập lý do nâng cấp.');
+      return;
+    }
+
+    $.ajax({
+      url: '/Asset/AddUpgrade',
+      type: 'POST',
+      data: {
+        assetId: assetId,
+        itemId: itemId,
+        reason: reason,
+        cost: costRaw ? parseInt(costRaw) : null
+      },
+      success: function (res) {
+        if (res.status) {
+          loadAssetUpgrades();
+          loadedTabs.history = false;
+          closeUpgradeModal();
+
+          const t = document.getElementById('toast');
+          t.innerHTML = '<div class="toast-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12" /></svg></div> Thêm lịch sử nâng cấp thành công!';
+          t.classList.add('show');
+          setTimeout(() => t.classList.remove('show'), 3500);
+        } else {
+          alert('Lỗi: ' + res.message);
+        }
+      },
+      error: function (err) {
+        alert('Lỗi kết nối máy chủ.');
+      }
+    });
+  }
+
+  // --- Thành phần linh kiện ---
+  function openComponerModal() {
+    const modal = document.getElementById('componerModal');
+    modal.classList.add('show');
+
+    $('#componerItemId').select2({
+      width: '100%',
+      dropdownParent: $('#componerModal'),
+      placeholder: "Nhập mã hoặc tên thiết bị để tìm kiếm...",
+      allowClear: true,
+      minimumInputLength: 1,
+      ajax: {
+        url: '/Asset/SearchItems',
+        dataType: 'json',
+        delay: 250,
+        data: function (params) {
+          return {
+            q: params.term
+          };
+        },
+        processResults: function (data) {
+          return {
+            results: data
+          };
+        },
+        cache: true
+      }
+    });
+  }
+
+  function closeComponerModal() {
+    document.getElementById('componerModal').classList.remove('show');
+    $('#componerItemId').val(null).trigger('change');
+    document.getElementById('componerProCode').value = '';
+    document.getElementById('componerPO').value = '';
+    document.getElementById('componerPOLine').value = '';
+    document.getElementById('componerIDFast').value = '';
+  }
+
+  function loadAssetComponers() {
+    const container = document.getElementById('componersContainer');
+    container.innerHTML = `
+        <div class="skeleton-container">
+            <div class="skeleton-row"></div>
+            <div class="skeleton-row" style="width: 80%;"></div>
+        </div>
+    `;
+
+    $.ajax({
+      url: '/Asset/GetAssetComponers',
+      type: 'GET',
+      data: { assetId: assetId },
+      success: function(res) {
+        if (res.status) {
+          loadedTabs.componer = true;
+          if (res.data && res.data.length > 0) {
+            let html = '';
+            res.data.forEach(function(comp) {
+              // Format date
+              let dateStr = 'N/A';
+              if (comp.CreateDate) {
+                if (typeof comp.CreateDate === 'string' && comp.CreateDate.indexOf('Date') > -1) {
+                  const timestamp = parseInt(comp.CreateDate.replace(/\/Date\((\d+)\)\//, '$1'));
+                  const date = new Date(timestamp);
+                  const day = ("0" + date.getDate()).slice(-2);
+                  const month = ("0" + (date.getMonth() + 1)).slice(-2);
+                  const year = date.getFullYear();
+                  dateStr = day + '/' + month + '/' + year;
+                } else {
+                  const date = new Date(comp.CreateDate);
+                  const day = ("0" + date.getDate()).slice(-2);
+                  const month = ("0" + (date.getMonth() + 1)).slice(-2);
+                  const year = date.getFullYear();
+                  dateStr = day + '/' + month + '/' + year;
+                }
+              }
+
+              let infoList = [];
+              if (comp.ProCode) infoList.push(`Dự án: ${comp.ProCode}`);
+              if (comp.PO) infoList.push(`Số PO: ${comp.PO}`);
+              if (comp.POLine) infoList.push(`Dòng PO: ${comp.POLine}`);
+              if (comp.IDFast) infoList.push(`ID Fast: ${comp.IDFast}`);
+              
+              const detailText = infoList.length > 0 ? infoList.join(' · ') : 'Không có thông tin chi tiết';
+
+              html += `
+                <div class="upgrade-card">
+                    <div>
+                        <div class="upgrade-card-title">${comp.ItemName}</div>
+                        <div class="upgrade-card-desc">Mã linh kiện: ${comp.ItemID} · ${detailText}</div>
+                        <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px">Bởi: ${comp.CreateBy}</div>
+                    </div>
+                    <div style="text-align:right">
+                        <div class="upgrade-card-date">${dateStr}</div>
+                    </div>
+                </div>
+              `;
+            });
+            container.innerHTML = html;
+          } else {
+            container.innerHTML = `
+              <div id="noComponersMsg" style="text-align: center; color: var(--text-muted); padding: 20px; border: 1.5px dashed var(--border); border-radius: var(--radius-sm);">
+                  Chưa có thành phần linh kiện nào cho tài sản này.
+              </div>
+            `;
+          }
+        } else {
+          container.innerHTML = `<div style="text-align: center; color: var(--red); padding: 20px;">Lỗi tải dữ liệu: ${res.message}</div>`;
+        }
+      },
+      error: function() {
+        container.innerHTML = `<div style="text-align: center; color: var(--red); padding: 20px;">Lỗi kết nối máy chủ.</div>`;
+      }
+    });
+  }
+
+  function submitComponer() {
+    const itemId = document.getElementById('componerItemId').value;
+    const proCodeVal = document.getElementById('componerProCode').value.trim();
+    const poVal = document.getElementById('componerPO').value.trim();
+    const poLineVal = document.getElementById('componerPOLine').value.trim();
+    const idFastVal = document.getElementById('componerIDFast').value.trim();
+
+    if (!itemId) {
+      alert('Vui lòng tìm kiếm và chọn linh kiện/thiết bị.');
+      return;
+    }
+
+    $.ajax({
+      url: '/Asset/AddAssetComponer',
+      type: 'POST',
+      data: {
+        assetId: assetId,
+        itemId: itemId,
+        proCode: proCodeVal ? parseInt(proCodeVal) : null,
+        po: poVal ? parseInt(poVal) : null,
+        poLine: poLineVal ? poLineVal : null,
+        idFast: idFastVal ? parseInt(idFastVal) : null
+      },
+      success: function (res) {
+        if (res.status) {
+          loadAssetComponers();
+          // Đánh dấu tab Lịch sử cần reload
+          loadedTabs.history = false;
+          closeComponerModal();
+
+          const t = document.getElementById('toast');
+          t.innerHTML = '<div class="toast-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12" /></svg></div> Thêm thành phần thành công!';
+          t.classList.add('show');
+          setTimeout(() => t.classList.remove('show'), 3500);
+        } else {
+          alert('Lỗi: ' + res.message);
+        }
+      },
+      error: function (err) {
+        alert('Lỗi kết nối máy chủ.');
+      }
+    });
+  }
+
+  // --- Lịch sử hoạt động ---
+  let historyPage = 1;
+  const historyPageSize = 5;
+
+  function loadAssetHistoryInit() {
+    historyPage = 1;
+    const container = document.getElementById('historyListContainer');
+    container.innerHTML = `
+        <div class="skeleton-container" style="margin-left: -20px; border-left: none; padding-left: 20px;">
+            <div class="skeleton-row"></div>
+            <div class="skeleton-row" style="width: 75%;"></div>
+        </div>
+    `;
+
+    document.getElementById('loadMoreHistoryContainer').style.display = 'none';
+
+    $.ajax({
+      url: '/Asset/GetAssetHistory',
+      type: 'GET',
+      data: {
+        assetId: assetId,
+        page: historyPage,
+        pageSize: historyPageSize
+      },
+      success: function(res) {
+        if (res.status) {
+          loadedTabs.history = true;
+          if (res.data && res.data.length > 0) {
+            let html = '';
+            res.data.forEach(function(item) {
+              let dotColor = 'var(--accent)';
+              if (item.ActivityType === 'Upgrade') {
+                dotColor = 'var(--green)';
+              } else if (item.ActivityType === 'Move') {
+                dotColor = 'var(--amber)';
+              }
+
+              html += `
+                <div class="history-item">
+                  <div class="history-dot" style="background:${dotColor}; box-shadow: 0 0 0 2px ${dotColor}"></div>
+                  <div style="font-size:13.5px; font-weight:700; color:var(--text-main)">${item.Title}</div>
+                  <div style="font-size:12.5px; color:var(--text-muted); margin-top:4px">${item.Detail}</div>
+                  <div style="font-size:11.5px; color:#94a3b8; margin-top:4px">
+                    ${item.FormattedDate} · Thực hiện bởi: <strong style="color: #64748b">${item.UpdateBy}</strong>
+                  </div>
+                </div>
+              `;
+            });
+            container.innerHTML = html;
+            
+            if (res.hasMore) {
+              document.getElementById('loadMoreHistoryContainer').style.display = 'block';
+            }
+          } else {
+            container.innerHTML = `
+              <div id="noHistoryMsg" style="text-align: center; color: var(--text-muted); padding: 30px 0; border: 1.5px dashed var(--border); border-radius: var(--radius-sm); margin-left: -20px; border-left: none;">
+                  Chưa có hoạt động nào được ghi nhận cho tài sản này.
+              </div>
+            `;
+          }
+        } else {
+          container.innerHTML = `<div style="text-align: center; color: var(--red); padding: 20px; margin-left: -20px; border-left: none;">Lỗi tải dữ liệu: ${res.message}</div>`;
+        }
+      },
+      error: function() {
+        container.innerHTML = `<div style="text-align: center; color: var(--red); padding: 20px; margin-left: -20px; border-left: none;">Lỗi kết nối máy chủ.</div>`;
+      }
+    });
+  }
+
+  function loadMoreHistory() {
+    historyPage++;
+    const btn = document.getElementById('btnLoadMoreHistory');
+    let originalHtml = '';
+    if (btn) {
+      originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `
+        <svg class="spinner" viewBox="0 0 50 50" style="width: 16px; height: 16px; margin-right: 8px; display: inline-block; vertical-align: middle;">
+          <circle class="path" cx="25" cy="25" r="20" fill="none" stroke-width="5" stroke="currentColor"></circle>
+        </svg>
+        Đang tải lịch sử...
+      `;
+    }
+
+    $.ajax({
+      url: '/Asset/GetAssetHistory',
+      type: 'GET',
+      data: {
+        assetId: assetId,
+        page: historyPage,
+        pageSize: historyPageSize
+      },
+      success: function(res) {
+        if (res.status) {
+          const container = document.getElementById('historyListContainer');
+          if (container && res.data && res.data.length > 0) {
+            let html = '';
+            res.data.forEach(function(item) {
+              let dotColor = 'var(--accent)';
+              if (item.ActivityType === 'Upgrade') {
+                dotColor = 'var(--green)';
+              } else if (item.ActivityType === 'Move') {
+                dotColor = 'var(--amber)';
+              }
+
+              html += `
+                <div class="history-item" style="animation: fadeInUp 0.4s ease;">
+                  <div class="history-dot" style="background:${dotColor}; box-shadow: 0 0 0 2px ${dotColor}"></div>
+                  <div style="font-size:13.5px; font-weight:700; color:var(--text-main)">${item.Title}</div>
+                  <div style="font-size:12.5px; color:var(--text-muted); margin-top:4px">${item.Detail}</div>
+                  <div style="font-size:11.5px; color:#94a3b8; margin-top:4px">
+                    ${item.FormattedDate} · Thực hiện bởi: <strong style="color: #64748b">${item.UpdateBy}</strong>
+                  </div>
+                </div>
+              `;
+            });
+            container.insertAdjacentHTML('beforeend', html);
+          }
+
+          if (!res.hasMore) {
+            const loadMoreDiv = document.getElementById('loadMoreHistoryContainer');
+            if (loadMoreDiv) {
+              $(loadMoreDiv).fadeOut(300, function() { $(this).remove(); });
+            }
+          } else {
+            if (btn) {
+              btn.disabled = false;
+              btn.innerHTML = originalHtml;
+            }
+          }
+        } else {
+          alert('Lỗi: ' + res.message);
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
+          }
+        }
+      },
+      error: function() {
+        alert('Lỗi kết nối máy chủ khi tải lịch sử.');
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = originalHtml;
+        }
+      }
+    });
+  }
+
+  // --- IN TEM TÀI SẢN (QR & THÔNG TIN CƠ BẢN) ---
+  function printAssetLabel() {
+    // Lấy thông tin tài sản động trực tiếp từ các ô nhập liệu trên form
+    var assetName = $('[name="AssetName"]').val() || '@Html.Raw(HttpUtility.JavaScriptStringEncode(Model.AssetName))';
+    var assetId = '@Model.ID';
+    var deptVal = $('#Department option:selected').text() || '@Html.Raw(HttpUtility.JavaScriptStringEncode(Model.Department))' || '';
+    var locVal = $('[name="Location"]').val() || '@Html.Raw(HttpUtility.JavaScriptStringEncode(Model.Location))' || '';
+    
+    // Lấy thông tin người chịu trách nhiệm từ dropdown select2
+    var ownerName = $('#Owner option:selected').text();
+    if (!ownerName || ownerName.indexOf('Chọn người phụ trách') >= 0 || ownerName.trim() === '') {
+      ownerName = '@Html.Raw(HttpUtility.JavaScriptStringEncode(Model.Owner ?? ""))';
+    }
+
+    // Đổ dữ liệu live vào mẫu thiết kế tem
+    $('#lblAssetName').text(assetName);
+    $('#lblAssetID').text(assetId);
+    $('#lblDept').text(deptVal ? deptVal : 'N/A');
+    $('#lblLocation').text(locVal ? locVal : 'N/A');
+    $('#lblOwner').text(ownerName ? ownerName : 'N/A');
+
+    // Khởi tạo và sinh mã QR động bằng thư viện qrcode.js
+    var qrContainer = document.getElementById('lblQRCode');
+    qrContainer.innerHTML = ''; // Làm sạch mã QR cũ
+    
+    // Nội dung QR code là đường dẫn chỉnh sửa chi tiết tài sản này
+    var qrText = assetId;
+    
+    new QRCode(qrContainer, {
+      text: qrText,
+      width: 90,
+      height: 90,
+      colorDark: "#000000",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.M
+    });
+
+    // Mở modal hiển thị tem xem trước
+    $('#printLabelModal').addClass('show');
+  }
+
+  // Đóng modal xem trước tem
+  function closePrintModal() {
+    $('#printLabelModal').removeClass('show');
+  }
+
+  // Thực hiện in tem qua một cửa sổ mới để đảm bảo chỉ tập trung in nhãn, không bị dính bất cứ khung/giao diện bên ngoài nào
+  function triggerPrintLabel() {
+    // Lấy nội dung HTML của chiếc tem trong bản xem trước
+    var labelHtml = $('#previewLabelCard')[0].outerHTML;
+    
+    // Mở một cửa sổ mới hoàn toàn trống
+    var printWindow = window.open('', '_blank', 'width=800,height=600');
+    
+    // Tạo cấu trúc tài liệu HTML sạch cho cửa sổ in mới
+    printWindow.document.write('<html><head><title>In Tem Tài Sản</title>');
+    
+    // Nhúng font chữ Be Vietnam Pro để tem hiển thị đẹp mắt như giao diện chính
+    printWindow.document.write('<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">');
+    
+    // Thêm CSS dành riêng cho nhãn in, triệt tiêu mọi khoảng cách thừa và khung bên ngoài
+    printWindow.document.write('<style>');
+    printWindow.document.write('  body { margin: 0; padding: 0; background: #fff; font-family: "Be Vietnam Pro", sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; }');
+    printWindow.document.write('  .asset-label-card { width: 380px; height: 166px; background: #fff; border: 2.5px solid #000; padding: 8px 10px; box-sizing: border-box; display: flex; flex-direction: row; color: #000; border-radius: 4px; gap: 0; }');
+    printWindow.document.write('  .label-left-column { width: 108px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding-right: 10px; border-right: 1.5px solid #000; flex-shrink: 0; }');
+    printWindow.document.write('  .label-brand-sec { height: 40px; display: flex; align-items: center; justify-content: center; }');
+    printWindow.document.write('  .label-brand-logo { max-height: 38px; width: auto; object-fit: contain; }');
+    printWindow.document.write('  .label-qr-sec { width: 92px; height: 92px; display: flex; align-items: center; justify-content: center; border: 1.5px solid #000; padding: 3px; background: #fff; }');
+    printWindow.document.write('  .label-qr-sec canvas, .label-qr-sec img { width: 100% !important; height: 100% !important; display: block; }');
+    printWindow.document.write('  .label-right-column { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding-left: 12px; }');
+    printWindow.document.write('  .label-header { border-bottom: 1.5px solid #000; padding-bottom: 4px; margin-bottom: 4px; }');
+    printWindow.document.write('  .label-header-title { font-size: 14px; font-weight: 850; letter-spacing: 0.3px; text-transform: uppercase; color: #000; margin: 0; }');
+    printWindow.document.write('  .label-info-sec { flex: 1; display: flex; flex-direction: column; justify-content: space-around; font-size: 11.5px; line-height: 1.3; }');
+    printWindow.document.write('  .label-info-item { display: flex; align-items: flex-start; }');
+    printWindow.document.write('  .label-info-label { font-weight: 700; width: 68px; flex-shrink: 0; color: #000; }');
+    printWindow.document.write('  .label-info-value { font-weight: 600; word-break: break-all; color: #000; }');
+    printWindow.document.write('  .label-value-highlight { color: #000 !important; }');
+    
+    // Thiết lập khổ giấy in và căn lề tối ưu khi gửi lệnh in
+    printWindow.document.write('</style>');
+    
+    printWindow.document.write('</head><body>');
+    printWindow.document.write(labelHtml);
+    printWindow.document.write('</body></html>');
+    
+    // Hoàn thành ghi dữ liệu và focus vào cửa sổ in
+    printWindow.document.close();
+    printWindow.focus();
+    
+    // Đợi 250ms để nội dung và font chữ render đầy đủ trước khi kích hoạt lệnh in
+    setTimeout(function() {
+      printWindow.print();
+      printWindow.close();
+    }, 250);
+  }
+</script>

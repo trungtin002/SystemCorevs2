@@ -1,0 +1,1113 @@
+@model Model.EF.SoftwareRequest
+
+@{
+    ViewBag.Title = "Chi tiết Yêu cầu Phần mềm";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    string currentUser = ViewBag.CurrentUser as string;
+    string userLevel = ViewBag.UserLevel as string;
+
+    
+    // Kiểm tra vai trò từ Controller (Đảm bảo Separation of Concerns)
+    bool isCreator = ViewBag.IsCreator ?? false;
+    bool isTBP = ViewBag.IsTBP ?? false;
+    bool isITManager = ViewBag.CheckApp ?? false;
+    bool isDev = ViewBag.IsDev ?? false;
+    bool hasApprovePermission = new Model.Dao.PermissionDao().CheckPermissionPRO("Approve", currentUser);
+    bool hasListDevPermission = new Model.Dao.PermissionDao().CheckPermissionPRO("ListDEV", currentUser);
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+@section jsFooter{
+<script>
+        $(document).ready(function () {
+            $('.select2').select2();
+          
+        });
+    </script>
+}
+ 
+<style>
+    :root {
+        --font-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --font-mono: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+    }
+
+    .req-detail-container {
+       
+        padding: clamp(14px, 3vw, 24px) clamp(12px, 3vw, 28px) 40px;
+       
+        font-family: var(--font-base);
+    }
+
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #475569;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 500;
+        margin-bottom: 20px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1.5px solid #e2e6f0;
+        background: #fff;
+        transition: all .2s;
+    }
+
+    .back-btn:hover {
+        border-color: #bfdbfe;
+        color: #2563eb;
+        background: #eff6ff;
+    }
+
+    .req-header-info {
+        margin-bottom: 24px;
+        animation: fadeInUp .4s ease both;
+    }
+
+    .req-title {
+        font-size: clamp(18px, 4vw, 24px);
+        font-weight: 800;
+        color: #0f172a;
+        margin: 0 0 6px 0;
+    }
+
+    .req-meta {
+        font-size: 13px;
+        color: #64748b;
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .req-meta span {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    /* Stepper Progress Bar */
+    .stepper-wrapper {
+        background: #fff;
+        border: 1.5px solid #e2e6f0;
+        border-radius: 14px;
+        padding: 24px;
+        margin-bottom: 24px;
+        box-shadow: 0 1px 3px rgba(0,0,0,.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+        flex-wrap: wrap;
+        gap: 10px;
+        animation: fadeInUp .4s .05s ease both;
+    }
+
+    .step-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex: 1;
+        position: relative;
+        z-index: 2;
+        min-width: 90px;
+        transition: all 0.3s;
+    }
+
+    .step-item.clickable {
+        cursor: pointer;
+    }
+
+    .step-item.clickable:hover .step-circle {
+        transform: scale(1.15);
+        box-shadow: 0 4px 12px rgba(37,99,235,.2);
+    }
+
+    .step-item.clickable:hover .step-label {
+        color: #0f172a;
+    }
+
+    .step-circle {
+        width: 32px; height: 32px;
+        border-radius: 50%;
+        background: #fff;
+        border: 2px solid #cbd5e1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+        color: #64748b;
+        transition: all .3s;
+    }
+
+    .step-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: #64748b;
+        text-align: center;
+        margin-top: 8px;
+        max-width: 120px;
+        line-height: 1.3;
+        transition: all .3s;
+    }
+
+    /* Stepper Arrows */
+    .step-arrow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #cbd5e1;
+        transition: color 0.3s ease;
+        margin-top: -16px; /* Align vertically with circles */
+    }
+    .step-arrow.completed {
+        color: #16a34a;
+    }
+    .step-arrow.active {
+        color: #2563eb;
+    }
+    .step-arrow svg {
+        stroke: currentColor;
+    }
+
+    /* Active & Completed state styles */
+    .step-item.active .step-circle {
+        border-color: #2563eb;
+        background: #eff6ff;
+        color: #2563eb;
+        animation: pulse-blue 2s infinite;
+        font-weight: 800;
+    }
+    .step-item.active .step-label { color: #2563eb; font-weight: 700; }
+
+    .step-item.completed .step-circle {
+        border-color: #16a34a;
+        background: #16a34a;
+        color: #fff;
+    }
+    .step-item.completed .step-label { color: #16a34a; }
+
+    .step-item.rejected .step-circle {
+        border-color: #dc2626;
+        background: #fef2f2;
+        color: #dc2626;
+        animation: pulse-red 2s infinite;
+    }
+    .step-item.rejected .step-label { color: #dc2626; }
+
+    /* Active animations */
+    @@keyframes pulse-blue {
+        0% { box-shadow: 0 0 0 0 rgba(37,99,235,0.4); }
+        70% { box-shadow: 0 0 0 8px rgba(37,99,235,0); }
+        100% { box-shadow: 0 0 0 0 rgba(37,99,235,0); }
+    }
+    @@keyframes pulse-red {
+        0% { box-shadow: 0 0 0 0 rgba(220,38,38,0.4); }
+        70% { box-shadow: 0 0 0 8px rgba(220,38,38,0); }
+        100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); }
+    }
+
+    /* Highlight border animation for click-to-view focus */
+    .card-panel {
+        background: #fff;
+        border: 1.5px solid #e2e6f0;
+        border-radius: 14px;
+        box-shadow: 0 4px 12px rgba(0,0,0,.04);
+        padding: 24px;
+        margin-bottom: 24px;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card-panel.highlight-flash {
+        animation: flash-border 1.5s ease-out;
+    }
+    @@keyframes flash-border {
+        0% { border-color: #2563eb; box-shadow: 0 0 0 4px rgba(37,99,235,0.25); }
+        50% { border-color: #2563eb; box-shadow: 0 0 0 4px rgba(37,99,235,0.25); }
+        100% { border-color: #e2e6f0; box-shadow: 0 4px 12px rgba(0,0,0,.04); }
+    }
+
+    @@media (max-width: 768px) {
+        .step-arrow {
+            display: none;
+        }
+        .stepper-wrapper {
+            justify-content: center;
+        }
+    }
+
+    /* Columns Layout */
+    .grid-layout {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 24px;
+        animation: fadeInUp .4s .1s ease both;
+    }
+
+    .card-panel {
+        background: #fff;
+        border: 1.5px solid #e2e6f0;
+        border-radius: 14px;
+        box-shadow: 0 4px 12px rgba(0,0,0,.04);
+        padding: 24px;
+        margin-bottom: 24px;
+    }
+
+    .card-panel-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 16px 0;
+        padding-bottom: 10px;
+        border-bottom: 1.5px solid #f1f5f9;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .info-list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px 24px;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .info-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        margin-bottom: 4px;
+    }
+
+    .info-value {
+        font-size: 13.5px;
+        color: #1e293b;
+        font-weight: 500;
+    }
+
+    .info-value.mono {
+        font-family: var(--font-mono);
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-label {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 9px 12px;
+        font-size: 13px;
+        border: 1.5px solid #e2e6f0;
+        border-radius: 8px;
+        outline: none;
+        transition: all .2s;
+        box-sizing: border-box;
+    }
+
+    .form-control:focus {
+        border-color: #bfdbfe;
+        box-shadow: 0 0 0 3px rgba(37,99,235,.08);
+    }
+
+    .btn {
+        padding: 9px 18px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .2s;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-success:hover { background: #15803d; }
+
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+
+    /* Action box on the right */
+    .action-panel {
+        background: #f8fafc;
+        border: 2px dashed #cbd5e1;
+        border-radius: 14px;
+        padding: 24px;
+        height: fit-content;
+        position: sticky;
+        top: 24px;
+    }
+
+    .action-status-indicator {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 16px;
+        padding: 10px 14px;
+        border-radius: 10px;
+    }
+
+    /* Approval History Item */
+    .history-item {
+        padding: 12px;
+        border-radius: 8px;
+        background: #f8fafc;
+        border-left: 4px solid #cbd5e1;
+        margin-bottom: 10px;
+    }
+
+    .history-item.approved { border-left-color: #16a34a; }
+    .history-item.rejected { border-left-color: #dc2626; }
+
+    .history-meta {
+        font-size: 11px;
+        color: #94a3b8;
+        margin-bottom: 4px;
+    }
+
+    .history-note {
+        font-size: 13px;
+        color: #334155;
+        font-style: italic;
+    }
+
+    @@keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @@media (max-width: 900px) {
+        .grid-layout { grid-template-columns: 1fr; }
+        .action-panel { position: static; }
+        .info-list { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="req-detail-container">
+    <a href="/SoftwareRequest/Index" class="back-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
+        Quay lại danh sách
+    </a>
+
+    <div class="req-header-info">
+        <h1 class="req-title">@Model.Title</h1>
+        <div class="req-meta">
+            <span>🔖 Mã yêu cầu: <strong>#@Model.ID</strong></span>
+            <span>👤 Người yêu cầu: <strong>@ViewBag.RequesterName</strong></span>
+            <span>📅 Ngày tạo: <strong>@(Model.CreateDate.HasValue ? Model.CreateDate.Value.ToString("dd/MM/yyyy HH:mm") : "-")</strong></span>
+        </div>
+    </div>
+
+    <!-- Stepper Tracker -->
+    <div class="stepper-wrapper">
+        @{
+            int currentStep = Model.Status;
+            bool isErrStep = currentStep < 0;
+
+            bool canClick1 = true;
+            bool canClick2 = currentStep >= 0 || currentStep == -1 || !string.IsNullOrEmpty(Model.Approve1_By);
+            bool canClick3 = currentStep >= 1 || currentStep == -2 || !string.IsNullOrEmpty(Model.Approve2_By) || Model.EstimateHour.HasValue;
+            bool canClick4 = (currentStep == 1 && Model.EstimateHour.HasValue) || currentStep >= 2 || currentStep == -2 || !string.IsNullOrEmpty(Model.Approve2_By);
+            bool canClick5 = currentStep >= 2 || !string.IsNullOrEmpty(Model.Approve3_By) || !string.IsNullOrEmpty(Model.Approve4_By);
+            bool canClick6 = currentStep >= 3 || Model.DatePublish.HasValue;
+            bool canClick7 = currentStep >= 4 || !string.IsNullOrEmpty(Model.Approve5_By);
+        }
+        <div class="step-item @(currentStep >= 0 ? "completed" : "") @(canClick1 ? "clickable" : "")" data-target="#panel-step-1">
+            <div class="step-circle">1</div>
+            <div class="step-label">Tạo yêu cầu</div>
+        </div>
+        
+        <div class="step-arrow @(currentStep >= 0 ? "completed" : "")">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </div>
+
+        <div class="step-item @(currentStep == 0 ? "active" : currentStep > 0 ? "completed" : currentStep == -1 ? "rejected" : "") @(canClick2 ? "clickable" : "")" data-target="#panel-step-2">
+            <div class="step-circle">2</div>
+            <div class="step-label">TBP duyệt</div>
+        </div>
+
+        <div class="step-arrow @(currentStep >= 1 ? "completed" : currentStep == 0 ? "active" : "")">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </div>
+
+        <div class="step-item @(currentStep == 1 && !Model.EstimateHour.HasValue ? "active" : (currentStep > 1 || (currentStep == 1 && Model.EstimateHour.HasValue)) ? "completed" : currentStep == -2 ? "rejected" : "") @(canClick3 ? "clickable" : "")" data-target="#panel-step-3">
+            <div class="step-circle">3</div>
+            <div class="step-label">Xem xét và đánh giá</div>
+        </div>
+
+        <div class="step-arrow @(currentStep > 1 || (currentStep == 1 && Model.EstimateHour.HasValue) ? "completed" : currentStep == 1 && !Model.EstimateHour.HasValue ? "active" : "")">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </div>
+
+        <div class="step-item @(currentStep == 1 && Model.EstimateHour.HasValue ? "active" : currentStep > 1 ? "completed" : "") @(canClick4 ? "clickable" : "")" data-target="#panel-step-4">
+            <div class="step-circle">4</div>
+            <div class="step-label">Duyệt để thực hiện</div>
+        </div>
+
+        <div class="step-arrow @(currentStep >= 2 ? "completed" : currentStep == 1 && Model.EstimateHour.HasValue ? "active" : "")">
+
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </div>
+
+        <div class="step-item @(currentStep == 2 ? "active" : currentStep > 2 ? "completed" : "") @(canClick5 ? "clickable" : "")" data-target="#panel-step-5">
+            <div class="step-circle">5</div>
+            <div class="step-label">Thống nhất yêu cầu</div>
+        </div>
+
+        <div class="step-arrow @(currentStep >= 3 ? "completed" : currentStep == 2 ? "active" : "")">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </div>
+
+        <div class="step-item @(currentStep == 3 ? "active" : currentStep > 3 ? "completed" : "") @(canClick6 ? "clickable" : "")" data-target="#panel-step-6">
+            <div class="step-circle">6</div>
+            <div class="step-label">Đang thực hiện</div>
+        </div>
+
+        <div class="step-arrow @(currentStep >= 4 ? "completed" : currentStep == 3 ? "active" : "")">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </div>
+
+        <div class="step-item @(currentStep == 4 ? "active" : currentStep == 6 ? "completed" : "") @(canClick7 ? "clickable" : "")" data-target="#panel-step-7">
+            <div class="step-circle">7</div>
+            <div class="step-label">Hoàn thành</div>
+        </div>
+    </div>
+
+    @if (TempData["Message"] != null)
+    {
+        string[] msgParts = TempData["Message"].ToString().Split(':');
+        string alertBg = msgParts[0] == "1" ? "#f0fdf4" : "#fef2f2";
+        string alertBorder = msgParts[0] == "1" ? "#bbf7d0" : "#fecaca";
+        string alertText = msgParts[0] == "1" ? "#16a34a" : "#dc2626";
+        <div style="background: @alertBg; border: 1.5px solid @alertBorder; color: @alertText; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 13.5px; font-weight: 600;">
+            @(msgParts.Length > 1 ? msgParts[1] : msgParts[0])
+        </div>
+    }
+
+    <!-- Main Grid -->
+    <div class="grid-layout">
+        <div>
+            <!-- Bước 1: Chi tiết yêu cầu -->
+            <div class="card-panel" id="panel-step-1">
+                <h2 class="card-panel-title">📝 Chi tiết yêu cầu (Bước 1)</h2>
+                <div class="info-list">
+                    <div class="info-item" style="grid-column: span 2;">
+                        <span class="info-label">Lý do phát triển</span>
+                        <span class="info-value">@Model.Reason</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Số tiền tiết kiệm dự kiến</span>
+                        <span class="info-value">@(Model.SaveMoney.HasValue ? Model.SaveMoney.Value.ToString("N0") + " VNĐ" : "0 VNĐ")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Mô tả chi tiết cách tính chi phí tiết kiệm</span>
+                        <span class="info-value">@(string.IsNullOrEmpty(Model.DescriptionSave) ? "-" : Model.DescriptionSave)</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Có liên quan đến quy định hiện tại đã ban hành?</span>
+                        <span class="info-value">@(Model.HasDecision == true ? "Có" : "Không")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Số Quy Định (QĐ)</span>
+                        <span class="info-value">@(string.IsNullOrEmpty(Model.DecisionNo) ? "-" : Model.DecisionNo)</span>
+                    </div>
+                    <div class="info-item" style="grid-column: span 2; border-top: 1px dashed #f1f5f9; padding-top: 12px; margin-top: 8px;">
+                        <span class="info-label">Người yêu cầu</span>
+                        @if (isCreator)
+                        {
+                            using (Html.BeginForm("UpdateRequestedBy", "SoftwareRequest", FormMethod.Post, new { style = "display: flex; gap: 8px; align-items: center; margin-top: 6px;" }))
+                            {
+                                <input type="hidden" name="id" value="@Model.ID" />
+                                @Html.DropDownList("requestedBy", (SelectList)ViewBag.PersonalList, new { @class = "form-control select2", style = "padding: 6px 12px; font-size: 13px; height: 34px;" })
+                                <button type="submit" class="btn btn-primary" style="padding: 6px 14px; font-size: 13px; height: 34px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center;">Lưu</button>
+                            }
+                        }
+                        else
+                        {
+                            <span class="info-value">👤 @ViewBag.RequesterName</span>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bước 2: TBP Duyệt -->
+            @if (currentStep >= 0 || currentStep == -1 || !string.IsNullOrEmpty(Model.Approve1_By))
+            {
+                <div class="card-panel" id="panel-step-2">
+                    <h2 class="card-panel-title">👥 Phê duyệt của Trưởng bộ phận (Bước 2)</h2>
+                    @if (!string.IsNullOrEmpty(Model.Approve1_By))
+                    {
+                        bool isOK = Model.Approve1_Status == true;
+                        <div class="history-item @(isOK ? "approved" : "rejected")" style="margin-bottom: 0;">
+                            <div class="history-meta">
+                                Thực hiện bởi: <strong>@Model.Approve1_By</strong> lúc @(Model.Approve1_Date.HasValue ? Model.Approve1_Date.Value.ToString("dd/MM/yyyy HH:mm") : "-")
+                                - Trạng thái: <span style="color:@(isOK ? "#16a34a" : "#dc2626"); font-weight: bold;">@(isOK ? "ĐÃ DUYỆT" : "TỪ CHỐI")</span>
+                            </div>
+                            @if (!string.IsNullOrEmpty(Model.Approve1_Note))
+                            {
+                                <div class="history-note">" @Model.Approve1_Note "</div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div style="font-size: 13.5px; color: #d97706; font-weight: 500; display: flex; align-items: center; gap: 6px;">
+                            <span>⏳</span> Đang chờ Trưởng bộ phận duyệt phê duyệt yêu cầu...
+                        </div>
+                    }
+                </div>
+            }
+
+            <!-- Bước 3: Xem xét và đánh giá -->
+            @if (currentStep >= 1 || currentStep == -2 || Model.EstimateHour.HasValue)
+            {
+                <div class="card-panel" id="panel-step-3">
+                    <h2 class="card-panel-title">🛡️ Xem xét và đánh giá (Bước 3)</h2>
+                    @if (Model.EstimateHour.HasValue)
+                    {
+                        <div class="history-item approved" style="margin-bottom: 12px;">
+                            <div class="history-meta">
+                                Khảo sát bởi: <strong>@Model.ModifyBy</strong> lúc @(Model.ModifyDate.HasValue ? Model.ModifyDate.Value.ToString("dd/MM/yyyy HH:mm") : "-")
+                                - Trạng thái: <span style="color:#16a34a; font-weight: bold;">ĐÃ KHẢO SÁT &amp; ƯỚC TÍNH</span>
+                            </div>
+                            @if (!string.IsNullOrEmpty(Model.Approve2_Note))
+                            {
+                                string evalNote = Model.Approve2_Note;
+                                if (evalNote.Contains("\n[IT Manager]:"))
+                                {
+                                    evalNote = evalNote.Substring(0, evalNote.IndexOf("\n[IT Manager]:"));
+                                }
+                                if (!string.IsNullOrEmpty(evalNote))
+                                {
+                                    <div class="history-note">" @evalNote "</div>
+                                }
+                            }
+                        </div>
+                        
+                        <div style="border-top: 1.5px dashed #e2e6f0; padding-top: 14px; margin-top: 4px;">
+                            <div style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 10px;">📊 Thông số ước tính</div>
+                            <div class="info-list">
+                                <div class="info-item">
+                                    <span class="info-label">Lập trình viên phụ trách (Dev)</span>
+                                    <span class="info-value">@Model.Implementer</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Số giờ ước tính</span>
+                                    <span class="info-value mono">@(Model.EstimateHour.HasValue ? Model.EstimateHour.Value + " giờ" : "-")</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Chi phí vật tư ước tính</span>
+                                    <span class="info-value mono">@(Model.TotalMarti.HasValue ? Model.TotalMarti.Value.ToString("N0") + " VNĐ" : "0 VNĐ")</span>
+                                </div>
+                                <div class="info-item" style="grid-column: span 2;">
+                                    <span class="info-label">Mô tả chi phí vật tư</span>
+                                    <span class="info-value">@(string.IsNullOrEmpty(Model.DescriptCost) ? "-" : Model.DescriptCost)</span>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div style="font-size: 13.5px; color: #2563eb; font-weight: 500; display: flex; align-items: center; gap: 6px;">
+                            <span>⏳</span> Đang chờ xem xét và đánh giá yêu cầu...
+                        </div>
+                    }
+                </div>
+            }
+
+            <!-- Bước 4: Duyệt để thực hiện -->
+            @if (currentStep >= 1 || currentStep == -2 || !string.IsNullOrEmpty(Model.Approve2_By))
+            {
+                <div class="card-panel" id="panel-step-4">
+                    <h2 class="card-panel-title">⚙️ Duyệt để thực hiện (Bước 4)</h2>
+                    @if (!string.IsNullOrEmpty(Model.Approve2_By))
+                    {
+                        bool isOK = Model.Approve2_Status == true;
+                        <div class="history-item @(isOK ? "approved" : "rejected")" style="margin-bottom: 0;">
+                            <div class="history-meta">
+                                Phê duyệt bởi: <strong>@Model.Approve2_By</strong> lúc @(Model.Approve2_Date.HasValue ? Model.Approve2_Date.Value.ToString("dd/MM/yyyy HH:mm") : "-")
+                                - Trạng thái: <span style="color:@(isOK ? "#16a34a" : "#dc2626"); font-weight: bold;">@(isOK ? "ĐÃ PHÊ DUYỆT THỰC HIỆN" : "KHÔNG KHẢ THI (HỦY)")</span>
+                            </div>
+                            @if (!string.IsNullOrEmpty(Model.Approve2_Note))
+                            {
+                                string itManagerNote = Model.Approve2_Note;
+                                if (itManagerNote.Contains("[IT Manager]:"))
+                                {
+                                    itManagerNote = itManagerNote.Substring(itManagerNote.IndexOf("[IT Manager]:") + "[IT Manager]:".Length).Trim();
+                                }
+                                if (!string.IsNullOrEmpty(itManagerNote))
+                                {
+                                    <div class="history-note">" @itManagerNote "</div>
+                                }
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div style="font-size: 13.5px; color: #2563eb; font-weight: 500; display: flex; align-items: center; gap: 6px;">
+                            <span>⏳</span> Đang chờ phê duyệt để thực hiện...
+                        </div>
+                    }
+                </div>
+            }
+
+
+            <!-- Bước 5: Thống nhất yêu cầu -->
+            @if (currentStep >= 2 || !string.IsNullOrEmpty(Model.Approve3_By) || !string.IsNullOrEmpty(Model.Approve4_By))
+            {
+                <div class="card-panel" id="panel-step-5">
+                    <h2 class="card-panel-title">🤝 Thống nhất yêu cầu (Bước 5)</h2>
+
+                    @if (!string.IsNullOrEmpty(Model.Approve3_By) || !string.IsNullOrEmpty(Model.Approve4_By))
+                    {
+                        <!-- Ký song phương - Phía Dev -->
+                        if (!string.IsNullOrEmpty(Model.Approve3_By))
+                        {
+                            bool isOK = Model.Approve3_Status == true;
+                            <div class="history-item @(isOK ? "approved" : "rejected")" style="margin-bottom: 12px;">
+                                <div class="history-meta">
+                                    <strong>Đại diện Dev: <span>@Model.Approve3_By</span></strong> lúc @(Model.Approve3_Date.HasValue ? Model.Approve3_Date.Value.ToString("dd/MM/yyyy HH:mm") : "-")
+                                    - Quyết định: <span style="color:@(isOK ? "#16a34a" : "#dc2626"); font-weight: bold;">@(isOK ? "ĐỒNG Ý" : "YÊU CẦU SỬA LẠI")</span>
+                                </div>
+                                @if (!string.IsNullOrEmpty(Model.Approve3_Note))
+                                {
+                                    <div class="history-note">" @Model.Approve3_Note "</div>
+                                }
+                            </div>
+                        }
+
+                        <!-- Ký song phương - Người tạo -->
+                        if (!string.IsNullOrEmpty(Model.Approve4_By))
+                        {
+                            bool isOK = Model.Approve4_Status == true;
+                            <div class="history-item @(isOK ? "approved" : "rejected")" style="margin-bottom: 0;">
+                                <div class="history-meta">
+                                    <strong>Đại diện Người tạo: <span>@Model.Approve4_By</span></strong> lúc @(Model.Approve4_Date.HasValue ? Model.Approve4_Date.Value.ToString("dd/MM/yyyy HH:mm") : "-")
+                                    - Quyết định: <span style="color:@(isOK ? "#16a34a" : "#dc2626"); font-weight: bold;">@(isOK ? "ĐỒNG Ý" : "YÊU CẦU SỬA LẠI")</span>
+                                </div>
+                                @if (!string.IsNullOrEmpty(Model.Approve4_Note))
+                                {
+                                    <div class="history-note">" @Model.Approve4_Note "</div>
+                                }
+                            </div>
+                        }
+                    }
+
+                    @if (currentStep == 2)
+                    {
+                        bool hasDev = Model.Approve3_Status.HasValue;
+                        bool hasCreator = Model.Approve4_Status.HasValue;
+                        if (!hasDev || !hasCreator)
+                        {
+                            <div style="font-size: 13px; color: #7c3aed; font-weight: 500; margin-top: 12px; display: flex; flex-direction: column; gap: 4px; border-top: 1px dashed #e2e6f0; padding-top: 10px;">
+                                <div>⏳ Đang chờ xác nhận song phương:</div>
+                                <div style="padding-left: 14px; font-size: 12.5px; color: #64748b;">
+                                    • Phía Dev: <strong style="color: @(hasDev ? "#16a34a" : "#d97706")">@(hasDev ? "Đã xác nhận ✔" : "Đang chờ ⏳")</strong><br/>
+                                    • Phía Người tạo: <strong style="color: @(hasCreator ? "#16a34a" : "#d97706")">@(hasCreator ? "Đã xác nhận ✔" : "Đang chờ ⏳")</strong>
+                                </div>
+                            </div>
+                        }
+                    }
+
+                    @* Hiển thị file đính kèm và ngày dự kiến hoàn thành nếu có *@
+                    @if (!string.IsNullOrEmpty(Model.UIRequest) || Model.DefineteDate.HasValue)
+                    {
+                        <div style="border-top: 1.5px dashed #e2e6f0; padding-top: 14px; margin-top: 12px;">
+                            <div class="info-list">
+                                @if (!string.IsNullOrEmpty(Model.UIRequest))
+                                {
+                                    <div class="info-item">
+                                        <span class="info-label">Tài liệu yêu cầu (UI/Function)</span>
+                                        <span class="info-value">
+                                            <a href="/Data/SoftwareRequest/@Model.UIRequest" target="_blank" style="color: #2563eb; text-decoration: underline; font-weight: 600;">
+                                                📄 Xem tài liệu đính kèm
+                                            </a>
+                                        </span>
+                                    </div>
+                                }
+                                @if (Model.DefineteDate.HasValue)
+                                {
+                                    <div class="info-item">
+                                        <span class="info-label">Ngày dự kiến hoàn thành</span>
+                                        <span class="info-value"><strong>@Model.DefineteDate.Value.ToString("dd/MM/yyyy")</strong></span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            <!-- Bước 6: Đang thực hiện -->
+            @if (currentStep >= 3 || Model.DatePublish.HasValue)
+            {
+                <div class="card-panel" id="panel-step-6">
+                    <h2 class="card-panel-title">🚀 Đang thực hiện (Bước 6)</h2>
+                    @if (Model.Status >= 5 || Model.DatePublish.HasValue)
+                    {
+                        <div class="info-list">
+                            <div class="info-item">
+                                <span class="info-label">Thời gian thực tế triển khai</span>
+                                <span class="info-value mono">@(Model.ActualTime.HasValue ? Model.ActualTime.Value + " giờ" : "-")</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Chi phí thực tế phát sinh</span>
+                                <span class="info-value mono">@(Model.ActualMoney.HasValue ? Model.ActualMoney.Value.ToString("N2") + " VNĐ" : "-")</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Ngày phát hành hệ thống (Publish)</span>
+                                <span class="info-value">@(Model.DatePublish.HasValue ? Model.DatePublish.Value.ToString("dd/MM/yyyy") : "-")</span>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div style="font-size: 13.5px; color: #16a34a; font-weight: 500; display: flex; align-items: center; gap: 6px;">
+                            <span>⏳</span> Lập trình viên đang tiến hành viết code và triển khai dự án...
+                        </div>
+                    }
+                </div>
+            }
+
+            <!-- Bước 7: Hoàn thành -->
+            @if (currentStep >= 4 || !string.IsNullOrEmpty(Model.Approve5_By))
+            {
+                <div class="card-panel" id="panel-step-7">
+                    <h2 class="card-panel-title">🏁 Hoàn thành (Bước 7)</h2>
+                    @if (!string.IsNullOrEmpty(Model.Approve5_By))
+                    {
+                        bool isOK = Model.Approve5_Status == true;
+                        <div class="history-item @(isOK ? "approved" : "rejected")" style="margin-bottom: 0;">
+                            <div class="history-meta">
+                                Thực hiện bởi: <strong>@Model.Approve5_By</strong> lúc @(Model.Approve5_Date.HasValue ? Model.Approve5_Date.Value.ToString("dd/MM/yyyy HH:mm") : "-")
+                                - Trạng thái: <span style="color:@(isOK ? "#16a34a" : "#dc2626"); font-weight: bold;">@(isOK ? "ĐÃ CLOSE HOÀN THÀNH" : "YÊU CẦU LÀM LẠI / TỪ CHỐI")</span>
+                            </div>
+                            @if (!string.IsNullOrEmpty(Model.Approve5_Note))
+                            {
+                                <div class="history-note">" @Model.Approve5_Note "</div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div style="font-size: 13.5px; color: #0284c7; font-weight: 500; display: flex; align-items: center; gap: 6px;">
+                            <span>⏳</span> Đang chờ IT Manager kiểm duyệt chất lượng và đóng yêu cầu (Close)...
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- Right Action Column -->
+        <div>
+            <div class="action-panel">
+                @{
+                    string badgeBg = "#fffbeb";
+                    string badgeColor = "#d97706";
+                    string statusDesc = "Chờ Trưởng bộ phận duyệt";
+
+                    switch (Model.Status)
+                    {
+                        case -2: badgeBg = "#fef2f2"; badgeColor = "#dc2626"; statusDesc = "Không khả thi (Đã hủy)"; break;
+                        case -1: badgeBg = "#fff5f5"; badgeColor = "#e53e3e"; statusDesc = "Đã bị Từ chối (Hủy/Sửa)"; break;
+                        case 0: badgeBg = "#fffbeb"; badgeColor = "#d97706"; statusDesc = "Chờ TBP duyệt"; break;
+                        case 1: badgeBg = "#eff6ff"; badgeColor = "#2563eb"; statusDesc = "Xem xét và đánh giá"; break;
+                        case 2: badgeBg = "#faf5ff"; badgeColor = "#7c3aed"; statusDesc = "Thống nhất yêu cầu"; break;
+                        case 3: badgeBg = "#f0fdf4"; badgeColor = "#16a34a"; statusDesc = "Đang thực hiện (Dev code)"; break;
+                        case 4: badgeBg = "#f0f9ff"; badgeColor = "#0284c7"; statusDesc = "Đang thực hiện (Chờ đóng)"; break;
+                        case 6: badgeBg = "#f1f5f9"; badgeColor = "#475569"; statusDesc = "Đã hoàn thành"; break;
+                    }
+                }
+                <div class="action-status-indicator" style="background: @badgeBg; color: @badgeColor;">
+                    <span>⚡ Trạng thái:</span>
+                    <span>@statusDesc</span>
+                </div>
+
+                <!-- FORM XỬ LÝ THEO BƯỚC -->
+                @if (Model.Status == 0)
+                {
+                    <!-- BƯỚC 2: TBP Duyệt -->
+                    if (isTBP || isITManager)
+                    {
+                        using (Html.BeginForm("ApproveStep2", "SoftwareRequest", FormMethod.Post))
+                        {
+                            <input type="hidden" name="id" value="@Model.ID" />
+                            <div class="form-group">
+                                <label class="form-label">Ý kiến nhận xét phê duyệt</label>
+                                <textarea name="note" class="form-control" rows="3" placeholder="Nhập ý kiến phê duyệt tại đây..."></textarea>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <button type="submit" name="isApproved" value="true" class="btn btn-success" style="flex: 1;">Duyệt</button>
+                                <button type="submit" name="isApproved" value="false" class="btn btn-danger" style="flex: 1;">Từ chối</button>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p style="font-size: 13px; color: #64748b; font-style: italic;">Chỉ Trưởng bộ phận mới có quyền phê duyệt ở bước này.</p>
+                    }
+                }
+                else if (Model.Status == 1)
+                {
+                    if (!Model.EstimateHour.HasValue)
+                    {
+                        <!-- BƯỚC 3: Xem xét và đánh giá -->
+                    
+                            using (Html.BeginForm("SaveEvaluationStep3", "SoftwareRequest", FormMethod.Post))
+                            {
+                                <input type="hidden" name="id" value="@Model.ID" />
+                                <div class="form-group">
+                                    <label class="form-label">Chọn lập trình viên phụ trách (Dev)</label>
+                                    @Html.DropDownList("devId", (SelectList)ViewBag.DevList, "-- Chọn Dev --", new { @class = "form-control", required = "required" })
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Ý kiến đánh giá sơ bộ</label>
+                                    <textarea name="note" class="form-control" rows="3" placeholder="Nhập ý kiến đánh giá..."></textarea>
+                                </div>
+                                <div style="border-top: 1.5px dashed #e2e6f0; padding-top: 14px; margin-top: 4px;">
+                                    <div style="font-size: 12px; font-weight: 700; color: #4f46e5; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 12px;">📊 Thông số ước tính</div>
+                                    <div class="form-group">
+                                        <label class="form-label">Số giờ ước tính thực hiện (giờ)</label>
+                                        <input type="number" name="estimateHour" class="form-control" min="1" required placeholder="Ví dụ: 16" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Chi phí vật tư ước tính (VNĐ)</label>
+                                        <input type="number" name="totalCost" class="form-control" min="0" step="1000" placeholder="Ví dụ: 500000" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Mô tả chi phí vật tư</label>
+                                        <textarea name="costDesc" class="form-control" rows="2" placeholder="Chi tiết chi phí vật tư..."></textarea>
+                                    </div>
+                                </div>
+                                <div style="margin-top: 12px;">
+                                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                        Lưu thông tin đánh giá &amp; Khảo sát
+                                    </button>
+                                </div>
+                            }
+                    }
+                    else
+                    {
+                        <!-- BƯỚC 4: Duyệt để thực hiện -->
+                        if (isITManager)
+                        {
+                            using (Html.BeginForm("ApproveStep4", "SoftwareRequest", FormMethod.Post))
+                            {
+                                <input type="hidden" name="id" value="@Model.ID" />
+                                <div class="form-group">
+                                    <label class="form-label">Ý kiến phê duyệt của IT Manager</label>
+                                    <textarea name="note" class="form-control" rows="3" placeholder="Nhập ý kiến phê duyệt..."></textarea>
+                                </div>
+                                <div style="display: flex; gap: 8px; margin-top: 6px;">
+                                    <button type="submit" name="isFeasible" value="true" class="btn btn-success" style="flex: 1;">
+                                        Phê duyệt thực hiện
+                                    </button>
+                                    <button type="submit" name="isFeasible" value="false" class="btn btn-danger" style="flex: 1;">
+                                        Không khả thi (Từ chối)
+                                    </button>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p style="font-size: 13px; color: #64748b; font-style: italic;">Chỉ IT Manager mới có quyền phê duyệt ở bước này.</p>
+                        }
+                    }
+                }
+                else if (Model.Status == 2)
+                {
+                    <!-- BƯỚC 5: Thống nhất yêu cầu -->
+                    bool hasDevApproved = Model.Approve3_Status.HasValue;
+                    bool hasCreatorApproved = Model.Approve4_Status.HasValue;
+
+                    <div style="background: #fff; border: 1.5px solid #e2e6f0; border-radius: 8px; padding: 12px; margin-bottom: 16px; font-size: 12.5px;">
+                        <div>💻 Ký duyệt Dev: <strong>@(hasDevApproved ? "Đã duyệt ✔" : "Đang chờ ⏳")</strong></div>
+                        <div style="margin-top: 6px;">👤 Ký duyệt Người tạo: <strong>@(hasCreatorApproved ? "Đã duyệt ✔" : "Đang chờ ⏳")</strong></div>
+                    </div>
+
+                    if ((isDev && !hasDevApproved) || (isCreator && !hasCreatorApproved) || isITManager)
+                    {
+                        using (Html.BeginForm("ApproveStep5", "SoftwareRequest", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                        {
+                            <input type="hidden" name="id" value="@Model.ID" />
+                            <div class="form-group">
+                                <label class="form-label">Tài liệu yêu cầu đính kèm (UI/Function)</label>
+                                <input type="file" name="requirementFile" class="form-control" />
+                                @if (!string.IsNullOrEmpty(Model.UIRequest))
+                                {
+                                    <div style="font-size: 12px; color: #64748b; margin-top: 4px;">
+                                        Đang đính kèm: <a href="/Data/SoftwareRequest/@Model.UIRequest" target="_blank">@Model.UIRequest</a>
+                                    </div>
+                                }
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Ngày dự kiến hoàn thành</label>
+                                <input type="date" name="definiteDate" class="form-control" value="@(Model.DefineteDate.HasValue ? Model.DefineteDate.Value.ToString("yyyy-MM-dd") : "")" />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Ý kiến của bạn về các thông số đã chốt</label>
+                                <textarea name="note" class="form-control" rows="2" placeholder="Ghi nhận nhận xét..."></textarea>
+                            </div>
+                            <div style="display: flex; gap: 8px; margin-top: 6px;">
+                                <button type="submit" name="isApproved" value="true" class="btn btn-success" style="flex: 1;">
+                                    Đồng ý duyệt
+                                </button>
+                                <button type="submit" name="isApproved" value="false" class="btn btn-danger" style="flex: 1;">
+                                    Không đồng ý (Hủy/Sửa)
+                                </button>
+                            </div>
+                        }
+                    }
+                }
+                else if (Model.Status == 3)
+                {
+                    <!-- BƯỚC 5: Dev triển khai & cập nhật chi phí thực tế -->
+                    if (isDev || isITManager)
+                    {
+                        using (Html.BeginForm("ImplementStep6", "SoftwareRequest", FormMethod.Post))
+                        {
+                            <input type="hidden" name="id" value="@Model.ID" />
+                            <div class="form-group">
+                                <label class="form-label">Thời gian triển khai thực tế (giờ)</label>
+                                <input type="number" name="actualTime" class="form-control" min="1" placeholder="Ví dụ: 12" />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Chi phí thực tế phát sinh (VNĐ)</label>
+                                <input type="number" name="actualMoney" class="form-control" min="0" step="1000" placeholder="Ví dụ: 450000" />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Ngày phát hành hệ thống (Publish)</label>
+                                <input type="date" name="datePublish" class="form-control" />
+                            </div>
+                            <button type="submit" class="btn btn-success" style="width: 100%;">
+                                Hoàn thành &amp; Báo cáo IT Manager
+                            </button>
+                        }
+                    }
+                    else
+                    {
+                        <p style="font-size: 13px; color: #64748b; font-style: italic;">Chỉ Dev được phân công mới được báo cáo hoàn thành sau khi code xong.</p>
+                    }
+                }
+                else if (Model.Status == 4)
+                {
+                    <!-- BƯỚC 6: IT Manager Duyệt Close -->
+                    if (isITManager)
+                    {
+                        using (Html.BeginForm("CloseStep7", "SoftwareRequest", FormMethod.Post))
+                        {
+                            <input type="hidden" name="id" value="@Model.ID"/>
+                            <div class="form-group">
+                                <label class="form-label">Nhận xét chất lượng / Đánh giá đóng</label>
+                                <textarea name="note" class="form-control" rows="3" placeholder="Ý kiến chất lượng sản phẩm..."></textarea>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <button type="submit" name="isClosed" value="true" class="btn btn-success" style="flex: 1;">
+                                    Hoàn thành
+                                </button>
+                                <button type="submit" name="isClosed" value="false" class="btn btn-danger" style="flex: 1;">
+                                    Yêu cầu Dev sửa lại
+                                </button>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p style="font-size: 13px; color: #64748b; font-style: italic;">Chỉ IT Manager mới có quyền duyệt kết thúc đóng yêu cầu.</p>
+                    }
+                }
+                else if (Model.Status == 6)
+                {
+                    <div style="text-align: center; color: #16a34a; font-weight: 600; padding: 20px 0;">
+                        <div style="font-size: 32px;">🎉</div>
+                        <div>Yêu cầu phần mềm này đã được duyệt đóng thành công.</div>
+                    </div>
+                }
+                else if (Model.Status == -1)
+                {
+                    <div style="text-align: center; color: #dc2626; font-weight: 600; padding: 20px 0;">
+                        <div style="font-size: 32px;">❌</div>
+                        <div style="margin-bottom: 16px;">Yêu cầu đã bị từ chối phê duyệt. Liên hệ người duyệt hoặc chọn xử lý bên dưới.</div>
+                    </div>
+                    if (isCreator || isITManager)
+                    {
+                        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
+                            <a href="/SoftwareRequest/Edit/@Model.ID" class="btn btn-primary" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; width: 100%; box-sizing: border-box; text-align: center;">
+                                ✏️ Chỉnh sửa & Gửi lại
+                            </a>
+                            @using (Html.BeginForm("Cancel", "SoftwareRequest", FormMethod.Post, new { style = "margin: 0; width: 100%;" }))
+                            {
+                                <input type="hidden" name="id" value="@Model.ID" />
+                                <button type="submit" class="btn btn-danger" style="width: 100%; font-weight: 700;" onclick="return confirm('Bạn có chắc chắn muốn hủy yêu cầu này?');">
+                                    🗑️ Hủy yêu cầu
+                                </button>
+                            }
+                        </div>
+                    }
+                }
+                else if (Model.Status == -2)
+                {
+                    <div style="text-align: center; color: #e53e3e; font-weight: 600; padding: 20px 0;">
+                        <div style="font-size: 32px;">⚠️</div>
+                        <div>Yêu cầu bị đánh giá KHÔNG KHẢ THI bởi IT và đã được Hủy bỏ.</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        $('.step-item.clickable').on('click', function () {
+            var target = $(this).data('target');
+            if (target && $(target).length) {
+                // Cuộn mượt đến panel mục tiêu
+                $('html, body').animate({
+                    scrollTop: $(target).offset().top - 100
+                }, 500);
+
+                // Thêm hiệu ứng highlight-flash
+                $(target).addClass('highlight-flash');
+                setTimeout(function () {
+                    $(target).removeClass('highlight-flash');
+                }, 1500);
+            }
+        });
+    });
+</script>

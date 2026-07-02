@@ -1,0 +1,71 @@
+﻿@{
+    ViewBag.Title = "ExportInputData";
+    List<Model.EF.HDLD> report = ViewBag.temp;  
+    string ngaythangnam = "INPUTDATA" + DateTime.Now.ToUniversalTime();
+}
+  <script>
+        function exportTableToExcel(tableID, filename) {
+            var downloadLink;
+            var dataType = 'application/vnd.ms-excel';
+            var tableSelect = document.getElementById(tableID);
+            var tableHTML = tableSelect.outerHTML.replace(/ /g, '%20');
+            filename = filename ? filename + '.xls' : 'excel_data.xls';
+            downloadLink = document.createElement("a");
+            document.body.appendChild(downloadLink);
+            if (navigator.msSaveOrOpenBlob) {
+                var blob = new Blob(['\ufeff', tableHTML], {
+                    type: dataType
+                });
+                navigator.msSaveOrOpenBlob(blob, filename);
+            } else {
+                downloadLink.href = 'data:' + dataType + ', ' + tableHTML;
+                downloadLink.download = filename;
+                downloadLink.click();
+            }
+        }
+    </script>
+
+    <center>
+        <button type="button" class="btn btn-link" style="background: #F44336; padding: 8px; color: white;" onclick="exportTableToExcel('inputdata', '@ngaythangnam')">Export To Excel File</button>
+    </center>
+    <table id="inputdata">
+        <tbody>
+            <tr style=" background: red;">
+                <th>Số HD</th>
+                <th>Loại HD</th>
+                <th>Mã NV</th>              
+                <th>Ngày HĐ từ</th>
+                <th>Ngày HĐ đến</th>
+                <th>Lương 1</th>
+                <th>Lương 2</th>               
+
+            </tr>
+            @foreach (var item in report)
+            {
+                <tr>                    
+                    <td>@item.ID</td>
+                    <td>
+                        @if (item.TypeH == 1)
+                        {<span>1 Năm</span>}
+                        @if (item.TypeH == 2)
+                        {<span>2 Năm</span>}
+                        @if (item.TypeH == 3)
+                        {<span>3 Năm</span>}
+                        @if (item.TypeH == 4)
+                        {<span>Thử việc</span>}
+                        @if (item.TypeH == 5)
+                        {<span>Thời vụ</span>}
+                        @if (item.TypeH == 6)
+                        {<span>Không xác định</span>}
+                        @if (item.TypeH == 7)
+                        {<span>Học Việc</span>}
+                    </td>                    
+                    <td>@item.IDPer</td>
+                    <td>@item.StartDate.ToString("dd/MM/yyyy")</td>
+                    <td>@if (item.EndDate != null) {<span>@item.EndDate.Value.ToString("dd/MM/yyyy")</span> }</td>
+                    <td>@item.BasicS</td>
+                    <td>@item.PerformanceS</td>
+                  </tr>
+            }
+        </tbody>
+    </table>

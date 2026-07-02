@@ -72,7 +72,7 @@
                                 <td>Defect tìm thấy</td>
                                 @foreach (var item in Model)
                                 {
-                                    <td class="num-data">@item.TotalDefects</td>
+                                    <td class="num-data" style="cursor:pointer; color: blue; text-decoration: underline;" onclick="filterFromReport('@item.GroupID', 'All')">@item.TotalDefects</td>
                                 }
                             </tr>
                             <tr>
@@ -86,14 +86,14 @@
                                 <td>Lỗi An toàn</td>
                                 @foreach (var item in Model)
                                 {
-                                    <td class="num-data val-safety">@item.SafetyDefects</td>
+                                    <td class="num-data val-safety" style="cursor:pointer; text-decoration: underline;" onclick="filterFromReport('@item.GroupID', 'Safety')">@item.SafetyDefects</td>
                                 }
                             </tr>
                             <tr>
                                 <td>Lỗi Chất lượng</td>
                                 @foreach (var item in Model)
                                 {
-                                    <td class="num-data val-quality">@item.QualityDefects</td>
+                                    <td class="num-data val-quality" style="cursor:pointer; text-decoration: underline;" onclick="filterFromReport('@item.GroupID', 'Quality')">@item.QualityDefects</td>
                                 }
                             </tr>
                             <tr>
@@ -107,7 +107,7 @@
                                 <td>Quá hạn > 30 ngày</td>
                                 @foreach (var item in Model)
                                 {
-                                    <td class="num-data @(item.OpenDefectOver30Days > 0 ? "val-danger" : "text-muted")">
+                                    <td class="num-data @(item.OpenDefectOver30Days > 0 ? "val-danger" : "text-muted")" style="cursor:pointer; text-decoration: underline;" onclick="filterFromReport('@item.GroupID', 'Overdue')">
                                         @item.OpenDefectOver30Days
                                     </td>
                                 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -250,6 +250,12 @@ namespace Model.View
         public bool Approve1 { get; set; }
         public string Approve1N { get; set; }
         public DateTime? Approve1D { get; set; }
+
+        // Bổ sung các trường liên quan đến đơn mua hàng (PO) và giá ước lượng
+        public long? POID { get; set; } // Mã đơn mua hàng (PO ID)
+        public int? POLine { get; set; } // Dòng của đơn mua hàng (PO Line)
+        public Decimal? EstimatePrice { get; set; } // Giá ước lượng (Estimate Price)
+        public Decimal? PricePO { get; set; } // Giá của đơn mua hàng (Price PO)
     }
 
 }

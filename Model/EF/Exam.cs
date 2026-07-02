@@ -1,4 +1,4 @@
-﻿namespace Model.EF
+namespace Model.EF
 {
     using Model.View;
     using System;
@@ -48,6 +48,38 @@
         public int Benchmark { get; set; }
         public int Status { get; set; }
     }
-   
 
+    [NotMapped]
+    public class ExamIndex
+    {
+        // ID của bài thi
+        public long ID { get; set; }
+
+        // Tên bài thi
+        public string Name { get; set; }
+
+        // Điểm chuẩn đạt bài thi
+        public int Benchmark { get; set; }
+
+        // Tài khoản người tạo
+        public string CreateBy { get; set; }
+
+        // Mô tả bài thi
+        public string Desciption { get; set; }
+
+        // Danh sách tài liệu đính kèm dạng chuỗi
+        public string ListDocument { get; set; }
+
+        // Trạng thái bài thi (0: Đóng, 1: Mở, ...)
+        public int Status { get; set; }
+
+        // Biến kiểm tra bổ trợ
+        public bool Check { get; set; }
+
+        // Số lượng tài liệu đính kèm
+        public int CountDoc { get; set; }
+
+        // Danh sách tài liệu chi tiết phục vụ hiển thị
+        public List<DocumentView2> ListDoc { get; set; }
+    }
 }

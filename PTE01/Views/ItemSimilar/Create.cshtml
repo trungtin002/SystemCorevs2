@@ -1,4 +1,4 @@
-﻿@model Model.EF.ItemSimilar
+@model Model.EF.ItemSimilar
 @{
     ViewBag.Title = "Create";
     Layout = "~/Views/Shared/_Theme3.cshtml";
@@ -52,7 +52,7 @@
 
     <script>
         $(function () {
-            $('.select2').select2();
+            $('.select2:not(#ItemID2)').select2();
             initMethodSelect();
         })
         function initMethodSelect() {
@@ -62,12 +62,45 @@
                 tags: true,
                 tokenSeparators: [','],
                 width: 'resolve',
-                closeOnSelect: false
+                closeOnSelect: false,
+                ajax: {
+                    url: '@Url.Action("SearchItems", "ItemSimilar")',
+                    dataType: 'json',
+                    delay: 300,
+                    data: function (params) {
+                        return {
+                            searchTerm: params.term,
+                            page: params.page || 1
+                        };
+                    },
+                    processResults: function (data, params) {
+                        params.page = params.page || 1;
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.pagination.more
+                            }
+                        };
+                    },
+                    cache: true
+                },
+                minimumInputLength: 1,
+                language: {
+                    inputTooShort: function () {
+                        return "Vui lòng nhập ít nhất 1 ký tự để tìm kiếm sản phẩm...";
+                    },
+                    searching: function () {
+                        return "Đang tìm kiếm...";
+                    },
+                    noResults: function () {
+                        return "Không tìm thấy sản phẩm nào";
+                    }
+                }
             });
 
             method.on('change', function () {
                 let selected = method.select2('data');
-                let text = selected.map(item => item.id).join(', ');
+                let text = selected.map(item => item.id.trim()).join(',');
                 $('#ItemID2String').val(text);
 
             });
@@ -103,53 +136,95 @@
             updateSelectedFolders();
         });
     </script>
+    <script>
+        $(document).ready(function () {
+            $("#frmCreateItemSimilar").on("submit", function (e) {
+                if ($(this).data("passed")) return true;
+
+                e.preventDefault();
+                var form = this;
+                var itemID1 = $("#ItemID1").val() ? $("#ItemID1").val().trim() : "";
+
+                if (!itemID1) {
+                    if (typeof openNav === "function") openNav();
+                    $(form).data("passed", true).submit();
+                    return;
+                }
+
+                if (typeof openNav === "function") openNav();
+
+                $.ajax({
+                    url: '@Url.Action("CheckItem1IsChild", "ItemSimilar")',
+                    type: 'POST',
+                    data: { itemID1: itemID1 },
+                    success: function (res) {
+                        if (typeof closeNav === "function") closeNav();
+                        if (res.isChild) {
+                            // Hiển thị modal xác nhận thay vì confirm() mặc định của trình duyệt
+                            var msg = "Mã gốc <strong>" + itemID1 + "</strong> đang là item con của mã gốc <strong>" + res.parentRoot + "</strong>.<br/>Bạn có chắc chắn muốn tạo mã này làm gốc không?";
+                            $("#confirmMessage").html(msg);
+                            $("#confirmModal").modal('show');
+
+                            // Lắng nghe nút Có (Yes) để submit form
+                            $("#btnConfirmYes").off("click").on("click", function() {
+                                $("#confirmModal").modal('hide');
+                                if (typeof openNav === "function") openNav();
+                                $(form).data("passed", true).submit();
+                            });
+                        } else {
+                            if (typeof openNav === "function") openNav();
+                            $(form).data("passed", true).submit();
+                        }
+                    },
+                    error: function () {
+                        if (typeof closeNav === "function") closeNav();
+                        $(form).data("passed", true).submit();
+                    }
+                });
+            });
+
+            $("#ItemID1").change(function () {
+                handleFolderLoad();
+            });
+
+            $("#TypeS").change(function () {
+                handleFolderLoad();
+            });
+        });
+
+        function handleFolderLoad() {
+            var typeS = $("#TypeS").val();
+            var itemId = $("#ItemID1").val();
+
+            if (typeS === "DocumentCore" && itemId) {
+                loadFolders(itemId);
+            } else {
+                $("#folderContainer").html("");
+            }
+        }
+
+        function loadFolders(itemId) {
+            $("#folderContainer").html("");
+            $.ajax({
+                url: '@Url.Action("FolderItem", "ItemSimilar")',
+                type: 'GET',
+                data: { itemId: itemId },
+                success: function (data) {
+                    $("#folderContainer").html(data);
+                }
+            });
+        }
+    </script>
 
 }
-
-<script src="~/Scripts/jquery-3.4.1.min.js"></script>
-<script>
-    $(document).ready(function () {
-        $("#ItemID1").change(function () {
-            handleFolderLoad();
-        });
-
-        $("#TypeS").change(function () {
-            handleFolderLoad();
-        });
-    });
-
-    function handleFolderLoad() {
-        var typeS = $("#TypeS").val();
-        var itemId = $("#ItemID1").val();
-
-        if (typeS === "DocumentCore" && itemId) {
-            loadFolders(itemId);
-        } else {
-            $("#folderContainer").html("");
-        }
-    }
-
-    function loadFolders(itemId) {
-        $("#folderContainer").html("");
-        $.ajax({
-            url: '/ItemSimilar/FolderItem',
-            type: 'GET',
-            data: { itemId: itemId },
-            success: function (data) {
-                $("#folderContainer").html(data);
-            }
-        });
-    }
-</script>
 <div class="row">
     <div class="col-md-12">
         <div class="card card-primary card-outline">
 
-            @using (Html.BeginForm("Create", "ItemSimilar", FormMethod.Post))
+            @using (Html.BeginForm("Create", "ItemSimilar", FormMethod.Post, new { id = "frmCreateItemSimilar" }))
             {
                 @Html.AntiForgeryToken()
                 @Html.ValidationSummary(true, "", new { @class = "text-danger" })
-                @Html.Hidden("Status", true)
                 <div class="card-header">
                     <h3 class="card-title">Setup CenterLine</h3>
                 </div>
@@ -186,10 +261,44 @@
 
                 </div>
                 <div class="card-footer">
-                    <button type="submit" class="btn btn-success" style="width:100%; font-size:24px" onclick="openNav()">Lưu thông tin</button>
+                    <button type="submit" class="btn btn-success" style="width:100%; font-size:24px" id="btnSubmitForm">Lưu thông tin</button>
                 </div>
             }
 
+        </div>
+    </div>
+</div>
+
+<!-- Modal Cảnh Báo Cho Phép Xác Nhận Yes/No -->
+<div class="modal fade" id="confirmModal" tabindex="-1" role="dialog" aria-labelledby="confirmModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content card card-warning card-outline">
+            <div class="modal-header bg-warning text-white">
+                <h5 class="modal-title font-weight-bold" id="confirmModalLabel">
+                    <i class="fa fa-exclamation-triangle mr-2"></i> Cảnh báo hệ thống
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body py-4 text-dark" style="font-size: 16px; line-height: 1.6;">
+                <div class="d-flex align-items-center">
+                    <div class="mr-3">
+                        <i class="fa fa-question-circle text-warning" style="font-size: 40px;"></i>
+                    </div>
+                    <div>
+                        <span id="confirmMessage"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary px-4" data-dismiss="modal">
+                    <i class="fa fa-times mr-1"></i> Không (No)
+                </button>
+                <button type="button" id="btnConfirmYes" class="btn btn-warning text-white px-4 font-weight-bold">
+                    <i class="fa fa-check mr-1"></i> Có (Yes)
+                </button>
+            </div>
         </div>
     </div>
 </div>

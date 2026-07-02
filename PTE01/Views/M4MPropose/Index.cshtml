@@ -13,15 +13,53 @@
         $('.select2').select2({
 
         });
+        
+        // Tắt validate ngày tháng ở client-side để cho phép gửi định dạng dd/MM/yyyy lên server
+        if ($.validator) {
+            $.validator.methods.date = function (value, element) {
+                return true;
+            };
+        }
+
+        $("#StartDate, #Deadline").datepicker({
+            dateFormat: 'dd/mm/yy'
+        });
     });
 
     $(document).on("click", ".openT", function (e) {
         e.preventDefault();
         var id = $(this).find("#proposed").val();
         var propose = $(this).find("#ContentPropose").val();
+        var requestId = "@request.ID";
+        var ticketLink = window.location.origin + "/M4MRequest/Detail?id=" + requestId;
+
         $("#createTaskModal").modal("show");
         $("#ProposeId").val(id);
-        $("#content").val(propose);
+
+        // Tự động hiển thị [4M - mã số] - nội dung đề xuất
+        var title = "[4M - " + requestId + "] - " + propose;
+        $("#createTaskModal #content").val(title);
+
+        // Diễn giải: đường link phiếu
+        $("#createTaskModal #Description").val("Link phiếu: " + ticketLink);
+        
+        // Khởi tạo datepicker ngay khi bấm nút mở modal để không phụ thuộc event shown.bs.modal (tránh lỗi xung đột jQuery)
+        if ($("#StartDate").hasClass("hasDatepicker")) {
+            $("#StartDate").datepicker("destroy");
+        }
+        if ($("#Deadline").hasClass("hasDatepicker")) {
+            $("#Deadline").datepicker("destroy");
+        }
+        $("#StartDate").datepicker({
+            dateFormat: 'dd/mm/yy',
+            altField: '#StartDate_hidden',
+            altFormat: 'yy-mm-dd'
+        });
+        $("#Deadline").datepicker({
+            dateFormat: 'dd/mm/yy',
+            altField: '#Deadline_hidden',
+            altFormat: 'yy-mm-dd'
+        });
     });
 
     $('#createTaskModal').on('shown.bs.modal', function () {
@@ -34,7 +72,6 @@
             dropdownParent: $('#createTaskModal'),
             width: '100%'
         });
-        $(".date").datepicker();
     });
 
 </script>
@@ -95,8 +132,8 @@
     }
 </script>
 <style>
-    .ui-datepicker {
-        z-index: 9999 !important;
+    .ui-datepicker, .datepicker, .datepicker-dropdown, .bootstrap-datetimepicker-widget {
+        z-index: 99999 !important;
     }
     .modal {
         z-index: 1050;
@@ -432,7 +469,8 @@
                             <div class="form-group">
                                 <label>Bắt đầu:</label>
                                 <div class="input-group mb-3">
-                                    <input autocomplete="off" class="date form-control " data-val="true" data-val-date="The field StartDate must be a date." id="StartDate" name="StartDate" type="text" value="">
+                                    <input type="hidden" id="StartDate_hidden" name="StartDate" />
+                                    <input autocomplete="off" class="form-control" id="StartDate" type="text" value="">
                                     <div class=" input-group-append">
                                         <span class="input-group-text"><i class="fa fa-calendar"></i></span>
                                     </div>
@@ -443,7 +481,8 @@
                             <div class="form-group">
                                 <label>Deadline<span style="font-weight:bold;color:red">*</span></label>
                                 <div class="input-group mb-3">
-                                    <input autocomplete="off" class="date form-control " data-val="true" data-val-date="The field Deadline must be a date." data-val-required="The Deadline field is required." id="Deadline" name="Deadline" type="text" value="">
+                                    <input type="hidden" id="Deadline_hidden" name="Deadline" />
+                                    <input autocomplete="off" class="form-control" id="Deadline" type="text" value="">
                                     <div class=" input-group-append">
                                         <span class="input-group-text"><i class="fa fa-calendar"></i></span>
                                     </div>
@@ -451,9 +490,7 @@
                             </div>
                         </div>
                         <script>
-                            $(function () {
-                                $(".date").datepicker();
-                            });
+                            // Removed duplicate datepicker initialization
                         </script>
                         <div class="col-md-12">
                             <div class="form-group">

@@ -1,4 +1,4 @@
-﻿namespace Model.EF
+namespace Model.EF
 {
     using Org.BouncyCastle.Bcpg.OpenPgp;
     using System;
@@ -55,6 +55,7 @@
         public DateTime CreateDate { get; set; }
         public long CoreID { get; set; }
         public string TypeFile { get; set; }
+        public string DocCode { get; set; }
         public bool DownPDF { get; set; }
 
     }

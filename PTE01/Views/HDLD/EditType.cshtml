@@ -1,0 +1,110 @@
+@model Model.EF.HDLDType
+@{
+    ViewBag.Title = "Chỉnh Sửa Loại Hợp Đồng";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card card-success card-outline">
+            <div class="card-header">
+                <h3 class="card-title font-weight-bold" style="font-size: 1.25rem;">
+                    <i class="fa fa-edit text-success mr-2"></i>CHỈNH SỬA LOẠI HỢP ĐỒNG
+                </h3>
+            </div>
+            @using (Html.BeginForm("EditType", "HDLD", FormMethod.Post, new { enctype = "multipart/form-data", @class = "form-horizontal" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(model => model.ID)
+                <div class="card-body">
+                    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label font-weight-bold text-secondary">Tên loại hợp đồng <span class="text-danger">*</span></label>
+                        <div class="col-sm-9">
+                            @Html.TextBoxFor(model => model.Name, new { @class = "form-control", placeholder = "Ví dụ: Hợp đồng lao động cho văn phòng", required = "required" })
+                            @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label font-weight-bold text-secondary">File mẫu hợp đồng (.pdf, .doc, .docx)</label>
+                        <div class="col-sm-9">
+                            <input type="file" name="ContractFileBase" class="form-control-file mb-2" accept=".pdf,.doc,.docx,.xls,.xlsx">
+                            @if (!string.IsNullOrEmpty(Model.ContractFile))
+                            {
+                                <a href="/HDLD/DownloadTemplate?id=@Model.ID&type=contract" target="_blank" class="text-success font-weight-bold">
+                                    <i class="fa fa-download mr-1"></i> Xem file hiện tại: @System.IO.Path.GetFileName(Model.ContractFile)
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="text-muted italic">Chưa tải file lên</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label font-weight-bold text-secondary">File phụ lục đi kèm (.pdf, .doc, .docx)</label>
+                        <div class="col-sm-9">
+                            <input type="file" name="AppendixFileBase" class="form-control-file mb-2" accept=".pdf,.doc,.docx,.xls,.xlsx">
+                            @if (!string.IsNullOrEmpty(Model.AppendixFile))
+                            {
+                                <a href="/HDLD/DownloadTemplate?id=@Model.ID&type=appendix" target="_blank" class="text-success font-weight-bold">
+                                    <i class="fa fa-download mr-1"></i> Xem file hiện tại: @System.IO.Path.GetFileName(Model.AppendixFile)
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="text-muted italic">Chưa tải file lên</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label font-weight-bold text-secondary">Người ký đại diện <span class="text-danger">*</span></label>
+                        <div class="col-sm-9">
+                            @Html.DropDownListFor(model => model.SignerID, new SelectList(ViewBag.Personals, "ID", "Name"), "-- Chọn người ký đại diện --", new { @class = "form-control select2", required = "required" })
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label font-weight-bold text-secondary">Chức danh người ký <span class="text-danger">*</span></label>
+                        <div class="col-sm-9">
+                            @Html.DropDownListFor(model => model.PositionID, new SelectList(ViewBag.Positions, "ID", "Name"), "-- Chọn chức danh đại diện --", new { @class = "form-control select2", required = "required" })
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label font-weight-bold text-secondary">Hợp đồng lao động chính thức</label>
+                        <div class="col-sm-9">
+                            <div class="custom-control custom-checkbox pt-2">
+                                @Html.CheckBoxFor(model => model.IsLabor, new { @class = "custom-control-input" })
+                                <label class="custom-control-label" for="IsLabor">Tích chọn nếu đây là Hợp đồng lao động chính thức (để hiển thị chọn số lần ký 1, 2, 3)</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-light d-flex justify-content-between">
+                    <a href="/HDLD/TypeList" class="btn btn-outline-secondary">
+                        <i class="fa fa-arrow-left mr-1"></i> Quay lại
+                    </a>
+                    <button type="submit" class="btn btn-success font-weight-bold">
+                        <i class="fa fa-save mr-1"></i> Cập nhật thông tin
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section jsFooter {
+    <script>
+        $(document).ready(function () {
+            $('.select2').select2({
+                width: '100%',
+                theme: 'bootstrap4'
+            });
+        });
+    </script>
+}

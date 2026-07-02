@@ -1,0 +1,93 @@
+﻿@model PagedList.IPagedList<Model.EF.ItemSimilarPending>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Theo dõi yêu cầu";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-info card-outline">
+            @using (Html.BeginForm("MyRequests", "ItemSimilar", FormMethod.Get))
+            {
+                <div class="card-header">
+                    <h3 class="card-title">Yêu cầu liên kết của tôi</h3>
+
+                    <div class="card-tools" style="display:flex">
+                        <input type="text" class="form-control" name="searching" value="@ViewBag.SearchString" placeholder="Tìm kiếm mã sản phẩm..." />
+                        <button class="btn btn-outline-info" type="submit">🔍</button>
+                        <div class="btn-group" style="height:40px; margin-left: 10px">
+                            <a href="/ItemSimilar/Create" data-toggle="tooltip" title="Thêm mới yêu cầu"><i class="fa fa-plus-circle" style="font-size: 40px; color: red"></i></a>
+                        </div>
+                    </div>
+                </div>
+            }
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered">
+                        <thead>
+                            <tr class="bg-light">
+                                <th>Ngày tạo</th>
+                                <th>Mã gốc (Root)</th>
+                                <th>Mã con (Children)</th>
+                                <th style="text-align:center; width:15%">Trạng thái</th>
+                                <th>Người duyệt</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@item.ModifyDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td><span class="badge badge-primary">@item.ItemID1</span></td>
+                                    <td>@item.ItemID2</td>
+                                    <td style="text-align:center">
+                                        @if (item.Status)
+                                        {
+                                            <span class="badge badge-success" title="Đã duyệt">
+                                                <i class="fa fa-check-circle"></i> Đã duyệt
+                                            </span>
+                                        }
+                                        else if (item.ApproveBy != null)
+                                        {
+                                            <span class="badge badge-danger" title="Bị từ chối">
+                                                <i class="fa fa-times-circle"></i> Bị từ chối (X)
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-warning" title="Đang chờ QA/QMS duyệt">
+                                                <i class="fa fa-clock"></i> Đang chờ...
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.ApproveBy != null)
+                                        {
+                                            <span>@item.ApproveBy (@item.ApproveDate.Value.ToString("dd/MM/yyyy"))</span>
+                                        }
+                                        else
+                                        {
+                                            <i class="text-muted">Chưa xử lý</i>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                            @if (Model.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">Không có yêu cầu nào được tìm thấy.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer clearfix">
+                <div class="dataTables_paginate paging_simple_numbers float-right">
+                    @Html.PagedListPager(Model, page => Url.Action("MyRequests", new { page, searching = @ViewBag.SearchString }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,10 +1,8 @@
 ﻿using Model.EF;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 using PagedList;
 using Model.View;
 using Model.Code;
@@ -79,10 +77,10 @@ namespace Model.Dao
             try
             {
                 var cate = db.ProposalToBuys.Find(item.ID);
-                
-                if(cate.BOSSApproval1==false  && item.BOSSApproval1==true)
+
+                if (cate.BOSSApproval1 == false && item.BOSSApproval1 == true)
                 { cate.NameApproval3 = userName; cate.BOSSDate = DateTime.Now; }
-                if (cate.BOSSApproval == false && item.BOSSApproval==true)
+                if (cate.BOSSApproval == false && item.BOSSApproval == true)
                 { cate.NameApproval4 = userName; cate.BOSSDate2 = DateTime.Now; }
                 cate.BOSSApproval = item.BOSSApproval;
                 cate.BOSSApproval1 = item.BOSSApproval1;
@@ -112,20 +110,20 @@ namespace Model.Dao
             }
 
         }
-        
+
         public bool ApprovalBuy(ProposalToBuy item, string userName)
         {
             try
             {
                 var cate = db.ProposalToBuys.Find(item.ID);
                 if (cate.BOSSApproval1 == false && item.BOSSApproval1 == true)
-                { cate.NameApproval3 = userName; cate.BOSSDate = DateTime.Now; }              
+                { cate.NameApproval3 = userName; cate.BOSSDate = DateTime.Now; }
                 cate.BOSSApproval1 = item.BOSSApproval1;
                 cate.Confirm = item.Confirm;
                 db.SaveChanges();
                 return true;
             }
-            catch 
+            catch
             {
                 return false;
             }
@@ -142,7 +140,7 @@ namespace Model.Dao
                 db.SaveChanges();
                 return true;
             }
-            catch (Exception)
+            catch
             {
                 return false;
             }
@@ -155,13 +153,13 @@ namespace Model.Dao
                 var cate = db.ProposalToBuys.Find(item.ID);
                 if (cate.BOSSApproval1 == true)
                 {
-                    if (cate.PDApproval == false && item.PDApproval==true)
-                    { 
+                    if (cate.PDApproval == false && item.PDApproval == true)
+                    {
                         cate.NameApproval2 = userName;
                         cate.PURDate = DateTime.Now;
                     }
                     cate.LimitedDate = item.LimitedDate;
-                    cate.PDApproval = item.PDApproval;                                      
+                    cate.PDApproval = item.PDApproval;
                     db.SaveChanges();
                     return true;
                 }
@@ -178,9 +176,9 @@ namespace Model.Dao
             try
             {
                 var cate = db.ProposalToBuys.Find(id);
-                    cate.LimitedHistory = cate.LimitedHistory+", "+ text;
-                    db.SaveChanges();
-                    return true;
+                cate.LimitedHistory = cate.LimitedHistory + ", " + text;
+                db.SaveChanges();
+                return true;
             }
             catch
             {
@@ -188,33 +186,56 @@ namespace Model.Dao
             }
 
         }
-        public bool HODUpdate(ProposalToBuy item, string userName)
+        public void HODUpdate(ProposalToBuy item, string userName)
+        {
+            try
+            {
+                var cate = db.ProposalToBuys.Find(item.ID);
+                if (cate.HODApproval == false)
+                {
+                    if (item.HODApproval == true)
+                    {
+                        cate.NameApproval1 = userName;
+                        cate.HODDate = DateTime.Now;
+                        cate.HODApproval = true;
+                    }
+                }
+                else
+                {
+                    if (item.HODApproval == false && cate.BOSSApproval1 == false && cate.BGDApproval == false)
+                    {
+                        cate.HODApproval = false;
+                    }
+                }
+                cate.Urgent = item.Urgent;
+                db.SaveChanges();
+              
+            }
+            catch {}
+
+        }
+        public bool BGDUpdateAuto(long idPR)
         {
             try
             {
 
-                var cate = db.ProposalToBuys.Find(item.ID);
-                if (cate.BOSSApproval == false)
+                var cate = db.ProposalToBuys.Find(idPR);
+                if (cate.BGDApproval == false)
                 {
-                    if (cate.HODApproval == false && item.HODApproval == true)
-                    {                        
-                        cate.NameApproval1 = userName;
-                        cate.HODDate = DateTime.Now;
-                    }
-                    cate.HODApproval = item.HODApproval;
-                    cate.Urgent = item.Urgent;
+                    cate.BGDApproval = true;
+                    cate.NameApproval = "system";
+                    cate.BGDDate = DateTime.Now;
                     db.SaveChanges();
                     return true;
                 }
                 else { return false; }
             }
-            catch (Exception)
+            catch
             {
                 return false;
             }
 
         }
-       
         public bool BGDUpdate(ProposalToBuy item, string userName)
         {
             try
@@ -253,13 +274,13 @@ namespace Model.Dao
                 }
                 else { return false; }
             }
-            catch 
+            catch
             {
                 return false;
             }
 
         }
-        public bool StaffUpdate(ProposalToBuy item,string user)
+        public bool StaffUpdate(ProposalToBuy item, string user)
         {
             try
             {
@@ -267,15 +288,15 @@ namespace Model.Dao
                 if (cate.BOSSApproval == false)
                 {
                     cate.Reason = item.Reason;
-                    if (cate.LimitedDate != item.LimitedDate) { cate.LimitedHistory = cate.LimitedHistory + " edit limitdate" + item.LimitedDate + " by "+user +", " ; }
+                    if (cate.LimitedDate != item.LimitedDate) { cate.LimitedHistory = cate.LimitedHistory + " edit limitdate" + item.LimitedDate + " by " + user + ", "; }
                     cate.LimitedDate = item.LimitedDate;
-                    
+
                     db.SaveChanges();
                     return true;
                 }
                 else { return false; }
             }
-            catch (Exception)
+            catch
             {
                 return false;
             }
@@ -300,7 +321,7 @@ namespace Model.Dao
 
                 return model.Count();
             }
-            catch { return 0; }          
+            catch { return 0; }
         }
         public int CountListPageTBP(string manv)
         {
@@ -313,7 +334,7 @@ namespace Model.Dao
                                  on u.CodeID equals pe.ID
                              join pg in db.PersonalGroups
                              on pe.GroupID equals pg.ID
-                             where p.Status == true &&  p.BOSSApproval == false && pg.Sep2 == manv 
+                             where p.Status == true && p.BOSSApproval == false && pg.Sep2 == manv
                              select new Dropdownlist5
                              {
                                  ID = p.ID,
@@ -395,7 +416,7 @@ namespace Model.Dao
                              CreateDate = p.CreateDate,
                              Status = p.Status,
                              nvMH = p.PurName,
-                             Urgent=p.Urgent,
+                             Urgent = p.Urgent,
                          });
             if (!string.IsNullOrEmpty(searchString))
             {
@@ -412,97 +433,98 @@ namespace Model.Dao
             return model.ToPagedList(page, pageSize);
 
         }
-        public IEnumerable<ProposalToBuyView1> ViewListPageTBP(string searchString, int page, int pageSize, string manv)
+        public IEnumerable<ProposalToBuyView1> ViewListPageGD(string searchString, int page, int pageSize, string check)
         {
-
-            var model = (from p in db.ProposalToBuys
-                         join u in db.Users
-                             on p.CreateBy equals u.Username
-                         join pe in db.Personals
-                             on u.CodeID equals pe.ID
-                         join pg in db.PersonalGroups
-                         on pe.GroupID equals pg.ID
-                         where p.Status == true  && ((pg.Sep2 == manv && p.BOSSApproval == false) ||pe.ID == manv)
-                         orderby  p.ID descending
-                         select new ProposalToBuyView1
-                         {
-                             ID = p.ID,
-                             Type = p.Type,
-                             FullName = pe.Name,
-                             CreateBy = p.CreateBy,
-                             Reason = p.Reason,
-                             Department = pg.Name,
-                             Sep1 = "",
-                             Sep2 = "",
-                             HODApproval = p.HODApproval,
-                             BGDApproval = p.BGDApproval,
-                             BOSSApproval = p.BOSSApproval,
-                             PDApproval = p.PDApproval,
-                             BOSSApproval1 = p.BOSSApproval1,
-                             CreateDate = p.CreateDate,
-                             Status = p.Status,
-                             Urgent = p.Urgent,
-                         });
-            if (!string.IsNullOrEmpty(searchString))
+            if (check == "true")
             {
-                try
+                var model = (from p in db.ProposalToBuys
+                             join u in db.Users
+                                 on p.CreateBy equals u.Username
+                             join pe in db.Personals
+                                 on u.CodeID equals pe.ID
+                             join pg in db.PersonalGroups
+                             on pe.GroupID equals pg.ID
+                             where p.Status == true && (p.BGDApproval == true || p.BOSSApproval1 == true) && p.BOSSApproval == false
+                             orderby p.CreateDate, p.BGDApproval descending
+                             select new ProposalToBuyView1
+                             {
+                                 ID = p.ID,
+                                 Type = p.Type,
+                                 FullName = pe.Name,
+                                 CreateBy = p.CreateBy,
+                                 Reason = p.Reason,
+                                 Department = pg.Name,
+                                 Sep1 = "",
+                                 Sep2 = "",
+                                 HODApproval = p.HODApproval,
+                                 BGDApproval = p.BGDApproval,
+                                 BOSSApproval = p.BOSSApproval,
+                                 PDApproval = p.PDApproval,
+                                 BOSSApproval1 = p.BOSSApproval1,
+                                 CreateDate = p.CreateDate,
+                                 Status = p.Status,
+                                 nvMH = p.PurName,
+                                 Urgent = p.Urgent,
+                             });
+                if (!string.IsNullOrEmpty(searchString))
                 {
-                    double tid = Convert.ToDouble(searchString);
-                    model = model.Where(x => x.ID == tid);
+                    try
+                    {
+                        double tid = Convert.ToDouble(searchString);
+                        model = model.Where(x => x.ID == tid);
+                    }
+                    catch
+                    {
+                        model = model.Where(x => x.FullName.Contains(searchString) || x.Department.Contains(searchString) || x.Reason.Contains(searchString) || x.nvMH == searchString);
+                    }
                 }
-                catch
-                {
-                    model = model.Where(x => x.FullName.Contains(searchString) || x.Department.Contains(searchString) || x.Reason.Contains(searchString));
-                }
+                return model.ToPagedList(page, pageSize);
             }
-            return model.ToPagedList(page, pageSize);
-
-        }
-        public IEnumerable<ProposalToBuyView1> ViewListPageGD(string searchString, int page, int pageSize, string manv)
-        {
-
-            var model = (from p in db.ProposalToBuys
-                         join u in db.Users
-                             on p.CreateBy equals u.Username
-                         join pe in db.Personals
-                             on u.CodeID equals pe.ID
-                         join pg in db.PersonalGroups
-                         on pe.GroupID equals pg.ID
-                         where p.Status == true &&( p.BGDApproval == true || p.HODApproval==true || p.BOSSApproval1==true )&& p.BOSSApproval == false
-                         orderby p.CreateDate, p.BGDApproval descending
-                         select new ProposalToBuyView1
-                         {
-                             ID = p.ID,
-                             Type = p.Type,
-                             FullName = pe.Name,
-                             CreateBy = p.CreateBy,
-                             Reason = p.Reason,
-                             Department = pg.Name,
-                             Sep1 = "",
-                             Sep2 = "",
-                             HODApproval = p.HODApproval,
-                             BGDApproval = p.BGDApproval,
-                             BOSSApproval = p.BOSSApproval,
-                             PDApproval = p.PDApproval,
-                             BOSSApproval1 = p.BOSSApproval1,
-                             CreateDate = p.CreateDate,
-                             Status = p.Status,
-                             nvMH=p.PurName,
-                             Urgent = p.Urgent,
-                         });
-            if (!string.IsNullOrEmpty(searchString))
+            else
             {
-                try
+                var model = (from p in db.ProposalToBuys
+                             join u in db.Users
+                                 on p.CreateBy equals u.Username
+                             join pe in db.Personals
+                                 on u.CodeID equals pe.ID
+                             join pg in db.PersonalGroups
+                             on pe.GroupID equals pg.ID
+                             where p.Status == true && (p.BGDApproval == true || p.HODApproval == true || p.BOSSApproval1 == true) && p.BOSSApproval == false
+                             orderby p.CreateDate, p.BGDApproval descending
+                             select new ProposalToBuyView1
+                             {
+                                 ID = p.ID,
+                                 Type = p.Type,
+                                 FullName = pe.Name,
+                                 CreateBy = p.CreateBy,
+                                 Reason = p.Reason,
+                                 Department = pg.Name,
+                                 Sep1 = "",
+                                 Sep2 = "",
+                                 HODApproval = p.HODApproval,
+                                 BGDApproval = p.BGDApproval,
+                                 BOSSApproval = p.BOSSApproval,
+                                 PDApproval = p.PDApproval,
+                                 BOSSApproval1 = p.BOSSApproval1,
+                                 CreateDate = p.CreateDate,
+                                 Status = p.Status,
+                                 nvMH = p.PurName,
+                                 Urgent = p.Urgent,
+                             });
+                if (!string.IsNullOrEmpty(searchString))
                 {
-                    double tid = Convert.ToDouble(searchString);
-                    model = model.Where(x => x.ID == tid);
+                    try
+                    {
+                        double tid = Convert.ToDouble(searchString);
+                        model = model.Where(x => x.ID == tid);
+                    }
+                    catch
+                    {
+                        model = model.Where(x => x.FullName.Contains(searchString) || x.Department.Contains(searchString) || x.Reason.Contains(searchString) || x.nvMH == searchString);
+                    }
                 }
-                catch
-                {
-                    model = model.Where(x => x.FullName.Contains(searchString) || x.Department.Contains(searchString) || x.Reason.Contains(searchString) || x.nvMH == searchString);
-                }
+                return model.ToPagedList(page, pageSize);
             }
-            return model.ToPagedList(page, pageSize);
 
         }
         public IEnumerable<ProposalToBuyView1> ViewListPageNV(string searchString, int page, int pageSize, string user)
@@ -546,55 +568,13 @@ namespace Model.Dao
                 }
                 catch
                 {
-                    model = model.Where(x => x.FullName.Contains(searchString) || x.Department.Contains(searchString) || x.Reason.Contains(searchString) || x.nvMH==searchString);
+                    model = model.Where(x => x.FullName.Contains(searchString) || x.Department.Contains(searchString) || x.Reason.Contains(searchString) || x.nvMH == searchString);
                 }
             }
             return model.ToPagedList(page, pageSize);
 
         }
-        public IEnumerable<ProposalToBuyView1> ViewListPage11(string searchString, int page, int pageSize, long deID)
-        {
 
-            var model = (from a in db.ProposalToBuys
-                         join b in db.Users
-                             on a.CreateBy equals b.Username
-                         join c in db.Departments
-                         on b.DeID equals c.ID
-                         where b.DeID == deID
-                         orderby a.CreateDate descending
-                         select new ProposalToBuyView1
-                         {
-                             ID = a.ID,
-                             Type = a.Type,
-                             FullName = b.FullName,                           
-                             Reason = a.Reason,
-                             Department = c.Name,
-                             Sep1=c.Sep1,
-                             Sep2 = c.Sep2,
-                             HODApproval = a.HODApproval,
-                             BGDApproval=a.BGDApproval,
-                             BOSSApproval = a.BOSSApproval,
-                             PDApproval=a.PDApproval,
-                             BOSSApproval1=a.BOSSApproval1,
-                             CreateDate = a.CreateDate,
-                             Status=a.Status,
-                             Urgent = a.Urgent,
-                         });
-            if (!string.IsNullOrEmpty(searchString))
-            {
-                try
-                {
-                    double tid = Convert.ToDouble(searchString);
-                    model = model.Where(x => x.ID == tid);
-                }
-                catch
-                {
-                    model = model.Where(x => x.FullName.Contains(searchString) || x.Department.Contains(searchString) || x.Reason.Contains(searchString));
-                }
-            }
-            return model.ToPagedList(page, pageSize);
-
-        }
         public IEnumerable<ProposalToBuyView1> ViewListPageBPMH(string searchString, int page, int pageSize)
         {
 
@@ -605,7 +585,7 @@ namespace Model.Dao
                              on u.CodeID equals pe.ID
                          join pg in db.PersonalGroups
                          on pe.GroupID equals pg.ID
-                         where p.Status == true 
+                         where p.Status == true
                          orderby p.CreateDate descending
                          select new ProposalToBuyView1
                          {
@@ -624,7 +604,7 @@ namespace Model.Dao
                              BOSSApproval1 = p.BOSSApproval1,
                              CreateDate = p.CreateDate,
                              Status = p.Status,
-                             nvMH=p.PurName,
+                             nvMH = p.PurName,
                              Urgent = p.Urgent,
                          });
             if (!string.IsNullOrEmpty(searchString))
@@ -641,13 +621,13 @@ namespace Model.Dao
             }
             else
             {
-                model = model.Where(x=>x.BOSSApproval==false);
+                model = model.Where(x => x.BOSSApproval == false);
             }
             return model.ToPagedList(page, pageSize);
 
         }
         public IEnumerable<ProposalToBuyView1> SearchAdvance(string user, string tbpduyet, string pgdduyet, string gdduyet, string mhduyet, string gdduyetg, string ngay1, string ngay2, string searchString)
-        {       
+        {
             var model = (from p in db.ProposalToBuys
                          join u in db.Users
                              on p.CreateBy equals u.Username
@@ -655,7 +635,7 @@ namespace Model.Dao
                              on u.CodeID equals pe.ID
                          join pg in db.PersonalGroups
                          on pe.GroupID equals pg.ID
-                         where p.Status == true 
+                         where p.Status == true
                          orderby p.CreateDate descending
                          select new ProposalToBuyView1
                          {
@@ -678,466 +658,62 @@ namespace Model.Dao
                              Urgent = p.Urgent,
                          });
 
-                try
-                {
-                    double tid = Convert.ToDouble(searchString);
-                    model = model.Where(x => x.ID == tid);
-                }
-                catch
-                {
-                    if (tbpduyet != null && tbpduyet != "null")
-                    {
-                        bool temp = Convert.ToBoolean(tbpduyet);
-                        model = model.Where(x => x.HODApproval == temp);
-                    }
-                    if (pgdduyet != null && pgdduyet != "null")
-                    {
-                        bool temp = Convert.ToBoolean(pgdduyet);
-                        model = model.Where(x => x.BGDApproval == temp);
-                    }
-                    if (gdduyet != null && gdduyet != "null")
-                    {
-                        bool temp = Convert.ToBoolean(gdduyet);
-                        model = model.Where(x => x.BOSSApproval1 == temp);
-                    }
-                    if (mhduyet != null && mhduyet != "null")
-                    {
-                        bool temp = Convert.ToBoolean(mhduyet);
-                        model = model.Where(x => x.PDApproval == temp);
-                    }
-                    if (gdduyetg != null && gdduyetg != "null")
-                    {
-                        bool temp = Convert.ToBoolean(gdduyetg);
-                        model = model.Where(x => x.BOSSApproval == temp);
-                    }
-                    if (ngay1 != null && ngay1 != "null" && ngay1 != "")
-                    {
-                        DateTime temp = Convert.ToDateTime(ngay1);
-                        model = model.Where(x => x.CreateDate >= temp);
-                    }
-                    if (ngay2 != null && ngay2 != "null" && ngay2 != "")
-                    {
-                        DateTime temp = Convert.ToDateTime(ngay2);
-                        model = model.Where(x => x.CreateDate <= temp);
-                    }
-                    if (!string.IsNullOrEmpty(searchString))
-                    {
-                        model = model.Where(x => x.FullName.Contains(searchString) || x.Department.Contains(searchString) || x.Reason.Contains(searchString) || x.nvMH.Contains(searchString));
-                    }         
-                }
-  
-            return model.ToList();
-
-        }
-        public IEnumerable<ProposalToBuyView1> ViewListDepartment(string searchString, int page, int pageSize, string user)
-        {
-            var model = (from a in db.ProposalToBuys
-                         join b in db.Users
-                             on a.CreateBy equals b.Username
-                         join c in db.Departments
-                             on b.DeID equals c.ID
-                         where (c.Sep1 == user || c.Sep2 == user) && a.Status == true 
-                         orderby a.CreateDate descending
-                         select new ProposalToBuyView1
-                         {
-                             ID = a.ID,
-                             Type = a.Type,
-                             FullName = b.FullName,
-                             CreateBy = a.CreateBy,
-                             Reason = a.Reason,
-                             Department = c.Name,
-                             Sep1 = c.Sep1,
-                             Sep2 = c.Sep2,
-                             HODApproval = a.HODApproval,
-                             BGDApproval = a.BGDApproval,
-                             BOSSApproval = a.BOSSApproval,
-                             PDApproval = a.PDApproval,
-                             BOSSApproval1 = a.BOSSApproval1,
-                             CreateDate = a.CreateDate,
-                             Status = a.Status,
-                             Urgent = a.Urgent,
-                         });
-            if (!string.IsNullOrEmpty(searchString))
+            try
             {
-                try
-                {
-                    double tid = Convert.ToDouble(searchString);
-                    model = model.Where(x => x.ID == tid);
-                }
-                catch
-                {
-                    model = model.Where(x => x.FullName.Contains(searchString) || x.Department.Contains(searchString) || x.Reason.Contains(searchString));
-                }
+                double tid = Convert.ToDouble(searchString);
+                model = model.Where(x => x.ID == tid);
             }
-            return model.ToPagedList(page, pageSize);
-
-        }
-        public IEnumerable<ProposalToBuyView1> ViewListPageDepartment(string searchString, int page, int pageSize, string user)
-        {
-            DateTime tempday = Convert.ToDateTime("2/20/2020");
-            var model = (from a in db.ProposalToBuys
-                         join b in db.Users
-                             on a.CreateBy equals b.Username
-                         join c in db.Departments
-                             on b.DeID equals c.ID
-                         where (c.Sep1 == user || c.Sep2 == user) && a.Status==true && a.BOSSApproval==false && a.CreateDate>=tempday
-                         orderby a.CreateDate descending
-                         select new ProposalToBuyView1
-                         {
-                             ID = a.ID,
-                             Type = a.Type,
-                             FullName = b.FullName,
-                             CreateBy = a.CreateBy,
-                             Reason = a.Reason,
-                             Department = c.Name,
-                             Sep1 = c.Sep1,
-                             Sep2 = c.Sep2,
-                             HODApproval = a.HODApproval,
-                             BGDApproval = a.BGDApproval,
-                             BOSSApproval = a.BOSSApproval,
-                             PDApproval = a.PDApproval,
-                             BOSSApproval1 = a.BOSSApproval1,
-                             CreateDate = a.CreateDate,
-                             Status = a.Status,
-                             Urgent = a.Urgent,
-                         });
-            if (!string.IsNullOrEmpty(searchString))
+            catch
             {
-                try
+                if (tbpduyet != null && tbpduyet != "null")
                 {
-                    double tid = Convert.ToDouble(searchString);
-                    model = model.Where(x => x.ID == tid);
+                    bool temp = Convert.ToBoolean(tbpduyet);
+                    model = model.Where(x => x.HODApproval == temp);
                 }
-                catch
+                if (pgdduyet != null && pgdduyet != "null")
                 {
-                    model = model.Where(x => x.FullName.Contains(searchString) || x.Department.Contains(searchString) || x.Reason.Contains(searchString));
+                    bool temp = Convert.ToBoolean(pgdduyet);
+                    model = model.Where(x => x.BGDApproval == temp);
                 }
-            }
-            return model.ToPagedList(page, pageSize);
-
-        }
-      
-        public IEnumerable<ProposalToBuyView1> ViewListPage12(string searchString, int page, int pageSize)
-        {
-
-            var model = (from a in db.ProposalToBuys
-                         join b in db.Users
-                             on a.CreateBy equals b.Username
-                         join c in db.Departments
-                         on b.DeID equals c.ID
-                         where (a.HODApproval == true || a.BGDApproval == true) && a.Status==true
-                         orderby a.CreateDate descending
-                         select new ProposalToBuyView1
-                         {
-                             ID = a.ID,
-                             Type = a.Type,
-                             CreateBy=a.CreateBy,
-                             FullName = b.FullName,
-                             Reason = a.Reason,
-                             Department = c.Name,
-                             Sep1 = c.Sep1,
-                             Sep2 = c.Sep2,
-                             HODApproval = a.HODApproval,
-                             BOSSApproval = a.BOSSApproval,
-                             BGDApproval = a.BGDApproval,
-                             PDApproval = a.PDApproval,
-                             BOSSApproval1 = a.BOSSApproval1,
-                             CreateDate = a.CreateDate,
-                             Status = a.Status,
-                             Urgent = a.Urgent,
-                         });
-            if (!string.IsNullOrEmpty(searchString))
-            {
-                try
+                if (gdduyet != null && gdduyet != "null")
                 {
-                    double tid = Convert.ToDouble(searchString);
-                    model = model.Where(x => x.ID == tid);
+                    bool temp = Convert.ToBoolean(gdduyet);
+                    model = model.Where(x => x.BOSSApproval1 == temp);
                 }
-                catch
+                if (mhduyet != null && mhduyet != "null")
                 {
-                    if (searchString == "da duyet")
-                    {
-                        model = model.Where(x => x.BOSSApproval == true);
-                    }
-                    else
-                    {
-                        model = model.Where(x => x.BOSSApproval == false);
-                        model = model.Where(x => x.FullName.Contains(searchString) || x.Department.Contains(searchString) || x.Reason.Contains(searchString) );
-                    }
+                    bool temp = Convert.ToBoolean(mhduyet);
+                    model = model.Where(x => x.PDApproval == temp);
                 }
-            }
-            else
-            { model = model.Where(x => x.BOSSApproval == false); }
-            return model.ToPagedList(page, pageSize);
-
-        }
-
-        public IEnumerable<ProposalToBuyView1> ViewListPage13(string searchString, int page, int pageSize, string userName)
-        {
-
-            var model = (from a in db.ProposalToBuys
-                         join b in db.Users
-                             on a.CreateBy equals b.Username
-                         join c in db.Departments
-                         on b.DeID equals c.ID
-                         where a.CreateBy == userName
-                         orderby a.CreateDate descending
-                         select new ProposalToBuyView1
-                         {
-                             ID = a.ID,
-                             Type = a.Type,
-                             FullName = b.FullName,
-                             CreateBy = a.CreateBy,
-                             Reason = a.Reason,
-                             Department = c.Name,
-                             Sep1 = c.Sep1,
-                             Sep2 = c.Sep2,
-                             HODApproval = a.HODApproval,
-                             BGDApproval = a.BGDApproval,
-                             BOSSApproval = a.BOSSApproval,
-                             PDApproval = a.PDApproval,
-                             BOSSApproval1 = a.BOSSApproval1,
-                             CreateDate = a.CreateDate,
-                             Status = a.Status,
-                             Urgent = a.Urgent,
-                         });
-            if (!string.IsNullOrEmpty(searchString))
-            {
-                try
+                if (gdduyetg != null && gdduyetg != "null")
                 {
-                    double tid = Convert.ToDouble(searchString);
-                    model = model.Where(x => x.ID == tid);
+                    bool temp = Convert.ToBoolean(gdduyetg);
+                    model = model.Where(x => x.BOSSApproval == temp);
                 }
-                catch
+                if (ngay1 != null && ngay1 != "null" && ngay1 != "")
                 {
-                        model = model.Where(x => x.FullName.Contains(searchString) || x.Department.Contains(searchString) || x.Reason.Contains(searchString));
+                    DateTime temp = Convert.ToDateTime(ngay1);
+                    model = model.Where(x => x.CreateDate >= temp);
                 }
-            }
-            return model.ToPagedList(page, pageSize);
-
-        }
-        public IEnumerable<ProposalToBuyView1> ViewListPage14(string searchString, int page, int pageSize)
-        {
-            var model = (from a in db.ProposalToBuys
-                         join b in db.Users
-                             on a.CreateBy equals b.Username
-                         join c in db.Departments
-                         on b.DeID equals c.ID
-                         where a.Status == true
-                         orderby a.CreateDate descending
-                         select new ProposalToBuyView1
-                         {
-                             ID = a.ID,
-                             Type=a.Type,
-                             FullName = b.FullName,
-                             CreateBy = a.CreateBy,
-                             Reason = a.Reason,
-                             Department = c.Name,
-                             Sep1 = c.Sep1,
-                             Sep2 = c.Sep2,
-                             HODApproval = a.HODApproval,
-                             BGDApproval = a.BGDApproval,
-                             BOSSApproval = a.BOSSApproval,
-                             PDApproval = a.PDApproval,
-                             BOSSApproval1 = a.BOSSApproval1,
-                             CreateDate = a.CreateDate,
-                             Status = a.Status,
-                             Urgent = a.Urgent,
-                         });
-            if (!string.IsNullOrEmpty(searchString))
-            {
-                try
+                if (ngay2 != null && ngay2 != "null" && ngay2 != "")
                 {
-                    double tid = Convert.ToDouble(searchString);
-                    model = model.Where(x => x.ID == tid);
+                    DateTime temp = Convert.ToDateTime(ngay2);
+                    model = model.Where(x => x.CreateDate <= temp);
                 }
-                catch
+                if (!string.IsNullOrEmpty(searchString))
                 {
-                    if (searchString == "da duyet")
-                    {
-                        model = model.Where(x => x.BOSSApproval == true);
-                    }
-                    else
-                    {
-                        model = model.Where(x => x.BOSSApproval == false);
-                        model = model.Where(x => x.FullName.Contains(searchString) || x.Department.Contains(searchString) || x.Reason.Contains(searchString));
-                    }
+                    model = model.Where(x => x.FullName.Contains(searchString) || x.Department.Contains(searchString) || x.Reason.Contains(searchString) || x.nvMH.Contains(searchString));
                 }
-            }
-            else
-            { model = model.Where(x => x.BOSSApproval == false); }
-            return model.ToPagedList(page, pageSize);
-
-        }
-        public IEnumerable<ProposalToBuyView2> ViewListPage21(string searchString, int page, int pageSize, long deID)
-        {
-
-            var model = (from a in db.ProposalToBuys
-                         join b in db.Users
-                             on a.CreateBy equals b.Username
-                         join c in db.Departments
-                             on b.DeID equals c.ID
-                         join d in db.DetailPTBs
-                          on a.ID equals d.ID
-                         where a.BOSSApproval == true && b.DeID == deID
-                         orderby d.ID descending
-                         select new ProposalToBuyView2
-                         {
-                             ID = a.ID,
-                             No = d.No,
-                             FullName = b.FullName,
-                             Department = c.Name,
-                             MaterialName = d.MaterialName,
-                             MaterialID=d.ItemID,
-                             Note = d.Note,
-                             Unit = d.Unit,
-                             LimitedDate = a.LimitedDate,
-                             ImportDate=d.ImportDate,
-                             Quantity = d.Quantity,
-                             Bought = d.Bought,
-                             Imported = d.Imported,
-                             Recived = d.Recived,
-                             NvMH = d.NvMH,
-                         });
-            if (!string.IsNullOrEmpty(searchString))
-            {
-                try
-                {
-                    double tid = Convert.ToDouble(searchString);
-                    model = model.Where(x => x.ID == tid);
-                }
-                catch
-                {
-                    model = model.Where(x => x.FullName.Contains(searchString) || x.Department.Contains(searchString) || x.MaterialName.Contains(searchString));
-                }
-            }
-
-            return model.ToPagedList(page, pageSize);
-
-        }
-        public IEnumerable<ProposalToBuyView3> WaitImport(string ngay1, string ngay2, string searchstring)
-        {
-
-            var model = (from a in db.DetailPTBs
-                         join b in db.Vendors
-                             on a.VendorID equals b.ID
-                         where a.ExpectedDate != null && a.VendorID != null 
-                         orderby a.ExpectedDate descending
-                         select new ProposalToBuyView3
-                         {
-                             ID = a.ID,
-                             No = a.No,
-                             VendorName = b.Name,
-                             Price = 0,
-                             MaterialName = a.MaterialName,
-                             ItemID=a.ItemID,
-                             Note = a.Note,
-                             Unit = a.Unit,
-                             ExpectDate = a.ExpectedDate,
-                             ImportDate = a.ImportDate,
-                             Quantity = a.Quantity,
-                             Bought = a.Bought,
-                             Imported = a.Imported,
-                             Recived = a.Recived,
-                         });
-            if (ngay1 != null && ngay1 != "null" && ngay1 != "")
-            {
-                DateTime temp = Convert.ToDateTime(ngay1);
-                model = model.Where(x => x.ExpectDate >= temp);
-            }
-            else
-            {
-                DateTime temp = DateTime.Now.Date;
-                model = model.Where(x => x.ExpectDate >= temp);
-            }
-            if (ngay2 != null && ngay2 != "null" && ngay2 != "")
-            {
-                DateTime temp = Convert.ToDateTime(ngay2);
-                model = model.Where(x => x.ExpectDate <= temp);
-            }
-            else
-            {
-                DateTime temp = DateTime.Now.Date.AddHours(23).AddMinutes(59);
-                model = model.Where(x => x.ExpectDate <= temp);
-            }
-            if (!string.IsNullOrEmpty(searchstring))
-            {
-
-                    model = model.Where(x => x.MaterialName.Contains(searchstring) || x.ItemID.Contains(searchstring) || x.VendorName.Contains(searchstring));
             }
 
             return model.ToList();
 
         }
-        public IEnumerable<ProposalToBuyView2> ViewListPage22(string searchString, int page, int pageSize)
-        {
 
-            var model = (from a in db.ProposalToBuys
-                         join b in db.Users
-                             on a.CreateBy equals b.Username
-                         join c in db.Departments
-                             on b.DeID equals c.ID
-                         join d in db.DetailPTBs
-                          on a.ID equals d.ID
-                         where a.BOSSApproval == true
-                         orderby  a.ID descending
-                         select new ProposalToBuyView2
-                         {
-                             ID = a.ID,
-                             No = d.No,
-                             FullName = b.FullName,
-                             Department = c.Name,
-                             MaterialName = d.MaterialName,
-                             MaterialID = d.ItemID,
-                             Note = d.Note,
-                             Unit = d.Unit,
-                             LimitedDate = a.LimitedDate,
-                             ImportDate = d.ImportDate,
-                             Quantity = d.Quantity,
-                             Bought = d.Bought,
-                             Imported=d.Imported,
-                             Recived = d.Recived,
-                             NvMH = d.NvMH,
-                         });
-            if (!string.IsNullOrEmpty(searchString))
-            {
-                try
-                {
-                    double tid = Convert.ToDouble(searchString);
-                    model = model.Where(x => x.ID == tid);
-                }
-                catch
-                {
-                    if (searchString == "chua mua")
-                    {
-                        model = model.Where(x => x.Bought == false).OrderBy(x => x.LimitedDate);
-                    }
-                    else
-                    {
-                        if (searchString == "chua nhap")
-                        {
-                            model = model.Where(x => x.Imported == false).OrderByDescending(x => x.Bought);
-                        }
-                        else
-                        {
-                            if (searchString == "tre han")
-                            {
-                                model = model.Where(x => x.ImportDate > x.LimitedDate || (x.ImportDate == null && x.LimitedDate> DateTime.Now)).OrderBy(x => x.Bought);
-                            }
-                            else
-                            {
-                                model = model.Where(x => x.FullName.Contains(searchString) || x.Department.Contains(searchString) || x.MaterialName.Contains(searchString));
-                            }
-                        }
-                    }
 
-                }
-            }
-               
-            return model.ToPagedList(page, pageSize);
 
-        }
-    
+
+       
         public ProposalToBuy ViewDetail(long id)
         {
             return db.ProposalToBuys.Find(id);
@@ -1151,7 +727,7 @@ namespace Model.Dao
                 db.SaveChanges();
                 return true;
             }
-            catch (Exception)
+            catch
             {
                 return false;
             }
@@ -1161,12 +737,12 @@ namespace Model.Dao
         {
             try
             {
-            var temp = db.ProposalToBuys.Find(id);
-            temp.Status = !temp.Status;
-            db.SaveChanges();
-            return temp.Status;
+                var temp = db.ProposalToBuys.Find(id);
+                temp.Status = !temp.Status;
+                db.SaveChanges();
+                return temp.Status;
             }
-            catch (Exception)
+            catch
             {
                 return false;
             }
@@ -1184,124 +760,13 @@ namespace Model.Dao
             return db.ProposalToBuys.Where(x => x.HODApproval == true && x.BOSSApproval == false).Count();
         }
 
-        public IEnumerable<ReportBuy1> ViewReport(int month, int year)
-        {
 
-            var model = (from a in db.ProposalToBuys
-                         join b in db.DetailPTBs
-                             on a.ID equals b.ID                     
-                         where a.BOSSApproval==true && a.LimitedDate.Month == month && a.LimitedDate.Year==year
-                         orderby a.LimitedDate,a.ID descending
-                         select new ReportBuy1
-                         {
-                             ID = a.ID,
-                             No = b.No,
-                             MaterialName = b.MaterialName,
-                             LimitedDate = a.LimitedDate,
-                             ImportDate = b.ImportDate,
-                             NvMH=b.NvMH,
-                         });
-
-            return model.ToList() ;
-
-        }
-
-        public IEnumerable<ERPPTB1> ExportToPO(string nguoitao, string mancc, string ngay1, string ngay2)
-        {
-
-            var model = (from a in db.ProposalToBuys
-                         join d in db.DetailPTBs
-                          on a.ID equals d.ID
-                         where a.Status == true
-                         orderby a.ID descending
-                         select new ERPPTB1
-                         {                             
-                             Unit = d.Unit,
-                             Quantity = d.Quantity,
-                             CreateBy = a.CreateBy,
-                             CreateDate = a.CreateDate,
-                             Price = d.Price,
-                             ItemID=d.ItemID,
-                             ItemName=d.MaterialName,
-                             PRID=d.ID,
-                             PRLine=d.No,
-                             PromiseDate=d.ExpectedDate,
-                             VendorID=d.VendorID,
-                             Sep1=a.BOSSApproval1,
-                             Sep2=a.BOSSApproval,
-                         });
-            if (nguoitao != null && nguoitao != "")
-            {
-                model = model.Where(x => x.CreateBy == nguoitao); 
-            }
-            if (mancc != null && mancc != "")
-            {
-                model = model.Where(x => x.VendorID == mancc);
-            }
-            if (ngay1 != null && ngay1 != "null" && ngay1 != "")
-            {
-                DateTime temp = Convert.ToDateTime(ngay1);
-                model = model.Where(x => x.CreateDate >= temp);
-            }
-            if (ngay2 != null && ngay2 != "null" && ngay2 != "")
-            {
-                DateTime temp = Convert.ToDateTime(ngay2);
-                model = model.Where(x => x.CreateDate <= temp);
-            }
-
-
-            return model.ToList();
-
-        }
-        public IEnumerable<PRtoPOView> ExportToPO2(string mancc, string ngay1, string ngay2)
-        {
-
-            var model = (from a in db.ProposalToBuys
-                         join d in db.DetailPTBs
-                          on a.ID equals d.ID
-                         where a.Status == true && d.VendorID!=null
-                         orderby a.ID descending
-                         select new PRtoPOView
-                         {
-                             Unit = d.Unit,
-                             Quantity = d.Quantity,
-                             CreateBy = a.CreateBy,
-                             CreateDate = a.CreateDate,
-                             Price = d.Price,
-                             ItemID = d.ItemID,
-                             ItemName = d.MaterialName,
-                             PRID = d.ID,
-                             PRLine = d.No,
-                             VendorID = d.VendorID,
-                             Sep1 = a.BOSSApproval1,
-                             Sep2 = a.BOSSApproval,
-                             
-                         });
-
-            if (mancc != null && mancc != "")
-            {
-                model = model.Where(x => x.VendorID == mancc);
-            }
-            if (ngay1 != null && ngay1 != "null" && ngay1 != "")
-            {
-                DateTime temp = Convert.ToDateTime(ngay1);
-                model = model.Where(x => x.CreateDate >= temp);
-            }
-            if (ngay2 != null && ngay2 != "null" && ngay2 != "")
-            {
-                DateTime temp = Convert.ToDateTime(ngay2);
-                model = model.Where(x => x.CreateDate <= temp);
-            }
-
-            return model.ToList();
-
-        }
         public bool CheckPlaner(long id, string user)
         {
             try
             {
                 var item = db.ProposalToBuys.Find(id);
-                bool kq = item.CreateBy == user && item.HODApproval == false && item.PDApproval==false && item.BOSSApproval1==false;
+                bool kq = item.CreateBy == user && item.HODApproval == false && item.PDApproval == false && item.BOSSApproval1 == false;
                 return kq;
             }
             catch

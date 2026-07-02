@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -1414,7 +1414,7 @@ namespace Model.Dao
 
 
         //Bắt đầu từ đây
-        public object CreateParent(string user, long idPro, long idKey)
+        public object CreateParent(string user, long idPro, long idKey, string key)
         {
             var task = new Task
             {
@@ -1429,7 +1429,10 @@ namespace Model.Dao
                 IDPro = idPro,
                 IDKey = idKey
             };
-
+            if (!string.IsNullOrEmpty(key) && key == "Key")
+            {
+                task.LinkType = "KDK";
+            }
             db.Tasks.Add(task);
             db.SaveChanges();
            
@@ -1442,10 +1445,11 @@ namespace Model.Dao
                 taskName = "",
                 assigned = user,
                 startDate = "",
-                endDate = ""
+                endDate = "",
+                linkType = task.LinkType,
             };
         }
-        public object CreateChild(long parentId, string user, long idKey, long idPro)
+        public object CreateChild(long parentId, string user, long idKey, long idPro, string key)
         {
             var task = new Task
             {
@@ -1461,7 +1465,10 @@ namespace Model.Dao
                 IDPro = idPro
                 
             };
-
+            if (!string.IsNullOrEmpty(key) && key == "Key")
+            {
+                task.LinkType = "KDK";
+            }
             db.Tasks.Add(task);
             db.SaveChanges();
             
@@ -1473,7 +1480,8 @@ namespace Model.Dao
                 taskName = "",
                 assigned = user,
                 startDate = "",
-                endDate = ""
+                endDate = "",
+                linkType = task.LinkType
             };
         }
         public bool DeleteTask(long id)
@@ -1492,7 +1500,7 @@ namespace Model.Dao
         {
             DateTime homnay = DateTime.Now;
             var model = (from a in db.Tasks
-                         where a.IDPro == idPro && a.Canceled == false
+                         where a.IDPro == idPro
                          join b in db.Users
                              on a.CreateBy equals b.Username
                          orderby a.Deadline, a.StartDate descending

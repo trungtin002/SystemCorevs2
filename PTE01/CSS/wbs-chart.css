@@ -1,0 +1,174 @@
+﻿/* =============================================
+   WBS Org-Chart Styles
+   File: CSS/wbs-chart.css
+   Encoding: UTF-8 BOM
+============================================= */
+
+/* Fade-in animation */
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0);    }
+}
+
+/* ===== Container ===== */
+.wbs-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 10px 40px;
+    overflow-x: auto;
+}
+
+/* ===== Root WBS node ===== */
+.wbs-root {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+}
+
+.wbs-root-box {
+    background: linear-gradient(135deg, #1a73e8, #0d47a1);
+    color: #fff;
+    border-radius: 12px;
+    padding: 14px 32px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    box-shadow: 0 6px 20px rgba(26, 115, 232, .35);
+    cursor: default;
+    position: relative;
+    animation: fadeUp .4s ease both;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.wbs-root-box:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(26, 115, 232, .45);
+}
+
+/* Vertical line from root down */
+.wbs-root::after {
+    content: '';
+    display: block;
+    width: 2px;
+    height: 36px;
+    background: #b0bec5;
+    margin: 0 auto;
+}
+
+/* ===== Children row ===== */
+.wbs-children-wrap {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+/* Horizontal connector bar */
+.wbs-children-wrap::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 20px;
+    height: 2px;
+    background: #b0bec5;
+    width: calc(100% - 40px);
+}
+
+/* Single child: hide horizontal bar */
+.wbs-children-wrap.single-child::before {
+    display: none;
+}
+
+/* ===== Each child column ===== */
+.wbs-child {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 16px;
+    position: relative;
+}
+
+/* Vertical line from bar to card */
+.wbs-child::before {
+    content: '';
+    display: block;
+    width: 2px;
+    height: 36px;
+    background: #b0bec5;
+}
+
+/* ===== Project card ===== */
+.project-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 14px 20px;
+    min-width: 150px;
+    max-width: 200px;
+    text-align: center;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .1);
+    border-top: 4px solid #3498db;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    animation: fadeUp .4s ease both;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.project-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+    color: inherit;
+    text-decoration: none;
+}
+
+.project-card:nth-child(1) { animation-delay: .05s; }
+.project-card:nth-child(2) { animation-delay: .10s; }
+.project-card:nth-child(3) { animation-delay: .15s; }
+.project-card:nth-child(4) { animation-delay: .20s; }
+.project-card:nth-child(5) { animation-delay: .25s; }
+.project-card:nth-child(6) { animation-delay: .30s; }
+.project-card:nth-child(7) { animation-delay: .35s; }
+.project-card:nth-child(8) { animation-delay: .40s; }
+
+.project-card .pc-icon {
+    font-size: 26px;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.project-card .pc-name {
+    font-weight: 600;
+    font-size: 13px;
+    color: #2c3e50;
+    line-height: 1.4;
+    margin-bottom: 6px;
+    word-break: break-word;
+}
+
+.project-card .pc-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.project-card .pc-customer {
+    font-size: 11px;
+    color: #7f8c8d;
+    margin-top: 4px;
+}
+
+/* ===== Section title ===== */
+.wbs-section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #2c3e50;
+    border-left: 4px solid #1a73e8;
+    padding-left: 12px;
+    margin: 30px 0 16px;
+}

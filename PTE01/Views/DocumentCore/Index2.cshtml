@@ -55,13 +55,15 @@
                     <i class="fa fa-filter" style="font-size: 22px;"></i>
                 </button>
                 <div class="dropdown-menu float-right" role="menu">
-                    <a class="dropdown-item" href="/DocumentCore/Index2?owner=false">My Ticket (@ViewBag.CountOwn)</a>
-                    <a class="dropdown-item" href="/DocumentCore/Index2?myTask=false">My Task (@ViewBag.CountMyTask)</a>
-                    <a class="dropdown-item" href="/DocumentCore/Index2?tbpchuaduyet=false">TBP chưa phản hồi (@ViewBag.CountTPB)</a>
-                    <a class="dropdown-item" href="/DocumentCore/Index2?qmschuaduyet=false">QMS chưa phản hồi (@ViewBag.CountQMS)</a>
-                    <a class="dropdown-item" href="/DocumentCore/Index2?bplienquanchuaduyet=tatcaowner">BP liên quan chưa phản hồi</a>
-                    <a class="dropdown-item" href="/DocumentCore/Index2?bodchuaduyet=false">BOD chưa phản hồi (@ViewBag.CountBOD)</a>
-                    <a class="dropdown-item" href="/DocumentCore/Index2?chuabanhanh=false">Tài liệu chưa BAN HÀNH (@ViewBag.CountOfficial)</a>   
+                     <a class="dropdown-item" href="/DocumentCore/Index2?owner=false">My Ticket (@ViewBag.CountOwn)</a>
+                     <a class="dropdown-item" href="/DocumentCore/Index2?myTask=false">My Task (@ViewBag.CountMyTask)</a>
+                     <a class="dropdown-item" href="/DocumentCore/Index2?tbpchuaduyet=false">TBP chưa phản hồi (@ViewBag.CountTPB)</a>
+                     <a class="dropdown-item" href="/DocumentCore/Index2?qmschuaduyet=false">QMS chưa phản hồi (@ViewBag.CountQMS)</a>
+                     <a class="dropdown-item" href="/DocumentCore/Index2?bplienquanchuaduyet=tatcaowner">BP liên quan chưa phản hồi (@ViewBag.CountBPLQ)</a>
+                     <a class="dropdown-item" href="/DocumentCore/Index2?bodchuaduyet=false">BOD chưa phản hồi (@ViewBag.CountBOD)</a>
+                     <a class="dropdown-item" href="/DocumentCore/Index2?chuabanhanh=false">Tài liệu chưa BAN HÀNH (@ViewBag.CountOfficial)</a>
+                     <a class="dropdown-item" href="/DocumentCore/Index2?rejected=false" style="color:red">Phiếu bị REJECT (@ViewBag.CountReject)</a>
+   
                 </div>
 
             </div>
@@ -94,7 +96,7 @@
                         <th style="width:50px;">BOD</th>
                         <th style="width:50px;">Detail</th>
                         <th style="width:100px;">Người tạo</th>
-                        <th>Loại</th>
+                        <th>Version</th>
                         <th>Tên/ Diễn giải</th>
                         <th>Nhóm</th>
                         <th>Product/Tag-keywork</th>
@@ -225,7 +227,7 @@
     </div>
     <div class="card-footer clearfix">
         <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
-            @Html.PagedListPager(Model, page => Url.Action("Index2", new { page, @searchString = @ViewBag.SearchString, @tbpchuaduyet = @ViewBag.tbpchuaduyet, @qmschuaduyet = @ViewBag.qmschuaduyet, @bodchuaduyet = @ViewBag.bodchuaduyet, @bplienquanchuaduyet = @ViewBag.bplienquanchuaduyet, @chuabanhanh = @ViewBag.chuabanhanh, @myTask = @ViewBag.myTask, @owner = @ViewBag.owner, @CodeId = @ViewBag.CodeId, @CommentOwner = @ViewBag.Comment }))
+            @Html.PagedListPager(Model, page => Url.Action("Index2", new { page, @searchString = @ViewBag.SearchString, @tbpchuaduyet = @ViewBag.tbpchuaduyet, @qmschuaduyet = @ViewBag.qmschuaduyet, @bodchuaduyet = @ViewBag.bodchuaduyet, @bplienquanchuaduyet = @ViewBag.bplienquanchuaduyet, @chuabanhanh = @ViewBag.chuabanhanh, @myTask = @ViewBag.myTask, @owner = @ViewBag.owner, @rejected = @ViewBag.rejected, @CodeId = @ViewBag.CodeId, @CommentOwner = @ViewBag.Comment }))
         </div>
     </div>
 </div>

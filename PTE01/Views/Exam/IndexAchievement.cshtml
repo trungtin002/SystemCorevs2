@@ -1,0 +1,95 @@
+﻿@model PagedList.IPagedList<Model.EF.ExamAchievementRanking>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    Model.EF.UserManual uManual= ViewBag.uManual;
+}
+
+<style>
+    .table td {
+        padding: 4px;
+    }
+</style>
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-success card-outline">
+            <div class="card-header">  
+                <h3 class="card-title">
+                    @{Html.RenderAction("UMViewDetail", "UserManual", new { item = ViewBag.uManual }); } Result
+                </h3>
+                <div class="card-tools">
+                    <div style="float:left">
+                        @using (Html.BeginForm("IndexAchievement", "Exam", FormMethod.Get))
+                        {
+                            <div class="input-group " style="width: 350px;" data-toggle="tooltip" title="Tìm bằng mã nhân viên, họ tên">
+                                <input type="text" value="@ViewBag.SearchString" name="searchString" class="form-control float-right" placeholder="search by ....">
+                                <input type="number" value="@ViewBag.Idexam" name="idexam" style="display:none">
+                                <select class="form-control" value="" name="Status" id="Status" style=" background: #e5ffe6;">
+                                    <option value="">tất cả tình trạng</option>
+                                    <option value="true">Only PASSED</option>
+                                </select>
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-default"><i class="fa fa-search"></i></button>
+                                </div>
+                                <script type="text/javascript">
+                                       $(document).ready(() => {
+                                           $("#Status option[value='@ViewBag.Status']").prop('selected', true);
+                                           $("#Status").val('@ViewBag.Status');
+                                       });
+                                </script>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>CodeID</th>
+                                <th>FullName</th>
+                                <th>CreateDate</th>
+                                <th>Point</th>
+                                <th>Number of times</th>
+                                <th>Execution time</th>
+                                <th>Pass</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {                               
+                                <tr>
+                                    <td>@item.CreateBy</td>
+                                    <td>@item.EmpCode</td>
+                                    <td>@item.Name</td>
+                                    <td>@item.CreateDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>@item.Score</td>
+                                    <td>@item.Times</td>
+                                    <td>@item.ExecutionTime s</td>
+                                    <td>
+                                        @if (item.isPass == true)
+                                        {
+                                            <span>Đạt</span>
+                                        }
+                                        else
+                                        {
+                                            <span>KO đạt</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer clearfix">
+                <div class="dataTables_paginate paging_simple_numbers float-right" id="example2_paginate">
+                    @Html.PagedListPager(Model, page => Url.Action("IndexAchievement", new { page, @searchString = @ViewBag.SearchString, @status = @ViewBag.Status, idexam = @ViewBag.Idexam }))
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

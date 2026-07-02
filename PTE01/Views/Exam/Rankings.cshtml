@@ -1,0 +1,137 @@
+﻿@model List<Model.EF.ExamAchievementRanking>
+@{
+    ViewBag.Title = "Rankings";
+    Layout = "~/Views/Shared/_Theme3.cshtml";
+    int xephang = 0;
+    string ngaythangnam = "INPUTDATA" + DateTime.Now.ToUniversalTime();
+    long Idexam= ViewBag.Idexam;
+}
+@if (Model !=null && Model.Count() > 0)
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card card-success card-outline">
+                <div class="card-header">
+                    <h3 class="card-title">Ranking</h3>
+                    <div class="card-tools">
+                        <span><a href="/Exam/IndexAchievement?idexam=@Idexam"><img src="/Assets/theme3/dist/img/icon-time-re.png" style="height: 40px;"></a></span>
+                        @*<div class="btn-group" style="height:40px">
+                            <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-toggle="dropdown">
+                                Tool
+                            </button>
+                            <div class="dropdown-menu float-right" role="menu">
+                                <span class="dropdown-item">Chi tiết</span>
+                            </div>
+                            <div class="dropdown-menu float-right" role="menu">
+                                <span class="dropdown-item" onclick="exportTableToExcel('inputdata', '@ngaythangnam')">Export to Excel</span>
+                            </div>
+                        </div>*@
+                    </div>
+                </div>
+                <div class="card-body">
+                    <script>
+                        function exportTableToExcel(tableID, filename) {
+                            var downloadLink;
+                            var dataType = 'application/vnd.ms-excel';
+                            var tableSelect = document.getElementById(tableID);
+                            var tableHTML = tableSelect.outerHTML.replace(/ /g, '%20');
+                            filename = filename ? filename + '.xls' : 'excel_data.xls';
+                            downloadLink = document.createElement("a");
+                            document.body.appendChild(downloadLink);
+                            if (navigator.msSaveOrOpenBlob) {
+                                var blob = new Blob(['\ufeff', tableHTML], {
+                                    type: dataType
+                                });
+                                navigator.msSaveOrOpenBlob(blob, filename);
+                            } else {
+                                downloadLink.href = 'data:' + dataType + ', ' + tableHTML;
+                                downloadLink.download = filename;
+                                downloadLink.click();
+                            }
+                        }
+                    </script>
+                    <table class="table" id="inputdata" style="display:none">
+                        <thead>
+                            <tr>                               
+                                <th>Mã NV</th>
+                                <th>Họ Tên</th>
+                                <th>Điểm</th>
+                                <th>Số lần thi</th>
+                                <th>Thời gian thi</th>
+                                <th>Kết quả</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>                                   
+                                    <td>@item.EmpCode </td>
+                                    <td>@item.Name</td>
+                                    <td>@item.Score</td>
+                                    <td>@item.Times</td>
+                                    <td>@item.ExecutionTime</td>
+                                    <td>@item.isPass</td>
+                                </tr>
+
+                            }
+                        </tbody>
+                    </table>
+                    <div class="table-responsive">
+
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th style="width: 90px;">Ranking</th>
+                                    <th>User </th>
+                                    <th style="min-width:200px">Info </th>
+
+                                    <th>Point</th>
+                                    <th>Number of times</th>
+                                    <th>Execution time</th>
+                                    <th>Pass</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    { xephang = xephang + 1; }
+
+                                    <tr>
+                                        <td style="text-align: center; font-size: 30px; font-weight: bold; color: #2196F3;">@xephang</td>
+                                        <td>
+                                            <span style="width: 80px;height: 80px;border-radius: 50%;background: url('@item.Img');background-size: 80px;float: left;"></span>
+                                        </td>
+                                        <td>
+                                            <span style=" font-size: 20px; font-weight: bold;padding-top:20px"> @item.EmpCode - @item.Name</span>
+                                        </td>
+                                        <td style="font-size: 24px; font-weight: bold; color: #F44336; ">@item.Score <img src="/Assets/theme3/dist/img/icon-point.png" style="width: 30px;"></td>
+                                        <td style="font-size: 24px; font-weight: bold; ">@item.Times <img src="/Assets/theme3/dist/img/icon-time-re.png" style="width: 30px;"></td>
+                                        <td style="font-size: 24px; font-weight: bold;  ">@item.ExecutionTime s <img src="/Assets/theme3/dist/img/icon-time-go.png" style="width: 30px;"></td>
+                                        <td>
+                                            @if (item.isPass == true)
+                                            {
+                                                <img src="/Assets/theme3/dist/img/icon-passed.png" style="height: 38px;">
+                                            }
+                                            else
+                                            {
+                                                <img src="/Assets/theme3/dist/img/icon-failed.png" style="height: 38px;">
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+
+                            </tbody>
+                        </table>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+}
+else
+{
+    <h2>Chưa có xếp hạng</h2>
+}

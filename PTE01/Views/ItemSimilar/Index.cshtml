@@ -12,14 +12,16 @@
     });
 
     #endregion
+    var session = ViewBag.user;
+    var checkPermis = new Model.Dao.PermissionDao().CheckPermissionPRO("ManageItemSimilar", session) || new Model.Dao.PermissionDao().CheckPermissionPRO("ManageDocumentCoreOfficial", session);
 }
 <script src="~/Scripts/jquery-3.4.1.min.js"></script>
 <script>
-    function CancelItem(id1,id2,types) {
+    function CancelItem(id) {
         openNav();
         $.ajax({
             url: "/ItemSimilar/CancelItem",
-            data: { id1: id1, id2: id2, types: types },
+            data: { id: id },
             dataType: "json",
             type: "POST",
             success: function (response) {
@@ -77,10 +79,13 @@
                                     catch { }
                                     </td>
                                     <td>
-                                        <img src="/Assets/theme3/dist/img/icon-remove.png" style=" width: 40px;" onclick="CancelItem('@item.ItemID1','@item.ItemID2','@item.TypeS')">
+                                        @if (checkPermis)
+                                        {
+                                            <img src="/Assets/theme3/dist/img/icon-remove.png" style=" width: 40px; cursor:pointer" onclick="CancelItem('@item.ID')">
+                                        }
                                     </td>
                                     <td>
-                                        <a href="@Url.Action("Edit", "ItemSimilar", new { item1 = item.ItemID1, item2 = item.ItemID2, type = item.TypeS })">
+                                        <a href="@Url.Action("Edit", "ItemSimilar", new { id = item.ID })">
                                             <img style="width: 48px; text-align: center" src="~/Assets/theme3/dist/img/icon-viewmore.png" />
                                         </a>
                                     </td>
